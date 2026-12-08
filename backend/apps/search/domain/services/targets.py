@@ -3,6 +3,7 @@
     visit     그 방문의 케어 노트·내부 메모·예약 메모 (source_id 가 방문)
     pet       그 아이의 특이사항(source_id 가 아이)과 지병들(pet_id 가 아이 — 지병은 원본 ID 가 지병 행이다)
     customer  그 보호자의 메모 (source_id 가 고객)
+    program   그 교육 프로그램의 글 (source_id 가 프로그램)
 """
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ _FILTERS = {
     "visit": TargetFilter(by_source=VISIT_KINDS, by_pet=()),
     "pet": TargetFilter(by_source=("pet_memo",), by_pet=("condition_note",)),
     "customer": TargetFilter(by_source=("customer_memo",), by_pet=()),
+    "program": TargetFilter(by_source=("program_note",), by_pet=()),
 }
 
 

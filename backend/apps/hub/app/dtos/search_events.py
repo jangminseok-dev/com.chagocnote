@@ -4,8 +4,8 @@ from dataclasses import dataclass
 
 from hub.app.dtos.shop_context import ShopContext
 
-# 다시 색인할 대상의 종류 — 방문(케어 노트·내부 메모·예약 메모), 반려동물(특이사항·지병), 고객(보호자 메모).
-SEARCH_SCOPES = ("visit", "pet", "customer")
+# 다시 색인할 대상의 종류 — 방문(케어 노트·내부 메모·예약 메모), 반려동물(특이사항·지병), 고객(보호자 메모), 교육 프로그램(이름·목표 등).
+SEARCH_SCOPES = ("visit", "pet", "customer", "program")
 
 
 @dataclass(frozen=True)
