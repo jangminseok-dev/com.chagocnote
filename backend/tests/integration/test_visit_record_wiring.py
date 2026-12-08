@@ -228,5 +228,28 @@ async def test_교육_부분을_저장하고_방문_상세로_읽는다(wired, m
     stolen = await wired.api.put(path, headers=o, json={
         "version": 1, "training": {"activity_ids": [theirs["options"]["activity"][0]["id"]]}})
     assert error_of(stolen) == (422, "TRAINING_REF_INVALID")
-    cleared = await wired.api.put(path, headers=o, json={"version": 1})
+    cleared = await wired.api.put(path, headers=o, json={"version": 1, "training": None, "field_values": []})
     assert (cleared.json()["training"], cleared.json()["field_values"]) == (None, [])
+
+
+async def test_training_키가_없는_예전_본문으로_다시_저장해도_교육_부분이_그대로다(wired, media_storage):
+    shop_id, o, _ = await _shop(wired)
+    customer_id, pet_id = await _family(wired, shop_id, o)
+    visit_id = await _visit(wired, shop_id, o, customer_id, pet_id)
+    form = (await wired.api.get(f"/v1/shops/{shop_id}/training-form", headers=o)).json()
+    mat = form["options"]["activity"][0]
+    added = await wired.api.post(f"/v1/shops/{shop_id}/record-fields", headers=o, json={
+        "section": "training", "kind": "text", "label": "특이사항", "unit": None, "report_visible": False})
+    field_id = added.json()["id"]
+    path = f"/v1/shops/{shop_id}/visits/{visit_id}/record"
+    saved = await wired.api.put(path, headers=o, json={
+        "training": {"goal": "앉아", "note": "메모", "activity_ids": [mat["id"]], "tension": 2},
+        "field_values": [{"field_id": field_id, "text": "짖음"}]})
+    assert saved.status_code == 200, saved.text
+
+    legacy = await wired.api.put(path, headers=o, json={"version": 1, "care_note": "발톱", "payment_method": "card"})
+    assert legacy.status_code == 200, legacy.text
+    detail = (await wired.api.get(f"/v1/shops/{shop_id}/visits/{visit_id}", headers=o)).json()["record"]
+    assert (detail["version"], detail["care_note"], detail["payment_method"]) == (2, "발톱", "card")
+    assert detail["training"] == saved.json()["training"]
+    assert [(v["field_id"], v["text"]) for v in detail["field_values"]] == [(field_id, "짖음")]

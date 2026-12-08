@@ -47,11 +47,12 @@ class TrainingInput(BaseModel):
     stopped: StrictBool = False
 
     def to_entity(self) -> TrainingRecord:
+        # 빈 글(공백만인 것도 — 앞뒤 공백은 이미 걷혔다)은 None 이다. 매장 칸의 글 값과 같다.
         return TrainingRecord(
-            program_id=self.program_id, goal=self.goal, activity_ids=tuple(self.activity_ids),
+            program_id=self.program_id, goal=self.goal or None, activity_ids=tuple(self.activity_ids),
             reactions=tuple(Reaction(option_id=r.option_id, level=r.level) for r in self.reactions),
-            tension=self.tension, stopped=self.stopped, note=self.note, next_plan=self.next_plan,
-            homework=self.homework,
+            tension=self.tension, stopped=self.stopped, note=self.note or None, next_plan=self.next_plan or None,
+            homework=self.homework or None,
         )
 
 
@@ -85,6 +86,7 @@ class MediaPlacementInput(BaseModel):
 
 class PutVisitRecordRequestSchema(BaseModel):
     """기록 전체 교체. 비운 칸은 지운다. version 은 기록이 없으면 보내지 않고, 있으면 읽은 버전을 보낸다.
+    training·field_values 는 키가 없으면 지금 값을 두고, null·[] 이면 지운다(⑰, 결정 기록 020).
 
     같은 메뉴를 두 번 적으면 422 RECORD_ITEM_DUPLICATE(도메인), 같은 미디어·같은 자리를 두 번 보내면 422 VALIDATION_ERROR.
     """
@@ -125,4 +127,7 @@ class PutVisitRecordRequestSchema(BaseModel):
                         for m in self.media),
             training=self.training.to_entity() if self.training else None,
             field_values=tuple(v.to_entity() for v in self.field_values),
+            # 키가 없으면 지금 값을 둔다 — null·[] 은 지우기다(이 키를 모르는 예전 앱이 지우지 않게).
+            keep_training="training" not in self.model_fields_set,
+            keep_field_values="field_values" not in self.model_fields_set,
         )

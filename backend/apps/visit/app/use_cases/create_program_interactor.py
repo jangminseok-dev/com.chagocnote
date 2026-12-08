@@ -14,6 +14,7 @@ from visit.app.ports.output.training_program_repository import TrainingProgramRe
 from visit.app.services.program_baseline import check_baseline_refs
 from visit.app.services.program_pet import customer_of_pet
 from visit.app.services.program_reader import describe_program, order_of
+from visit.domain.errors import ProgramNotFoundError
 from visit.domain.services.program_rules import check_can_add, check_program_input
 from visit.domain.services.visit_schedule import local_date
 
@@ -40,6 +41,9 @@ class CreateProgramInteractor(CreateProgramUseCase):
         check_program_input(command.name, command.goal, command.background, command.baseline)
         await check_baseline_refs(ctx, command.baseline, self._form)
         await self._directory.lock_family(ctx, customer_id, ())
+        # 확인과 잠금 사이에 다른 기기가 아이를 지웠을 수 있다(삭제도 고객 행을 잡는다) — 잠근 뒤에 다시 본다.
+        if await customer_of_pet(ctx, command.pet_id, self._directory) != customer_id:
+            raise ProgramNotFoundError("반려동물을 찾을 수 없습니다.")
         check_can_add(len(await self._programs.list_for_pet(ctx, command.pet_id)))
         program = await self._programs.create(
             ctx, command.pet_id, customer_id, command.name, command.goal, command.background,

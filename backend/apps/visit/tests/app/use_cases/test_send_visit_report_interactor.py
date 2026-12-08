@@ -308,3 +308,14 @@ async def test_보이지_않는_매장_칸만_있으면_REPORT_EMPTY():
     world.records.seed(record(found.id, care_note=None, field_values=(FieldValue(7, text="값"),)))
     with pytest.raises(ReportEmptyError):
         await world.send(found.id)
+
+
+async def test_지운_칸만_보이던_기록은_빈_알림장이다():
+    """알림장에 보이기를 켠 채 지운 칸 — 지우는 것 말고 거둘 길이 없으므로 알림장에는 나가지 않는다."""
+    world = _World()
+    found = world.visits.seed(status="completed", starts_at=kst(9, 23, 14), started_at=kst(9, 23, 14))
+    world.form.fields[7] = (1, RecordField(7, GROOMING, "발톱 길이", "text", None, True, 0, True))
+    world.records.seed(record(found.id, care_note=None, field_values=(FieldValue(7, text="짧게"),)))
+    with pytest.raises(ReportEmptyError):
+        await world.send(found.id)
+    assert world.written() == []

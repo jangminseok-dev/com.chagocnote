@@ -149,6 +149,21 @@ async def test_다른_매장의_아이면_PROGRAM_NOT_FOUND():
     assert w.programs.rows == {} and w.events.changed == []
 
 
+async def test_잠근_뒤에_아이가_없으면_PROGRAM_NOT_FOUND():
+    """확인과 잠금 사이에 다른 기기가 방문 없는 아이를 지웠다 — 없는 아이의 프로그램을 만들지 않는다."""
+    w = _World()
+    lock = w.directory.lock_family
+
+    async def lock_then_gone(context, customer_id, pet_ids):
+        await lock(context, customer_id, pet_ids)
+        del w.directory.families[1][1][101]
+
+    w.directory.lock_family = lock_then_gone
+    with pytest.raises(ProgramNotFoundError):
+        await w.make()
+    assert w.programs.rows == {} and w.events.changed == []
+
+
 async def test_다른_매장의_프로그램은_읽지도_고치지도_지우지도_못한다():
     w = _World()
     theirs = w.programs.seed(shop_id=2, customer_id=2, pet_id=202)

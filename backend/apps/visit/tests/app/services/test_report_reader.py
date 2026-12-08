@@ -359,12 +359,20 @@ async def test_매장_칸은_교육_부분이_없어도_미용_칸은_나간다(
 async def test_지운_항목의_이름도_그대로_나간다():
     options = (TrainingOption(1, ACTIVITY, "mat", "매트", 0, False, True), TrainingOption(2, ACTIVITY, None, "예전 훈련", 1, True, True),
                TrainingOption(11, SITUATION, None, "지운 상황", 0, False, True), TrainingOption(12, SITUATION, "dry", "드라이", 1, False, False))
-    view = await _trained(_training(), form=_form(_on("reactions"), options=options,
-                                                  fields_=(_field(21, "지운 칸", removed=True),)),
-                          values=(FieldValue(21, text="값"),))
+    view = await _trained(_training(), form=_form(_on("reactions"), options=options))
     assert view.training.activities.items == ("매트", "예전 훈련")
     assert [r.label for r in view.training.reactions.items] == ["지운 상황", "드라이"]
-    assert view.training.extras == (ReportExtraView("지운 칸", "값"),)
+
+
+async def test_지운_매장_칸은_알림장에_나가지_않는다():
+    fields_ = (_field(21, "지운 교육 칸", removed=True), _field(22, "남은 교육 칸", position=1),
+               _field(31, "지운 미용 칸", section=GROOMING, removed=True),
+               _field(32, "남은 미용 칸", section=GROOMING, position=1))
+    values = (FieldValue(21, text="값1"), FieldValue(22, text="값2"), FieldValue(31, text="값3"),
+              FieldValue(32, text="값4"))
+    view = await _trained(_training(), form=_form(fields_=fields_), values=values)
+    assert view.training.extras == (ReportExtraView("남은 교육 칸", "값2"),)
+    assert view.extras == (ReportExtraView("남은 미용 칸", "값4"),)
 
 
 async def test_미리보기도_같은_교육_줄을_준다():

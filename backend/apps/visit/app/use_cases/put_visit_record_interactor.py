@@ -17,7 +17,7 @@ from visit.app.services.completion_effects import sync_pet_weight
 from visit.app.services.record_reader import describe_record
 from visit.app.services.visit_locking import lock_visits
 from visit.domain.entities.visit_record import RecordMedia, VisitRecord
-from visit.domain.entities.training import ACTIVITY, SITUATION
+from visit.domain.entities.training import ACTIVITY, SITUATION, TRAINING, FieldValue, TrainingRecord
 from visit.domain.errors import (
     MenuNotAvailableError,
     ProgramNotFoundError,
@@ -73,7 +73,8 @@ class PutVisitRecordInteractor(PutVisitRecordUseCase):
         menu_ids = [item.menu_id for item in wanted.items]
         if menu_ids and len(await self._menus.list_by_ids(ctx, menu_ids)) != len(menu_ids):
             raise MenuNotAvailableError("메뉴를 찾을 수 없습니다.")
-        await self._check_training(ctx, visit, wanted, current)
+        training, field_values = await self._kept(ctx, wanted, current)
+        await self._check_training(ctx, visit, wanted, current, training)
 
         had = {m.media_id: m.kind for m in current.media} if current else {}
         wanted_ids = [p.media_id for p in wanted.media]
@@ -88,7 +89,7 @@ class PutVisitRecordInteractor(PutVisitRecordUseCase):
             media=carry_hidden(current.media if current else (), tuple(
                 RecordMedia(media_id=p.media_id, kind=kinds[p.media_id], phase=p.phase, sort_order=p.sort_order)
                 for p in wanted.media)),
-            training=wanted.training, field_values=wanted.field_values,
+            training=training, field_values=field_values,
             version=next_version(current),
             created_by_member_id=current.created_by_member_id if current else ctx.member_id,
             updated_by_member_id=ctx.member_id,
@@ -100,10 +101,15 @@ class PutVisitRecordInteractor(PutVisitRecordUseCase):
         await self._events.publish(SearchSourceChanged(ctx=ctx, scope="visit", ref_id=visit.id))
         return await describe_record(ctx, saved, self._menus, self._library, self._form, self._programs)
 
-    async def _check_training(self, ctx, visit, wanted, current: VisitRecord | None) -> None:
-        """교육 부분이 열려 있으면(칸이 다 비어도) 저장한다. 고른 항목·칸은 이 매장의 것이면 끈 것·지운 것도 받는다."""
-        training = wanted.training
-        if training is not None:
+    async def _check_training(
+        self, ctx, visit, wanted, current: VisitRecord | None, training: TrainingRecord | None,
+    ) -> None:
+        """교육 부분이 열려 있으면(칸이 다 비어도) 저장한다. 고른 항목·칸은 이 매장의 것이면 끈 것·지운 것도 받는다.
+
+        요청에 실려 온 값만 본다 — 키가 없어 그대로 두는 값은 다시 보지 않는다(지운 항목·끝낸 프로그램을 가리켜도
+        예전 앱의 저장이 막히지 않게). 교육 칸의 값이 교육 부분 없이 남는지는 저장될 결과로 본다.
+        """
+        if not wanted.keep_training and training is not None:
             check_training(visit, training)
             if training.program_id is not None:
                 await self._check_program(ctx, visit, training.program_id, current)
@@ -113,9 +119,25 @@ class PutVisitRecordInteractor(PutVisitRecordUseCase):
                 r.option_id not in options or options[r.option_id].list != SITUATION for r in training.reactions
             ):
                 raise TrainingRefError(_REF_MESSAGE)
+        if wanted.keep_field_values:
+            return
         fields = await self._form.fields_by_ids(ctx, [v.field_id for v in wanted.field_values]) \
             if wanted.field_values else {}
         check_field_values(fields, wanted.field_values, training is not None)
+
+    async def _kept(
+        self, ctx, wanted, current: VisitRecord | None,
+    ) -> tuple[TrainingRecord | None, tuple[FieldValue, ...]]:
+        """저장할 교육 부분과 칸 값. 키가 없던 부분은 잠근 뒤 읽은 지금 기록의 값이다(기록이 없으면 없는 것).
+        교육 부분이 없어지는데 칸 값은 둘 때는 교육 부분의 칸의 값을 함께 지운다 — 미용 부분의 칸 값은 남는다."""
+        training = (current.training if current else None) if wanted.keep_training else wanted.training
+        if not wanted.keep_field_values:
+            return training, wanted.field_values
+        values = current.field_values if current else ()
+        if training is None and values:
+            fields = await self._form.fields_by_ids(ctx, [v.field_id for v in values])
+            values = tuple(v for v in values if v.field_id not in fields or fields[v.field_id].section != TRAINING)
+        return training, values
 
     async def _check_program(self, ctx, visit, program_id: int, current: VisitRecord | None) -> None:
         """이 매장·이 방문의 아이의 프로그램이어야 한다(방문 행을 잠근 뒤 프로그램 행을 잠근다). 끝낸 프로그램은 지금 저장된

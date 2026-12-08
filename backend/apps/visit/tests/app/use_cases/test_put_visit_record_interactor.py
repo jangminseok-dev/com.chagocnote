@@ -264,12 +264,80 @@ async def test_칸을_하나도_적지_않은_교육_부분도_있는_것이다(
     assert view.training is not None and view.training.activities == [] and view.training.tension is None
 
 
-async def test_training_을_빼면_교육_부분이_지워진다():
+def legacy(**fields):
+    """training·field_values 키를 모르는 예전 앱의 본문 — 두 부분 모두 지금 값을 둔다."""
+    return replace(record(**fields), keep_training=True, keep_field_values=True)
+
+
+async def test_training_키가_없는_예전_본문은_교육_부분과_칸_값을_그대로_둔다():
+    w = _World()
+    mat = w.option(1)
+    memo, size = w.field(5, "text"), w.field(6, "text", section="grooming")
+    wanted = training([mat], tension=2, goal="앉아", note="메모")
+    values = (FieldValue(memo, text="짖음"), FieldValue(size, text="소형"))
+    await w.put(record(training=wanted, field_values=values))
+    view = await w.put(legacy(payment="card"), version=1)
+    saved = w.records.rows[w.visit.id]
+    assert (view.version, saved.payment_method) == (2, "card")
+    assert (saved.training, saved.field_values) == (wanted, values)
+    assert view.training.goal == "앉아" and sorted(v.field_id for v in view.field_values) == [memo, size]
+
+
+async def test_training_이_null_이면_교육_부분을_지운다():
     w = _World()
     mat = w.option(1)
     await w.put(record(training=training([mat])))
     view = await w.put(record(), version=1)
     assert w.records.rows[w.visit.id].training is None and view.training is None
+
+
+async def test_field_values_가_빈_목록이면_칸_값을_비운다():
+    w = _World()
+    memo = w.field(5, "text")
+    await w.put(record(training=training(), field_values=[FieldValue(memo, text="짖음")]))
+    await w.put(replace(record(field_values=()), keep_training=True), version=1)
+    saved = w.records.rows[w.visit.id]
+    assert saved.field_values == () and saved.training is not None
+
+
+async def test_training_을_null_로_지우면_교육_칸의_값도_지워지고_미용_칸의_값은_남는다():
+    w = _World()
+    memo, size = w.field(5, "text"), w.field(6, "text", section="grooming")
+    await w.put(record(training=training(), field_values=[FieldValue(memo, text="짖음"), FieldValue(size, text="소형")]))
+    await w.put(replace(record(training=None), keep_field_values=True), version=1)
+    saved = w.records.rows[w.visit.id]
+    assert saved.training is None and saved.field_values == (FieldValue(size, text="소형"),)
+
+
+async def test_그대로_두는_교육_부분은_지운_항목과_끝낸_프로그램을_가리켜도_막히지_않는다():
+    w = _World()
+    gone = w.option(1, removed=True)
+    dead_field = w.field(5, "text", removed=True)
+    ended = w.programs.seed(pet_id=101, ended_on=date(2026, 11, 30))
+    others = w.programs.seed(pet_id=202)   # 지금은 다른 아이의 프로그램
+    kept = training([gone], program_id=ended.id, goal="앉아")
+    w.existing(training=kept, field_values=(FieldValue(dead_field, text="짖음"),), version=2)
+    view = await w.put(legacy(payment="cash"), version=2)
+    assert view.version == 3 and w.records.rows[w.visit.id].training == kept
+    w.existing(training=training(program_id=others.id), version=3)
+    assert (await w.put(legacy(), version=3)).version == 4
+    assert "lock_program" not in [e[0] for e in w.journal]   # 둔 값은 다시 검사하지 않는다
+
+
+async def test_기록이_없던_방문에_키_없이_저장하면_교육_부분이_없다():
+    w = _World()
+    view = await w.put(legacy())
+    saved = w.records.rows[w.visit.id]
+    assert (saved.training, saved.field_values, view.training) == (None, (), None)
+
+
+async def test_교육_부분을_두고_교육_칸의_값만_보내면_받는다():
+    w = _World()
+    memo = w.field(5, "text")
+    await w.put(record(training=training(goal="앉아")))
+    await w.put(replace(record(field_values=[FieldValue(memo, text="짖음")]), keep_training=True), version=1)
+    saved = w.records.rows[w.visit.id]
+    assert saved.training.goal == "앉아" and saved.field_values == (FieldValue(memo, text="짖음"),)
 
 
 async def test_아이_없는_방문은_TRAINING_WITHOUT_PET():

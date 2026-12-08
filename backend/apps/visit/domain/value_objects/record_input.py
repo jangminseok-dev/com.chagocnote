@@ -27,8 +27,11 @@ class RecordInput:
     total_amount: int | None
     items: tuple[RecordItem, ...]
     media: tuple[MediaPlacement, ...]
-    training: TrainingRecord | None = None   # ⑰ 없으면 교육 부분을 지운다
+    training: TrainingRecord | None = None   # ⑰ None 이면 교육 부분을 지운다(keep_training 이 아니면)
     field_values: tuple[FieldValue, ...] = ()
+    # 요청에 키가 없었다 — 지금 저장된 값을 그대로 둔다(이 키를 모르는 예전 앱의 저장이 지우지 않게, 결정 기록 020).
+    keep_training: bool = False
+    keep_field_values: bool = False
 
     @property
     def has_money(self) -> bool:

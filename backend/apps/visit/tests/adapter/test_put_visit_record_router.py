@@ -127,15 +127,40 @@ async def test_긴장_6_한_것_21개_NaN_수는_422():
             assert error_of(await c.put("/v1/shops/3/visits/4/record", json=body)) == (422, "VALIDATION_ERROR"), body
 
 
-async def test_training_이_없는_예전_본문은_지금처럼():
+async def test_training_키가_없으면_keep_이고_null_이면_지우기다():
     stub = Recorder(VIEW)
     async with client(build_app(put_visit_record_router, get_put_visit_record_use_case, stub)) as c:
-        response = await c.put("/v1/shops/3/visits/4/record", json=BODY)
+        response = await c.put("/v1/shops/3/visits/4/record", json=BODY)   # 이 키를 모르는 예전 앱의 본문
         explicit = await c.put("/v1/shops/3/visits/4/record", json={**BODY, "training": None})
-    assert response.status_code == explicit.status_code == 200
-    assert [(r.training, r.field_values) for r in (c_.record for c_ in stub.calls)] == [(None, ())] * 2
+        opened = await c.put("/v1/shops/3/visits/4/record", json={**BODY, "training": {}})
+    assert response.status_code == explicit.status_code == opened.status_code == 200
+    missing, cleared, empty = (c_.record for c_ in stub.calls)
+    assert (missing.keep_training, missing.training) == (True, None)
+    assert (cleared.keep_training, cleared.training) == (False, None)
+    assert empty.keep_training is False and empty.training is not None
     body = response.json()
     assert (body["training"], body["field_values"]) == (None, [])
+
+
+async def test_field_values_키가_없으면_keep_이다():
+    stub = Recorder(VIEW)
+    async with client(build_app(put_visit_record_router, get_put_visit_record_use_case, stub)) as c:
+        await c.put("/v1/shops/3/visits/4/record", json=BODY)
+        await c.put("/v1/shops/3/visits/4/record", json={**BODY, "field_values": []})
+        await c.put("/v1/shops/3/visits/4/record", json={**BODY, "field_values": [{"field_id": 5, "text": "짖음"}]})
+    missing, cleared, given = (c_.record for c_ in stub.calls)
+    assert (missing.keep_field_values, missing.field_values) == (True, ())
+    assert (cleared.keep_field_values, cleared.field_values) == (False, ())
+    assert given.keep_field_values is False and [v.field_id for v in given.field_values] == [5]
+
+
+async def test_교육_글_칸의_빈_글은_None_으로_옮긴다():
+    stub = Recorder(VIEW)
+    body = {"training": {"goal": "   ", "note": "", "next_plan": " ", "homework": "\n"}}
+    async with client(build_app(put_visit_record_router, get_put_visit_record_use_case, stub)) as c:
+        assert (await c.put("/v1/shops/3/visits/4/record", json=body)).status_code == 200
+    t = stub.calls[0].record.training
+    assert (t.goal, t.note, t.next_plan, t.homework) == (None, None, None, None)
 
 
 async def test_교육_오류는_코드로_나간다():

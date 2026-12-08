@@ -153,10 +153,15 @@ async def _program_title(ctx: ShopContext, record: VisitRecord, programs: Traini
 def _extras(
     values: tuple[FieldValue, ...], fields: dict[int, RecordField], section: str,
 ) -> tuple[ReportExtraView, ...]:
-    """그 부분의 매장 칸 가운데 알림장에 보이기를 켠 것, 값이 있는 것 — 칸의 (순서, ID) 순. 지운 칸도 이름과 함께 나간다."""
+    """그 부분의 매장 칸 가운데 알림장에 보이기를 켠 것, 값이 있는 것 — 칸의 (순서, ID) 순.
+
+    지운 칸은 나가지 않는다 — 지운 칸은 보이기를 끌 수 없어 지우는 것 말고 거둘 길이 없다(기록 화면에는 남는다).
+    빈 알림장 판정(has_training_lines)도 이 결과를 쓴다.
+    """
     shown = sorted(
         ((fields[v.field_id], v) for v in values
-         if v.field_id in fields and fields[v.field_id].section == section and fields[v.field_id].report_visible),
+         if v.field_id in fields and fields[v.field_id].section == section and fields[v.field_id].report_visible
+         and not fields[v.field_id].removed),
         key=lambda pair: (pair[0].position, pair[0].id))
     found = ((field, _shown_value(field, value)) for field, value in shown)
     return tuple(ReportExtraView(field.label, text) for field, text in found if text is not None)

@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
+from sqlalchemy import text
 
 from tests.integration.support import accept_invite, bearer, error_of, make_operator, shop_with_owner
 
@@ -126,3 +127,15 @@ async def test_다른_매장의_아이와_프로그램은_404_다른_아이의_�
     visit = await _started_visit(wired, a_shop, a, a_customer, a_pet, days=-1)
     refused = await _write_record(wired, a_shop, a, visit, {"program_id": theirs.json()["id"]})
     assert error_of(refused) == (422, "TRAINING_REF_INVALID")
+
+
+async def test_익명화한_고객의_아이에게는_프로그램을_만들_수_없다(wired, media_storage):
+    shop_id, o, _ = await _shop(wired)
+    customer_id, pet_id = await _family(wired, shop_id, o)
+    assert (await wired.api.delete(f"/v1/shops/{shop_id}/customers/{customer_id}", headers=o)).status_code == 204
+    refused = await wired.api.post(f"/v1/shops/{shop_id}/pets/{pet_id}/training-programs", headers=o,
+                                   json={"name": "입질 고치기"})
+    assert error_of(refused) == (404, "CUSTOMER_NOT_FOUND"), refused.text   # 가족 잠금이 거절한다
+    async with wired.engine.connect() as conn:
+        assert (await conn.execute(text("SELECT count(*) FROM training_programs WHERE pet_id = :p"),
+                                   {"p": pet_id})).scalar() == 0
