@@ -52,7 +52,8 @@ class MenuPgRepository(MenuRepository):
         return [to_menu(row) for row in rows]
 
     async def create(
-        self, ctx: ShopContext, name: str, default_duration_minutes: int | None, price: int | None
+        self, ctx: ShopContext, name: str, default_duration_minutes: int | None, price: int | None,
+        is_training: bool = False,
     ) -> Menu:
         next_order = (
             select(func.least(func.coalesce(func.max(ServiceMenuOrm.sort_order), 0) + 1, 32_767))
@@ -64,7 +65,8 @@ class MenuPgRepository(MenuRepository):
                 await self._session.execute(
                     insert(ServiceMenuOrm)
                     .values(shop_id=ctx.shop_id, name=name,
-                            default_duration_minutes=default_duration_minutes, sort_order=next_order, price=price)
+                            default_duration_minutes=default_duration_minutes, sort_order=next_order, price=price,
+                            is_training=is_training)
                     .returning(ServiceMenuOrm.id)
                 )
             ).scalar_one()
@@ -72,14 +74,17 @@ class MenuPgRepository(MenuRepository):
 
     async def update(
         self, ctx: ShopContext, menu_id: int, name: str, default_duration_minutes: int | None,
-        sort_order: int, price: int | None,
+        sort_order: int, price: int | None, is_training: bool | None = None,
     ) -> Menu:
+        values = {"name": name, "default_duration_minutes": default_duration_minutes, "sort_order": sort_order,
+                  "price": price}
+        if is_training is not None:
+            values["is_training"] = is_training
         async with self._name_guard():
             await self._session.execute(
                 update(ServiceMenuOrm)
                 .where(ServiceMenuOrm.id == menu_id, ServiceMenuOrm.shop_id == ctx.shop_id)
-                .values(name=name, default_duration_minutes=default_duration_minutes, sort_order=sort_order,
-                        price=price)
+                .values(**values)
             )
         return await self._get(ctx, menu_id)
 

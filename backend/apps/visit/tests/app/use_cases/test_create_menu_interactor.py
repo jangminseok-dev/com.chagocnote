@@ -35,3 +35,13 @@ async def test_정가를_함께_넣는다():
     view = await CreateMenuInteractor(FakeSchedule(), FakeMenus()).create_menu(
         CreateMenuCommand(ctx=ctx(), name="발톱", default_duration_minutes=None, price=10_000))
     assert view.price == 10_000
+
+
+async def test_교육_메뉴로_만든다():
+    menus = FakeMenus()
+    interactor = CreateMenuInteractor(FakeSchedule(), menus)
+    school = await interactor.create_menu(
+        CreateMenuCommand(ctx=ctx(), name="기초 교육", default_duration_minutes=60, price=None, is_training=True))
+    plain = await interactor.create_menu(
+        CreateMenuCommand(ctx=ctx(), name="발톱", default_duration_minutes=None, price=None))
+    assert (school.is_training, plain.is_training) == (True, False)

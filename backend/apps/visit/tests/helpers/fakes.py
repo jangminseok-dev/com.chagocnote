@@ -39,6 +39,7 @@ from visit.app.ports.output.revisit_settings_repository import RevisitSettingsRe
 from visit.app.ports.output.sales_goal_repository import SalesGoalRepository
 from visit.app.ports.output.sales_repository import SalesRepository
 from visit.app.ports.output.schedule_repository import ScheduleRepository
+from visit.app.ports.output.training_form_repository import TrainingFormRepository
 from visit.app.ports.output.visit_board_repository import VisitBoardRepository
 from visit.app.ports.output.visit_check_repository import VisitCheckRepository
 from visit.app.ports.output.visit_feed_repository import FeedPage, VisitFeedRepository
@@ -56,6 +57,7 @@ from visit.domain.value_objects.sales import (
     SalesVisitRow,
 )
 from visit.domain.entities.menu import Menu
+from visit.domain.entities.training import FieldSetting, RecordField, TrainingOption
 from visit.domain.entities.visit import ACTIVE_STATUSES, Visit
 from visit.domain.entities.visit_record import VisitRecord
 from visit.domain.entities.visit_report import VisitReport
@@ -63,11 +65,14 @@ from visit.domain.entities.visit_series import VisitSeries
 from visit.domain.errors import (
     MenuNameTakenError,
     MenuNotFoundError,
+    RecordFieldNotFoundError,
+    TrainingOptionNotFoundError,
     VisitDuplicateError,
     VisitNotFoundError,
     VisitSeriesNotFoundError,
 )
 from visit.domain.services.report_rules import hide
+from visit.domain.services.training_form import DEFAULT_OPTIONS
 from visit.domain.state.visit_status import STARTED_STATUSES
 from visit.domain.value_objects.closed_date import ClosedDate
 from visit.domain.value_objects.revisit_settings import DEFAULT_REVISIT_SETTINGS, RevisitSettings
@@ -116,9 +121,10 @@ class FakeMenus(MenuRepository):
         self.rows: dict[int, Menu] = {}
         self._next = 1
 
-    def seed(self, name="목욕", minutes=60, shop_id=1, archived=False, price=None) -> Menu:
+    def seed(self, name="목욕", minutes=60, shop_id=1, archived=False, price=None, is_training=False) -> Menu:
         menu = Menu(id=self._next, shop_id=shop_id, name=name, default_duration_minutes=minutes,
-                    sort_order=self._next, archived_at=kst(9, 1) if archived else None, price=price)
+                    sort_order=self._next, archived_at=kst(9, 1) if archived else None, price=price,
+                    is_training=is_training)
         self.rows[menu.id] = menu
         self._next += 1
         return menu
@@ -145,17 +151,19 @@ class FakeMenus(MenuRepository):
     async def list_by_ids(self, ctx, menu_ids):
         return [m for m in self.rows.values() if m.id in menu_ids and m.shop_id == ctx.shop_id]
 
-    async def create(self, ctx, name, default_duration_minutes, price):
+    async def create(self, ctx, name, default_duration_minutes, price, is_training=False):
         self._check_name(ctx, name)
-        menu = self.seed(name=name, minutes=default_duration_minutes, shop_id=ctx.shop_id, price=price)
+        menu = self.seed(name=name, minutes=default_duration_minutes, shop_id=ctx.shop_id, price=price,
+                         is_training=is_training)
         self.journal.append(("create_menu", name))
         return menu
 
-    async def update(self, ctx, menu_id, name, default_duration_minutes, sort_order, price):
+    async def update(self, ctx, menu_id, name, default_duration_minutes, sort_order, price, is_training=None):
         current = self._find(ctx, menu_id)
         self._check_name(ctx, name, menu_id)
         self.rows[menu_id] = replace(current, name=name, default_duration_minutes=default_duration_minutes,
-                                     sort_order=sort_order, price=price)
+                                     sort_order=sort_order, price=price,
+                                     is_training=current.is_training if is_training is None else is_training)
         self.journal.append(("update_menu", menu_id))
         return self.rows[menu_id]
 
@@ -164,6 +172,102 @@ class FakeMenus(MenuRepository):
         self.rows[menu_id] = replace(current, archived_at=current.archived_at or kst(9, 23))
         self.journal.append(("archive_menu", menu_id))
         return self.rows[menu_id]
+
+
+class FakeTrainingForm(TrainingFormRepository):
+    """⑰ 기록 양식 스텁. options·fields 는 ID → (매장 ID, 항목·칸). 지운 것도 행으로 남는다."""
+
+    def __init__(self, journal: Journal | None = None) -> None:
+        self.journal = journal if journal is not None else Journal()
+        self.options: dict[int, tuple[int, TrainingOption]] = {}
+        self.fields: dict[int, tuple[int, RecordField]] = {}
+        self.overrides: dict[int, tuple[FieldSetting, ...]] = {}
+        self._next = 1
+
+    def _mine(self, ctx, rows):
+        return [item for shop, item in rows.values() if shop == ctx.shop_id]
+
+    async def ensure_defaults(self, ctx):
+        self.journal.append(("ensure_defaults", ctx.shop_id))
+        have = {(o.list, o.code) for o in self._mine(ctx, self.options) if o.code}
+        for list_, items in DEFAULT_OPTIONS.items():
+            for position, (code, label) in enumerate(items):
+                if (list_, code) not in have:
+                    self.options[self._next] = (ctx.shop_id, TrainingOption(
+                        self._next, list_, code, label, position, False, False))
+                    self._next += 1
+
+    async def list_options(self, ctx):
+        return sorted((o for o in self._mine(ctx, self.options) if not o.removed),
+                      key=lambda o: (o.list, o.position, o.id))
+
+    async def options_by_ids(self, ctx, ids):
+        return {i: o for i in ids if (entry := self.options.get(i)) and entry[0] == ctx.shop_id
+                for o in [entry[1]]}
+
+    async def add_option(self, ctx, list, label):
+        live = [o for o in await self.list_options(ctx) if o.list == list]
+        option = TrainingOption(self._next, list, None, label, max((o.position for o in live), default=-1) + 1,
+                                False, False)
+        self.options[self._next] = (ctx.shop_id, option)
+        self._next += 1
+        self.journal.append(("add_option", list))
+        return option
+
+    async def update_option(self, ctx, option_id, label, position, hidden):
+        current = (await self.options_by_ids(ctx, [option_id])).get(option_id)
+        if current is None or current.removed:
+            raise TrainingOptionNotFoundError("항목을 찾을 수 없습니다.")
+        self.options[option_id] = (ctx.shop_id, replace(current, label=label, position=position, hidden=hidden))
+        self.journal.append(("update_option", option_id))
+        return self.options[option_id][1]
+
+    async def remove_option(self, ctx, option_id, now):
+        current = (await self.options_by_ids(ctx, [option_id])).get(option_id)
+        if current is None:
+            raise TrainingOptionNotFoundError("항목을 찾을 수 없습니다.")
+        self.options[option_id] = (ctx.shop_id, replace(current, removed=True))
+        self.journal.append(("remove_option", option_id))
+
+    async def field_overrides(self, ctx):
+        return list(self.overrides.get(ctx.shop_id, ()))
+
+    async def replace_field_overrides(self, ctx, settings):
+        self.journal.append(("replace_field_overrides", ctx.shop_id))
+        self.overrides[ctx.shop_id] = tuple(settings)
+
+    async def list_fields(self, ctx):
+        return sorted((f for f in self._mine(ctx, self.fields) if not f.removed),
+                      key=lambda f: (f.section, f.position, f.id))
+
+    async def fields_by_ids(self, ctx, ids):
+        return {i: f for i in ids if (entry := self.fields.get(i)) and entry[0] == ctx.shop_id
+                for f in [entry[1]]}
+
+    async def add_field(self, ctx, section, label, kind, unit, report_visible):
+        live = [f for f in await self.list_fields(ctx) if f.section == section]
+        field = RecordField(self._next, section, label, kind, unit, report_visible,
+                            max((f.position for f in live), default=-1) + 1, False)
+        self.fields[self._next] = (ctx.shop_id, field)
+        self._next += 1
+        self.journal.append(("add_field", section))
+        return field
+
+    async def update_field(self, ctx, field_id, label, unit, report_visible, position):
+        current = (await self.fields_by_ids(ctx, [field_id])).get(field_id)
+        if current is None or current.removed:
+            raise RecordFieldNotFoundError("칸을 찾을 수 없습니다.")
+        self.fields[field_id] = (ctx.shop_id, replace(current, label=label, unit=unit,
+                                                      report_visible=report_visible, position=position))
+        self.journal.append(("update_field", field_id))
+        return self.fields[field_id][1]
+
+    async def remove_field(self, ctx, field_id, now):
+        current = (await self.fields_by_ids(ctx, [field_id])).get(field_id)
+        if current is None:
+            raise RecordFieldNotFoundError("칸을 찾을 수 없습니다.")
+        self.fields[field_id] = (ctx.shop_id, replace(current, removed=True))
+        self.journal.append(("remove_field", field_id))
 
 
 class FakeDirectory(CustomerDirectoryPort):

@@ -19,6 +19,6 @@ async def create_menu(
 ) -> MenuSchema:
     view = await use_case.create_menu(
         CreateMenuCommand(ctx=ctx, name=body.name, default_duration_minutes=body.default_duration_minutes,
-                          price=body.price)
+                          price=body.price, is_training=body.is_training)
     )
     return MenuSchema.of(view)

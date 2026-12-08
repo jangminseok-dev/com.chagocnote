@@ -23,16 +23,17 @@ class MenuRepository(ABC):
 
     @abstractmethod
     async def create(
-        self, ctx: ShopContext, name: str, default_duration_minutes: int | None, price: int | None
+        self, ctx: ShopContext, name: str, default_duration_minutes: int | None, price: int | None,
+        is_training: bool = False,
     ) -> Menu:
         """맨 뒤 순서로 넣는다. 보관하지 않은 메뉴와 이름이 겹치면 MenuNameTakenError."""
 
     @abstractmethod
     async def update(
         self, ctx: ShopContext, menu_id: int, name: str, default_duration_minutes: int | None,
-        sort_order: int, price: int | None,
+        sort_order: int, price: int | None, is_training: bool | None = None,
     ) -> Menu:
-        """없거나 다른 매장이면 MenuNotFoundError. 이름이 겹치면 MenuNameTakenError."""
+        """없거나 다른 매장이면 MenuNotFoundError. 이름이 겹치면 MenuNameTakenError. is_training 이 None 이면 지금 값을 둔다."""
 
     @abstractmethod
     async def archive(self, ctx: ShopContext, menu_id: int) -> Menu:

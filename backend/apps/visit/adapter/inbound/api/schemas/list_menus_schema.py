@@ -12,12 +12,14 @@ class MenuSchema(BaseModel):
     sort_order: int
     archived: bool
     price: int | None   # None 이면 가격 미정
+    is_training: bool   # 교육 메뉴(⑰)
 
     @classmethod
     def of(cls, view: MenuView) -> MenuSchema:
         return cls(menu_id=view.menu_id, name=view.name,
                    default_duration_minutes=view.default_duration_minutes, sort_order=view.sort_order,
-                   archived=view.archived, price=view.price)
+                   archived=view.archived, price=view.price,
+                   is_training=view.is_training)
 
 
 class MenuListSchema(BaseModel):

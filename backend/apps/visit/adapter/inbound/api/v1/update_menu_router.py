@@ -22,6 +22,6 @@ async def update_menu(
     view = await use_case.update_menu(
         UpdateMenuCommand(ctx=ctx, menu_id=menu_id, name=body.name,
                           default_duration_minutes=body.default_duration_minutes, sort_order=body.sort_order,
-                          price=body.price)
+                          price=body.price, is_training=body.is_training)
     )
     return MenuSchema.of(view)

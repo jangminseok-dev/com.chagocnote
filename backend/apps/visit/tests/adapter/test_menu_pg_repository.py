@@ -71,3 +71,16 @@ async def test_정가를_넣고_바꾸고_비운다(db_session):
     assert nail.price == 10_000
     assert (await menus.update(A, nail.id, "발톱", None, nail.sort_order, 12_000)).price == 12_000
     assert (await menus.update(A, nail.id, "발톱", None, nail.sort_order, None)).price is None
+
+
+async def test_교육_표시는_만들_때_정하고_보내지_않으면_고칠_때_지금_값을_둔다(db_session):
+    menus = await _prepared(db_session, A)
+    school = await menus.create(A, "기초 교육", 60, None, is_training=True)
+    plain = await menus.create(A, "발톱", None, None)
+    assert (school.is_training, plain.is_training) == (True, False)
+    kept = await menus.update(A, school.id, "기초 교육(1:1)", 60, 9, None)
+    assert (kept.name, kept.is_training) == ("기초 교육(1:1)", True)
+    off = await menus.update(A, school.id, "기초 교육(1:1)", 60, 9, None, is_training=False)
+    on = await menus.update(A, plain.id, "발톱", None, 9, None, is_training=True)
+    assert (off.is_training, on.is_training) == (False, True)
+    assert {m.name: m.is_training for m in await menus.list(A, include_archived=False)}["기초 교육(1:1)"] is False
