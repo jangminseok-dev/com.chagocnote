@@ -17,10 +17,14 @@ from visit.app.dtos.record_view_dto import (
 )
 from visit.app.ports.output.menu_repository import MenuRepository
 from visit.app.ports.output.training_form_repository import TrainingFormRepository
+from visit.app.ports.output.training_program_repository import TrainingProgramRepository
+from visit.app.services.program_reader import session_info
 from visit.domain.entities.visit_record import VisitRecord
 
 
-async def _describe_training(ctx: ShopContext, record: VisitRecord, form: TrainingFormRepository):
+async def _describe_training(
+    ctx: ShopContext, record: VisitRecord, form: TrainingFormRepository, programs: TrainingProgramRepository,
+):
     """교육 부분과 칸 값의 이름 — 끄거나 지운 항목·칸도 이름과 함께 나온다. 항목은 (position, id) 순, 칸은 (section, position, id) 순."""
     training = record.training
     option_ids = [*training.activity_ids, *(r.option_id for r in training.reactions)] if training else []
@@ -33,8 +37,9 @@ async def _describe_training(ctx: ShopContext, record: VisitRecord, form: Traini
 
     view = None
     if training is not None:
+        program_title, session_no = await session_info(ctx, record, programs)
         view = TrainingView(
-            program_id=training.program_id, program_title=None, session_no=None, goal=training.goal,
+            program_id=training.program_id, program_title=program_title, session_no=session_no, goal=training.goal,
             activities=[OptionView(id=i, label=options[i].label) for i in sorted(training.activity_ids, key=order)],
             reactions=[
                 ReactionView(option_id=r.option_id, label=options[r.option_id].label, level=r.level)
@@ -57,12 +62,12 @@ async def _describe_training(ctx: ShopContext, record: VisitRecord, form: Traini
 
 async def describe_record(
     ctx: ShopContext, record: VisitRecord, menus: MenuRepository, library: MediaLibraryPort,
-    form: TrainingFormRepository,
+    form: TrainingFormRepository, programs: TrainingProgramRepository,
 ) -> RecordView:
     names = {m.id: m.name for m in await menus.list_by_ids(ctx, [i.menu_id for i in record.items])} \
         if record.items else {}
     urls = await library.read_urls(ctx, [m.media_id for m in record.media])
-    training, field_values = await _describe_training(ctx, record, form)
+    training, field_values = await _describe_training(ctx, record, form, programs)
     return RecordView(
         visit_id=record.visit_id, weight_kg=record.weight_kg, care_note=record.care_note,
         internal_note=record.internal_note, payment_method=record.payment_method,

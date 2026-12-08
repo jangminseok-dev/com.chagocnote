@@ -20,6 +20,7 @@ from visit.tests.helpers.fakes import (
     FakeDirectory,
     FakeLibrary,
     FakeMenus,
+    FakePrograms,
     FakeRecords,
     FakeReportRepository,
     FakeSchedule,
@@ -219,11 +220,12 @@ async def test_열한_마리와_예약_범위_밖의_날은_422_다():
 # ── 방문 상세
 
 def _detail(visits, directory, checks):
+    records = FakeRecords(visits)
     return GetVisitInteractor(
-        visits, visits, visits, FakeMenus(), directory, FakeRecords(visits), FakeLibrary(),
+        visits, visits, visits, FakeMenus(), directory, records, FakeLibrary(),
         FakeReportRepository(visits), now=lambda: NOW, link_key=bytes(range(32)),
         web_base_url="https://r.example", checks=checks, series=FakeSeries(),
-        form=FakeTrainingForm(),
+        form=FakeTrainingForm(), programs=FakePrograms(records),
     )
 
 

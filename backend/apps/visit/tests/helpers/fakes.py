@@ -40,6 +40,7 @@ from visit.app.ports.output.sales_goal_repository import SalesGoalRepository
 from visit.app.ports.output.sales_repository import SalesRepository
 from visit.app.ports.output.schedule_repository import ScheduleRepository
 from visit.app.ports.output.training_form_repository import TrainingFormRepository
+from visit.app.ports.output.training_program_repository import TrainingProgramRepository
 from visit.app.ports.output.visit_board_repository import VisitBoardRepository
 from visit.app.ports.output.visit_check_repository import VisitCheckRepository
 from visit.app.ports.output.visit_feed_repository import FeedPage, VisitFeedRepository
@@ -57,7 +58,7 @@ from visit.domain.value_objects.sales import (
     SalesVisitRow,
 )
 from visit.domain.entities.menu import Menu
-from visit.domain.entities.training import FieldSetting, RecordField, TrainingOption
+from visit.domain.entities.training import FieldSetting, RecordField, Session, TrainingOption, TrainingProgram
 from visit.domain.entities.visit import ACTIVE_STATUSES, Visit
 from visit.domain.entities.visit_record import VisitRecord
 from visit.domain.entities.visit_report import VisitReport
@@ -65,6 +66,7 @@ from visit.domain.entities.visit_series import VisitSeries
 from visit.domain.errors import (
     MenuNameTakenError,
     MenuNotFoundError,
+    ProgramNotFoundError,
     RecordFieldNotFoundError,
     TrainingOptionNotFoundError,
     VisitDuplicateError,
@@ -638,6 +640,90 @@ class FakeRecords(VisitRecordRepository):
     async def delete(self, ctx, visit_id):
         self.rows.pop(visit_id, None)
         self.journal.append(("delete_record", visit_id))
+
+
+class FakePrograms(TrainingProgramRepository):
+    """⑰ 프로그램 스텁. 회차는 pg 구현처럼 기록(FakeRecords)의 교육 부분에서 읽는다 — 방문의 매장·상태는 visits 스텁에서 본다."""
+
+    def __init__(self, records: "FakeRecords", journal: Journal | None = None) -> None:
+        self.records = records
+        self.journal = journal if journal is not None else Journal()
+        self.rows: dict[int, TrainingProgram] = {}
+        self._next = 1
+
+    def seed(self, **fields) -> TrainingProgram:
+        from datetime import date
+
+        row = TrainingProgram(**{
+            "id": self._next, "shop_id": 1, "customer_id": 1, "pet_id": 101, "name": None, "goal": None,
+            "background": None, "started_on": date(2026, 11, 1), "ended_on": None, "end_note": None,
+            "baseline": (), "version": 1, **fields})
+        self.rows[row.id] = row
+        self._next = max(self._next, row.id) + 1
+        return row
+
+    def _owned(self, ctx, program_id):
+        row = self.rows.get(program_id)
+        if row is None or row.shop_id != ctx.shop_id:
+            raise ProgramNotFoundError("프로그램을 찾을 수 없습니다.")
+        return row
+
+    async def get(self, ctx, program_id):
+        return self._owned(ctx, program_id)
+
+    async def lock(self, ctx, program_id):
+        row = self._owned(ctx, program_id)
+        self.journal.append(("lock_program", program_id))
+        return row
+
+    async def list_for_pet(self, ctx, pet_id):
+        return sorted((r for r in self.rows.values() if r.shop_id == ctx.shop_id and r.pet_id == pet_id),
+                      key=lambda r: r.id)
+
+    async def create(self, ctx, pet_id, customer_id, name, goal, background, started_on, baseline, member_id):
+        row = self.seed(shop_id=ctx.shop_id, pet_id=pet_id, customer_id=customer_id, name=name, goal=goal,
+                        background=background, started_on=started_on, baseline=tuple(baseline))
+        self.journal.append(("create_program", row.id))
+        return row
+
+    async def save(self, ctx, program):
+        self._owned(ctx, program.id)
+        self.rows[program.id] = program
+        self.journal.append(("save_program", program.id, program.version))
+        return program
+
+    async def delete(self, ctx, program_id):
+        self._owned(ctx, program_id)
+        del self.rows[program_id]
+        for visit_id, record in list(self.records.rows.items()):
+            if record.training is not None and record.training.program_id == program_id:
+                self.records.rows[visit_id] = replace(record, training=replace(record.training, program_id=None))
+        self.journal.append(("delete_program", program_id))
+
+    def _sessions(self, ctx, keep) -> list[Session]:
+        found = []
+        for visit_id, record in self.records.rows.items():
+            visit = self.records.visits.rows.get(visit_id)
+            if (visit is not None and visit.shop_id == ctx.shop_id and visit.status in STARTED_STATUSES
+                    and record.training is not None and keep(visit, record.training)):
+                found.append(Session(visit_id, visit.starts_at, record.training))
+        return sorted(found, key=lambda s: (s.starts_at, s.visit_id))
+
+    async def sessions(self, ctx, program_ids):
+        return {i: self._sessions(ctx, lambda v, t, i=i: t.program_id == i) for i in program_ids}
+
+    async def unlinked_sessions(self, ctx, pet_id):
+        return self._sessions(ctx, lambda v, t: v.pet_id == pet_id and t.program_id is None)
+
+    async def attach(self, ctx, program_id, visit_ids):
+        for visit_id in visit_ids:
+            record = self.records.rows[visit_id]
+            self.records.rows[visit_id] = replace(record, training=replace(record.training, program_id=program_id))
+        self.journal.append(("attach", program_id, tuple(visit_ids)))
+
+    async def recent_sessions(self, ctx, pet_id, before, limit):
+        found = self._sessions(ctx, lambda v, t: v.pet_id == pet_id and v.starts_at < before)
+        return list(reversed(found))[:limit]
 
 
 class FakeReportRepository(ReportRepository, PublicReportRepository, GuardianReportRepository):

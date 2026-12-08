@@ -13,6 +13,7 @@ from visit.dependencies.visit_wiring import (
     build_menu_repository,
     build_record_repository,
     build_training_form_repository,
+    build_training_program_repository,
     build_visit_repository,
 )
 
@@ -27,5 +28,5 @@ def get_put_visit_record_use_case(
     return PutVisitRecordInteractor(
         visits=visits, history=visits, records=build_record_repository(db), menus=build_menu_repository(db),
         directory=directory, library=library, events=events,
-        form=build_training_form_repository(db),
+        form=build_training_form_repository(db), programs=build_training_program_repository(db),
     )

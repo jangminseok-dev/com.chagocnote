@@ -13,6 +13,7 @@ from visit.tests.helpers.fakes import (
     FakeDirectory,
     FakeLibrary,
     FakeMenus,
+    FakePrograms,
     FakeRecords,
     FakeTrainingForm,
     FakeVisits,
@@ -30,7 +31,8 @@ class _World:
         self.library = FakeLibrary(self.journal)
         self.visit = self.visits.seed(status=status, started_at=kst(9, 23, 14))
         self.interactor = AppendRecordMediaInteractor(self.visits, self.records, FakeMenus(), self.directory,
-                                                      self.library, FakeTrainingForm())
+                                                      self.library, FakeTrainingForm(),
+                                                      FakePrograms(self.records))
 
     async def append(self, media_id, phase="before"):
         return await self.interactor.append_record_media(

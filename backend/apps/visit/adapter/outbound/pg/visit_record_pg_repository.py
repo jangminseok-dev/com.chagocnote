@@ -57,7 +57,7 @@ class VisitRecordPgRepository(VisitRecordRepository):
                 .execution_options(populate_existing=True)
             )).scalars():
                 media[m.visit_id].append(m)
-        trainings = await self._read_trainings(ids)
+        trainings = await self.read_trainings(ids)
         values: dict[int, list] = {i: [] for i in ids}
         if ids:
             for value in (await self._session.execute(
@@ -72,7 +72,8 @@ class VisitRecordPgRepository(VisitRecordRepository):
             for row in rows
         }
 
-    async def _read_trainings(self, ids: list[int]):
+    async def read_trainings(self, ids: list[int]):
+        """방문 ID → 교육 부분(한 것·상황별 줄 포함). 프로그램 리포지토리도 회차를 읽을 때 쓴다."""
         if not ids:
             return {}
         heads = (await self._session.execute(

@@ -12,6 +12,7 @@ from visit.dependencies.visit_wiring import (
     build_menu_repository,
     build_record_repository,
     build_training_form_repository,
+    build_training_program_repository,
     build_visit_repository,
 )
 
@@ -24,4 +25,5 @@ def get_append_record_media_use_case(
     return AppendRecordMediaInteractor(
         visits=build_visit_repository(db), records=build_record_repository(db), menus=build_menu_repository(db),
         directory=directory, library=library, form=build_training_form_repository(db),
+        programs=build_training_program_repository(db),
     )

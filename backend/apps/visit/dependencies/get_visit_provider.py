@@ -15,6 +15,7 @@ from visit.dependencies.visit_wiring import (
     build_record_repository,
     build_report_repository,
     build_training_form_repository,
+    build_training_program_repository,
     build_visit_repository,
     build_visit_series_repository,
 )
@@ -32,4 +33,5 @@ def get_get_visit_use_case(
         records=build_record_repository(db), library=library, reports=build_report_repository(db), now=utc_now,
         link_key=REPORT_LINK_KEY, web_base_url=REPORT_WEB_BASE_URL, checks=build_check_repository(db),
         series=build_visit_series_repository(db), form=build_training_form_repository(db),
+        programs=build_training_program_repository(db),
     )

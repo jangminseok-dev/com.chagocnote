@@ -1,4 +1,5 @@
 from dataclasses import replace
+from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -26,6 +27,7 @@ from visit.tests.helpers.fakes import (
     FakeEvents,
     FakeLibrary,
     FakeMenus,
+    FakePrograms,
     FakeRecords,
     FakeTrainingForm,
     FakeVisits,
@@ -46,9 +48,10 @@ class _World:
         self.bath = self.menus.seed("목욕", price=30_000)
         self.events = FakeEvents(self.journal)
         self.form = FakeTrainingForm(self.journal)
+        self.programs = FakePrograms(self.records, self.journal)
         self.interactor = PutVisitRecordInteractor(self.visits, self.visits, self.records, self.menus,
                                                    self.directory, self.library, events=self.events,
-                                                   form=self.form)
+                                                   form=self.form, programs=self.programs)
 
     def option(self, option_id, list_=ACTIVITY, label="항목", shop_id=1, hidden=False, removed=False, position=0):
         self.form.options[option_id] = (shop_id, TrainingOption(option_id, list_, None, label, position, hidden,
@@ -337,11 +340,87 @@ async def test_교육만_적은_저장에_금액_권한이_필요하지_않다()
     assert view.version == 1 and view.training.tension == 2
 
 
-async def test_프로그램을_가리키면_아직은_TRAINING_REF_INVALID():
-    w = _World()
+async def _unchanged_refusal(w, wanted, before):
+    """거절된 저장은 가져가지도 놓지도 저장하지도 알리지도 않고 기록은 그대로다."""
     with pytest.raises(TrainingRefError):
-        await w.put(record(training=training(program_id=7)))
-    assert w.records.rows == {}
+        await w.put(wanted, version=before.version if before else None)
+    kinds = [e[0] for e in w.journal]
+    assert not {"claim", "release", "save_record"} & set(kinds)
+    assert w.events.changed == [] and w.records.rows.get(w.visit.id) == before
+
+
+async def test_이_아이의_진행_중_프로그램을_잇고_프로그램_행은_방문_행_뒤에_잠근다():
+    w = _World()
+    program = w.programs.seed(pet_id=101)
+    view = await w.put(record(training=training(program_id=program.id)))
+    assert view.training.program_id == program.id
+    kinds = [e[0] for e in w.journal]
+    assert kinds.index("lock_visits") < kinds.index("lock_program") < kinds.index("save_record")
+
+
+async def test_프로그램을_안_이으면_프로그램_행을_잠그지_않는다():
+    w = _World()
+    await w.put(record(training=training()))
+    assert "lock_program" not in [e[0] for e in w.journal]
+
+
+async def test_다른_아이의_프로그램이면_TRAINING_REF_INVALID():
+    w = _World()
+    theirs = w.programs.seed(pet_id=202)
+    await _unchanged_refusal(w, record(media=[at(51)], training=training(program_id=theirs.id)), None)
+    other_shop = w.programs.seed(shop_id=2, pet_id=101)
+    await _unchanged_refusal(w, record(training=training(program_id=other_shop.id)), None)
+
+
+async def test_지운_프로그램을_가리키면_TRAINING_REF_INVALID_이고_기록은_그대로다():
+    w = _World()
+    program = w.programs.seed(pet_id=101)
+    before = w.existing(training=training(program_id=program.id), version=3)
+    await w.programs.delete(ctx(), program.id)   # 다른 기기가 지웠다 — 이 기록의 이음은 풀렸다
+    stale = before.training                      # 앱은 예전 program_id 를 들고 있다
+    w.journal.clear()
+    before = w.records.rows[w.visit.id]
+    assert before.training.program_id is None
+    await _unchanged_refusal(w, record(training=stale), before)
+    again = await w.put(record(training=training()), version=3)   # 다시 불러와 이음 없이 저장하면 된다
+    assert again.training.program_id is None
+
+
+async def test_끝낸_프로그램은_이미_이어진_기록에서만_받는다():
+    w = _World()
+    ended = w.programs.seed(pet_id=101, ended_on=date(2026, 11, 30))
+    await _unchanged_refusal(w, record(training=training(program_id=ended.id)), None)   # 기록이 없을 때
+    unlinked = w.existing(training=training(), version=1)
+    await _unchanged_refusal(w, record(training=training(program_id=ended.id)), unlinked)   # 이어져 있지 않을 때
+    linked = w.existing(training=training(program_id=ended.id, goal="앉아"), version=2)
+    view = await w.put(record(training=training(program_id=ended.id, goal="엎드려")), version=linked.version)
+    assert (view.version, view.training.program_id) == (3, ended.id)   # 이미 이어져 있으면 고칠 수 있다
+
+
+async def test_다른_프로그램의_끝낸_것으로_옮기는_것도_거절한다():
+    w = _World()
+    open_one = w.programs.seed(pet_id=101)
+    ended = w.programs.seed(pet_id=101, ended_on=date(2026, 11, 30))
+    linked = w.existing(training=training(program_id=open_one.id), version=1)
+    await _unchanged_refusal(w, record(training=training(program_id=ended.id)), linked)
+
+
+async def test_저장한_응답에_프로그램_제목과_회차가_있다():
+    w = _World()
+    w.programs.seed(pet_id=202)                       # 다른 아이의 첫 프로그램 — 차례에 세지 않는다
+    named = w.programs.seed(pet_id=101, name="입질 고치기")
+    plain = w.programs.seed(pet_id=101)
+    earlier = w.visits.seed(status="completed", starts_at=kst(9, 20, 14), started_at=kst(9, 20, 14))
+    w.records.seed(VisitRecord(visit_id=earlier.id, weight_kg=None, care_note=None, internal_note=None,
+                               payment_method=None, total_amount=None, items=(), media=(), version=1,
+                               created_by_member_id=7, updated_by_member_id=7,
+                               training=training(program_id=plain.id)))
+    first = await w.put(record(training=training(program_id=named.id)))
+    assert (first.training.program_title, first.training.session_no) == ("입질 고치기", 1)
+    second = await w.put(record(training=training(program_id=plain.id)), version=first.version)
+    assert (second.training.program_title, second.training.session_no) == ("교육 2", 2)
+    unlinked = await w.put(record(training=training()), version=second.version)
+    assert (unlinked.training.program_title, unlinked.training.session_no) == (None, None)
 
 
 async def test_교육_칸은_교육_부분이_없으면_VALIDATION_ERROR():
