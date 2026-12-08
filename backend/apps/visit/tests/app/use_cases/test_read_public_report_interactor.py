@@ -4,6 +4,7 @@ import pytest
 
 from visit.app.dtos.read_public_report_dto import ReadPublicReportQuery
 from visit.app.dtos.report_view_dto import ReportShopView
+from visit.domain.entities.training import TrainingRecord
 from visit.app.use_cases.read_public_report_interactor import ReadPublicReportInteractor
 from visit.domain.errors import ReportClosedError, ReportNotFoundError, TooManyReportRequestsError
 from core.link_token import make_token
@@ -13,8 +14,8 @@ from visit.tests.helpers.public_world import CLIENT, KEY, NOW, SHOP, PublicWorld
 async def _read(world, token, client=CLIENT):
     interactor = ReadPublicReportInteractor(
         reports=world.reports, records=world.records, settings=world.settings, menus=world.menus,
-        directory=world.directory, library=world.library, shops=world.shops, limiter=world.limiter,
-        now=lambda: NOW, link_key=KEY,
+        directory=world.directory, library=world.library, form=world.form, programs=world.programs,
+        shops=world.shops, limiter=world.limiter, now=lambda: NOW, link_key=KEY,
     )
     return await interactor.read_public_report(ReadPublicReportQuery(token=token, client=client))
 
@@ -148,3 +149,16 @@ async def test_알림장은_권한이_빈_컨텍스트로_읽는다():
     world.library.read_urls = read_urls
     await _read(world, await world.sent())
     assert [(c.shop_id, c.member_id, c.role, c.permissions) for c in seen] == [(1, 0, "public", frozenset())]
+
+
+async def test_교육_부분을_읽기만_하고_양식을_채우지_않는다():
+    """공개 경로는 쓰기를 부르지 않는다 — 기본 항목을 채우는 ensure_defaults 도 없다."""
+    world = PublicWorld()
+    token = await world.sent()
+    world.records.rows[1] = replace(world.records.rows[1], training=TrainingRecord(
+        program_id=None, goal="수건에 익숙해지기", activity_ids=(), reactions=(), tension=None, stopped=False,
+        note="내부메모표식", next_plan=None, homework=None))
+    found = await _read(world, token)
+    assert found.report.training.goal.text == "수건에 익숙해지기"
+    assert "내부메모표식" not in repr(found.report)
+    assert not any(entry[0].startswith(("ensure", "add_", "update_", "remove_", "replace_")) for entry in world.form.journal)

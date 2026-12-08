@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from pydantic import AfterValidator, BaseModel, Field, StrictInt, StringConstraints
+from pydantic import AfterValidator, BaseModel, Field, StrictBool, StrictInt, StringConstraints
 
 from visit.adapter.inbound.api.schemas.text_validators import reject_control_chars
 
@@ -20,3 +20,4 @@ class CreateMenuRequestSchema(BaseModel):
     name: MenuName
     default_duration_minutes: StrictInt | None = None
     price: Price | None = None
+    is_training: StrictBool = False   # 이 메뉴가 든 방문은 기록의 교육 부분이 처음부터 열려 있다(⑰)

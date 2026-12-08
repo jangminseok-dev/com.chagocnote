@@ -13,8 +13,10 @@ class MenuView:
     sort_order: int
     archived: bool
     price: int | None
+    is_training: bool = False
 
     @classmethod
     def of(cls, menu: Menu) -> MenuView:
         return cls(menu_id=menu.id, name=menu.name, default_duration_minutes=menu.default_duration_minutes,
-                   sort_order=menu.sort_order, archived=menu.archived, price=menu.price)
+                   sort_order=menu.sort_order, archived=menu.archived, price=menu.price,
+                   is_training=menu.is_training)

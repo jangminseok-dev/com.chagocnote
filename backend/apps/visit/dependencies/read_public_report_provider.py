@@ -16,6 +16,8 @@ from visit.dependencies.visit_wiring import (
     build_record_repository,
     build_report_repository,
     build_report_settings_repository,
+    build_training_form_repository,
+    build_training_program_repository,
 )
 from visit.domain.services.visit_schedule import utc_now
 
@@ -29,6 +31,7 @@ def get_read_public_report_use_case(
     return ReadPublicReportInteractor(
         reports=build_report_repository(db), records=build_record_repository(db),
         settings=build_report_settings_repository(db), menus=build_menu_repository(db), directory=directory,
-        library=library, shops=shops, limiter=build_public_report_limiter(), now=utc_now,
+        library=library, form=build_training_form_repository(db),
+        programs=build_training_program_repository(db), shops=shops, limiter=build_public_report_limiter(), now=utc_now,
         link_key=REPORT_LINK_KEY,
     )

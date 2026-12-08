@@ -55,6 +55,20 @@ async def test_종류와_대상의_목록은_도메인과_같다(db_session):
     assert SCOPES == SEARCH_SCOPES
 
 
+async def test_교육_글_종류와_프로그램_대상을_받는다(db_session):
+    documents = SearchDocumentPgRepository(db_session)
+    await documents.replace_target(ctx(), "visit", 7, [doc("training_note", 7, visit_id=7, body="앉아 연습")], NOW)
+    await documents.replace_target(ctx(), "program", 3, [doc("program_note", 3, pet_id=101, body="분리불안 완화")], NOW)
+    queue = SearchJobPgRepository(db_session)
+    await queue.enqueue(ctx(), "program", 3, NOW)
+    assert await _count(db_session, "search_documents") == 2
+    assert await _count(db_session, "search_jobs", "scope = 'program'") == 1
+    with pytest.raises(IntegrityError, match="ck_search_documents_kind"):
+        await db_session.execute(text(
+            "INSERT INTO search_documents (shop_id, kind, source_id, customer_id, body, updated_at) "
+            "VALUES (1, 'xx', 9, 1, '글', now())"))
+
+
 async def test_벡터와_모델_이름은_함께_있거나_함께_없다(db_session):
     documents = SearchDocumentPgRepository(db_session)
     with pytest.raises(IntegrityError):

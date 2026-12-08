@@ -15,6 +15,7 @@ class Menu:
     sort_order: int
     archived_at: datetime | None
     price: int | None   # 정가(원). None 이면 가격 미정 — 기록의 금액을 미리 채울 때만 쓴다
+    is_training: bool = False   # ⑰ 이 메뉴가 든 방문은 기록의 교육 부분이 처음부터 열려 있다
 
     @property
     def archived(self) -> bool:

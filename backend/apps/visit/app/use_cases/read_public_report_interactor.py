@@ -10,6 +10,8 @@ from hub.app.ports.shop_profile_port import ShopProfilePort
 from visit.app.dtos.read_public_report_dto import PublicReportView, ReadPublicReportQuery
 from visit.app.ports.input.read_public_report_use_case import ReadPublicReportUseCase
 from visit.app.ports.output.menu_repository import MenuRepository
+from visit.app.ports.output.training_form_repository import TrainingFormRepository
+from visit.app.ports.output.training_program_repository import TrainingProgramRepository
 from hub.app.ports.public_limiter_port import PublicLimiterPort
 from visit.app.ports.output.public_report_repository import PublicReportRepository
 from visit.app.ports.output.report_settings_repository import ReportSettingsRepository
@@ -25,7 +27,8 @@ class ReadPublicReportInteractor(ReadPublicReportUseCase):
 
     def __init__(
         self, reports: PublicReportRepository, records: VisitRecordRepository, settings: ReportSettingsRepository,
-        menus: MenuRepository, directory: CustomerDirectoryPort, library: MediaLibraryPort, shops: ShopProfilePort,
+        menus: MenuRepository, directory: CustomerDirectoryPort, library: MediaLibraryPort,
+        form: TrainingFormRepository, programs: TrainingProgramRepository, shops: ShopProfilePort,
         limiter: PublicLimiterPort, now: Callable[[], datetime], link_key: bytes,
     ) -> None:
         self._reports = reports
@@ -34,6 +37,8 @@ class ReadPublicReportInteractor(ReadPublicReportUseCase):
         self._menus = menus
         self._directory = directory
         self._library = library
+        self._form = form
+        self._programs = programs
         self._shops = shops
         self._limiter = limiter
         self._now = now
@@ -50,7 +55,7 @@ class ReadPublicReportInteractor(ReadPublicReportUseCase):
             raise ReportClosedError("닫힌 알림장입니다.")
         report = await describe_report(
             ctx, target.visit, record, await self._settings.get(ctx), shop, self._menus, self._directory,
-            self._library, include_hidden=False, show_review=target.report.show_review,
+            self._library, self._form, self._programs, include_hidden=False, show_review=target.report.show_review,
         )
         expires_at = target.report.expires_at
         return PublicReportView(

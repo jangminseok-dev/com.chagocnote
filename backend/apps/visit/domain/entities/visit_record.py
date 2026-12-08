@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal
 
+from visit.domain.entities.training import FieldValue, TrainingRecord
+
 BEFORE = "before"
 AFTER = "after"
 PHASES = (BEFORE, AFTER)
@@ -47,3 +49,5 @@ class VisitRecord:
     version: int
     created_by_member_id: int
     updated_by_member_id: int
+    training: TrainingRecord | None = None   # ⑰ 있으면 교육 부분이 열려 있는 것이다
+    field_values: tuple[FieldValue, ...] = ()   # ⑰ 매장이 더한 칸의 값

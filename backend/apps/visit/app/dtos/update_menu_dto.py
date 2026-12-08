@@ -13,3 +13,4 @@ class UpdateMenuCommand:
     default_duration_minutes: int | None
     sort_order: int
     price: int | None
+    is_training: bool | None = None   # None 이면 지금 값을 둔다

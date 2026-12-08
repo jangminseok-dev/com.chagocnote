@@ -100,7 +100,7 @@ async def test_직원이_알림장을_미리_보고_설정과_링크가_그대�
             "media": [media], "cover": {"url": media["display_url"], "width": 3000, "height": 2000},
             "menus": [], "total_amount": None, "weight_kg": None,
             "shop": {"name": "Hiss Haus", "phone": None, "address": None},
-            "review_url": None, "review_text": None,
+            "review_url": None, "review_text": None, "training": None, "extras": [],
         },
         "link": NO_LINK,
         "settings": {"link_days": 30, "show_menus": True, "show_shop_info": True, "show_weight": False,

@@ -11,6 +11,8 @@ from visit.adapter.outbound.pg.revisit_settings_pg_repository import RevisitSett
 from visit.adapter.outbound.pg.sales_goal_pg_repository import SalesGoalPgRepository
 from visit.adapter.outbound.pg.sales_pg_repository import SalesPgRepository
 from visit.adapter.outbound.pg.schedule_pg_repository import SchedulePgRepository
+from visit.adapter.outbound.pg.training_form_pg_repository import TrainingFormPgRepository
+from visit.adapter.outbound.pg.training_program_pg_repository import TrainingProgramPgRepository
 from visit.adapter.outbound.pg.visit_check_pg_repository import VisitCheckPgRepository
 from visit.adapter.outbound.pg.visit_record_pg_repository import VisitRecordPgRepository
 from visit.adapter.outbound.pg.visit_pg_repository import VisitPgRepository
@@ -23,6 +25,8 @@ from visit.app.ports.output.revisit_settings_repository import RevisitSettingsRe
 from visit.app.ports.output.sales_goal_repository import SalesGoalRepository
 from visit.app.ports.output.sales_repository import SalesRepository
 from visit.app.ports.output.schedule_repository import ScheduleRepository
+from visit.app.ports.output.training_form_repository import TrainingFormRepository
+from visit.app.ports.output.training_program_repository import TrainingProgramRepository
 from visit.app.ports.output.visit_check_repository import VisitCheckRepository
 from visit.app.ports.output.visit_record_repository import VisitRecordRepository
 from visit.app.ports.output.visit_series_repository import VisitSeriesRepository
@@ -76,3 +80,11 @@ def build_public_report_limiter() -> PublicLimiterPort:
 
 def build_visit_series_repository(db: AsyncSession) -> VisitSeriesRepository:
     return VisitSeriesPgRepository(db)
+
+
+def build_training_form_repository(db: AsyncSession) -> TrainingFormRepository:
+    return TrainingFormPgRepository(db)
+
+
+def build_training_program_repository(db: AsyncSession) -> TrainingProgramRepository:
+    return TrainingProgramPgRepository(db)

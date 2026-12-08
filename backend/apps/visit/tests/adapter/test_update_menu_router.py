@@ -42,3 +42,14 @@ async def test_없는_메뉴는_404_범위를_넘는_ID_는_422_다():
         assert error_of(await c.put("/v1/shops/3/menus/9", json=BODY)) == (404, "MENU_NOT_FOUND")
         assert error_of(await c.put("/v1/shops/3/menus/9223372036854775808", json=BODY)) == (
             422, "VALIDATION_ERROR")
+
+
+async def test_is_training_을_보내지_않으면_지금_값을_둔다():
+    stub = Recorder(BATH)
+    async with client(build_app(update_menu_router, get_update_menu_use_case, stub)) as c:
+        await c.put("/v1/shops/3/menus/1", json=BODY)
+        await c.put("/v1/shops/3/menus/1", json={**BODY, "is_training": True})
+        await c.put("/v1/shops/3/menus/1", json={**BODY, "is_training": False})
+        bad = await c.put("/v1/shops/3/menus/1", json={**BODY, "is_training": "yes"})
+    assert [call.is_training for call in stub.calls] == [None, True, False]
+    assert error_of(bad) == (422, "VALIDATION_ERROR")

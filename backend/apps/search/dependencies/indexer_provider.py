@@ -27,10 +27,13 @@ def build_indexer(
 ) -> Indexer:
     ports = indexer_ports()
     customer_source = ports.customer_source(db)
+    visit_source = ports.visit_source(db)
     return Indexer(
         queue=build_queue_repository(db), documents=build_document_repository(db),
         embedder=embedder if embedder is not None else get_embedder(),
-        sources={"visit": ports.visit_source(db), "pet": customer_source, "customer": customer_source},
+        sources={
+            "visit": visit_source, "program": visit_source, "pet": customer_source, "customer": customer_source,
+        },
         shops=ports.shop_profile(db), directory=ports.customer_directory(db),
         commit=db.commit, rollback=db.rollback, now=now if now is not None else utc_now,
     )

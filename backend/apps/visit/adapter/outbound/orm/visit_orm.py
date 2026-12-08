@@ -142,6 +142,7 @@ class ServiceMenuOrm(Base):
     sort_order: Mapped[int] = mapped_column(SmallInteger)
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     price: Mapped[int | None] = mapped_column(Integer)   # 정가(원). NULL 이면 가격 미정
+    is_training: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))   # ⑰ 교육 메뉴
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

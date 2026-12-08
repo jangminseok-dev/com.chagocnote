@@ -11,6 +11,8 @@ from visit.app.ports.output.public_report_repository import PublicReportReposito
 from visit.app.ports.output.report_repository import ReportRepository
 from visit.app.ports.output.report_settings_repository import ReportSettingsRepository
 from visit.app.ports.output.schedule_repository import ScheduleRepository
+from visit.app.ports.output.training_form_repository import TrainingFormRepository
+from visit.app.ports.output.training_program_repository import TrainingProgramRepository
 from visit.app.ports.output.visit_board_repository import VisitBoardRepository
 from visit.app.ports.output.visit_check_repository import VisitCheckRepository
 from visit.app.ports.output.visit_feed_repository import VisitFeedRepository
@@ -25,12 +27,14 @@ from visit.tests.helpers.fakes import (
     FakeEvents,
     FakeLibrary,
     FakeMenus,
+    FakePrograms,
     FakePublicReportLimiter,
     FakeRecords,
     FakeReportRepository,
     FakeReportSettingsRepository,
     FakeSchedule,
     FakeShopProfile,
+    FakeTrainingForm,
     FakeVisits,
 )
 
@@ -38,6 +42,7 @@ from visit.tests.helpers.fakes import (
 def test_스텁은_포트를_상속하고_추상_메서드가_남아_있지_않다():
     assert isinstance(FakeSchedule(), ScheduleRepository)
     assert isinstance(FakeMenus(), MenuRepository)
+    assert isinstance(FakeTrainingForm(), TrainingFormRepository)
     assert isinstance(FakeDirectory(), CustomerDirectoryPort)
     assert isinstance(FakeChecks(), VisitCheckRepository)
     assert isinstance(FakeLibrary(), MediaLibraryPort)
@@ -48,6 +53,7 @@ def test_스텁은_포트를_상속하고_추상_메서드가_남아_있지_않�
                  VisitBoardRepository, VisitFeedRepository):
         assert isinstance(visits, port), port.__name__
     assert isinstance(FakeRecords(visits), VisitRecordRepository)
+    assert isinstance(FakePrograms(FakeRecords(visits)), TrainingProgramRepository)
     reports = FakeReportRepository(visits)
     assert isinstance(reports, ReportRepository) and isinstance(reports, PublicReportRepository)
     assert isinstance(FakeReportSettingsRepository(), ReportSettingsRepository)

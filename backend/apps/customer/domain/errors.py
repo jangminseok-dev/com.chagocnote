@@ -35,7 +35,7 @@ class PetHealthConflictError(CustomerError):
 
 
 class PetHasVisitsError(CustomerError):
-    """방문 기록이 있는 반려동물은 지우지 않는다 — 무지개다리를 쓴다."""
+    """방문 기록이나 교육 프로그램이 있는 반려동물은 지우지 않는다 — 무지개다리를 쓴다."""
 
     code = "PET_HAS_VISITS"
 

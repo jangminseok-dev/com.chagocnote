@@ -12,13 +12,27 @@ from hub.app.ports.customer_directory_port import CustomerDirectoryPort
 from hub.app.ports.media_library_port import MediaLibraryPort
 from visit.app.dtos.report_view_dto import (
     ReportCoverView,
+    ReportExtraView,
+    ReportLevelView,
+    ReportLineView,
     ReportLinkView,
+    ReportListView,
     ReportMediaView,
     ReportMenuView,
+    ReportReactionsView,
+    ReportReactionView,
     ReportShopView,
+    ReportTrainingView,
     ReportView,
 )
 from visit.app.ports.output.menu_repository import MenuRepository
+from visit.app.ports.output.training_form_repository import TrainingFormRepository
+from visit.app.ports.output.training_program_repository import TrainingProgramRepository
+from visit.app.services.program_reader import session_info
+from visit.domain.entities.training import GROOMING, TRAINING, FieldValue, RecordField
+from visit.domain.errors import ProgramNotFoundError
+from visit.domain.services.training_form import label_of, level_name, merged_settings
+from visit.domain.services.training_rules import report_lines
 from visit.domain.entities.visit import Visit
 from visit.domain.entities.visit_record import VisitRecord
 from visit.domain.entities.visit_report import VisitReport
@@ -30,8 +44,8 @@ from visit.domain.value_objects.report_settings import ReportSettings
 
 async def describe_report(
     ctx: ShopContext, visit: Visit, record: VisitRecord, settings: ReportSettings, shop: ShopProfile,
-    menus: MenuRepository, directory: CustomerDirectoryPort, library: MediaLibraryPort, *, include_hidden: bool,
-    show_review: bool = True,
+    menus: MenuRepository, directory: CustomerDirectoryPort, library: MediaLibraryPort, form: TrainingFormRepository,
+    programs: TrainingProgramRepository, *, include_hidden: bool, show_review: bool = True,
 ) -> ReportView:
     hidden = {m.media_id for m in record.media if m.hidden}
     # 미리보기는 뺀 것도 같은 순서로 보여 준다 — 표시를 모두 지운 기록에 보이는 순서 규칙을 그대로 쓴다.
@@ -40,6 +54,7 @@ async def describe_report(
     cover = urls.get(report_cover_media_id(record))
     # 리뷰 남기기 줄(⑫) — 미리보기는 그 알림장이 뺐어도 주소를 보인다(스위치 곁에 그린다).
     review_url, review_text = review_of(settings, show_review or include_hidden)
+    training, extras = await training_part(ctx, record, form, programs)
     return ReportView(
         pet_name=await _pet_name(ctx, visit, directory),
         visit_date=local_date(visit.starts_at, ctx.timezone),
@@ -64,7 +79,102 @@ async def describe_report(
         settings=settings,
         review_url=review_url,
         review_text=review_text,
+        training=training,
+        extras=extras,
     )
+
+
+async def has_training_lines(
+    ctx: ShopContext, record: VisitRecord, form: TrainingFormRepository, programs: TrainingProgramRepository,
+) -> bool:
+    """알림장에 나갈 교육 줄이나 보이는 매장 칸이 하나라도 있는가 — 보내기의 빈 알림장 판정."""
+    training, extras = await training_part(ctx, record, form, programs)
+    return training is not None or bool(extras)
+
+
+async def training_part(
+    ctx: ShopContext, record: VisitRecord, form: TrainingFormRepository, programs: TrainingProgramRepository,
+) -> tuple[ReportTrainingView | None, tuple[ReportExtraView, ...]]:
+    """(교육 부분, 미용 부분의 매장 칸). 읽기만 한다 — 공개 경로가 부른다. 나갈 것이 없으면 (None, ()).
+
+    교육 메모와 다음에 할 것은 어떤 설정으로도 여기에 오지 않는다(report_lines 가 두 칸을 뺀다).
+    """
+    fields = await form.fields_by_ids(ctx, [v.field_id for v in record.field_values])
+    grooming = _extras(record.field_values, fields, GROOMING)
+    training = record.training
+    if training is None:
+        return None, grooming
+    settings = {s.code: s for s in merged_settings(await form.field_overrides(ctx))}
+    lines = report_lines(training, tuple(settings.values()))
+    option_ids = sorted({*training.activity_ids, *(r.option_id for r in training.reactions)})
+    options = await form.options_by_ids(ctx, option_ids) if option_ids else {}
+
+    def by_position(option_id: int) -> tuple[int, int]:
+        return options[option_id].position, option_id
+
+    def line(code: str, text: str | None) -> ReportLineView | None:
+        return ReportLineView(label_of(settings[code]), text) if code in lines and text else None
+
+    activities = tuple(options[i].label for i in sorted(
+        (i for i in training.activity_ids if i in options), key=by_position)) if "activities" in lines else ()
+    reactions = tuple(
+        ReportReactionView(options[r.option_id].label, r.level, level_name(r.level))
+        for r in sorted((r for r in training.reactions if r.option_id in options), key=lambda r: by_position(r.option_id))
+    ) if "reactions" in lines else ()
+    view = ReportTrainingView(
+        program=await _program_title(ctx, record, programs) if "program" in lines else None,
+        goal=line("goal", training.goal.strip() if training.goal else None),
+        activities=ReportListView(label_of(settings["activities"]), activities) if activities else None,
+        homework=line("homework", training.homework.strip() if training.homework else None),
+        tension=ReportLevelView(label_of(settings["tension"]), training.tension, level_name(training.tension))
+        if "tension" in lines and training.tension is not None else None,
+        reactions=ReportReactionsView(label_of(settings["reactions"]), reactions) if reactions else None,
+        stopped=line("stopped", "아이가 싫어해서 멈췄어요" if training.stopped else None),
+        extras=_extras(record.field_values, fields, TRAINING),
+    )
+    return (view if _has_lines(view) else None), grooming
+
+
+def _has_lines(view: ReportTrainingView) -> bool:
+    return any((view.program, view.goal, view.activities, view.homework, view.tension, view.reactions,
+                view.stopped, view.extras))
+
+
+async def _program_title(ctx: ShopContext, record: VisitRecord, programs: TrainingProgramRepository) -> str | None:
+    try:
+        title, session_no = await session_info(ctx, record, programs)
+    except ProgramNotFoundError:     # 이음이 풀리기 전에 지워졌다면 줄이 없다
+        return None
+    if title is None:
+        return None
+    return f"{title} · {session_no}회차" if session_no is not None else title
+
+
+def _extras(
+    values: tuple[FieldValue, ...], fields: dict[int, RecordField], section: str,
+) -> tuple[ReportExtraView, ...]:
+    """그 부분의 매장 칸 가운데 알림장에 보이기를 켠 것, 값이 있는 것 — 칸의 (순서, ID) 순.
+
+    지운 칸은 나가지 않는다 — 지운 칸은 보이기를 끌 수 없어 지우는 것 말고 거둘 길이 없다(기록 화면에는 남는다).
+    빈 알림장 판정(has_training_lines)도 이 결과를 쓴다.
+    """
+    shown = sorted(
+        ((fields[v.field_id], v) for v in values
+         if v.field_id in fields and fields[v.field_id].section == section and fields[v.field_id].report_visible
+         and not fields[v.field_id].removed),
+        key=lambda pair: (pair[0].position, pair[0].id))
+    found = ((field, _shown_value(field, value)) for field, value in shown)
+    return tuple(ReportExtraView(field.label, text) for field, text in found if text is not None)
+
+
+def _shown_value(field: RecordField, value: FieldValue) -> str | None:
+    """값이 비었으면 None. 수는 정수면 소수점 없이, 단위가 있으면 붙인다. 체크는 예/아니오(비움은 줄이 없다)."""
+    if value.checked is not None:
+        return "예" if value.checked else "아니오"
+    if value.number is not None:
+        number = int(value.number) if value.number == value.number.to_integral_value() else value.number
+        return f"{number}{field.unit or ''}"
+    return value.text.strip() or None if value.text is not None else None
 
 
 async def _pet_name(ctx: ShopContext, visit: Visit, directory: CustomerDirectoryPort) -> str | None:

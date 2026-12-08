@@ -12,11 +12,13 @@ from visit.tests.helpers.fakes import (
     FakeDirectory,
     FakeLibrary,
     FakeMenus,
+    FakePrograms,
     FakePublicReportLimiter,
     FakeRecords,
     FakeReportRepository,
     FakeReportSettingsRepository,
     FakeShopProfile,
+    FakeTrainingForm,
     FakeVisits,
 )
 
@@ -45,6 +47,7 @@ class PublicWorld:
         self.records, self.reports = FakeRecords(self.visits), _CountingReports(self.visits)
         self.menus, self.directory, self.library = FakeMenus(), FakeDirectory(), FakeLibrary()
         self.shops, self.limiter = FakeShopProfile({1: SHOP}), FakePublicReportLimiter()
+        self.form, self.programs = FakeTrainingForm(), FakePrograms(self.records)
         self.directory.family(1, pets=(101,))
         for media_id in (51, 52):
             self.library.add(media_id, attached=True)

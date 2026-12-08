@@ -33,3 +33,18 @@ async def test_다른_매장의_메뉴는_MENU_NOT_FOUND_다():
         await UpdateMenuInteractor(menus).update_menu(
             UpdateMenuCommand(ctx=ctx(shop_id=1), menu_id=theirs.id, name="침입", default_duration_minutes=None,
                               sort_order=1, price=None))
+
+
+async def test_is_training_을_보내지_않으면_지금_값을_두고_보내면_바꾼다():
+    menus = FakeMenus()
+    school = menus.seed("기초 교육", is_training=True)
+    interactor = UpdateMenuInteractor(menus)
+
+    def command(is_training):
+        return UpdateMenuCommand(ctx=ctx(), menu_id=school.id, name="기초 교육", default_duration_minutes=60,
+                                 sort_order=1, price=None, is_training=is_training)
+
+    assert (await interactor.update_menu(command(None))).is_training is True
+    assert (await interactor.update_menu(command(False))).is_training is False
+    assert (await interactor.update_menu(command(None))).is_training is False
+    assert (await interactor.update_menu(command(True))).is_training is True

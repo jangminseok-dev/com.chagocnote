@@ -30,6 +30,14 @@ def test_고객_대상은_보호자_메모_하나다():
     assert not belongs(doc("pet_memo", 1, customer_id=1, pet_id=1), "customer", 1)
 
 
+def test_targets_program_은_원본_ID_로_묶는다():
+    assert belongs(doc("program_note", 4, pet_id=101), "program", 4)
+    assert not belongs(doc("program_note", 5, pet_id=4), "program", 4)   # 아이 번호가 같아도 원본 ID 로만 묶인다
+    assert not belongs(doc("training_note", 4, pet_id=101), "program", 4)
+    assert belongs(doc("training_note", 4, pet_id=101), "visit", 4)
+    assert not belongs(doc("program_note", 4, pet_id=101), "visit", 4)
+
+
 def test_모든_종류는_어느_한_대상에만_든다():
     covered = [k for scope in SCOPES for k in (*target_filter(scope).by_source, *target_filter(scope).by_pet)]
     assert sorted(covered) == sorted(KINDS)

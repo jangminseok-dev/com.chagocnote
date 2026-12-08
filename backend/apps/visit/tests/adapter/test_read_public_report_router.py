@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
 from zoneinfo import ZoneInfo
@@ -8,9 +9,16 @@ from visit.adapter.inbound.api.v1.read_public_report_router import read_public_r
 from visit.app.dtos.read_public_report_dto import PublicReportView
 from visit.app.dtos.report_view_dto import (
     ReportCoverView,
+    ReportExtraView,
+    ReportLevelView,
+    ReportLineView,
+    ReportListView,
     ReportMediaView,
     ReportMenuView,
+    ReportReactionsView,
+    ReportReactionView,
     ReportShopView,
+    ReportTrainingView,
     ReportView,
 )
 from visit.dependencies.read_public_report_provider import get_read_public_report_use_case
@@ -143,3 +151,84 @@ async def test_토큰을_경로나_질의로는_받지_않는다():
         assert (await c.get(f"/v1/public/report/{TOKEN}")).status_code == 404
         assert (await c.get(f"/v1/public/report?token={TOKEN}&x_report_token={TOKEN}")).status_code == 200
     assert [call.token for call in stub.calls] == [None]
+
+
+# --- ⑰ 교육 부분 ---------------------------------------------------------------------------------------------
+
+def _trained(**training) -> PublicReportView:
+    """교육 부분이 있는 알림장 — 기본 설정의 줄(프로그램·목표·한 것·집에서 해 볼 것)과 교육 매장 칸 하나."""
+    found = dict(
+        program="입질 없는 미용 · 4회차", goal=ReportLineView("오늘의 목표", "수건 익숙해지기"),
+        activities=ReportListView("한 것", ("매트", "욕조")), homework=ReportLineView("집에서 해 볼 것", "매일 3분"),
+        tension=None, reactions=None, stopped=None, extras=(ReportExtraView("쉬는 시간", "10분"),))
+    report = ReportView(**{**vars(_view().report), "training": ReportTrainingView(**{**found, **training}),
+                           "extras": (ReportExtraView("발톱 길이", "짧게"),)})
+    return PublicReportView(report=report, expires_at=EXPIRES_AT)
+
+
+async def test_공개_응답의_교육_칸을_고정한다_기본_설정():
+    body = (await _get(Recorder(_trained()), {"X-Report-Token": TOKEN})).json()
+    assert set(body["training"]) == {"program", "goal", "activities", "homework", "extras"}
+    assert body["training"] == {
+        "program": "입질 없는 미용 · 4회차", "goal": {"label": "오늘의 목표", "text": "수건 익숙해지기"},
+        "activities": {"label": "한 것", "items": ["매트", "욕조"]},
+        "homework": {"label": "집에서 해 볼 것", "text": "매일 3분"},
+        "extras": [{"label": "쉬는 시간", "value": "10분"}],
+    }
+    assert body["extras"] == [{"label": "발톱 길이", "value": "짧게"}]
+    assert set(body) == set(FULL) | {"training", "extras"}
+
+
+async def test_공개_응답의_교육_칸을_고정한다_셋을_켠_설정():
+    shown = _trained(
+        tension=ReportLevelView("긴장 정도", 0, "편안함"),
+        reactions=ReportReactionsView("상황별 긴장 정도", (ReportReactionView("목욕", 3, "많이 긴장"),)),
+        stopped=ReportLineView("멈춤", "아이가 싫어해서 멈췄어요"))
+    body = (await _get(Recorder(shown), {"X-Report-Token": TOKEN})).json()
+    assert set(body["training"]) == {"program", "goal", "activities", "homework", "tension", "reactions", "stopped",
+                                     "extras"}
+    assert body["training"]["tension"] == {"label": "긴장 정도", "level": 0, "name": "편안함"}
+    assert body["training"]["reactions"] == {"label": "상황별 긴장 정도",
+                                             "items": [{"label": "목욕", "level": 3, "name": "많이 긴장"}]}
+    assert body["training"]["stopped"] == {"label": "멈춤", "text": "아이가 싫어해서 멈췄어요"}
+    assert set(body["training"]["goal"]) == {"label", "text"}
+    assert set(body["training"]["activities"]) == {"label", "items"}
+    assert set(body["training"]["extras"][0]) == {"label", "value"}
+
+
+async def test_없는_줄은_null_이_아니라_칸이_없다():
+    only = _trained(program=None, goal=None, activities=None, homework=None, extras=())
+    body = (await _get(Recorder(only), {"X-Report-Token": TOKEN})).json()
+    assert body["training"] == {}
+    nothing = ReportView(**{**vars(_trained().report), "training": None, "extras": ()})
+    body = (await _get(Recorder(PublicReportView(report=nothing, expires_at=EXPIRES_AT)), {"X-Report-Token": TOKEN})).json()
+    assert set(body) == set(FULL)
+
+
+async def test_교육_부분이_없는_알림장의_본문은_지금과_같다():
+    response = await _get(Recorder(_view()), {"X-Report-Token": TOKEN})
+    assert (response.status_code, response.json()) == (200, FULL)
+
+
+async def test_공개_응답에_내부_칸의_이름이_없다():
+    def keys(node) -> set[str]:
+        if isinstance(node, dict):
+            return set(node) | {k for v in node.values() for k in keys(v)}
+        return {k for v in node for k in keys(v)} if isinstance(node, list) else set()
+
+    body = (await _get(Recorder(_trained()), {"X-Report-Token": TOKEN})).json()
+    assert keys(body) & {"note", "next_plan", "background", "baseline", "internal_note", "program_id", "option_id",
+                         "field_id"} == set()
+
+
+async def test_공개_응답_본문에_교육_메모와_다음에_할_것의_글이_없다():
+    """조립이 실수로 그 칸을 담아도(뷰를 이은 쪽에 note·next_plan 이 있다) 스키마가 열지 않은 칸은 나가지 않는다."""
+    @dataclass(frozen=True)
+    class Leaky(ReportTrainingView):
+        note: str = "내부메모표식"
+        next_plan: str = "다음에할것표식"
+
+    base = _trained().report.training
+    report = ReportView(**{**vars(_trained().report), "training": Leaky(**vars(base))})
+    text = (await _get(Recorder(PublicReportView(report=report, expires_at=EXPIRES_AT)), {"X-Report-Token": TOKEN})).text
+    assert "내부메모표식" not in text and "다음에할것표식" not in text

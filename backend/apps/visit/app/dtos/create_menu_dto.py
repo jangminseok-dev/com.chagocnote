@@ -11,3 +11,4 @@ class CreateMenuCommand:
     name: str
     default_duration_minutes: int | None
     price: int | None
+    is_training: bool = False

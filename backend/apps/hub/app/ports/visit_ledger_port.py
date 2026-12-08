@@ -17,7 +17,7 @@ class VisitLedgerPort(ABC):
 
     @abstractmethod
     async def pet_has_visits(self, ctx: ShopContext, pet_id: int) -> bool:
-        """상태와 상관없이 방문이 하나라도 있는가(취소 포함)."""
+        """상태와 상관없이 방문이 하나라도 있는가(취소 포함). 교육 프로그램이 하나라도 있어도 참이다(⑰)."""
 
     @abstractmethod
     async def pet_has_upcoming(self, ctx: ShopContext, pet_id: int) -> bool: ...
@@ -34,7 +34,7 @@ class VisitLedgerPort(ABC):
 
     @abstractmethod
     async def clear_customer_memos(self, ctx: ShopContext, customer_id: int) -> None:
-        """그 고객 방문들의 메모와 미용 기록의 두 메모(케어·내부)를 비우고, 그 방문들의 알림장 링크를 끊는다 —
+        """그 고객 방문들의 메모와 미용 기록의 두 메모(케어·내부)와 교육 글(교육 부분의 글 넷·매장 글 칸의 값·프로그램의 이름·목표·시작할 때의 상태·끝낸 까닭)을 비우고, 그 방문들의 알림장 링크를 끊는다 —
         익명화 때 메모에 남은 개인정보를 지우고(V11, 설계 6.4) 보호자에게 보낸 페이지를 닫는다. 사진은 매장의
         미용 기록이라 남긴다. 부르는 쪽의 트랜잭션 안에서 한다."""
 

@@ -20,10 +20,12 @@ from visit.tests.helpers.fakes import (
     FakeDirectory,
     FakeLibrary,
     FakeMenus,
+    FakePrograms,
     FakeRecords,
     FakeReportRepository,
     FakeReportSettingsRepository,
     FakeShopProfile,
+    FakeTrainingForm,
     FakeVisits,
 )
 
@@ -41,6 +43,7 @@ class _World:
         self.reports.records = self.records
         self.menus, self.directory, self.library = FakeMenus(), FakeDirectory(), FakeLibrary()
         self.shops = FakeShopProfile({1: SHOP})
+        self.form, self.programs = FakeTrainingForm(), FakePrograms(self.records)
         self.directory.family(1, pets=(101, 102))
         self.directory.family(2, pets=(201,))
         self._next_public = 0
@@ -67,7 +70,8 @@ class _World:
 
     def reader(self):
         return ReadGuardianReportInteractor(
-            self.reports, self.records, self.settings, self.menus, self.directory, self.library, self.shops)
+            self.reports, self.records, self.settings, self.menus, self.directory, self.library, self.form, self.programs,
+            self.shops)
 
     async def listed(self, **query):
         return await self.lister().list_reports(ListGuardianReportsQuery(guardian=GUARDIAN, **{

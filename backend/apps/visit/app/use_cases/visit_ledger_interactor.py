@@ -9,6 +9,7 @@ from hub.app.dtos.upcoming_visit import UpcomingVisit
 from hub.app.ports.visit_ledger_port import VisitLedgerPort
 from visit.app.ports.output.report_repository import ReportRepository
 from visit.app.ports.output.revisit_settings_repository import RevisitSettingsRepository
+from visit.app.ports.output.training_program_repository import TrainingProgramRepository
 from visit.app.ports.output.visit_history_repository import VisitHistoryRepository
 from visit.app.ports.output.visit_ledger_repository import VisitLedgerRepository
 from visit.app.ports.output.visit_record_repository import VisitRecordRepository
@@ -24,7 +25,9 @@ class VisitLedgerInteractor(VisitLedgerPort):
         self, ledger: VisitLedgerRepository, records: VisitRecordRepository, reports: ReportRepository,
         now: Callable[[], datetime], history: VisitHistoryRepository,
         revisit_settings: RevisitSettingsRepository,
+        programs: TrainingProgramRepository,
     ) -> None:
+        self._programs = programs
         self._ledger = ledger
         self._records = records
         self._reports = reports
@@ -33,7 +36,8 @@ class VisitLedgerInteractor(VisitLedgerPort):
         self._revisit_settings = revisit_settings
 
     async def pet_has_visits(self, ctx: ShopContext, pet_id: int) -> bool:
-        return await self._ledger.pet_has_visits(ctx, pet_id, active_only=False)
+        return (await self._ledger.pet_has_visits(ctx, pet_id, active_only=False)
+                or await self._programs.pet_has_programs(ctx, pet_id))
 
     async def pet_has_upcoming(self, ctx: ShopContext, pet_id: int) -> bool:
         return await self._ledger.pet_has_visits(ctx, pet_id, active_only=True)
@@ -52,6 +56,7 @@ class VisitLedgerInteractor(VisitLedgerPort):
     async def clear_customer_memos(self, ctx: ShopContext, customer_id: int) -> None:
         await self._ledger.clear_memos(ctx, customer_id)
         await self._records.clear_notes(ctx, customer_id)
+        await self._programs.clear_texts(ctx, customer_id)
         await self._reports.revoke_for_customer(ctx, customer_id, self._now())
 
     async def latest_covers(self, ctx: ShopContext, pet_ids: list[int]) -> dict[int, int]:

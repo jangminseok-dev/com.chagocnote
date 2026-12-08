@@ -166,27 +166,32 @@ def test_보내기_검사는_빈_알림장을_보지_않는다():
 @pytest.mark.parametrize("care_note", [None, "", "   ", "\n\t "])
 def test_보이는_미디어도_메모도_없으면_REPORT_EMPTY(care_note):
     with pytest.raises(ReportEmptyError):
-        check_not_empty(_record(care_note=care_note), ())
+        check_not_empty(_record(care_note=care_note), (), False)
     with pytest.raises(ReportEmptyError):
-        check_not_empty(_record(*MIXED, care_note=care_note), (1, 2, 3, 4))
+        check_not_empty(_record(*MIXED, care_note=care_note), (1, 2, 3, 4), False)
 
 
 def test_메모만_있어도_보낼_수_있다():
-    check_not_empty(_record(care_note="발톱을 짧게 다듬었어요"), ())
-    check_not_empty(_record(*MIXED, care_note="발톱을 짧게 다듬었어요"), (1, 2, 3, 4))
+    check_not_empty(_record(care_note="발톱을 짧게 다듬었어요"), (), False)
+    check_not_empty(_record(*MIXED, care_note="발톱을 짧게 다듬었어요"), (1, 2, 3, 4), False)
 
 
 @pytest.mark.parametrize("care_note", [None, "", "   "])
 def test_미디어가_하나라도_남으면_보낼_수_있다(care_note):
-    check_not_empty(_record(*MIXED, care_note=care_note), (1, 2, 3))
+    check_not_empty(_record(*MIXED, care_note=care_note), (1, 2, 3), False)
+
+
+def test_나갈_교육_줄이_있으면_사진도_메모도_없이_보낼_수_있다():
+    check_not_empty(_record(), (), True)
+    check_not_empty(_record(_m(1, hidden=True)), (1,), True)
 
 
 def test_빈_알림장은_이번에_보낸_목록으로_판단한다():
     """앞서 뺀 표시(hidden)가 아니라 이번 요청의 hidden_ids 가 기준이다 — 저장하기 전에 검사한다."""
     all_hidden = _record(_m(1, hidden=True))
-    check_not_empty(all_hidden, ())
+    check_not_empty(all_hidden, (), False)
     with pytest.raises(ReportEmptyError):
-        check_not_empty(_record(_m(1)), (1,))
+        check_not_empty(_record(_m(1)), (1,), False)
 
 
 # ── 알림장 끝의 리뷰 주소(⑫) ─────────────────────────────────────────────────────────────

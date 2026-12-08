@@ -11,6 +11,8 @@ from visit.app.dtos.get_visit_dto import GetVisitQuery, PreviousVisitView, Serie
 from visit.app.ports.input.get_visit_use_case import GetVisitUseCase
 from visit.app.ports.output.menu_repository import MenuRepository
 from visit.app.ports.output.report_repository import ReportRepository
+from visit.app.ports.output.training_form_repository import TrainingFormRepository
+from visit.app.ports.output.training_program_repository import TrainingProgramRepository
 from visit.app.ports.output.visit_check_repository import VisitCheckRepository
 from visit.app.ports.output.visit_history_repository import VisitHistoryRepository
 from visit.app.ports.output.visit_ledger_repository import VisitLedgerRepository
@@ -34,6 +36,7 @@ class GetVisitInteractor(GetVisitUseCase):
         menus: MenuRepository, directory: CustomerDirectoryPort, records: VisitRecordRepository,
         library: MediaLibraryPort, reports: ReportRepository, now: Callable[[], datetime], link_key: bytes,
         web_base_url: str, checks: VisitCheckRepository, series: VisitSeriesRepository,
+        form: TrainingFormRepository, programs: TrainingProgramRepository,
     ) -> None:
         self._visits = visits
         self._history = history
@@ -48,6 +51,8 @@ class GetVisitInteractor(GetVisitUseCase):
         self._web_base_url = web_base_url
         self._checks = checks
         self._series = series
+        self._form = form
+        self._programs = programs
 
     async def get_visit(self, query: GetVisitQuery) -> VisitDetailView:
         ctx = query.ctx
@@ -69,7 +74,7 @@ class GetVisitInteractor(GetVisitUseCase):
                 cover=covers.get(previous.id),
             ) if previous else None,
             no_show_count=await self._ledger.count_no_show(ctx, visit.customer_id),
-            record=await describe_record(ctx, record, self._menus, self._library) if record else None,
+            record=await describe_record(ctx, record, self._menus, self._library, self._form, self._programs) if record else None,
             cover=covers.get(visit.id),
             report=describe_link(live, self._link_key, self._web_base_url).in_zone(ZoneInfo(ctx.timezone)),
             checks=await self._read_checks(ctx, visit, now),

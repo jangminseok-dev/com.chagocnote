@@ -33,3 +33,14 @@ async def test_이름이_겹치면_409_MENU_NAME_TAKEN_이다():
     async with client(build_app(create_menu_router, get_create_menu_use_case, stub)) as c:
         response = await c.post("/v1/shops/3/menus", json={"name": "목욕"})
     assert error_of(response) == (409, "MENU_NAME_TAKEN")
+
+
+async def test_교육_메뉴로_만들고_읽는다():
+    stub = Recorder(MenuView(menu_id=7, name="기초 교육", default_duration_minutes=60, sort_order=7,
+                             archived=False, price=None, is_training=True))
+    async with client(build_app(create_menu_router, get_create_menu_use_case, stub)) as c:
+        made = await c.post("/v1/shops/3/menus", json={"name": "기초 교육", "is_training": True})
+        plain = await c.post("/v1/shops/3/menus", json={"name": "발톱"})
+    assert made.json()["is_training"] is True
+    assert [call.is_training for call in stub.calls] == [True, False]   # 보내지 않으면 미용 메뉴다
+    assert plain.status_code == 201

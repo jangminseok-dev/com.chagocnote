@@ -4,10 +4,10 @@ from dataclasses import dataclass
 from datetime import date
 
 # 방문에 딸린 글 — 한 방문의 셋이 함께 걸리면 검색 결과에서 하나로 접는다.
-VISIT_KINDS = ("care_note", "internal_note", "visit_memo")
-KINDS = VISIT_KINDS + ("pet_memo", "condition_note", "customer_memo")
+VISIT_KINDS = ("care_note", "internal_note", "visit_memo", "training_note")
+KINDS = VISIT_KINDS + ("pet_memo", "condition_note", "customer_memo", "program_note")
 # 다시 색인하는 단위(허브의 SEARCH_SCOPES 와 같은 값).
-SCOPES = ("visit", "pet", "customer")
+SCOPES = ("visit", "pet", "customer", "program")
 
 
 @dataclass(frozen=True)

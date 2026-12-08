@@ -12,9 +12,11 @@ from visit.tests.helpers.fakes import (
     FakeDirectory,
     FakeLibrary,
     FakeMenus,
+    FakePrograms,
     FakeRecords,
     FakeReportRepository,
     FakeSeries,
+    FakeTrainingForm,
     FakeVisits,
 )
 
@@ -27,7 +29,7 @@ def _interactor(visits, directory, records, library, reports=None, series=None):
     return GetVisitInteractor(
         visits, visits, visits, FakeMenus(), directory, records, library, reports or FakeReportRepository(visits),
         now=lambda: NOW, link_key=KEY, web_base_url="https://r.example", checks=FakeChecks(),
-        series=series or FakeSeries())
+        series=series or FakeSeries(), form=FakeTrainingForm(), programs=FakePrograms(records))
 
 
 def _setup():

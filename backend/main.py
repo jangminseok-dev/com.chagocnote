@@ -194,6 +194,20 @@ from visit.adapter.inbound.api.v1.send_visit_report_router import send_visit_rep
 from visit.adapter.inbound.api.v1.set_report_skip_router import set_report_skip_router
 from visit.adapter.inbound.api.v1.transition_visits_router import transition_visits_router
 from visit.adapter.inbound.api.v1.update_menu_router import update_menu_router
+from visit.adapter.inbound.api.v1.get_training_form_router import get_training_form_router
+from visit.adapter.inbound.api.v1.update_training_fields_router import update_training_fields_router
+from visit.adapter.inbound.api.v1.add_training_option_router import add_training_option_router
+from visit.adapter.inbound.api.v1.update_training_option_router import update_training_option_router
+from visit.adapter.inbound.api.v1.remove_training_option_router import remove_training_option_router
+from visit.adapter.inbound.api.v1.add_record_field_router import add_record_field_router
+from visit.adapter.inbound.api.v1.update_record_field_router import update_record_field_router
+from visit.adapter.inbound.api.v1.remove_record_field_router import remove_record_field_router
+from visit.adapter.inbound.api.v1.create_program_router import create_program_router
+from visit.adapter.inbound.api.v1.delete_program_router import delete_program_router
+from visit.adapter.inbound.api.v1.get_program_router import get_program_router
+from visit.adapter.inbound.api.v1.get_training_draft_router import get_training_draft_router
+from visit.adapter.inbound.api.v1.list_pet_programs_router import list_pet_programs_router
+from visit.adapter.inbound.api.v1.update_program_router import update_program_router
 from visit.adapter.inbound.api.v1.update_report_settings_router import update_report_settings_router
 from visit.adapter.inbound.api.v1.update_revisit_settings_router import update_revisit_settings_router
 from visit.adapter.inbound.api.v1.update_sales_goal_router import update_sales_goal_router
@@ -325,6 +339,21 @@ app.include_router(list_menus_router)
 app.include_router(create_menu_router)
 app.include_router(update_menu_router)
 app.include_router(archive_menu_router)
+# ⑰ 기록 양식 — 읽기는 멤버, 항목 더하기는 record:write, 나머지는 shop:update
+app.include_router(get_training_form_router)
+app.include_router(update_training_fields_router)
+app.include_router(add_training_option_router)
+app.include_router(update_training_option_router)
+app.include_router(remove_training_option_router)
+app.include_router(add_record_field_router)
+app.include_router(update_record_field_router)
+app.include_router(remove_record_field_router)
+# ⑰ 프로그램 — 읽기는 멤버, 만들기·고치기는 record:write, 지우기는 record:delete
+app.include_router(list_pet_programs_router)
+app.include_router(create_program_router)
+app.include_router(get_program_router)
+app.include_router(update_program_router)
+app.include_router(delete_program_router)
 # /visits/myself·calendar·slots·defaults·feed 는 /visits/{visit_id} 보다 먼저 붙인다(정수 변환 실패 422 를 피한다).
 app.include_router(visit_myself_router)
 app.include_router(get_visit_calendar_router)
@@ -339,6 +368,7 @@ app.include_router(register_visit_router)
 app.include_router(reschedule_visits_router)
 app.include_router(transition_visits_router)
 app.include_router(parse_visit_draft_router)
+app.include_router(get_training_draft_router)   # ⑰ /visits/{visit_id} 보다 앞
 app.include_router(get_visit_router)
 app.include_router(get_visit_series_router)
 app.include_router(update_visit_router)

@@ -28,6 +28,8 @@ from visit.app.dtos.send_visit_report_dto import SendVisitReportCommand
 from visit.app.dtos.transition_visits_dto import TransitionVisitsCommand
 from visit.app.use_cases.delete_visit_record_interactor import DeleteVisitRecordInteractor
 from visit.app.use_cases.revoke_visit_report_interactor import RevokeVisitReportInteractor
+from visit.adapter.outbound.pg.training_form_pg_repository import TrainingFormPgRepository
+from visit.adapter.outbound.pg.training_program_pg_repository import TrainingProgramPgRepository
 from visit.app.use_cases.send_visit_report_interactor import SendVisitReportInteractor
 from visit.app.use_cases.transition_visits_interactor import TransitionVisitsInteractor
 from visit.domain.errors import VisitNotCompletedError, VisitReportSentError
@@ -60,6 +62,7 @@ def _send(session):
         visits=VisitPgRepository(session), records=VisitRecordPgRepository(session),
         settings=ReportSettingsPgRepository(session), reports=ReportPgRepository(session),
         menus=MenuPgRepository(session), directory=_directory(session), library=_library(session),
+        form=TrainingFormPgRepository(session), programs=TrainingProgramPgRepository(session),
         shops=FakeShopProfile({1: PROFILE}), events=FakeEvents(), now=_now, link_key=bytes(range(32)),
         web_base_url="https://r.example",
     )
