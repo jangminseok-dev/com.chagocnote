@@ -625,7 +625,12 @@ class FakeRecords(VisitRecordRepository):
         for visit_id, record in self.rows.items():
             visit = self.visits.rows[visit_id]
             if visit.shop_id == ctx.shop_id and visit.customer_id == customer_id:
-                self.rows[visit_id] = replace(record, care_note=None, internal_note=None)
+                training = record.training
+                if training is not None:
+                    training = replace(training, goal=None, note=None, next_plan=None, homework=None)
+                self.rows[visit_id] = replace(
+                    record, care_note=None, internal_note=None, training=training,
+                    field_values=tuple(replace(v, text=None) for v in record.field_values))
         self.journal.append(("clear_record_notes", customer_id))
 
     async def save(self, ctx, record):
@@ -724,6 +729,15 @@ class FakePrograms(TrainingProgramRepository):
     async def recent_sessions(self, ctx, pet_id, before, limit):
         found = self._sessions(ctx, lambda v, t: v.pet_id == pet_id and v.starts_at < before)
         return list(reversed(found))[:limit]
+
+    async def clear_texts(self, ctx, customer_id):
+        for program_id, row in list(self.rows.items()):
+            if row.shop_id == ctx.shop_id and row.customer_id == customer_id:
+                self.rows[program_id] = replace(row, name=None, goal=None, background=None, end_note=None)
+        self.journal.append(("clear_program_texts", customer_id))
+
+    async def pet_has_programs(self, ctx, pet_id):
+        return any(r.shop_id == ctx.shop_id and r.pet_id == pet_id for r in self.rows.values())
 
 
 class FakeReportRepository(ReportRepository, PublicReportRepository, GuardianReportRepository):

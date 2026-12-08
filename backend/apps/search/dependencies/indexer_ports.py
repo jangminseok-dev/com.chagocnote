@@ -18,7 +18,7 @@ from hub.app.ports.shop_profile_port import ShopProfilePort
 class IndexerPorts:
     shop_profile: Callable[[AsyncSession], ShopProfilePort]
     customer_directory: Callable[[AsyncSession], CustomerDirectoryPort]
-    visit_source: Callable[[AsyncSession], SearchSourcePort]       # scope "visit"
+    visit_source: Callable[[AsyncSession], SearchSourcePort]       # scope "visit"·"program"
     customer_source: Callable[[AsyncSession], SearchSourcePort]    # scope "pet"·"customer"
 
 

@@ -145,3 +145,15 @@ class TrainingProgramPgRepository(TrainingProgramRepository):
     async def recent_sessions(self, ctx: ShopContext, pet_id: int, before: datetime, limit: int) -> list[Session]:
         return await self._sessions_of(
             ctx, VisitOrm.pet_id == pet_id, VisitOrm.starts_at < before, newest_first=True, limit=limit)
+
+    async def clear_texts(self, ctx: ShopContext, customer_id: int) -> None:
+        await self._session.execute(
+            update(TrainingProgramOrm)
+            .where(TrainingProgramOrm.shop_id == ctx.shop_id, TrainingProgramOrm.customer_id == customer_id)
+            .values(name=None, goal=None, background=None, end_note=None)
+        )
+
+    async def pet_has_programs(self, ctx: ShopContext, pet_id: int) -> bool:
+        stmt = select(TrainingProgramOrm.id).where(
+            TrainingProgramOrm.shop_id == ctx.shop_id, TrainingProgramOrm.pet_id == pet_id)
+        return (await self._session.execute(select(stmt.exists()))).scalar_one()

@@ -25,6 +25,7 @@ from visit.adapter.outbound.pg.menu_pg_repository import MenuPgRepository
 from visit.adapter.outbound.pg.report_pg_repository import ReportPgRepository
 from visit.adapter.outbound.pg.revisit_settings_pg_repository import RevisitSettingsPgRepository
 from visit.adapter.outbound.pg.schedule_pg_repository import SchedulePgRepository
+from visit.adapter.outbound.pg.training_program_pg_repository import TrainingProgramPgRepository
 from visit.adapter.outbound.pg.visit_pg_repository import VisitPgRepository
 from visit.adapter.outbound.pg.visit_series_pg_repository import VisitSeriesPgRepository
 from visit.adapter.outbound.pg.visit_record_pg_repository import VisitRecordPgRepository
@@ -79,7 +80,8 @@ def _transition(session, visit_ids, action, reason=None):
 def _anonymize(session, customer_id):
     ledger = VisitLedgerInteractor(VisitPgRepository(session), VisitRecordPgRepository(session),
                                    ReportPgRepository(session), now=lambda: NOW, history=VisitPgRepository(session),
-                                   revisit_settings=RevisitSettingsPgRepository(session))
+                                   revisit_settings=RevisitSettingsPgRepository(session),
+                                   programs=TrainingProgramPgRepository(session))
     return DeleteCustomerInteractor(CustomerPgRepository(session), CustomerSearchPgAdapter(session), ledger, NoGuardians(), index=NoSearchIndex(),
                                     forms=ConsentFormPgRepository(session),
                                     signatures=ConsentSignaturePgRepository(session), now=lambda: NOW) \

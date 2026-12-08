@@ -1,8 +1,12 @@
+from dataclasses import replace
 from datetime import timedelta
+from decimal import Decimal
+
+from visit.domain.entities.training import FieldValue, Reaction, TrainingRecord
 
 from visit.app.use_cases.visit_ledger_interactor import VisitLedgerInteractor
 from visit.tests.helpers.builders import ctx, kst, record
-from visit.tests.helpers.fakes import FakeRecords, FakeReportRepository, FakeRevisitSettingsRepository, FakeVisits
+from visit.tests.helpers.fakes import FakePrograms, FakeRecords, FakeReportRepository, FakeRevisitSettingsRepository, FakeVisits
 
 NOW = kst(9, 23, 15)
 
@@ -11,7 +15,8 @@ def _with_reports():
     visits = FakeVisits()
     records, reports = FakeRecords(visits), FakeReportRepository(visits)
     return visits, records, reports, VisitLedgerInteractor(
-        visits, records, reports, now=lambda: NOW, history=visits, revisit_settings=FakeRevisitSettingsRepository())
+        visits, records, reports, now=lambda: NOW, history=visits, revisit_settings=FakeRevisitSettingsRepository(),
+        programs=FakePrograms(records))
 
 
 def _ledger():
@@ -105,3 +110,43 @@ async def test_익명화는_그_보호자의_끊지_않은_링크를_모두_끊�
     assert {r.visit_id: r.revoked_at for r in reports.rows} == {
         live.id: NOW, expired.id: NOW, others.id: None, theirs.id: None}
     assert await reports.live_visit_ids(ctx(), [live.id, expired.id, others.id], NOW) == {others.id}
+
+
+async def test_프로그램만_있는_아이도_pet_has_visits_가_참이다():
+    visits, records, _, ledger = _with_reports()
+    ledger._programs.seed(pet_id=105)
+    ledger._programs.seed(pet_id=106, shop_id=2)
+    assert await ledger.pet_has_visits(ctx(), 105) is True
+    assert await ledger.pet_has_visits(ctx(), 106) is False   # 다른 매장의 프로그램
+    assert await ledger.pet_has_upcoming(ctx(), 105) is False  # 예정 예약은 방문만 본다
+
+
+async def test_익명화는_교육_글과_프로그램_글을_비우고_수는_남긴다():
+    visits, records, _, ledger = _with_reports()
+    mine = visits.seed(customer_id=1, status="completed", started_at=kst(9, 2, 10), completed_at=kst(9, 2, 12))
+    other = visits.seed(customer_id=2, status="completed", started_at=kst(9, 2, 10), completed_at=kst(9, 2, 12))
+    training = TrainingRecord(
+        program_id=None, goal="앉아", activity_ids=(3,), reactions=(Reaction(5, 4),), tension=2, stopped=True,
+        note="보호자 이름", next_plan="기다려", homework="매일")
+    values = (FieldValue(7, text="전화번호"), FieldValue(8, number=Decimal("3.5")), FieldValue(9, checked=False))
+    records.seed(record(mine.id, training=training, field_values=values))
+    records.seed(record(other.id, training=training, field_values=values))
+    mine_program = ledger._programs.seed(customer_id=1, name="이름", goal="g", background="b", end_note="e",
+                                         baseline=(Reaction(5, 5),))
+    other_program = ledger._programs.seed(customer_id=2, name="남의 이름", goal="남의 목표")
+
+    await ledger.clear_customer_memos(ctx(), 1)
+
+    kept = records.rows[mine.id]
+    assert (kept.training.goal, kept.training.note, kept.training.next_plan, kept.training.homework) == (
+        None, None, None, None)
+    assert (kept.training.tension, kept.training.stopped, kept.training.activity_ids, kept.training.reactions) == (
+        2, True, (3,), (Reaction(5, 4),))
+    assert kept.field_values == (FieldValue(7, text=None), FieldValue(8, number=Decimal("3.5")),
+                                 FieldValue(9, checked=False))
+    program = ledger._programs.rows[mine_program.id]
+    assert (program.name, program.goal, program.background, program.end_note) == (None, None, None, None)
+    assert program.baseline == (Reaction(5, 5),) and program.started_on == mine_program.started_on
+    assert records.rows[other.id].training.note == "보호자 이름"            # 남의 것은 그대로
+    assert records.rows[other.id].field_values[0].text == "전화번호"
+    assert ledger._programs.rows[other_program.id].goal == "남의 목표"

@@ -16,8 +16,8 @@ class SearchMyselfInteractor(SearchMyselfUseCase):
             name=query.name,
             introduction=(
                 "매장이 적어 둔 글을 글자와 뜻으로 찾습니다. 경로는 GET /v1/shops/{shop_id}/search?q=&pet_id= 하나이고 "
-                "매 요청마다 매장 소속을 확인합니다(사장·직원 모두, 새 권한 없음). 찾는 글은 여섯 종류입니다 — 방문 기록의 "
-                "케어 노트(care_note)와 내부 메모(internal_note), 예약 메모(visit_memo), 반려동물 특이사항(pet_memo), "
+                "매 요청마다 매장 소속을 확인합니다(사장·직원 모두, 새 권한 없음). 찾는 글은 여덟 종류입니다 — 방문 기록의 "
+                "케어 노트(care_note)와 내부 메모(internal_note), 예약 메모(visit_memo), 교육 글(training_note — 교육 부분의 목표·메모·다음에 할 것·집에서 해 볼 것과 매장 글 칸의 값), 교육 프로그램의 글(program_note — 이름·목표·시작할 때의 상태·끝낸 까닭), 반려동물 특이사항(pet_memo), "
                 "지병(condition_note — 이름과 메모), 보호자 메모(customer_memo). 주의 고객 사유는 찾지 않습니다. "
                 "q 는 앞뒤 공백을 떼고 2~100자여야 합니다(아니면 422 VALIDATION_ERROR). pet_id 를 주면 그 아이의 글과 "
                 "그 아이 보호자의 메모 안에서만 찾고, 이 매장의 아이가 아니면 빈 결과입니다. "

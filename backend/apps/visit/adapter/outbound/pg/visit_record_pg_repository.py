@@ -135,6 +135,15 @@ class VisitRecordPgRepository(VisitRecordRepository):
             ))
             .values(care_note=None, internal_note=None)
         )
+        visits = select(VisitOrm.id).where(VisitOrm.shop_id == ctx.shop_id, VisitOrm.customer_id == customer_id)
+        await self._session.execute(   # 교육 부분의 글 넷 — 긴장 정도·멈춤·고른 항목은 남긴다
+            update(VisitTrainingRecordOrm).where(VisitTrainingRecordOrm.visit_id.in_(visits))
+            .values(goal=None, note=None, next_plan=None, homework=None)
+        )
+        await self._session.execute(   # 매장 칸의 글 값 — 수·체크는 남긴다
+            update(VisitRecordFieldValueOrm).where(VisitRecordFieldValueOrm.visit_id.in_(visits))
+            .values(text_value=None)
+        )
 
     async def save(self, ctx: ShopContext, record: VisitRecord) -> VisitRecord:
         fields = dict(

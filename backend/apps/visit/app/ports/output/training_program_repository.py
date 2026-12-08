@@ -56,3 +56,11 @@ class TrainingProgramRepository(ABC):
     @abstractmethod
     async def recent_sessions(self, ctx: ShopContext, pet_id: int, before: datetime, limit: int) -> list[Session]:
         """그 아이의 교육 부분 가운데 before 보다 앞선 것 — 프로그램에 이었든 아니든, 늦은 것부터."""
+
+    @abstractmethod
+    async def clear_texts(self, ctx: ShopContext, customer_id: int) -> None:
+        """그 고객 프로그램의 이름·목표·시작할 때의 상태·끝낸 까닭을 NULL 로 한다(익명화). 날짜·처음 긴장 정도는 남긴다."""
+
+    @abstractmethod
+    async def pet_has_programs(self, ctx: ShopContext, pet_id: int) -> bool:
+        """그 아이의 프로그램이 하나라도 있는가 — 있으면 아이를 지울 수 없다."""

@@ -7,7 +7,7 @@ from hub.app.dtos.shop_context import ShopContext
 
 
 class SearchSourcePort(ABC):
-    """구현: visit(scope "visit"), customer(scope "pet"·"customer"). 사용: search 의 색인기.
+    """구현: visit(scope "visit"·"program"), customer(scope "pet"·"customer"). 사용: search 의 색인기.
 
     진입점이 scope 마다 맞는 구현을 색인기에 꽂는다. 자기 것이 아닌 scope 를 받으면 빈 목록이다.
     """

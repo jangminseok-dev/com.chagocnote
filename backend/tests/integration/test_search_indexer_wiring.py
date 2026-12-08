@@ -12,7 +12,7 @@ from scripts.reindex_search import enqueue_all
 from search.dependencies.indexer_provider import build_indexer
 from search.domain.services.embedding_model import CURRENT_MODEL
 from search.tests.helpers.fakes import FakeEmbedder
-from tests.integration.support import bearer, make_operator, shop_with_owner
+from tests.integration.support import bearer, error_of, make_operator, shop_with_owner
 
 pytestmark = pytest.mark.integration
 
@@ -200,7 +200,7 @@ async def test_맞춤_스크립트는_원본을_줄에_넣고_주인_없는_문�
             {"s": a_shop, "c": a_customer, "p": a_pet})
 
     counts = await enqueue_all_committed(wired, shop_id=a_shop)
-    assert counts == {"visit": 1, "pet": 1, "customer": 1}
+    assert counts == {"visit": 1, "pet": 1, "customer": 1, "program": 0}
     assert {row[0] for row in await _rows(wired, "SELECT shop_id FROM search_jobs")} == {a_shop}
     await _index(wired)
     bodies = {row[1] for row in await _documents(wired, a_shop)}
@@ -208,7 +208,7 @@ async def test_맞춤_스크립트는_원본을_줄에_넣고_주인_없는_문�
 
     counts = await enqueue_all_committed(wired, purge_orphans=True)
     # 두 매장의 원본(방문 1·아이 2·고객 2) + 문서가 가리키는 대상(방문 2 — 999 포함, 아이 3 — 997 포함, 고객 2)
-    assert counts == {"visit": 3, "pet": 5, "customer": 4}
+    assert counts == {"visit": 3, "pet": 5, "customer": 4, "program": 0}
     await _index(wired)
     bodies = {row[1] for row in await _documents(wired, a_shop)}
     assert "원본이 없는 글" not in bodies and "원본이 없는 지병" not in bodies
@@ -277,3 +277,88 @@ async def test_임베딩하는_사이에_익명화하면_그_고객의_글이_�
     await _index(wired, embedder)
     assert await _documents(wired, shop_id) == []
     assert await _rows(wired, "SELECT count(*) FROM search_jobs") == [(0,)]
+
+
+async def _program_with_session(wired, shop_id, headers, customer_id, pet_id):
+    """교육 부분을 적은 방문 하나와, 그것을 이은 프로그램 하나(이름·목표·시작할 때의 상태)."""
+    visit_id = await _recorded_visit(wired, shop_id, headers, customer_id, pet_id)
+    base = f"/v1/shops/{shop_id}"
+    form = (await wired.api.get(f"{base}/training-form", headers=headers)).json()
+    situation = form["options"]["situation"][0]["id"]
+    created = await wired.api.post(f"{base}/pets/{pet_id}/training-programs", headers=headers, json={
+        "name": "목욕 적응", "goal": "물을 무서워하지 않기", "background": "샤워기 소리에 떨어요",
+        "baseline": [{"option_id": situation, "level": 4}]})
+    assert created.status_code == 201, created.text
+    saved = await wired.api.put(f"{base}/visits/{visit_id}/record", headers=headers, json={
+        "version": 1, "care_note": "얌전했어요", "internal_note": "귀를 만지면 싫어함",
+        "training": {"program_id": created.json()["id"], "goal": "앉아 익히기", "note": "간식으로 유도",
+                     "tension": 2, "reactions": [{"option_id": situation, "level": 3}]}})
+    assert saved.status_code == 200, saved.text
+    return visit_id, created.json()["id"], situation
+
+
+async def test_프로그램을_고치면_색인기가_program_note_를_다시_쓴다(wired):
+    shop_id, headers, _ = await _shop(wired)
+    customer_id, pet_id = await _family(wired, shop_id, headers)
+    visit_id, program_id, _ = await _program_with_session(wired, shop_id, headers, customer_id, pet_id)
+    await _index(wired)
+    assert [row[:2] for row in await _documents(wired, shop_id) if row[0] in ("program_note", "training_note")] == [
+        ("program_note", "목욕 적응\n물을 무서워하지 않기\n샤워기 소리에 떨어요"),
+        ("training_note", "앉아 익히기\n간식으로 유도")]
+    meta = await _rows(wired, "SELECT source_id, customer_id, pet_id, visit_id, happened_on FROM search_documents "
+                              "WHERE kind = 'program_note'")
+    assert meta == [(program_id, customer_id, pet_id, None, None)]
+
+    base = f"/v1/shops/{shop_id}/training-programs/{program_id}"
+    program = (await wired.api.get(base, headers=headers)).json()
+    edited = await wired.api.put(base, headers=headers, json={
+        "version": program["version"], "name": "목욕 적응", "goal": "드라이기에 익숙해지기",
+        "background": program["background"], "started_on": program["started_on"],
+        "baseline": [{"option_id": r["option_id"], "level": r["level"]} for r in program["baseline"]],
+        "ended": True, "end_note": "졸업"})
+    assert edited.status_code == 200, edited.text
+    _, embedder = await _index(wired)
+    assert embedder.calls == [("passage", ["목욕 적응\n드라이기에 익숙해지기\n샤워기 소리에 떨어요\n졸업"])]
+
+    assert (await wired.api.delete(base, headers=headers)).status_code == 204
+    await _index(wired)
+    assert [row[0] for row in await _documents(wired, shop_id)].count("program_note") == 0
+    assert visit_id
+
+
+async def test_익명화_뒤에는_교육_글이_검색되지_않는다(wired):
+    shop_id, headers, _ = await _shop(wired)
+    customer_id, pet_id = await _family(wired, shop_id, headers)
+    visit_id, program_id, situation = await _program_with_session(wired, shop_id, headers, customer_id, pet_id)
+    await _index(wired)
+    kinds = [row[0] for row in await _documents(wired, shop_id)]
+    assert "training_note" in kinds and "program_note" in kinds
+
+    gone = await wired.api.delete(f"/v1/shops/{shop_id}/customers/{customer_id}", headers=headers)
+    assert gone.status_code == 204, gone.text
+    assert await _documents(wired, shop_id) == []                      # 그 요청 안에서 곧바로 사라진다
+    await _index(wired)
+    await enqueue_all_committed(wired)
+    await _index(wired)
+    assert await _documents(wired, shop_id) == []                      # 색인기가 돌아도 되살아나지 않는다
+    assert await _rows(wired, "SELECT goal, note, next_plan, homework, tension FROM visit_training_records "
+                              "WHERE visit_id = :v", v=visit_id) == [(None, None, None, None, 2)]
+    assert await _rows(wired, "SELECT name, goal, background, end_note FROM training_programs WHERE id = :p",
+                       p=program_id) == [(None, None, None, None)]
+    assert await _rows(wired, "SELECT level FROM training_program_reactions WHERE program_id = :p",
+                       p=program_id) == [(4,)]
+    assert await _rows(wired, "SELECT level FROM visit_training_reactions WHERE visit_id = :v", v=visit_id) == [(3,)]
+
+
+async def test_프로그램이_있는_아이는_지울_수_없다(wired):
+    shop_id, headers, _ = await _shop(wired)
+    customer_id, pet_id = await _family(wired, shop_id, headers)
+    other = await wired.api.post(f"/v1/shops/{shop_id}/customers/{customer_id}/pets", headers=headers,
+                                 json=_pet("보리", memo=None, conditions=()))
+    assert other.status_code == 201, other.text
+    created = await wired.api.post(f"/v1/shops/{shop_id}/pets/{pet_id}/training-programs", headers=headers, json={
+        "name": "산책 훈련", "goal": None, "baseline": []})
+    assert created.status_code == 201, created.text    # 방문은 하나도 없다 — 프로그램만 있다
+    blocked = await wired.api.delete(f"/v1/shops/{shop_id}/pets/{pet_id}", headers=headers)
+    assert error_of(blocked) == (409, "PET_HAS_VISITS")
+    assert (await wired.api.get(f"/v1/shops/{shop_id}/pets/{pet_id}", headers=headers)).status_code == 200
