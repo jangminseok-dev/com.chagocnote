@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal
 
+from visit.domain.entities.training import FieldValue, TrainingRecord
 from visit.domain.entities.visit_record import RecordItem
 
 
@@ -26,6 +27,8 @@ class RecordInput:
     total_amount: int | None
     items: tuple[RecordItem, ...]
     media: tuple[MediaPlacement, ...]
+    training: TrainingRecord | None = None   # ⑰ 없으면 교육 부분을 지운다
+    field_values: tuple[FieldValue, ...] = ()
 
     @property
     def has_money(self) -> bool:

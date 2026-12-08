@@ -146,6 +146,42 @@ class TooManyReportRequestsError(VisitError):
     code = "TOO_MANY_ATTEMPTS"
 
 
+class TrainingWithoutPetError(VisitError):
+    """보호자만의 방문에 교육 부분을 적었다(⑰). 422."""
+
+    code = "TRAINING_WITHOUT_PET"
+
+
+class TrainingRefError(VisitError):
+    """본문에 실은 프로그램·항목·칸을 찾을 수 없다(없거나 다른 매장·아이의 것)(⑰). 422."""
+
+    code = "TRAINING_REF_INVALID"
+
+
+class ProgramNotFoundError(VisitError):
+    """경로의 프로그램이 없거나 다른 매장의 것이다(⑰). 404."""
+
+    code = "PROGRAM_NOT_FOUND"
+
+
+class ProgramVersionConflictError(VisitError):
+    """보낸 버전이 지금 프로그램의 버전과 다르다(⑰). 409."""
+
+    code = "PROGRAM_VERSION_CONFLICT"
+
+
+class TrainingOptionNotFoundError(VisitError):
+    """경로의 한 것·상황 항목이 없거나 다른 매장의 것이다(⑰). 404."""
+
+    code = "TRAINING_OPTION_NOT_FOUND"
+
+
+class RecordFieldNotFoundError(VisitError):
+    """경로의 매장 칸이 없거나 다른 매장의 것이다(⑰). 404."""
+
+    code = "RECORD_FIELD_NOT_FOUND"
+
+
 class VisitSeriesNotFoundError(VisitError):
     """반복 묶음이 없거나 다른 매장의 것(⑭)."""
 
