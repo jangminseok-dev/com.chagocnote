@@ -25,6 +25,42 @@ class RecordMediaSchema(BaseModel):
     duration_seconds: int | None
 
 
+class OptionSchema(BaseModel):
+    id: int
+    label: str
+
+
+class ReactionSchema(BaseModel):
+    option_id: int
+    label: str
+    level: int
+
+
+class TrainingSchema(BaseModel):
+    program_id: int | None
+    program_title: str | None
+    session_no: int | None
+    goal: str | None
+    activities: list[OptionSchema]
+    reactions: list[ReactionSchema]
+    tension: int | None       # 0 과 None 은 다르다
+    stopped: bool
+    note: str | None
+    next_plan: str | None
+    homework: str | None
+
+
+class FieldValueSchema(BaseModel):
+    field_id: int
+    section: str              # grooming · training
+    label: str
+    kind: str                 # text · number · check
+    unit: str | None
+    text: str | None
+    number: float | None      # JSON 숫자로 내보낸다(몸무게와 같은 관례)
+    checked: bool | None
+
+
 class RecordSchema(BaseModel):
     visit_id: int
     weight_kg: float | None   # JSON 숫자로 내보낸다(customer 와 같은 관례)
@@ -35,6 +71,8 @@ class RecordSchema(BaseModel):
     items: list[RecordItemSchema]
     media: list[RecordMediaSchema]
     version: int              # 다음 PUT 에 그대로 보낸다
+    training: TrainingSchema | None = None   # ⑰ 있으면 교육 부분이 열려 있는 것이다
+    field_values: list[FieldValueSchema] = []
 
     @classmethod
     def of(cls, view: RecordView) -> RecordSchema:

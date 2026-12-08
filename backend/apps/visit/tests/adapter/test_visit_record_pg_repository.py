@@ -1,11 +1,15 @@
+from dataclasses import replace
 from decimal import Decimal
 
 import pytest
+from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
 from visit.adapter.outbound.pg.menu_pg_repository import MenuPgRepository
 from visit.adapter.outbound.pg.schedule_pg_repository import SchedulePgRepository
+from visit.adapter.outbound.pg.training_form_pg_repository import TrainingFormPgRepository
 from visit.adapter.outbound.pg.visit_record_pg_repository import VisitRecordPgRepository
+from visit.domain.entities.training import ACTIVITY, SITUATION, TRAINING, FieldValue, Reaction, TrainingRecord
 from visit.domain.entities.visit_record import RecordItem, RecordMedia, VisitRecord
 from visit.tests.helpers.builders import ctx, kst
 from visit.tests.helpers.rows import insert_visit
@@ -140,3 +144,112 @@ async def test_빈_목록으로_매기면_전부_되살린다(db_session):
                                                 RecordMedia(8, "photo", "after", 1, hidden=True)]))
     await repo.set_hidden(A, visit_id, ())
     assert [m.hidden for m in (await repo.get(A, visit_id)).media] == [False, False]
+
+
+# ── ⑰ 교육 부분과 매장 칸의 값
+
+def _training(activity_ids=(), reactions=(), tension=None, stopped=False, **fields):
+    return TrainingRecord(
+        program_id=None, goal=fields.get("goal"), activity_ids=tuple(activity_ids), reactions=tuple(reactions),
+        tension=tension, stopped=stopped, note=fields.get("note"), next_plan=fields.get("next_plan"),
+        homework=fields.get("homework"))
+
+
+async def _form(session):
+    """기본 항목과 교육 칸 둘(글·체크)·수 칸 하나를 이 매장에 만든다."""
+    form = TrainingFormPgRepository(session)
+    await form.ensure_defaults(A)
+    options = await form.list_options(A)
+    activities = [o.id for o in options if o.list == ACTIVITY]
+    situations = [o.id for o in options if o.list == SITUATION]
+    text_field = await form.add_field(A, TRAINING, "특이사항", "text", None, False)
+    number_field = await form.add_field(A, TRAINING, "쉬는 시간", "number", "분", False)
+    check_field = await form.add_field(A, TRAINING, "간식 거부", "check", None, False)
+    return activities, situations, text_field.id, number_field.id, check_field.id
+
+
+async def test_교육_부분과_칸_값을_저장하고_읽는다(db_session):
+    repo, visit_id, _, _ = await _setup(db_session)
+    activities, situations, text_id, number_id, check_id = await _form(db_session)
+    training = _training(
+        [activities[1], activities[0]], [Reaction(situations[1], 4), Reaction(situations[0], 2)], tension=3,
+        stopped=True, goal="앉아", note="메모", next_plan="다음", homework="집에서")
+    values = (FieldValue(text_id, text="짖음"), FieldValue(number_id, number=Decimal("7.5")),
+              FieldValue(check_id, checked=True))
+    saved = await repo.save(A, replace(_record(visit_id), training=training, field_values=values))
+    expected_training = replace(
+        training, activity_ids=(activities[0], activities[1]),
+        reactions=(Reaction(situations[0], 2), Reaction(situations[1], 4)))   # 항목 ID 순
+    assert saved.training == expected_training
+    assert saved.field_values == values
+    assert (await repo.get(A, visit_id)).training == expected_training
+    assert (await repo.list_many(A, [visit_id]))[visit_id].field_values == values
+
+
+async def test_training_이_None_이면_교육_부분_줄이_지워진다(db_session):
+    repo, visit_id, _, _ = await _setup(db_session)
+    activities, situations, *_ = await _form(db_session)
+    await repo.save(A, replace(_record(visit_id), training=_training([activities[0]], [Reaction(situations[0], 1)])))
+    again = await repo.save(A, replace(_record(visit_id, version=2), training=None))
+    assert again.training is None
+    for table in ("visit_training_records", "visit_training_activities", "visit_training_reactions"):
+        count = (await db_session.execute(text(f"SELECT count(*) FROM {table} WHERE visit_id = :v"),
+                                          {"v": visit_id})).scalar_one()
+        assert count == 0, table
+
+
+async def test_기록을_지우면_교육_부분과_칸_값도_지워진다(db_session):
+    repo, visit_id, _, _ = await _setup(db_session)
+    activities, situations, text_id, *_ = await _form(db_session)
+    await repo.save(A, replace(
+        _record(visit_id), training=_training([activities[0]], [Reaction(situations[0], 1)]),
+        field_values=(FieldValue(text_id, text="짖음"),)))
+    await repo.delete(A, visit_id)
+    for table in ("visit_training_records", "visit_training_activities", "visit_training_reactions",
+                  "visit_record_field_values"):
+        count = (await db_session.execute(text(f"SELECT count(*) FROM {table} WHERE visit_id = :v"),
+                                          {"v": visit_id})).scalar_one()
+        assert count == 0, table
+
+
+async def test_긴장_0과_체크_false_는_None_이_아니다(db_session):
+    repo, visit_id, _, _ = await _setup(db_session)
+    _, situations, _, _, check_id = await _form(db_session)
+    await repo.save(A, replace(
+        _record(visit_id), training=_training(reactions=[Reaction(situations[0], 0)], tension=0),
+        field_values=(FieldValue(check_id, checked=False),)))
+    read = await repo.get(A, visit_id)
+    assert read.training.tension == 0 and read.training.reactions == (Reaction(situations[0], 0),)
+    assert read.field_values == (FieldValue(check_id, checked=False),)
+    await repo.save(A, replace(_record(visit_id, version=2), training=_training(tension=None)))
+    assert (await repo.get(A, visit_id)).training.tension is None
+
+
+async def test_교육_부분을_여러_방문에서_한_번에_읽는다(db_session):
+    repo, first, _, _ = await _setup(db_session)
+    second = await insert_visit(db_session, kst(9, 24, 14), "in_progress")
+    activities, _, text_id, *_ = await _form(db_session)
+    await repo.save(A, replace(_record(first), training=_training([activities[0]])))
+    await repo.save(A, replace(_record(second), field_values=(FieldValue(text_id, text="a"),)))
+    found = await repo.list_many(A, [first, second])
+    assert found[first].training.activity_ids == (activities[0],) and found[first].field_values == ()
+    assert found[second].training is None and found[second].field_values == (FieldValue(text_id, text="a"),)
+
+
+async def test_긴장_정도는_0에서_5_밖이면_DB_제약이_막는다(db_session):
+    repo, visit_id, _, _ = await _setup(db_session)
+    _, situations, *_ = await _form(db_session)
+    await repo.save(A, _record(visit_id))
+    with pytest.raises(IntegrityError, match="ck_visit_training_records_tension"):
+        async with db_session.begin_nested():
+            await db_session.execute(
+                text("INSERT INTO visit_training_records (visit_id, tension, stopped) VALUES (:v, 6, false)"),
+                {"v": visit_id})
+    await db_session.execute(
+        text("INSERT INTO visit_training_records (visit_id, tension, stopped) VALUES (:v, 5, false)"),
+        {"v": visit_id})
+    with pytest.raises(IntegrityError, match="ck_visit_training_reactions_level"):
+        async with db_session.begin_nested():
+            await db_session.execute(
+                text("INSERT INTO visit_training_reactions (visit_id, option_id, level) VALUES (:v, :o, 6)"),
+                {"v": visit_id, "o": situations[0]})

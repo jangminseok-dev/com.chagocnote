@@ -1,12 +1,23 @@
+from dataclasses import replace
 from decimal import Decimal
 
 from visit.adapter.inbound.api.v1.put_visit_record_router import put_visit_record_router
-from visit.app.dtos.record_view_dto import RecordItemView, RecordMediaView, RecordView
+from visit.app.dtos.record_view_dto import (
+    FieldValueView,
+    OptionView,
+    ReactionView,
+    RecordItemView,
+    RecordMediaView,
+    RecordView,
+    TrainingView,
+)
 from visit.dependencies.put_visit_record_provider import get_put_visit_record_use_case
 from visit.domain.errors import (
     RecordItemDuplicateError,
     RecordSalesForbiddenError,
     RecordVersionConflictError,
+    TrainingRefError,
+    TrainingWithoutPetError,
     VisitNoRecordYetError,
 )
 from visit.tests.helpers.api import READ_ONLY, STAFF, Recorder, build_app, client, error_of
@@ -70,3 +81,82 @@ async def test_도메인_거절은_코드로_나간다():
     for error, expected in cases:
         async with client(build_app(put_visit_record_router, get_put_visit_record_use_case, Recorder(error=error))) as c:
             assert error_of(await c.put("/v1/shops/3/visits/4/record", json=BODY)) == expected
+
+
+# ── ⑰ 교육 부분과 매장 칸의 값
+
+async def test_training_과_field_values_를_명령으로_옮긴다():
+    stub = Recorder(VIEW)
+    body = {"training": {"goal": " 앉아 ", "note": "첫 줄\n둘째 줄", "next_plan": "다음", "homework": "집에서",
+                         "activity_ids": [3, 4], "reactions": [{"option_id": 9, "level": 0}],
+                         "tension": 0, "stopped": True},
+            "field_values": [{"field_id": 5, "text": " 짖음 "}, {"field_id": 6, "number": 7.5},
+                             {"field_id": 7, "checked": False}, {"field_id": 8, "text": "   "}]}
+    async with client(build_app(put_visit_record_router, get_put_visit_record_use_case, stub)) as c:
+        response = await c.put("/v1/shops/3/visits/4/record", json=body)
+    assert response.status_code == 200
+    wanted = stub.calls[0].record
+    t = wanted.training
+    assert (t.program_id, t.goal, t.note, t.activity_ids, t.tension, t.stopped) == (
+        None, "앉아", "첫 줄\n둘째 줄", (3, 4), 0, True)
+    assert [(r.option_id, r.level) for r in t.reactions] == [(9, 0)]
+    assert [(v.field_id, v.text, v.number, v.checked) for v in wanted.field_values] == [
+        (5, "짖음", None, None), (6, None, Decimal("7.5"), None), (7, None, None, False), (8, None, None, None)]
+
+
+async def test_긴장_6_한_것_21개_NaN_수는_422():
+    option = {"option_id": 1, "level": 1}
+    bad = [
+        {"training": {"tension": 6}}, {"training": {"tension": -1}}, {"training": {"tension": 2.5}},
+        {"training": {"tension": "3"}}, {"training": {"reactions": [{"option_id": 1, "level": 6}]}},
+        {"training": {"activity_ids": list(range(1, 22))}},
+        {"training": {"reactions": [{**option, "option_id": i} for i in range(1, 22)]}},
+        {"training": {"stopped": "true"}}, {"training": {"goal": "가" * 301}}, {"training": {"goal": "a\nb"}},
+        {"training": {"next_plan": "a\nb"}}, {"training": {"note": "가" * 1001}},
+        {"training": {"next_plan": "가" * 301}}, {"training": {"homework": "가" * 501}},
+        {"training": {"note": "a\x00b"}}, {"training": {"program_id": 0}},
+        {"field_values": [{"field_id": 1, "number": "NaN"}]}, {"field_values": [{"field_id": 1, "number": "Infinity"}]},
+        {"field_values": [{"field_id": 1, "number": -1}]}, {"field_values": [{"field_id": 1, "number": 100000}]},
+        {"field_values": [{"field_id": 1, "number": 1.25}]}, {"field_values": [{"field_id": 1, "text": "가" * 201}]},
+        {"field_values": [{"field_id": 1, "checked": "yes"}]},
+        {"field_values": [{"field_id": 1, "text": "a"}, {"field_id": 1, "text": "b"}]},
+        {"field_values": [{"field_id": i, "text": "a"} for i in range(1, 42)]},
+    ]
+    async with client(build_app(put_visit_record_router, get_put_visit_record_use_case, Recorder(VIEW))) as c:
+        for body in bad:
+            assert error_of(await c.put("/v1/shops/3/visits/4/record", json=body)) == (422, "VALIDATION_ERROR"), body
+
+
+async def test_training_이_없는_예전_본문은_지금처럼():
+    stub = Recorder(VIEW)
+    async with client(build_app(put_visit_record_router, get_put_visit_record_use_case, stub)) as c:
+        response = await c.put("/v1/shops/3/visits/4/record", json=BODY)
+        explicit = await c.put("/v1/shops/3/visits/4/record", json={**BODY, "training": None})
+    assert response.status_code == explicit.status_code == 200
+    assert [(r.training, r.field_values) for r in (c_.record for c_ in stub.calls)] == [(None, ())] * 2
+    body = response.json()
+    assert (body["training"], body["field_values"]) == (None, [])
+
+
+async def test_교육_오류는_코드로_나간다():
+    for error, expected in [(TrainingWithoutPetError("펫"), (422, "TRAINING_WITHOUT_PET")),
+                            (TrainingRefError("참조"), (422, "TRAINING_REF_INVALID"))]:
+        async with client(build_app(put_visit_record_router, get_put_visit_record_use_case,
+                                    Recorder(error=error))) as c:
+            assert error_of(await c.put("/v1/shops/3/visits/4/record", json=BODY)) == expected
+
+
+async def test_응답에_교육_부분이_실린다():
+    view = replace(VIEW, training=TrainingView(
+        program_id=None, program_title=None, session_no=None, goal="앉아", activities=[OptionView(3, "매트")],
+        reactions=[ReactionView(9, "차 소리", 0)], tension=0, stopped=False, note="메모", next_plan=None,
+        homework=None), field_values=[FieldValueView(5, "training", "쉬는 시간", "number", "분", None, Decimal("7.5"),
+                                                      None)])
+    async with client(build_app(put_visit_record_router, get_put_visit_record_use_case, Recorder(view))) as c:
+        body = (await c.put("/v1/shops/3/visits/4/record", json={})).json()
+    assert body["training"] == {
+        "program_id": None, "program_title": None, "session_no": None, "goal": "앉아",
+        "activities": [{"id": 3, "label": "매트"}], "reactions": [{"option_id": 9, "label": "차 소리", "level": 0}],
+        "tension": 0, "stopped": False, "note": "메모", "next_plan": None, "homework": None}
+    assert body["field_values"] == [{"field_id": 5, "section": "training", "label": "쉬는 시간", "kind": "number",
+                                     "unit": "분", "text": None, "number": 7.5, "checked": None}]

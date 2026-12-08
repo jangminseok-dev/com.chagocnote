@@ -6,6 +6,7 @@ from visit.app.dtos.append_record_media_dto import AppendRecordMediaCommand
 from visit.app.dtos.record_view_dto import RecordView
 from visit.app.ports.input.append_record_media_use_case import AppendRecordMediaUseCase
 from visit.app.ports.output.menu_repository import MenuRepository
+from visit.app.ports.output.training_form_repository import TrainingFormRepository
 from visit.app.ports.output.visit_lookup_repository import VisitLookupRepository
 from visit.app.ports.output.visit_record_repository import VisitRecordRepository
 from visit.app.services.record_reader import describe_record
@@ -28,13 +29,14 @@ class AppendRecordMediaInteractor(AppendRecordMediaUseCase):
 
     def __init__(
         self, visits: VisitLookupRepository, records: VisitRecordRepository, menus: MenuRepository,
-        directory: CustomerDirectoryPort, library: MediaLibraryPort,
+        directory: CustomerDirectoryPort, library: MediaLibraryPort, form: TrainingFormRepository,
     ) -> None:
         self._visits = visits
         self._records = records
         self._menus = menus
         self._directory = directory
         self._library = library
+        self._form = form
 
     async def append_record_media(self, command: AppendRecordMediaCommand) -> RecordView:
         ctx = command.ctx
@@ -42,7 +44,7 @@ class AppendRecordMediaInteractor(AppendRecordMediaUseCase):
         check_recordable(visit)
         current = await self._records.get(ctx, visit.id)
         if current is not None and any(m.media_id == command.media_id for m in current.media):
-            return await describe_record(ctx, current, self._menus, self._library)
+            return await describe_record(ctx, current, self._menus, self._library, self._form)
         kinds = await self._library.claim(ctx, [command.media_id])
         media = append_media(current.media if current else (), command.media_id, kinds[command.media_id],
                              command.phase)
@@ -56,8 +58,10 @@ class AppendRecordMediaInteractor(AppendRecordMediaUseCase):
             total_amount=current.total_amount if current else None,
             items=current.items if current else (),
             media=media,
+            training=current.training if current else None,
+            field_values=current.field_values if current else (),
             version=next_version(current),
             created_by_member_id=current.created_by_member_id if current else ctx.member_id,
             updated_by_member_id=ctx.member_id,
         ))
-        return await describe_record(ctx, saved, self._menus, self._library)
+        return await describe_record(ctx, saved, self._menus, self._library, self._form)

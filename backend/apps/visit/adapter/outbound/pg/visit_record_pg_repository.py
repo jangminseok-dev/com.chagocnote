@@ -5,7 +5,13 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from hub.app.dtos.shop_context import ShopContext
-from visit.adapter.outbound.mappers.visit_record_mapper import to_record
+from visit.adapter.outbound.mappers.visit_record_mapper import to_field_value, to_record, to_training
+from visit.adapter.outbound.orm.training_orm import (
+    VisitRecordFieldValueOrm,
+    VisitTrainingActivityOrm,
+    VisitTrainingReactionOrm,
+    VisitTrainingRecordOrm,
+)
 from visit.adapter.outbound.orm.visit_orm import VisitOrm, VisitRecordItemOrm, VisitRecordMediaOrm, VisitRecordOrm
 from visit.app.ports.output.visit_record_repository import VisitRecordRepository
 from visit.domain.entities.visit import COMPLETED
@@ -33,7 +39,7 @@ class VisitRecordPgRepository(VisitRecordRepository):
         return await self._assemble(rows)
 
     async def _assemble(self, rows) -> dict[int, VisitRecord]:
-        """기록 행들에 항목·미디어를 한 번씩 읽어 붙인다(방문 수만큼 묻지 않는다)."""
+        """기록 행들에 항목·미디어·교육 부분·칸 값을 하위 표마다 한 번씩 읽어 붙인다(방문 수만큼 묻지 않는다)."""
         ids = [row.visit_id for row in rows]
         items: dict[int, list[VisitRecordItemOrm]] = {i: [] for i in ids}
         media: dict[int, list[VisitRecordMediaOrm]] = {i: [] for i in ids}
@@ -51,7 +57,45 @@ class VisitRecordPgRepository(VisitRecordRepository):
                 .execution_options(populate_existing=True)
             )).scalars():
                 media[m.visit_id].append(m)
-        return {row.visit_id: to_record(row, items[row.visit_id], media[row.visit_id]) for row in rows}
+        trainings = await self._read_trainings(ids)
+        values: dict[int, list] = {i: [] for i in ids}
+        if ids:
+            for value in (await self._session.execute(
+                select(VisitRecordFieldValueOrm).where(VisitRecordFieldValueOrm.visit_id.in_(ids))
+                .order_by(VisitRecordFieldValueOrm.visit_id, VisitRecordFieldValueOrm.field_id)
+                .execution_options(populate_existing=True)
+            )).scalars():
+                values[value.visit_id].append(to_field_value(value))
+        return {
+            row.visit_id: to_record(row, items[row.visit_id], media[row.visit_id], trainings.get(row.visit_id),
+                                    tuple(values[row.visit_id]))
+            for row in rows
+        }
+
+    async def _read_trainings(self, ids: list[int]):
+        if not ids:
+            return {}
+        heads = (await self._session.execute(
+            select(VisitTrainingRecordOrm).where(VisitTrainingRecordOrm.visit_id.in_(ids))
+            .execution_options(populate_existing=True)
+        )).scalars().all()
+        if not heads:
+            return {}
+        activities: dict[int, list] = {h.visit_id: [] for h in heads}
+        reactions: dict[int, list] = {h.visit_id: [] for h in heads}
+        for a in (await self._session.execute(
+            select(VisitTrainingActivityOrm).where(VisitTrainingActivityOrm.visit_id.in_(activities))
+            .order_by(VisitTrainingActivityOrm.visit_id, VisitTrainingActivityOrm.option_id)
+            .execution_options(populate_existing=True)
+        )).scalars():
+            activities[a.visit_id].append(a)
+        for r in (await self._session.execute(
+            select(VisitTrainingReactionOrm).where(VisitTrainingReactionOrm.visit_id.in_(reactions))
+            .order_by(VisitTrainingReactionOrm.visit_id, VisitTrainingReactionOrm.option_id)
+            .execution_options(populate_existing=True)
+        )).scalars():
+            reactions[r.visit_id].append(r)
+        return {h.visit_id: to_training(h, activities[h.visit_id], reactions[h.visit_id]) for h in heads}
 
     async def latest_with_media(self, ctx: ShopContext, pet_ids: list[int]) -> dict[int, int]:
         if not pet_ids:
@@ -115,6 +159,7 @@ class VisitRecordPgRepository(VisitRecordRepository):
                 [dict(visit_id=record.visit_id, media_id=m.media_id, kind=m.kind, phase=m.phase,
                       sort_order=m.sort_order, hidden_from_report=m.hidden) for m in record.media],
             )
+        await self._write_training(record)
         row = (
             await self._session.execute(
                 select(VisitRecordOrm).where(VisitRecordOrm.visit_id == record.visit_id)
@@ -122,6 +167,30 @@ class VisitRecordPgRepository(VisitRecordRepository):
             )
         ).scalar_one()
         return (await self._assemble([row]))[record.visit_id]
+
+    async def _write_training(self, record: VisitRecord) -> None:
+        """교육 부분과 칸 값은 통째로 바꾼다 — 교육 부분 줄을 지우면 한 것·상황별 줄이 CASCADE 로 함께 지워진다."""
+        await self._session.execute(
+            delete(VisitTrainingRecordOrm).where(VisitTrainingRecordOrm.visit_id == record.visit_id))
+        await self._session.execute(
+            delete(VisitRecordFieldValueOrm).where(VisitRecordFieldValueOrm.visit_id == record.visit_id))
+        t = record.training
+        if t is not None:
+            await self._session.execute(insert(VisitTrainingRecordOrm), [dict(
+                visit_id=record.visit_id, program_id=t.program_id, goal=t.goal, tension=t.tension,
+                stopped=t.stopped, note=t.note, next_plan=t.next_plan, homework=t.homework)])
+            if t.activity_ids:
+                await self._session.execute(
+                    insert(VisitTrainingActivityOrm),
+                    [dict(visit_id=record.visit_id, option_id=i) for i in t.activity_ids])
+            if t.reactions:
+                await self._session.execute(
+                    insert(VisitTrainingReactionOrm),
+                    [dict(visit_id=record.visit_id, option_id=r.option_id, level=r.level) for r in t.reactions])
+        if record.field_values:
+            await self._session.execute(insert(VisitRecordFieldValueOrm), [dict(
+                visit_id=record.visit_id, field_id=v.field_id, text_value=v.text, number_value=v.number,
+                bool_value=v.checked) for v in record.field_values])
 
     async def set_hidden(self, ctx: ShopContext, visit_id: int, hidden_ids: tuple[int, ...]) -> None:
         await self._session.execute(

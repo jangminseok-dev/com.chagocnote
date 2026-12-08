@@ -24,6 +24,7 @@ from visit.tests.helpers.fakes import (
     FakeReportRepository,
     FakeSchedule,
     FakeSeries,
+    FakeTrainingForm,
     FakeVisits,
 )
 
@@ -222,6 +223,7 @@ def _detail(visits, directory, checks):
         visits, visits, visits, FakeMenus(), directory, FakeRecords(visits), FakeLibrary(),
         FakeReportRepository(visits), now=lambda: NOW, link_key=bytes(range(32)),
         web_base_url="https://r.example", checks=checks, series=FakeSeries(),
+        form=FakeTrainingForm(),
     )
 
 

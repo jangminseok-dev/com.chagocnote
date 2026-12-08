@@ -16,6 +16,7 @@ from media.app.use_cases.media_library_interactor import MediaLibraryInteractor
 from media.tests.helpers.fakes import FakeStorage
 from tests.integration.support import NoEvents
 from visit.adapter.outbound.pg.menu_pg_repository import MenuPgRepository
+from visit.adapter.outbound.pg.training_form_pg_repository import TrainingFormPgRepository
 from visit.adapter.outbound.pg.visit_pg_repository import VisitPgRepository
 from visit.adapter.outbound.pg.visit_record_pg_repository import VisitRecordPgRepository
 from visit.app.dtos.put_visit_record_dto import PutVisitRecordCommand
@@ -37,7 +38,8 @@ def _put(session):
                                             FamilyBriefPgRepository(session), CustomerSearchPgAdapter(session))
     library = MediaLibraryInteractor(MediaPgRepository(session), FakeStorage(), now=lambda: kst(9, 23, 15))
     return PutVisitRecordInteractor(visits, visits, VisitRecordPgRepository(session), MenuPgRepository(session),
-                                    directory, library, events=NoEvents())
+                                    directory, library, events=NoEvents(),
+                                    form=TrainingFormPgRepository(session))
 
 
 def _record(note):

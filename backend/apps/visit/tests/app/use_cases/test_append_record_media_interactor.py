@@ -9,7 +9,15 @@ from visit.app.use_cases.append_record_media_interactor import AppendRecordMedia
 from visit.domain.entities.visit_record import RecordMedia, VisitRecord
 from visit.domain.errors import RecordMediaLimitError, VisitNoRecordYetError
 from visit.tests.helpers.builders import ctx, kst
-from visit.tests.helpers.fakes import FakeDirectory, FakeLibrary, FakeMenus, FakeRecords, FakeVisits, Journal
+from visit.tests.helpers.fakes import (
+    FakeDirectory,
+    FakeLibrary,
+    FakeMenus,
+    FakeRecords,
+    FakeTrainingForm,
+    FakeVisits,
+    Journal,
+)
 
 
 class _World:
@@ -22,7 +30,7 @@ class _World:
         self.library = FakeLibrary(self.journal)
         self.visit = self.visits.seed(status=status, started_at=kst(9, 23, 14))
         self.interactor = AppendRecordMediaInteractor(self.visits, self.records, FakeMenus(), self.directory,
-                                                      self.library)
+                                                      self.library, FakeTrainingForm())
 
     async def append(self, media_id, phase="before"):
         return await self.interactor.append_record_media(

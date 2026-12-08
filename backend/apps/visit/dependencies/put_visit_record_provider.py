@@ -9,7 +9,12 @@ from hub.app.ports.media_library_port import MediaLibraryPort
 from visit.app.ports.input.put_visit_record_use_case import PutVisitRecordUseCase
 from visit.app.use_cases.put_visit_record_interactor import PutVisitRecordInteractor
 from visit.dependencies.hub_ports import get_customer_directory, get_domain_events, get_media_library
-from visit.dependencies.visit_wiring import build_menu_repository, build_record_repository, build_visit_repository
+from visit.dependencies.visit_wiring import (
+    build_menu_repository,
+    build_record_repository,
+    build_training_form_repository,
+    build_visit_repository,
+)
 
 
 def get_put_visit_record_use_case(
@@ -22,4 +27,5 @@ def get_put_visit_record_use_case(
     return PutVisitRecordInteractor(
         visits=visits, history=visits, records=build_record_repository(db), menus=build_menu_repository(db),
         directory=directory, library=library, events=events,
+        form=build_training_form_repository(db),
     )

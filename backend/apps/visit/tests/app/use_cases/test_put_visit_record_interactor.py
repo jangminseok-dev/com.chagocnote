@@ -6,12 +6,16 @@ import pytest
 from hub.app.errors import FamilyNotFoundError, MediaClaimAlreadyAttachedError
 from visit.app.dtos.put_visit_record_dto import PutVisitRecordCommand
 from visit.app.use_cases.put_visit_record_interactor import PutVisitRecordInteractor
+from visit.domain.entities.training import ACTIVITY, SITUATION, TRAINING, FieldValue, Reaction, RecordField, TrainingOption, TrainingRecord
 from visit.domain.entities.visit_record import RecordItem, RecordMedia, VisitRecord
 from visit.domain.errors import (
     MenuNotAvailableError,
     RecordMediaLimitError,
     RecordSalesForbiddenError,
     RecordVersionConflictError,
+    TrainingRefError,
+    TrainingWithoutPetError,
+    VisitInputError,
     VisitNoRecordYetError,
     VisitNotFoundError,
 )
@@ -23,6 +27,7 @@ from visit.tests.helpers.fakes import (
     FakeLibrary,
     FakeMenus,
     FakeRecords,
+    FakeTrainingForm,
     FakeVisits,
     Journal,
 )
@@ -40,8 +45,19 @@ class _World:
         self.visit = self.visits.seed(status=status, started_at=kst(9, 23, 14) if status != "reserved" else None)
         self.bath = self.menus.seed("목욕", price=30_000)
         self.events = FakeEvents(self.journal)
+        self.form = FakeTrainingForm(self.journal)
         self.interactor = PutVisitRecordInteractor(self.visits, self.visits, self.records, self.menus,
-                                                   self.directory, self.library, events=self.events)
+                                                   self.directory, self.library, events=self.events,
+                                                   form=self.form)
+
+    def option(self, option_id, list_=ACTIVITY, label="항목", shop_id=1, hidden=False, removed=False, position=0):
+        self.form.options[option_id] = (shop_id, TrainingOption(option_id, list_, None, label, position, hidden,
+                                                                removed))
+        return option_id
+
+    def field(self, field_id, kind="text", section=TRAINING, label="칸", unit=None, shop_id=1, removed=False):
+        self.form.fields[field_id] = (shop_id, RecordField(field_id, section, label, kind, unit, False, 0, removed))
+        return field_id
 
     async def put(self, record, version=None, context=None):
         return await self.interactor.put_visit_record(
@@ -54,9 +70,18 @@ class _World:
             updated_by_member_id=7, **fields))
 
 
-def record(weight=None, items=(), media=(), total=None, payment=None, care="눈물 자국 관리"):
+def record(weight=None, items=(), media=(), total=None, payment=None, care="눈물 자국 관리", training=None,
+           field_values=()):
     return RecordInput(weight_kg=weight, care_note=care, internal_note="예민함", payment_method=payment,
-                       total_amount=total, items=tuple(items), media=tuple(media))
+                       total_amount=total, items=tuple(items), media=tuple(media), training=training,
+                       field_values=tuple(field_values))
+
+
+def training(activity_ids=(), reactions=(), tension=None, stopped=False, program_id=None, goal=None, note=None,
+             next_plan=None, homework=None):
+    return TrainingRecord(program_id=program_id, goal=goal, activity_ids=tuple(activity_ids),
+                          reactions=tuple(reactions), tension=tension, stopped=stopped, note=note,
+                          next_plan=next_plan, homework=homework)
 
 
 def at(media_id, phase="after", order=0):
@@ -202,3 +227,125 @@ async def test_거절된_저장은_알리지_않는다():
     with pytest.raises(VisitNoRecordYetError):
         await world.put(record())
     assert world.events.changed == []
+
+
+# ── ⑰ 교육 부분과 매장 칸의 값
+
+async def test_교육_부분을_함께_저장한다():
+    w = _World()
+    mat, bath = w.option(1, label="매트", position=0), w.option(2, label="욕조", position=1)
+    car = w.option(11, SITUATION, "차 소리", position=1)
+    stranger = w.option(12, SITUATION, "낯선 사람", position=0)
+    memo = w.field(21, "text", label="특이사항")
+    number = w.field(22, "number", label="쉬는 시간", unit="분")
+    wanted = training([bath, mat], [Reaction(car, 3), Reaction(stranger, 0)], tension=4, stopped=True, goal="앉아",
+                      note="메모", next_plan="다음", homework="집에서")
+    view = await w.put(record(training=wanted, field_values=[FieldValue(memo, text="짖음"),
+                                                              FieldValue(number, number=Decimal("7.5"))]))
+    assert w.records.rows[w.visit.id].training == wanted
+    t = view.training
+    assert [(a.id, a.label) for a in t.activities] == [(mat, "매트"), (bath, "욕조")]   # 항목 순서대로
+    assert [(r.option_id, r.label, r.level) for r in t.reactions] == [(stranger, "낯선 사람", 0), (car, "차 소리", 3)]
+    assert (t.goal, t.tension, t.stopped, t.note, t.next_plan, t.homework) == ("앉아", 4, True, "메모", "다음", "집에서")
+    assert (t.program_id, t.program_title, t.session_no) == (None, None, None)
+    assert [(v.field_id, v.section, v.label, v.kind, v.unit, v.text, v.number, v.checked)
+            for v in view.field_values] == [
+        (memo, "training", "특이사항", "text", None, "짖음", None, None),
+        (number, "training", "쉬는 시간", "number", "분", None, Decimal("7.5"), None)]
+
+
+async def test_칸을_하나도_적지_않은_교육_부분도_있는_것이다():
+    w = _World()
+    view = await w.put(record(training=training()))
+    assert w.records.rows[w.visit.id].training is not None
+    assert view.training is not None and view.training.activities == [] and view.training.tension is None
+
+
+async def test_training_을_빼면_교육_부분이_지워진다():
+    w = _World()
+    mat = w.option(1)
+    await w.put(record(training=training([mat])))
+    view = await w.put(record(), version=1)
+    assert w.records.rows[w.visit.id].training is None and view.training is None
+
+
+async def test_아이_없는_방문은_TRAINING_WITHOUT_PET():
+    w = _World()
+    w.visits.rows[w.visit.id] = replace(w.visit, pet_id=None)
+    with pytest.raises(TrainingWithoutPetError):
+        await w.put(record(training=training()))
+    assert "save_record" not in [e[0] for e in w.journal]
+
+
+async def test_다른_매장의_항목이면_TRAINING_REF_INVALID_이고_아무것도_바뀌지_않는다():
+    w = _World()
+    w.library.add(51)
+    theirs = w.option(1, shop_id=2)
+    mine = w.option(2)
+    theirs_situation = w.option(4, SITUATION, shop_id=2)
+    theirs_field = w.field(5, shop_id=2)
+    for wanted in (training([theirs]), training([mine, 999]), training(reactions=[Reaction(theirs_situation, 1)])):
+        with pytest.raises(TrainingRefError):
+            await w.put(record(media=[at(51)], training=wanted))
+    with pytest.raises(TrainingRefError):
+        await w.put(record(media=[at(51)], training=training([mine]), field_values=[FieldValue(theirs_field, text="a")]))
+    assert not {"claim", "release", "save_record"} & {e[0] for e in w.journal}
+    assert w.records.rows == {} and w.events.changed == []
+
+
+async def test_상황_자리에_한_것_항목을_넣으면_TRAINING_REF_INVALID():
+    w = _World()
+    activity, situation = w.option(1, ACTIVITY), w.option(2, SITUATION)
+    with pytest.raises(TrainingRefError):
+        await w.put(record(training=training(reactions=[Reaction(activity, 1)])))
+    with pytest.raises(TrainingRefError):
+        await w.put(record(training=training([situation])))
+
+
+async def test_끄거나_지운_항목과_칸을_쓴_기록을_그대로_다시_저장한다():
+    w = _World()
+    hidden, gone = w.option(1, hidden=True), w.option(2, removed=True)
+    quiet = w.option(3, SITUATION, hidden=True)
+    dead = w.option(4, SITUATION, removed=True)
+    text_field, check_field = w.field(5, "text", removed=True), w.field(6, "check", removed=True)
+    wanted = training([hidden, gone], [Reaction(quiet, 2), Reaction(dead, 0)], tension=0)
+    values = [FieldValue(text_field, text="짖음"), FieldValue(check_field, checked=False)]
+    first = await w.put(record(training=wanted, field_values=values))
+    again = await w.put(record(training=wanted, field_values=values), version=1)
+    assert again.version == 2
+    assert w.records.rows[w.visit.id].training == wanted
+    assert w.records.rows[w.visit.id].field_values == tuple(values)
+    assert [a.label for a in again.training.activities] == [a.label for a in first.training.activities] == ["항목", "항목"]
+    assert [(v.field_id, v.checked) for v in again.field_values] == [(text_field, None), (check_field, False)]
+
+
+async def test_교육_부분이_있어도_버전은_하나다():
+    w = _World()
+    mat = w.option(1)
+    assert (await w.put(record(training=training([mat], goal="앉아")))).version == 1
+    assert (await w.put(record(training=training([mat], goal="엎드려")), version=1)).version == 2
+    with pytest.raises(RecordVersionConflictError):
+        await w.put(record(training=training([mat], goal="기다려")), version=1)
+    assert w.records.rows[w.visit.id].training.goal == "엎드려"
+
+
+async def test_교육만_적은_저장에_금액_권한이_필요하지_않다():
+    w = _World()
+    mat = w.option(1)
+    no_sales = replace(ctx(role="staff"), permissions=frozenset({"record:write"}))
+    view = await w.put(record(training=training([mat], tension=2)), context=no_sales)
+    assert view.version == 1 and view.training.tension == 2
+
+
+async def test_프로그램을_가리키면_아직은_TRAINING_REF_INVALID():
+    w = _World()
+    with pytest.raises(TrainingRefError):
+        await w.put(record(training=training(program_id=7)))
+    assert w.records.rows == {}
+
+
+async def test_교육_칸은_교육_부분이_없으면_VALIDATION_ERROR():
+    w = _World()
+    memo = w.field(1, "text")
+    with pytest.raises(VisitInputError):
+        await w.put(record(field_values=[FieldValue(memo, text="짖음")]))
