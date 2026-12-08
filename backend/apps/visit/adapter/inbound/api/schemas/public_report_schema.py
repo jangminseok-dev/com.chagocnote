@@ -48,6 +48,51 @@ class PublicShopSchema(_Public):
     address: str | None
 
 
+class PublicLineSchema(_Public):
+    label: str                # 매장이 바꾼 이름
+    text: str
+
+
+class PublicListSchema(_Public):
+    label: str
+    items: list[str]
+
+
+class PublicLevelSchema(_Public):
+    label: str                # 칸의 이름(매장이 바꾼다)
+    level: int                # 0~5
+    name: str                 # 단계의 이름(바꿀 수 없다)
+
+
+class PublicReactionSchema(_Public):
+    label: str                # 상황의 이름
+    level: int
+    name: str
+
+
+class PublicReactionsSchema(_Public):
+    label: str
+    items: list[PublicReactionSchema]
+
+
+class PublicExtraSchema(_Public):
+    label: str
+    value: str                # 보여 줄 글 — 수는 단위가 붙고 체크는 예/아니오
+
+
+class PublicTrainingSchema(_Public):
+    """교육 부분. 교육 메모·다음에 할 것·프로그램의 목표와 시작 상태는 칸이 없다. 없는 줄은 칸째 없다."""
+
+    program: str | None = None                       # "입질 없는 미용 · 4회차"
+    goal: PublicLineSchema | None = None
+    activities: PublicListSchema | None = None
+    homework: PublicLineSchema | None = None
+    tension: PublicLevelSchema | None = None
+    reactions: PublicReactionsSchema | None = None
+    stopped: PublicLineSchema | None = None
+    extras: list[PublicExtraSchema] | None = None    # 교육 부분의 매장 칸
+
+
 class PublicReportSchema(_Public):
     pet_name: str | None             # 보호자만의 방문이면 null
     visit_date: date                 # 매장 시간대의 날짜
@@ -61,6 +106,8 @@ class PublicReportSchema(_Public):
     review_url: str | None = None                   # 리뷰 남기기 줄(⑫) — 매장이 주소를 넣었고 이 알림장이 빼지 않았을 때만 있다
     review_text: str | None = None                  # 그 줄의 문구(매장의 글이거나 기본 문구)
     expires_at: datetime | None      # 매장 시간대. null 이면 기간이 없다
+    training: PublicTrainingSchema | None = None    # 나갈 교육 줄이 있을 때만 있다
+    extras: list[PublicExtraSchema] | None = None   # 미용 부분의 매장 칸 — 있을 때만 있다
 
     @classmethod
     def body(cls, view: PublicReportView) -> dict:
@@ -71,8 +118,15 @@ class PublicReportSchema(_Public):
             media=list(report.media), cover=report.cover, menus=report.menus, total_amount=report.total_amount,
             weight_kg=report.weight_kg, shop=report.shop, expires_at=view.expires_at,
             review_url=report.review_url, review_text=report.review_text,
+            training=report.training, extras=list(report.extras) or None,
         )
         off = _turned_off(report.settings)
+        if report.training is None:
+            off["training"] = True
+        else:
+            off["training"] = _empty_lines(report.training)
+        if not report.extras:
+            off["extras"] = True
         if report.review_url is None:
             off |= {"review_url": True, "review_text": True}   # 빈 줄이 나가지 않는다 — 칸째 없다
         return schema.model_dump(mode="json", exclude=off)
@@ -91,4 +145,13 @@ def _turned_off(settings: ReportSettings) -> dict:
         off["weight_kg"] = True
     if not settings.show_shop_info:
         off["shop"] = True
+    return off
+
+
+def _empty_lines(training) -> dict:
+    """교육 부분에서 줄이 없는 칸 — null 이 아니라 칸째 뺀다. 매장 칸이 비어도 그렇다."""
+    names = ("program", "goal", "activities", "homework", "tension", "reactions", "stopped")
+    off = {name: True for name in names if getattr(training, name) is None}
+    if not training.extras:
+        off["extras"] = True
     return off

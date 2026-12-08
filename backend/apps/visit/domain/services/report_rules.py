@@ -118,9 +118,10 @@ def check_sendable(visit: Visit, record: VisitRecord | None, hidden_ids: tuple[i
     check_hidden_ids(record, hidden_ids)
 
 
-def check_not_empty(record: VisitRecord, hidden_ids: tuple[int, ...]) -> None:
-    """링크를 새로 만들 때만 본다 — 보낸 뒤 사진을 전부 빼거나 메모를 비우는 것은 막지 않는다."""
+def check_not_empty(record: VisitRecord, hidden_ids: tuple[int, ...], has_training_lines: bool) -> None:
+    """링크를 새로 만들 때만 본다 — 보낸 뒤 사진을 전부 빼거나 메모를 비우는 것은 막지 않는다.
+    has_training_lines 는 알림장에 나갈 교육 줄이나 보이는 매장 칸이 있는가(⑰)."""
     has_media = any(m.media_id not in hidden_ids for m in record.media)
     has_note = bool(record.care_note and record.care_note.strip())
-    if not has_media and not has_note:
-        raise ReportEmptyError("보낼 사진·영상이나 케어 메모가 없습니다.")
+    if not has_media and not has_note and not has_training_lines:
+        raise ReportEmptyError("보낼 사진·영상이나 케어 메모, 교육 기록이 없습니다.")

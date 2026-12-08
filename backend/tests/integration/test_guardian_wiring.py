@@ -220,6 +220,51 @@ async def test_이은_보호자는_지난_알림장을_목록과_한_장으로_�
     assert viewed == [None]
 
 
+async def test_보호자의_지난_알림장도_교육_부분을_같은_모양으로_받는다(wired):
+    """⑰ — 공개 알림장과 같은 본문. 교육 메모·다음에 할 것은 어느 쪽에도 없고, 매장이 끈 줄은 칸이 없다."""
+    mine, link_id, shop_id, headers, visit, token = await linked(wired)
+    base = f"/v1/shops/{shop_id}"
+    form = (await wired.api.get(f"{base}/training-form", headers=headers)).json()
+    mat = next(o["id"] for o in form["options"]["activity"] if o["code"] == "mat")
+    bath = next(o["id"] for o in form["options"]["situation"] if o["code"] == "bath")
+    added = await wired.api.post(f"{base}/record-fields", headers=headers, json={
+        "section": "training", "kind": "number", "label": "쉬는 시간", "unit": "분", "report_visible": True})
+    assert added.status_code == 201, added.text
+    quiet = await wired.api.post(f"{base}/record-fields", headers=headers, json={
+        "section": "grooming", "kind": "text", "label": "발톱 길이", "unit": None, "report_visible": False})
+    assert quiet.status_code == 201, quiet.text
+    settings = [{"code": "tension", "label": None, "hidden": False, "report_visible": True}]
+    assert (await wired.api.put(f"{base}/training-form/fields", headers=headers, json={"fields": settings})
+            ).status_code == 200
+    version = (await wired.api.get(visit, headers=headers)).json()["record"]["version"]
+    saved = await wired.api.put(f"{visit}/record", headers=headers, json={
+        "version": version, "care_note": "눈물 자국을 닦았어요",
+        "training": {"goal": "수건 익숙해지기", "activity_ids": [mat], "tension": 0, "stopped": False,
+                     "reactions": [{"option_id": bath, "level": 3}],
+                     "note": "내부메모표식", "next_plan": "다음에할것표식", "homework": "매일 3분"},
+        "field_values": [{"field_id": added.json()["id"], "number": 10},
+                         {"field_id": quiet.json()["id"], "text": "숨김표식"}]})
+    assert saved.status_code == 200, saved.text
+
+    [item] = (await _listed(wired, mine, link_id))["items"]
+    one = await wired.api.get(f"{_reports(link_id)}/{item['report_id']}", headers=mine)
+    public = await wired.api.get(PUBLIC, headers=_with(token))
+    assert one.status_code == 200 and public.status_code == 200
+    assert {k: v for k, v in one.json().items() if k != "expires_at"} == {
+        k: v for k, v in public.json().items() if k != "expires_at"}
+    assert one.json()["training"] == {
+        "goal": {"label": "오늘의 목표", "text": "수건 익숙해지기"},
+        "activities": {"label": "한 것", "items": ["매트"]},
+        "homework": {"label": "집에서 해 볼 것", "text": "매일 3분"},
+        "tension": {"label": "긴장 정도", "level": 0, "name": "편안함"},
+        "extras": [{"label": "쉬는 시간", "value": "10분"}],
+    }
+    assert "extras" not in one.json()   # 미용 칸은 알림장에 보이지 않게 했다
+    for text in (one.text, public.text):
+        for marker_text in ("내부메모표식", "다음에할것표식", "숨김표식"):
+            assert marker_text not in text
+
+
 async def test_남의_연결로는_아무것도_읽지_못한다(wired):
     mine, link_id, *_ = await linked(wired)
     stranger = await web_login(wired, "다른사람")

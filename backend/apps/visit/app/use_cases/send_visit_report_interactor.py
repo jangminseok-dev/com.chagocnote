@@ -15,11 +15,13 @@ from visit.app.dtos.get_visit_report_dto import VisitReportPreview
 from visit.app.dtos.send_visit_report_dto import SendVisitReportCommand
 from visit.app.ports.input.send_visit_report_use_case import SendVisitReportUseCase
 from visit.app.ports.output.menu_repository import MenuRepository
+from visit.app.ports.output.training_form_repository import TrainingFormRepository
+from visit.app.ports.output.training_program_repository import TrainingProgramRepository
 from visit.app.ports.output.report_repository import ReportRepository
 from visit.app.ports.output.report_settings_repository import ReportSettingsRepository
 from visit.app.ports.output.visit_lookup_repository import VisitLookupRepository
 from visit.app.ports.output.visit_record_repository import VisitRecordRepository
-from visit.app.services.report_reader import describe_link, describe_report
+from visit.app.services.report_reader import describe_link, describe_report, has_training_lines
 from visit.app.services.visit_locking import lock_visits
 from visit.domain.services.report_rules import check_not_empty, check_sendable, expires_at_for
 from core.link_token import new_public_id
@@ -37,7 +39,8 @@ class SendVisitReportInteractor(SendVisitReportUseCase):
     def __init__(
         self, visits: VisitLookupRepository, records: VisitRecordRepository, settings: ReportSettingsRepository,
         reports: ReportRepository, menus: MenuRepository, directory: CustomerDirectoryPort,
-        library: MediaLibraryPort, shops: ShopProfilePort, events: DomainEventPort, now: Callable[[], datetime],
+        library: MediaLibraryPort, form: TrainingFormRepository, programs: TrainingProgramRepository,
+        shops: ShopProfilePort, events: DomainEventPort, now: Callable[[], datetime],
         link_key: bytes, web_base_url: str,
     ) -> None:
         self._visits = visits
@@ -47,6 +50,8 @@ class SendVisitReportInteractor(SendVisitReportUseCase):
         self._menus = menus
         self._directory = directory
         self._library = library
+        self._form = form
+        self._programs = programs
         self._shops = shops
         self._events = events
         self._now = now
@@ -64,7 +69,7 @@ class SendVisitReportInteractor(SendVisitReportUseCase):
         live = await self._reports.get_live(ctx, visit.id, now)
         issued = live is None
         if issued:
-            check_not_empty(record, hidden_ids)
+            check_not_empty(record, hidden_ids, await has_training_lines(ctx, record, self._form, self._programs))
             live = await self._reports.create(
                 ctx, visit.id, new_public_id(), expires_at_for(now, settings.link_days), now)
         await self._records.set_hidden(ctx, visit.id, hidden_ids)
@@ -75,7 +80,7 @@ class SendVisitReportInteractor(SendVisitReportUseCase):
         report = await describe_report(
             ctx, visit, await self._records.get(ctx, visit.id), settings,
             await self._shops.public_profile(ctx.shop_id), self._menus, self._directory, self._library,
-            include_hidden=True,
+            self._form, self._programs, include_hidden=True,
         )
         link = describe_link(live, self._link_key, self._web_base_url)
         if issued:

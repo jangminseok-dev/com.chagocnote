@@ -16,6 +16,7 @@ from visit.domain.errors import (
     VisitNotCompletedError,
     VisitNotFoundError,
 )
+from visit.domain.entities.training import GROOMING, TRAINING, FieldSetting, FieldValue, RecordField, TrainingRecord
 from visit.domain.services.report_rules import hide
 from core.link_token import read_token
 from visit.domain.value_objects.report_settings import DEFAULT_REPORT_SETTINGS
@@ -25,10 +26,12 @@ from visit.tests.helpers.fakes import (
     FakeEvents,
     FakeLibrary,
     FakeMenus,
+    FakePrograms,
     FakeRecords,
     FakeReportRepository,
     FakeReportSettingsRepository,
     FakeShopProfile,
+    FakeTrainingForm,
     FakeVisits,
     Journal,
 )
@@ -46,13 +49,14 @@ class _World:
         self.records = FakeRecords(self.visits, self.journal)
         self.reports = FakeReportRepository(self.visits, self.journal)
         self.events = FakeEvents(self.journal)
+        self.form, self.programs = FakeTrainingForm(self.journal), FakePrograms(self.records, self.journal)
         directory, library = FakeDirectory(self.journal), FakeLibrary()
         directory.family(1, pets=(101,))
         for media_id in (51, 52):
             library.add(media_id, attached=True)
         self.interactor = SendVisitReportInteractor(
             visits=self.visits, records=self.records, settings=self.settings, reports=self.reports,
-            menus=FakeMenus(), directory=directory, library=library, shops=FakeShopProfile({1: SHOP}),
+            menus=FakeMenus(), directory=directory, library=library, form=self.form, programs=self.programs, shops=FakeShopProfile({1: SHOP}),
             events=self.events, now=lambda: self.now, link_key=KEY, web_base_url="https://r.example",
         )
         self.revoker = RevokeVisitReportInteractor(self.visits, self.reports, directory, events=self.events,
@@ -254,3 +258,53 @@ async def test_빈_알림장이면_발행하지_않는다():
     with pytest.raises(ReportEmptyError):
         await w.send(visit_id, hidden=(51, 52))
     assert w.events.published == []
+
+
+def _trained(world, goal="수건에 익숙해지기", **fields):
+    """사진도 케어 메모도 없고 교육 부분만 있는 완료 방문."""
+    found = world.visits.seed(status="completed", starts_at=kst(9, 23, 14), started_at=kst(9, 23, 14), **fields)
+    world.records.seed(record(found.id, care_note=None, training=TrainingRecord(
+        program_id=None, goal=goal, activity_ids=(), reactions=(), tension=None, stopped=False,
+        note="내부메모표식", next_plan=None, homework=None)))
+    return found
+
+
+async def test_사진과_케어_메모가_없어도_교육_줄이_있으면_보낸다():
+    world = _World()
+    sent = await world.send(_trained(world).id)
+    assert sent.link.status == "live"
+    assert sent.report.training.goal.text == "수건에 익숙해지기"
+    assert "내부메모표식" not in repr(sent.report)
+
+
+async def test_교육_줄을_전부_끄면_REPORT_EMPTY():
+    """Review Focus 2 — 알림장에 나갈 줄이 없으면 보낼 것이 없다. 교육 메모는 줄이 아니다."""
+    world = _World()
+    world.form.overrides[1] = (FieldSetting("goal", None, True, True),)
+    with pytest.raises(ReportEmptyError):
+        await world.send(_trained(world).id)
+    assert world.written() == []
+
+
+async def test_교육_줄이_비어_있으면_REPORT_EMPTY():
+    world = _World()
+    with pytest.raises(ReportEmptyError):
+        await world.send(_trained(world, goal=None).id)
+
+
+async def test_보이는_매장_칸이_있으면_사진과_케어_메모가_없어도_보낸다():
+    world = _World()
+    found = world.visits.seed(status="completed", starts_at=kst(9, 23, 14), started_at=kst(9, 23, 14))
+    world.form.fields[7] = (1, RecordField(7, GROOMING, "발톱 길이", "text", None, True, 0, False))
+    world.records.seed(record(found.id, care_note=None, field_values=(FieldValue(7, text="짧게"),)))
+    sent = await world.send(found.id)
+    assert [(e.label, e.value) for e in sent.report.extras] == [("발톱 길이", "짧게")]
+
+
+async def test_보이지_않는_매장_칸만_있으면_REPORT_EMPTY():
+    world = _World()
+    found = world.visits.seed(status="completed", starts_at=kst(9, 23, 14), started_at=kst(9, 23, 14))
+    world.form.fields[7] = (1, RecordField(7, TRAINING, "간식", "text", None, False, 0, False))
+    world.records.seed(record(found.id, care_note=None, field_values=(FieldValue(7, text="값"),)))
+    with pytest.raises(ReportEmptyError):
+        await world.send(found.id)

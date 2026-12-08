@@ -14,6 +14,8 @@ from visit.dependencies.visit_wiring import (
     build_record_repository,
     build_report_repository,
     build_report_settings_repository,
+    build_training_form_repository,
+    build_training_program_repository,
 )
 
 
@@ -25,5 +27,6 @@ def get_read_guardian_report_use_case(
 ) -> ReadGuardianReportUseCase:
     return ReadGuardianReportInteractor(
         build_report_repository(db), build_record_repository(db), build_report_settings_repository(db),
-        build_menu_repository(db), directory, library, shops,
+        build_menu_repository(db), directory, library, build_training_form_repository(db),
+        build_training_program_repository(db), shops,
     )

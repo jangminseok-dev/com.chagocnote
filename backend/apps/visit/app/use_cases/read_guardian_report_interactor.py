@@ -8,6 +8,8 @@ from visit.app.dtos.read_public_report_dto import PublicReportView
 from visit.app.ports.input.read_guardian_report_use_case import ReadGuardianReportUseCase
 from visit.app.ports.output.guardian_report_repository import GuardianReportRepository
 from visit.app.ports.output.menu_repository import MenuRepository
+from visit.app.ports.output.training_form_repository import TrainingFormRepository
+from visit.app.ports.output.training_program_repository import TrainingProgramRepository
 from visit.app.ports.output.report_settings_repository import ReportSettingsRepository
 from visit.app.ports.output.visit_record_repository import VisitRecordRepository
 from visit.app.services.guardian_scope import guardian_scope
@@ -22,7 +24,8 @@ class ReadGuardianReportInteractor(ReadGuardianReportUseCase):
 
     def __init__(
         self, reports: GuardianReportRepository, records: VisitRecordRepository, settings: ReportSettingsRepository,
-        menus: MenuRepository, directory: CustomerDirectoryPort, library: MediaLibraryPort, shops: ShopProfilePort,
+        menus: MenuRepository, directory: CustomerDirectoryPort, library: MediaLibraryPort,
+        form: TrainingFormRepository, programs: TrainingProgramRepository, shops: ShopProfilePort,
     ) -> None:
         self._reports = reports
         self._records = records
@@ -30,6 +33,8 @@ class ReadGuardianReportInteractor(ReadGuardianReportUseCase):
         self._menus = menus
         self._directory = directory
         self._library = library
+        self._form = form
+        self._programs = programs
         self._shops = shops
 
     async def read_report(self, query: ReadGuardianReportQuery) -> PublicReportView:
@@ -43,6 +48,6 @@ class ReadGuardianReportInteractor(ReadGuardianReportUseCase):
             raise ReportNotFoundError("알림장을 찾을 수 없습니다.")
         report = await describe_report(
             ctx, sent.visit, record, await self._settings.get(ctx), shop, self._menus, self._directory,
-            self._library, include_hidden=False, show_review=sent.report.show_review,
+            self._library, self._form, self._programs, include_hidden=False, show_review=sent.report.show_review,
         )
         return PublicReportView(report=report, expires_at=None)

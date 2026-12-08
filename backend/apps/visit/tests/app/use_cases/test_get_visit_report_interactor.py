@@ -16,10 +16,12 @@ from visit.tests.helpers.fakes import (
     FakeDirectory,
     FakeLibrary,
     FakeMenus,
+    FakePrograms,
     FakeRecords,
     FakeReportRepository,
     FakeReportSettingsRepository,
     FakeShopProfile,
+    FakeTrainingForm,
     FakeVisits,
 )
 
@@ -38,7 +40,8 @@ class _World:
             library.add(media_id, attached=True)
         self.interactor = GetVisitReportInteractor(
             visits=self.visits, records=self.records, settings=self.settings, reports=self.reports,
-            menus=FakeMenus(), directory=directory, library=library, shops=FakeShopProfile({1: SHOP}),
+            menus=FakeMenus(), directory=directory, library=library, form=FakeTrainingForm(),
+            programs=FakePrograms(self.records), shops=FakeShopProfile({1: SHOP}),
             now=lambda: NOW, link_key=KEY, web_base_url="https://r.example",
         )
 

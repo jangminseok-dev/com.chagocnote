@@ -65,7 +65,7 @@ async def test_권한이_없는_멤버도_알림장을_미리_본다():
             "cover": {"url": "d/52", "width": 3000, "height": 2000},
             "menus": [{"name": "목욕", "amount": 30000}], "total_amount": 30000, "weight_kg": 3.4,
             "shop": {"name": "Hiss Haus", "phone": "02-123-4567", "address": None},
-            "review_url": None, "review_text": None,
+            "review_url": None, "review_text": None, "training": None, "extras": [],
         },
         "link": {"status": "live", "url": "https://r.example/r/token", "expires_at": "2026-09-30T15:00:00+09:00",
                  "first_viewed_at": None, "created_at": "2026-09-23T15:00:00+09:00", "show_review": None},
@@ -79,7 +79,7 @@ async def test_끈_항목의_칸은_null_이다():
     body = (await _get(Recorder(HIDDEN))).json()
     assert body["report"] == {
         "pet_name": None, "visit_date": "2026-09-23", "care_note": None, "media": [], "cover": None,
-        "menus": None, "total_amount": None, "weight_kg": None, "shop": None, "review_url": None, "review_text": None,
+        "menus": None, "total_amount": None, "weight_kg": None, "shop": None, "review_url": None, "review_text": None, "training": None, "extras": [],
     }
     assert body["link"] == {"status": "none", "url": None, "expires_at": None, "first_viewed_at": None,
                             "created_at": None, "show_review": None}

@@ -39,6 +39,51 @@ class ReportShopSchema(BaseModel):
     address: str | None
 
 
+class ReportLineSchema(BaseModel):
+    label: str
+    text: str
+
+
+class ReportListSchema(BaseModel):
+    label: str
+    items: list[str]
+
+
+class ReportLevelSchema(BaseModel):
+    label: str
+    level: int
+    name: str
+
+
+class ReportReactionSchema(BaseModel):
+    label: str
+    level: int
+    name: str
+
+
+class ReportReactionsSchema(BaseModel):
+    label: str
+    items: list[ReportReactionSchema]
+
+
+class ReportExtraSchema(BaseModel):
+    label: str
+    value: str
+
+
+class ReportTrainingSchema(BaseModel):
+    """보호자가 볼 교육 줄 — 매장의 미리보기에도 교육 메모·다음에 할 것은 없다. 나가지 않는 줄은 null 이다."""
+
+    program: str | None
+    goal: ReportLineSchema | None
+    activities: ReportListSchema | None
+    homework: ReportLineSchema | None
+    tension: ReportLevelSchema | None
+    reactions: ReportReactionsSchema | None
+    stopped: ReportLineSchema | None
+    extras: list[ReportExtraSchema]
+
+
 class ReportSchema(BaseModel):
     pet_name: str | None
     visit_date: date
@@ -51,6 +96,8 @@ class ReportSchema(BaseModel):
     shop: ReportShopSchema | None
     review_url: str | None = None    # 리뷰 남기기 줄(⑫) — 매장이 주소를 넣었을 때만
     review_text: str | None = None
+    training: ReportTrainingSchema | None = None    # ⑰ 나갈 교육 줄이 없으면 null
+    extras: list[ReportExtraSchema] = []            # ⑰ 미용 부분의 매장 칸 가운데 보이는 것
 
 
 class ReportLinkSchema(BaseModel):

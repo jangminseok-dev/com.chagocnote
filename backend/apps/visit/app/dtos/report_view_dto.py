@@ -47,6 +47,64 @@ class ReportShopView:
 
 
 @dataclass(frozen=True)
+class ReportLineView:
+    """글 한 줄 — label 은 매장이 바꾼 이름이다."""
+
+    label: str
+    text: str
+
+
+@dataclass(frozen=True)
+class ReportListView:
+    label: str
+    items: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class ReportLevelView:
+    """긴장 정도 — name 은 단계 이름(바꿀 수 없다), label 은 칸의 이름(매장이 바꾼다)."""
+
+    label: str
+    level: int
+    name: str
+
+
+@dataclass(frozen=True)
+class ReportReactionView:
+    label: str     # 상황의 이름
+    level: int
+    name: str
+
+
+@dataclass(frozen=True)
+class ReportReactionsView:
+    label: str
+    items: tuple[ReportReactionView, ...]
+
+
+@dataclass(frozen=True)
+class ReportExtraView:
+    """매장 칸 하나 — 값은 보여 줄 글이다(수는 단위를 붙이고 체크는 예/아니오)."""
+
+    label: str
+    value: str
+
+
+@dataclass(frozen=True)
+class ReportTrainingView:
+    """알림장의 교육 부분 — 나갈 줄만 있다(없는 줄은 None). 교육 메모·다음에 할 것·프로그램의 목표와 시작 상태의 칸은 없다."""
+
+    program: str | None                       # "입질 없는 미용 · 4회차"
+    goal: ReportLineView | None
+    activities: ReportListView | None
+    homework: ReportLineView | None
+    tension: ReportLevelView | None
+    reactions: ReportReactionsView | None
+    stopped: ReportLineView | None
+    extras: tuple[ReportExtraView, ...]       # 교육 부분의 매장 칸 — 알림장에 보이기를 켠 것, 값이 있는 것
+
+
+@dataclass(frozen=True)
 class ReportView:
     """끈 항목은 조립할 때 비운다(None) — 받는 쪽이 숨기는 것이 아니다(설계 7.5 R7)."""
 
@@ -62,6 +120,8 @@ class ReportView:
     settings: ReportSettings                  # 공개 응답이 끈 항목의 칸을 아예 빼는 데 쓴다
     review_url: str | None = None             # 리뷰 남기기 줄(⑫) — 주소가 없거나 그 알림장이 뺐으면 None
     review_text: str | None = None            # 그 줄의 문구(기본 문구로 채워져 있다)
+    training: ReportTrainingView | None = None       # ⑰ 나갈 교육 줄이 없으면 None
+    extras: tuple[ReportExtraView, ...] = ()         # ⑰ 미용 부분의 매장 칸 — 알림장에 보이기를 켠 것, 값이 있는 것
 
 
 @dataclass(frozen=True)

@@ -10,6 +10,8 @@ from hub.app.ports.shop_profile_port import ShopProfilePort
 from visit.app.dtos.get_visit_report_dto import GetVisitReportQuery, VisitReportPreview
 from visit.app.ports.input.get_visit_report_use_case import GetVisitReportUseCase
 from visit.app.ports.output.menu_repository import MenuRepository
+from visit.app.ports.output.training_form_repository import TrainingFormRepository
+from visit.app.ports.output.training_program_repository import TrainingProgramRepository
 from visit.app.ports.output.report_repository import ReportRepository
 from visit.app.ports.output.report_settings_repository import ReportSettingsRepository
 from visit.app.ports.output.visit_lookup_repository import VisitLookupRepository
@@ -25,7 +27,8 @@ class GetVisitReportInteractor(GetVisitReportUseCase):
     def __init__(
         self, visits: VisitLookupRepository, records: VisitRecordRepository, settings: ReportSettingsRepository,
         reports: ReportRepository, menus: MenuRepository, directory: CustomerDirectoryPort,
-        library: MediaLibraryPort, shops: ShopProfilePort, now: Callable[[], datetime], link_key: bytes,
+        library: MediaLibraryPort, form: TrainingFormRepository, programs: TrainingProgramRepository,
+        shops: ShopProfilePort, now: Callable[[], datetime], link_key: bytes,
         web_base_url: str,
     ) -> None:
         self._visits = visits
@@ -35,6 +38,8 @@ class GetVisitReportInteractor(GetVisitReportUseCase):
         self._menus = menus
         self._directory = directory
         self._library = library
+        self._form = form
+        self._programs = programs
         self._shops = shops
         self._now = now
         self._link_key = link_key
@@ -48,7 +53,7 @@ class GetVisitReportInteractor(GetVisitReportUseCase):
             raise VisitNoRecordYetError("기록을 먼저 남겨 주세요.")
         report = await describe_report(
             ctx, visit, record, await self._settings.get(ctx), await self._shops.public_profile(ctx.shop_id),
-            self._menus, self._directory, self._library, include_hidden=True,
+            self._menus, self._directory, self._library, self._form, self._programs, include_hidden=True,
         )
         live = await self._reports.get_live(ctx, visit.id, self._now())
         link = describe_link(live, self._link_key, self._web_base_url)
