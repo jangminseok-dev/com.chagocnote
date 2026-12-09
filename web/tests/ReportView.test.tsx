@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { ReportView } from '../components/ReportView'
 import type { Report } from '../lib/report'
-import { makeFullReport, makeMedia, makeReport, makeVideo } from './report-fixture'
+import { makeFullReport, makeMedia, makeReport, makeTraining, makeTrainingReport, makeVideo } from './report-fixture'
 
 const TOKEN = 'tokentokentokentokentokentokentokentokentok'
 
@@ -278,3 +278,29 @@ test('리뷰 줄이 없거나 https 가 아니면 그리지 않고, 대문자 �
   expect(show({ ...makeFullReport(), review_url: 'HTTPS://naver.me/x' }).section('review')).not.toBeNull()
 })
 
+test('교육 부분과 매장 칸은 케어 메모 아래·오늘의 케어 위에 있다', () => {
+  const { sections } = show(makeFullReport({ training: makeTraining(), extras: [{ label: '쓴 샴푸', value: '저자극' }] }))
+
+  expect(sections()).toEqual(['head', 'date', 'title', 'hero', 'strip', 'note', 'extras', 'training', 'care', 'save-all', 'shop', 'review', 'claim', 'foot'])
+})
+
+test('교육 줄만 있는 알림장은 머리 아래에 곧바로 교육 부분이 있다', () => {
+  const { sections, section } = show(makeTrainingReport())
+
+  expect(sections()).toEqual(['head', 'date', 'title', 'training', 'claim', 'foot'])
+  expect(section('training')).toHaveTextContent('오늘의 교육')
+})
+
+test('교육 부분이 없는 알림장에는 두 구역이 없다', () => {
+  const { section } = show(makeFullReport())
+
+  expect(section('training')).toBeNull()
+  expect(section('extras')).toBeNull()
+})
+
+test('로그인한 보호자의 한 장에도 교육 부분이 있다', () => {
+  const { container } = render(<ReportView report={makeTrainingReport()} />)
+
+  expect(container.querySelector('[data-section="training"]')).not.toBeNull()
+  expect(container.querySelector('[data-section="claim"]')).toBeNull()
+})

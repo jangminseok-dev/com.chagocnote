@@ -1,5 +1,6 @@
 import type { Report } from '../lib/report'
 import { CareNote } from './CareNote'
+import { Extras } from './Extras'
 import { MediaGallery } from './MediaGallery'
 import { ReportFoot } from './ReportFoot'
 import { ReportHead } from './ReportHead'
@@ -8,6 +9,7 @@ import styles from './ReportView.module.css'
 import { SaveAllButton } from './SaveAllButton'
 import { ShopCard } from './ShopCard'
 import { TodaysCare } from './TodaysCare'
+import { Training } from './Training'
 import { ViewedSignal } from './ViewedSignal'
 
 /**
@@ -22,6 +24,8 @@ export function ReportView({ report, token, login = false }: { report: Report; t
       <ReportHead petName={report.pet_name} visitDate={report.visit_date} shopName={report.shop?.name} />
       {media.length > 0 && <MediaGallery media={media} />}
       {report.care_note !== null && <CareNote text={report.care_note} />}
+      {report.extras && <Extras extras={report.extras} />}
+      {report.training && <Training training={report.training} />}
       <TodaysCare menus={report.menus} totalAmount={report.total_amount} weightKg={report.weight_kg} />
       {media.length > 0 && <SaveAllButton media={media} />}
       {report.shop && <ShopCard shop={report.shop} />}

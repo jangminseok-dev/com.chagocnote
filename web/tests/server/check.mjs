@@ -39,7 +39,7 @@ const MALFORMED_TOKENS = {
 
 /** 검사에 쓴 토큰 전부 — 웹 서버의 기록에 남으면 안 된다(R18). */
 const USED_TOKENS = [
-  ...['ok', 'min', 'vid', 'nf', 'gone', 'rate', 'boom', 'down', 'slow', 'taken', 'part', 'sent', 'chg', 'big', 'bad', 'iok', 'iupd', 'isent', 'ibad', 'ichg'].map(token),
+  ...['ok', 'min', 'vid', 'edu', 'nf', 'gone', 'rate', 'boom', 'down', 'slow', 'taken', 'part', 'sent', 'chg', 'big', 'bad', 'iok', 'iupd', 'isent', 'ibad', 'ichg'].map(token),
   ...['fam', 'used', 'full'].map(token), // 가족 초대 코드(⑫)
   ...Object.values(MALFORMED_TOKENS),
 ]
@@ -981,6 +981,18 @@ const loginChecks = [
     },
   },
   {
+    name: '로그인한 보호자의 한 장에도 교육 부분이 있다',
+    async run({ get }) {
+      const { session } = await loginAs(get, 'ok')
+      const res = await get('/me/11/503', { headers: { cookie: session } })
+      assert.equal(res.status, 200)
+      const html = (await res.text()).replaceAll('<!-- -->', '')
+      assert.ok(html.includes('오늘의 교육'), '교육 구역의 제목이 없다')
+      assert.ok(html.includes('입질 없는 미용 · 4회차'), '프로그램 줄이 없다')
+      assert.ok(!html.includes('data-section="claim"'), '잇기 구역이 있다')
+    },
+  },
+  {
     name: '없는 알림장·남의 연결의 한 장은 404 다',
     async run({ get }) {
       const { session } = await loginAs(get, 'ok')
@@ -1551,6 +1563,59 @@ const checks = [
       assert.equal(meta(html, 'og:image:width'), '1080')
       assert.equal(meta(html, 'og:image:height'), '1920')
       assert.ok(html.includes('data-play'), '첫 HTML 에 재생 표시가 없다')
+    },
+  },
+  {
+    name: '교육 줄만 있는 알림장은 교육 부분과 매장 칸을 그리고 케어 메모·대표 구역은 없으며 조회는 한 번이다',
+    async run({ get, stats }) {
+      const res = await get(`/r/${token('edu')}`)
+      assert.equal(res.status, 200)
+      hasHeaderSet(res)
+      const html = (await res.text()).replaceAll('<!-- -->', '')
+      for (const text of [
+        '오늘의 교육',
+        '입질 없는 미용 · 4회차',
+        '드라이 30초 버티기',
+        '매트 · 욕조',
+        '2 긴장',
+        '3 많이 긴장',
+        '아이가 싫어해서 멈췄어요',
+        '저녁마다 발 만지기 연습',
+        '쉬는 시간',
+        '10분',
+        '쓴 샴푸',
+      ]) {
+        assert.ok(html.includes(text), `첫 HTML 에 "${text}" 가 없다`)
+      }
+      assert.ok(html.includes('data-section="training"'), '교육 구역이 없다')
+      assert.ok(html.includes('data-section="extras"'), '매장 칸 구역이 없다')
+      assert.ok(!html.includes('data-section="note"'), '케어 메모 구역이 있다')
+      assert.ok(!html.includes('data-section="hero"'), '대표 구역이 있다')
+      assert.equal((await stats()).reports, 1)
+    },
+  },
+  {
+    name: '매장 칸의 꺾쇠는 이스케이프된다',
+    async run({ get }) {
+      const html = (await (await get(`/r/${token('edu')}`)).text()).replaceAll('<!-- -->', '')
+      assert.ok(html.includes('&lt;b&gt;저자극&lt;/b&gt;'), '이스케이프된 글이 없다')
+      assert.ok(!html.includes('<b>저자극</b>'), '꺾쇠가 그대로 실렸다')
+    },
+  },
+  {
+    name: '교육 줄만 있는 알림장의 미리보기는 제목이 있고 그림은 기본 그림이다',
+    async run({ get }) {
+      const html = await (await get(`/r/${token('edu')}`)).text()
+      assert.equal(meta(html, 'og:title'), '두부의 미용 알림장')
+      assert.ok(meta(html, 'og:image')?.endsWith('/og-default.png'), 'og:image 가 기본 그림이 아니다')
+    },
+  },
+  {
+    name: '교육 부분이 없는 알림장의 첫 HTML 에는 두 구역이 없다',
+    async run({ get }) {
+      const html = await (await get(`/r/${token('ok')}`)).text()
+      assert.ok(!html.includes('data-section="training"'), '교육 구역이 있다')
+      assert.ok(!html.includes('data-section="extras"'), '매장 칸 구역이 있다')
     },
   },
   {

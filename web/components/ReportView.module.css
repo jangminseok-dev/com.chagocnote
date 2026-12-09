@@ -364,3 +364,76 @@
   text-align: center;
 }
 
+/* 교육 부분·미용 부분의 매장 칸(⑰) — 긴 글이 화면을 밀지 않게 이름과 값 모두 어디서든 끊는다. */
+.extras {
+  margin-top: 10px;
+}
+
+.page .pairs li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+  font-size: 13.5px;
+}
+
+.pairs li:last-child {
+  border-bottom: 0;
+}
+
+.pairs li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pairs li span:first-child {
+  flex: 0 1 auto;
+  max-width: calc(50% - 6px); /* 이름이 길어도 반 폭까지 — 틈(12px)의 절반을 뺀다 */
+  color: var(--mute);
+}
+
+.pairs li span + span {
+  flex: 1 1 0;
+  text-align: right;
+}
+
+/* 교육 카드의 줄 사이 선은 직계 자식 규칙 하나다 — 줄의 종류마다 따로 두지 않는다. */
+.training > * + * {
+  border-top: 1px solid #eee;
+}
+
+.program {
+  margin: 0;
+  padding: 8px 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.stack {
+  min-width: 0;
+  padding: 8px 0;
+}
+
+.stack > span {
+  display: block;
+  color: var(--mute);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.stack > p {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.stack .pairs li:first-child {
+  padding-top: 4px;
+}
+
+.stack .pairs li:last-child {
+  padding-bottom: 0;
+}
