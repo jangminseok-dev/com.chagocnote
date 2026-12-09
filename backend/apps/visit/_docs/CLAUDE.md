@@ -89,6 +89,7 @@
   - **기본 항목은 행이고 기본 칸은 행이 아니다.** 양식을 읽을 때만 모자란 기본 항목을 넣는다(`ensure_defaults`, 공개 조회는 부르지 않는다). 기본 칸 아홉은 코드의 표(`DEFAULT_FIELDS`)이고 매장이 바꾼 것(이름·끄기·알림장에 보이기)만 `training_field_overrides` 에 둔다. 알림장의 교육 줄을 켜고 끄는 것이 곧 `report_visible` 이라 `ReportSettings` 는 바뀌지 않는다. `program` 은 끌 수 없고 `note`·`next_plan` 은 알림장에 켤 수 없다(422). 단계 여섯의 이름·글은 코드의 표이고 매장이 바꾸지 못한다. 지운 항목·칸도 행이 남아 ID 로 읽힌다 — 끈 것·지운 것을 쓴 지난 기록은 그대로 다시 저장된다.
   - **알림장에 나가지 않는 것**: 교육 메모·다음에 할 것·프로그램의 목표·시작할 때의 상태·처음 긴장 정도. 공개·보호자·미리보기 응답의 `training` 은 `program·goal·activities·homework·tension·reactions·stopped·extras` 여덟 칸뿐이고 없는 줄은 칸째 없다. 지운 매장 칸은 알림장에 나가지 않는다(기록 화면에는 남는다). 보이는 교육 줄이 하나라도 있으면 사진·케어 메모가 없어도 보낼 수 있고, 다 끄면 `REPORT_EMPTY` 다.
   - 권한은 교육 부분·프로그램 쓰기와 목록에 항목 더하기가 `record:write`, 프로그램 지우기가 `record:delete`, 메뉴의 교육 표시·항목의 끄기·이름·순서·지우기·매장 칸·기본 칸 설정이 `shop:update`, 읽기는 멤버 모두다. 다른 매장의 프로그램·항목·칸 ID 를 본문에 실으면 422 `TRAINING_REF_INVALID`, 경로에 실으면 404. 유한하지 않은 수는 422.
+  - **무지개다리를 건넌 아이에게는 프로그램을 만들 수 없다**(422 `PET_PASSED_AWAY`, 고객 행을 잠근 뒤에 확인). 있던 프로그램을 읽고·고치고·끝내고·지우는 것은 막지 않는다.
   - **잠금**은 고객 행(`lock_family`) → 방문 행 → 프로그램 행이다. 프로그램을 쓰는 유스케이스는 고객 행 → 프로그램 행. 교육 글·프로그램 글·매장 칸의 값·아이 이름을 로그·오류에 싣지 않는다.
   - **검색**: 방문의 교육 글은 문서 하나(`training_note`, 원본 ID 는 방문), 프로그램은 문서 하나(`program_note`, 원본 ID 는 프로그램, scope `program`). 기록 쓰기는 `("visit", visit_id)`, 프로그램 쓰기는 `("program", program_id)` 로 `SearchSourceChanged` 를 낸다. 익명화는 교육 글·매장 글 칸의 값·프로그램의 글을 비우고(수와 고른 항목은 남는다) 프로그램이 있는 아이의 삭제는 막는다.
   - 경로 열넷은 `visit_myself_interactor.py` 의 소개 글에 있다. 흐름은 `backend/scripts/check_training_flow.sh`.

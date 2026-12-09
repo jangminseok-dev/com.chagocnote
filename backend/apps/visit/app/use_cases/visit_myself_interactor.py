@@ -70,7 +70,7 @@ class VisitMyselfInteractor(VisitMyselfUseCase):
                 "POST /record-fields·PUT /record-fields/{field_id}·DELETE /record-fields/{field_id} 는 매장 칸"
                 "(글·수·체크, 부분마다 20개, shop:update)입니다. "
                 "GET /pets/{pet_id}/training-programs·POST /pets/{pet_id}/training-programs 는 아이의 프로그램 목록과 "
-                "만들기(지난 교육 기록 잇기), GET /training-programs/{program_id}·PUT /training-programs/{program_id}"
+                "만들기(지난 교육 기록 잇기, 무지개다리를 건넌 아이면 422 PET_PASSED_AWAY), GET /training-programs/{program_id}·PUT /training-programs/{program_id}"
                 "(버전, ended 로 끝내기·다시 열기)·DELETE /training-programs/{program_id}(record:delete, 이어진 기록은 "
                 "남고 이음만 풀림)가 있고 처음 → 지금과 회차 목록을 담습니다. "
                 "GET /visits/{visit_id}/training-draft 는 교육 부분을 열 때 미리 채울 프로그램·목표·한 것입니다. "
