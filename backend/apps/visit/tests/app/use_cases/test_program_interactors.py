@@ -173,8 +173,9 @@ async def test_잠근_뒤에_아이가_없으면_PROGRAM_NOT_FOUND():
 async def test_무지개다리_아이에게는_프로그램을_만들_수_없다():
     w = _World()
     w.directory.family(1, pets=(101, 102), passed=(102,))
-    with pytest.raises(ProgramPetPassedAwayError):
+    with pytest.raises(ProgramPetPassedAwayError) as caught:
         await w.make(pet_id=102)
+    assert str(caught.value) == "쉬는 아이에게는 교육 프로그램을 만들 수 없습니다. 먼저 되돌려 주세요."
     assert w.programs.rows == {} and w.events.changed == []
     assert (await w.make(pet_id=101)).title == "교육 1"   # 같은 가족의 다른 아이는 된다
 

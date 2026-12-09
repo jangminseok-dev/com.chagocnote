@@ -324,7 +324,7 @@ class FakeDirectory(CustomerDirectoryPort):
             if pet_id not in pets:
                 raise FamilyPetNotFoundError("반려동물을 찾을 수 없습니다.")
             if pets[pet_id]:
-                raise FamilyPetPassedAwayError("무지개다리를 건넌 아이에게는 예약을 잡을 수 없습니다.")
+                raise FamilyPetPassedAwayError("쉬는 아이에게는 예약을 잡을 수 없습니다. 먼저 되돌려 주세요.")
 
     async def briefs(self, ctx, customer_ids, pet_ids):
         customers = {

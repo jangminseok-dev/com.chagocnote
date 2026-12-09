@@ -3,7 +3,7 @@
 # 반려동물 상세의 주기를 손계산과 견준다 → 다시 올 때가 된 아이의 두 묶음(곧·지남)과 수, 매출 요약의 지난 아이 수 →
 # 직접 정하기·지우기 → 예약을 잡으면 빠진다 → 안내한 날 → 어제 완료한 방문의 남은 일(결제 안 적음·알림장 안 보냄)과
 # 하루 마무리의 장 → 금액을 적으면 결제 완료(paid)이고 장이 줄어든다 → 보내지 않음 → 매장의 기본 간격을 바꾸면 묶음이
-# 바뀐다 → 직원은 목록을 보고 설정은 403.
+# 바뀐다 → 직원은 목록을 보고 설정은 403 → 일곱 달 전에 한 번 온 아이는 다시 올 때가 된 아이에 없고(자동 전환을 끄면 다시 있다).
 # 사용: cd infra && docker compose up -d && bash ../backend/scripts/check_revisit_flow.sh
 # infra/ 에서 실행해야 한다(운영자 지정을 docker compose 로 한다). 개발 DB 에 확인용 매장·유저·고객·방문·기록이 남는다.
 # 단계 이름과 판정만 찍는다 — 안내 글은 찍지 않는다(아이 이름이 들었는지만 본다).
@@ -123,5 +123,18 @@ settings_req='{"default_cycle_weeks":8}'
 expect "9 직원은 다시 올 때의 설정을 바꾸지 못한다" "$(status PUT "$S/revisit-settings" "$staff" "$settings_req")" "403"
 expect "9 사장이 기본 간격을 8주로 바꾼다" "$(call PUT "$S/revisit-settings" "$owner" "$settings_req" | field "['default_cycle_weeks']")" "8"
 expect "9 보리가 지남에서 빠졌다" "$(counts "$owner")" "1 0"
+# 10. 쉬는 아이 — 일곱 달 전 완료 방문만 있는 하늘은 저절로 쉬는 아이의 기준(처음 6개월)을 넘어 다시 올 때가 된 아이에서 빠진다.
+#     방금 등록한 아이는 등록한 날이 오늘이라 쉬는 아이가 아니다 — 숨기기와 예약하면 돌아오는 것은 통합 테스트가 덮는다.
+read -r haneul_owner haneul <<<"$(family 정하늘 "$(phone 4)" 하늘)"
+done_visit "$haneul_owner" "$haneul" -210 "" >/dev/null
+due_has() { call GET "$R?bucket=due" "$owner" | python3 -c "import json,sys; print('하늘' in [i['pet']['name'] for i in json.load(sys.stdin)['items']])"; }
+listed() { call GET "$S/customers?hide_resting=true" "$owner" | python3 -c "import json,sys; ps=[p for c in json.load(sys.stdin)['items'] for p in c['pets'] if p['name']=='하늘']; print(len(ps), ps[0]['resting'] if ps else None)"; }
+expect "10 설정의 처음 값은 자동 전환 켜짐·6개월이다" "$(call GET "$S/revisit-settings" "$owner" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['auto_rest'], d['rest_after_months'])")" "True 6"
+expect "10 일곱 달 전에 한 번 온 하늘은 다시 올 때가 된 아이에 없다" "$(due_has)" "False"
+expect "10 갓 등록한 하늘은 숨기기 목록에 있고 쉬는 아이가 아니다" "$(listed)" "1 False"
+expect "10 자동 전환을 끈다" "$(call PUT "$S/revisit-settings" "$owner" '{"auto_rest":false}' | field "['auto_rest']")" "False"
+expect "10 끄면 하늘이 지남에 다시 있다" "$(due_has)" "True"
+expect "10 설정을 처음 값으로 되돌린다" "$(call PUT "$S/revisit-settings" "$owner" '{"auto_rest":true,"rest_after_months":6}' | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['auto_rest'], d['rest_after_months'])")" "True 6"
+expect "10 되돌리면 하늘이 다시 빠진다" "$(due_has)" "False"
 expect "9 로그인 없이는 401" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE$R/counts")" "401"
 echo "전체 흐름 확인 완료"

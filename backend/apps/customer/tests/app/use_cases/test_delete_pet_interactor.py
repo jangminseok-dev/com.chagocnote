@@ -52,8 +52,9 @@ async def test_방문_기록이_있는_반려동물은_PET_HAS_VISITS_다():
     pets.seed(customer.id, "두부")
     ledger = FakeLedger(journal)
     ledger.pets_with_visits.add(kong.id)
-    with pytest.raises(PetHasVisitsError):
+    with pytest.raises(PetHasVisitsError) as caught:
         await DeletePetInteractor(pets, search, ledger, events=FakeEvents(), **consent_stores(journal)).delete_pet(DeletePetCommand(ctx=ctx(), pet_id=kong.id))
+    assert str(caught.value) == "방문 기록이나 교육 프로그램이 있는 반려동물은 지울 수 없습니다. 쉬는 아이로 두어 주세요."
     assert kong.id in pets.rows
     assert journal == [("lock_customer", customer.id)]
 

@@ -80,7 +80,7 @@ expect "지난 예약은 노쇼 처리" "$(act "$staff_token" "[$past]" no_show 
 expect "고객 상세에 노쇼 횟수" "$(call GET "$S/customers/$customer_id" "$staff_token" | field "['no_show_count']")" "1"
 
 expect "방문 있는 아이는 지우지 못한다" "$(status DELETE "$S/pets/$dubu" "$staff_token")" "409"
-expect "예약 남은 아이는 무지개다리 불가" "$(status POST "$S/pets/$kong/passed-away" "$staff_token")" "409"
+expect "예약 남은 아이는 쉬는 아이로 둘 수 없다" "$(status POST "$S/pets/$kong/passed-away" "$staff_token")" "409"
 expect "예약 남은 고객은 삭제 불가" "$(status DELETE "$S/customers/$customer_id" "$owner_token")" "409"
 
 settings='{"opens_at":"10:00","closes_at":"19:00","default_duration_minutes":120,"closed_weekdays":[0]}'

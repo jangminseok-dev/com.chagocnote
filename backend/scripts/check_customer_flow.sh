@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 개발 환경에서 고객 등록 → 번호 조회 → 반려동물 추가 → 검색 → 무지개다리 → 고객 삭제(익명화)를 끝까지 확인한다.
+# 개발 환경에서 고객 등록 → 번호 조회 → 반려동물 추가 → 검색 → 쉬는 아이 → 고객 삭제(익명화)를 끝까지 확인한다.
 # 사용: cd infra && docker compose up -d && bash ../backend/scripts/check_customer_flow.sh
 # infra/ 에서 실행해야 한다 (운영자 지정을 docker compose 로 한다). 개발 DB 에 확인용 매장·유저와 익명화한 고객이 남는다.
 set -euo pipefail
@@ -51,8 +51,9 @@ expect "초성 ㅋㅇ 로 찾으면 가족이 나온다" "$(call GET "$S/custome
 expect "목록의 번호는 가려져 있다" "$(call GET "$S/customers" "$staff_token" | field "['items'][0]['phone_masked'][-4:]")" "$LAST4"
 expect "목록 제목의 반려동물 수" "$(call GET "$S/customers" "$staff_token" | field "['pet_count']")" "2"
 
-expect "무지개다리를 표시한다" "$(status POST "$S/pets/$kong_id/passed-away" "$staff_token")" "200"
-expect "무지개다리 아이는 목록 기본에서 빠진다" "$(call GET "$S/customers" "$staff_token" | field "['pet_count']")" "1"
+expect "쉬는 아이로 둔다" "$(status POST "$S/pets/$kong_id/passed-away" "$staff_token")" "200"
+expect "쉬는 아이의 상세는 resting 이 참이다" "$(call GET "$S/pets/$kong_id" "$staff_token" | field "['resting']")" "True"
+expect "쉬는 아이는 목록 기본에서 빠진다" "$(call GET "$S/customers" "$staff_token" | field "['pet_count']")" "1"
 expect "잘못 등록한 아이를 지운다" "$(status DELETE "$S/pets/$dubu_id" "$staff_token")" "204"
 expect "마지막 아이는 지울 수 없다" "$(status DELETE "$S/pets/$kong_id" "$staff_token")" "409"
 

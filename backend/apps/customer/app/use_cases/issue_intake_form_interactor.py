@@ -44,7 +44,7 @@ class IssueIntakeFormInteractor(IssueIntakeFormUseCase):
             if customer_id is not None and customer_id != owner:
                 raise CustomerInputError("그 고객의 반려동물이 아닙니다.")
             if (await self._pets.get(ctx, pet_id)).passed_away:
-                raise CustomerInputError("무지개다리를 건넌 아이에게는 보낼 수 없습니다.")
+                raise CustomerInputError("쉬는 아이에게는 보낼 수 없습니다. 먼저 되돌려 주세요.")
             customer_id = owner
         elif customer_id is not None:
             await self._customers.lock_active(ctx, customer_id)

@@ -47,7 +47,7 @@ class CreateProgramInteractor(CreateProgramUseCase):
         if pet.customer_id != customer_id:
             raise ProgramNotFoundError("반려동물을 찾을 수 없습니다.")
         if pet.passed_away:
-            raise ProgramPetPassedAwayError("무지개다리를 건넌 아이에게는 교육 프로그램을 만들 수 없습니다.")
+            raise ProgramPetPassedAwayError("쉬는 아이에게는 교육 프로그램을 만들 수 없습니다. 먼저 되돌려 주세요.")
         check_can_add(len(await self._programs.list_for_pet(ctx, command.pet_id)))
         program = await self._programs.create(
             ctx, command.pet_id, customer_id, command.name, command.goal, command.background,
