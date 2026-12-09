@@ -285,6 +285,23 @@ async def test_다시_올_때가_된_아이는_곧과_지남으로_나뉘고_수
     assert (await _list(wired, shop_id, o, "soon"))["items"][0]["nudged_on"] == _day(0).isoformat()
 
 
+async def test_여섯_달_넘게_안_온_아이는_지남에서_빠지고_자동_전환을_끄면_돌아온다(wired):
+    shop_id, o, _ = await _shop(wired)
+    old_c, old = await _family(wired, shop_id, o, phone="010-1111-0005", pet_name="오래")
+    await _done_on(wired, shop_id, o, old_c, old, -200)           # 6개월 전 기준일보다 앞
+    new_c, new = await _family(wired, shop_id, o, phone="010-1111-0006", pet_name="최근")
+    await _done_on(wired, shop_id, o, new_c, new, -150)           # 6개월 안
+    due = await _list(wired, shop_id, o, "due")
+    assert [i["pet"]["name"] for i in due["items"]] == ["최근"]
+    assert (await _counts(wired, shop_id, o))["due"] == 1
+
+    put = await wired.api.put(f"/v1/shops/{shop_id}/revisit-settings", json={"auto_rest": False}, headers=o)
+    assert put.status_code == 200, put.text
+    due = await _list(wired, shop_id, o, "due")
+    assert [i["pet"]["name"] for i in due["items"]] == ["오래", "최근"]
+    assert (await _counts(wired, shop_id, o))["due"] == 2
+
+
 async def test_묶음은_soon_과_due_만이고_깨진_커서는_422_다(wired):
     shop_id, o, _ = await _shop(wired)
     bad = await wired.api.get(f"/v1/shops/{shop_id}/revisits", params={"bucket": "later"}, headers=o)

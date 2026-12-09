@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import datetime
 
 from hub.app.dtos.pet_revisit import PetRevisitFact, PetRevisitView
+from hub.app.dtos.resting import NO_REST, RestingFacts
 from hub.app.dtos.shop_context import ShopContext
 from hub.app.dtos.upcoming_visit import UpcomingVisit
 from hub.app.ports.visit_ledger_port import VisitLedgerPort
@@ -14,6 +15,8 @@ from visit.app.ports.output.visit_history_repository import VisitHistoryReposito
 from visit.app.ports.output.visit_ledger_repository import VisitLedgerRepository
 from visit.app.ports.output.visit_record_repository import VisitRecordRepository
 from visit.app.services.revisit import pet_cycles, visible_nudge
+from visit.app.services.visit_day import start_of_day
+from visit.domain.services.resting import rest_cutoff
 from visit.domain.services.visit_record_rules import cover_media_id
 from visit.domain.services.visit_schedule import day_bounds, local_date
 
@@ -77,3 +80,12 @@ class VisitLedgerInteractor(VisitLedgerPort):
             due_date=cycle.due_date, estimated=cycle.estimated, has_upcoming=pet_id in upcoming,
             nudged_on=visible_nudge(fact.revisit_nudged_on, cycle.last_visit_date),
         )
+
+    async def resting(self, ctx: ShopContext, pet_ids: Sequence[int] | None = None) -> RestingFacts:
+        settings = await self._revisit_settings.get(ctx)
+        cutoff = rest_cutoff(local_date(self._now(), ctx.timezone), settings)
+        if cutoff is None:
+            return NO_REST
+        since = start_of_day(ctx, cutoff)
+        active = await self._history.pets_active_since(ctx, since, pet_ids)
+        return RestingFacts(since=since, months=settings.rest_after_months, active_pet_ids=frozenset(active))

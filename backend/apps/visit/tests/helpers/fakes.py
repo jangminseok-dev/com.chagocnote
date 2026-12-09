@@ -75,7 +75,7 @@ from visit.domain.errors import (
 )
 from visit.domain.services.report_rules import hide
 from visit.domain.services.training_form import DEFAULT_OPTIONS
-from visit.domain.state.visit_status import STARTED_STATUSES
+from visit.domain.state.visit_status import COUNTED_STATUSES, STARTED_STATUSES
 from visit.domain.value_objects.closed_date import ClosedDate
 from visit.domain.value_objects.revisit_settings import DEFAULT_REVISIT_SETTINGS, RevisitSettings
 from visit.domain.value_objects.report_settings import DEFAULT_REPORT_SETTINGS, ReportSettings
@@ -517,6 +517,10 @@ class FakeVisits(
     def _upcoming(self, v, since) -> bool:
         return v.status == "in_progress" or (v.status == "reserved" and v.starts_at >= since)
 
+    async def pets_active_since(self, ctx, since, pet_ids):
+        return {v.pet_id for v in self._mine(ctx) if v.pet_id is not None and v.status in COUNTED_STATUSES
+                and v.starts_at >= since and (pet_ids is None or v.pet_id in pet_ids)}
+
     async def next_active_after(self, ctx, customer_id, pet_ids, after):
         found = [v.starts_at for v in self._mine(ctx)
                  if v.customer_id == customer_id and v.status in ACTIVE_STATUSES and v.starts_at > after
@@ -526,7 +530,7 @@ class FakeVisits(
     async def pets_with_upcoming(self, ctx, pet_ids, since):
         return {v.pet_id for v in self._mine(ctx) if v.pet_id in pet_ids and self._upcoming(v, since)}
 
-    async def revisit_candidates(self, ctx, today, since):
+    async def revisit_candidates(self, ctx, earliest, since):
         from visit.domain.services.visit_schedule import local_date
         from visit.domain.value_objects.revisit import RevisitCandidate
 
@@ -539,7 +543,7 @@ class FakeVisits(
         busy = {v.pet_id for v in self._mine(ctx) if self._upcoming(v, since)}
         found = [RevisitCandidate(pet_id=p, last_visit_id=v.id, last_day=local_date(v.starts_at, ctx.timezone))
                  for p, v in latest.items() if p not in busy]
-        return sorted((c for c in found if (today - c.last_day).days <= 365), key=lambda c: (c.last_day, c.pet_id))
+        return sorted((c for c in found if c.last_day >= earliest), key=lambda c: (c.last_day, c.pet_id))
 
     async def pet_has_visits(self, ctx, pet_id, active_only):
         return any(v.pet_id == pet_id and (v.is_active or not active_only) for v in self._mine(ctx))

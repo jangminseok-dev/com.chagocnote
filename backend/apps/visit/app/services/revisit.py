@@ -12,6 +12,7 @@ from hub.app.ports.customer_directory_port import CustomerDirectoryPort
 from visit.app.ports.output.visit_history_repository import VisitHistoryRepository
 from visit.app.services.pet_cards import showable_pets
 from visit.app.services.visit_day import start_of_day
+from visit.domain.services.resting import revisit_earliest
 from visit.domain.services.visit_cycle import NONE, PetCycle, bucket_of, pet_cycle
 from visit.domain.value_objects.revisit import RevisitRow
 from visit.domain.value_objects.revisit_settings import RevisitSettings
@@ -57,7 +58,7 @@ async def revisit_board(
     """곧·지남의 아이들(⑬ 설계 3.3·4.2) — 후보(한 해 안·앞날 예약 없음)를 넓혀 읽고 파이썬에서 거른다.
     질의 수는 아이 수와 상관없이 고정이다: 후보·요약·직접 정한 값·완료 날짜 하나씩. 무지개다리·익명화·지운 아이는
     빠진다(⑧ 의 거르기 그대로)."""
-    candidates = await history.revisit_candidates(ctx, today, start_of_day(ctx, today))
+    candidates = await history.revisit_candidates(ctx, revisit_earliest(today, settings), start_of_day(ctx, today))
     pets = await showable_pets(ctx, [c.pet_id for c in candidates], directory)
     alive = [c for c in candidates if c.pet_id in pets and not pets[c.pet_id].passed_away]
     if not alive:

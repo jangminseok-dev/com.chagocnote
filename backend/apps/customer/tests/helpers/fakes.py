@@ -31,6 +31,7 @@ from hub.app.ports.domain_event_port import DomainEventPort
 from hub.app.ports.media_library_port import MediaLibraryPort
 from hub.app.ports.search_index_port import SearchIndexPort
 from hub.app.dtos.pet_revisit import PetRevisitView
+from hub.app.dtos.resting import NO_REST, RestingFacts
 from hub.app.ports.visit_ledger_port import VisitLedgerPort
 
 TODAY = date(2026, 9, 22)
@@ -250,6 +251,7 @@ class FakeLedger(VisitLedgerPort):
         self.no_shows: dict[int, int] = {}
         self.upcoming: dict[int, list] = {}
         self.covers: dict[int, int] = {}   # 반려동물 ID → 대표 사진 media_id
+        self.rest: RestingFacts = NO_REST   # 테스트가 바꿔 끼운다
 
     async def pet_has_visits(self, ctx, pet_id):
         return pet_id in self.pets_with_visits | self.pets_with_upcoming
@@ -268,6 +270,10 @@ class FakeLedger(VisitLedgerPort):
 
     async def clear_customer_memos(self, ctx, customer_id):
         self.journal.append(("clear_visit_memos", customer_id))
+
+    async def resting(self, ctx, pet_ids=None):
+        self.journal.append(("resting", tuple(pet_ids) if pet_ids is not None else None))
+        return self.rest
 
     async def latest_covers(self, ctx, pet_ids):
         self.journal.append(("latest_covers", sorted(pet_ids)))

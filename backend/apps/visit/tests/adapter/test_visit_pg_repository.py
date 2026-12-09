@@ -308,3 +308,19 @@ async def test_next_active_after_는_그_아이들의_뒤_예약_가운데_가�
     assert await repo.next_active_after(A, 1, [], after) == kst(11, 28, 14)   # 보호자만의 방문
     assert await repo.next_active_after(A, 1, [101], kst(12, 4, 14)) is None
     assert await repo.next_active_after(B, 1, [101, 102], after) is None
+
+
+async def test_pets_active_since_는_기준일_0시_정각부터_세고_취소_노쇼_다른_매장은_세지_않는다(db_session):
+    repo = VisitPgRepository(db_session)
+    since = kst(6, 9, 0)
+    await insert_visit(db_session, since, "completed", pet_id=101)                          # 0시 정각 — 센다
+    await insert_visit(db_session, since - timedelta(seconds=1), "completed", pet_id=102)   # 1초 전 — 안 센다
+    await insert_visit(db_session, kst(6, 20, 11), "canceled", pet_id=103)
+    await insert_visit(db_session, kst(6, 21, 11), "no_show", pet_id=103)
+    await insert_visit(db_session, kst(12, 20, 11), "reserved", pet_id=104)                 # 앞날 예약 — 센다
+    await insert_visit(db_session, kst(7, 1, 11), "completed", pet_id=105, shop_id=2)       # 다른 매장
+    await insert_visit(db_session, kst(7, 2, 11), "completed", pet_id=None)                 # 보호자만의 방문
+    assert await repo.pets_active_since(A, since, None) == {101, 104}
+    assert await repo.pets_active_since(A, since, [102, 104]) == {104}
+    assert await repo.pets_active_since(A, since, []) == set()
+    assert await repo.pets_active_since(B, since, [101, 105]) == {105}
