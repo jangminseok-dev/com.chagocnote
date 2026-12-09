@@ -16,6 +16,8 @@ _COLUMNS = (
     VisitShopSettingsOrm.count_unsent_reports,
     VisitShopSettingsOrm.cycle_sample_visits,
     VisitShopSettingsOrm.cycle_min_gap_days,
+    VisitShopSettingsOrm.auto_rest,
+    VisitShopSettingsOrm.rest_after_months,
 )
 
 
@@ -41,6 +43,8 @@ class RevisitSettingsPgRepository(RevisitSettingsRepository):
                     count_unsent_reports=settings.count_unsent_reports,
                     cycle_sample_visits=settings.cycle_sample_visits,
                     cycle_min_gap_days=settings.cycle_min_gap_days,
+                    auto_rest=settings.auto_rest,
+                    rest_after_months=settings.rest_after_months,
                 )
                 .returning(*_COLUMNS)
             )

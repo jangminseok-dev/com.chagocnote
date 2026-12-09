@@ -62,6 +62,8 @@ class VisitShopSettingsOrm(Base):
         CheckConstraint("revisit_soon_days BETWEEN 1 AND 30", name="ck_visit_shop_settings_revisit_soon_days"),
         CheckConstraint("cycle_sample_visits BETWEEN 3 AND 12", name="ck_visit_shop_settings_cycle_sample_visits"),
         CheckConstraint("cycle_min_gap_days BETWEEN 0 AND 28", name="ck_visit_shop_settings_cycle_min_gap_days"),
+        # ⑱ 쉬는 아이(0028).
+        CheckConstraint("rest_after_months BETWEEN 1 AND 12", name="ck_visit_shop_settings_rest_after_months"),
     )
 
     # tenancy 의 매장 ID. 스포크를 넘는 외래 키는 걸지 않는다.
@@ -88,6 +90,9 @@ class VisitShopSettingsOrm(Base):
     count_unsent_reports: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
     cycle_sample_visits: Mapped[int] = mapped_column(SmallInteger, server_default=text("6"))
     cycle_min_gap_days: Mapped[int] = mapped_column(SmallInteger, server_default=text("7"))
+    # ⑱ 쉬는 아이(0028) — 오래 안 온 아이를 저절로 쉬는 아이로 볼지, 몇 개월 지나면 그렇게 볼지.
+    auto_rest: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+    rest_after_months: Mapped[int] = mapped_column(SmallInteger, server_default=text("6"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()

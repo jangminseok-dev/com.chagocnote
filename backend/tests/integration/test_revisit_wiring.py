@@ -26,8 +26,10 @@ async def test_다시_올_때의_설정은_처음_값으로_보이고_보낸_칸
     assert got == {
         "default_cycle_weeks": 4, "revisit_soon_days": 7, "revisit_message": None, "count_unsent_reports": True,
         "cycle_sample_visits": 6, "cycle_min_gap_days": 7,
+        "auto_rest": True, "rest_after_months": 6,
         "defaults": {"default_cycle_weeks": 4, "revisit_soon_days": 7, "revisit_message": DEFAULT_MESSAGE,
-                     "count_unsent_reports": True, "cycle_sample_visits": 6, "cycle_min_gap_days": 7},
+                     "count_unsent_reports": True, "cycle_sample_visits": 6, "cycle_min_gap_days": 7,
+                     "auto_rest": True, "rest_after_months": 6},
     }
 
     saved = await wired.api.put(settings_url(shop_id), headers=o, json={"revisit_soon_days": 10})
@@ -40,6 +42,12 @@ async def test_다시_올_때의_설정은_처음_값으로_보이고_보낸_칸
     assert (kept["revisit_soon_days"], kept["revisit_message"], kept["cycle_min_gap_days"]) == (
         10, "{아이} 미용할 때가 됐어요", 0)
 
+    # 쉬는 아이 개월 수만 보내면 그 칸만 바뀐다(⑱).
+    rest = await wired.api.put(settings_url(shop_id), headers=o, json={"rest_after_months": 3})
+    assert rest.status_code == 200, rest.text
+    after = (await wired.api.get(settings_url(shop_id), headers=o)).json()
+    assert (after["rest_after_months"], after["auto_rest"], after["revisit_soon_days"]) == (3, True, 10)
+
     # null 은 처음 글로 돌아가기다.
     reset = await wired.api.put(settings_url(shop_id), headers=o, json={"revisit_message": None})
     assert reset.json()["revisit_message"] is None
@@ -47,6 +55,7 @@ async def test_다시_올_때의_설정은_처음_값으로_보이고_보낸_칸
 
 @pytest.mark.parametrize("body", [
     {"default_cycle_weeks": 53}, {"revisit_soon_days": 0}, {"cycle_sample_visits": 2}, {"cycle_min_gap_days": 29},
+    {"rest_after_months": 13}, {"rest_after_months": 0}, {"auto_rest": "no"},
     {"revisit_message": ""}, {"revisit_message": "가" * 301}, {"count_unsent_reports": "yes"},
 ])
 async def test_범위_밖이나_빈_글은_422_이고_저장되지_않는다(wired, body):

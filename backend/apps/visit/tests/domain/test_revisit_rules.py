@@ -18,6 +18,7 @@ def test_처음_값은_4주_7일_처음_글_세기_6번_7일이다():
     {"revisit_soon_days": 0}, {"revisit_soon_days": 31},
     {"cycle_sample_visits": 2}, {"cycle_sample_visits": 13},
     {"cycle_min_gap_days": -1}, {"cycle_min_gap_days": 29},
+    {"rest_after_months": 0}, {"rest_after_months": 13},
     {"revisit_message": ""}, {"revisit_message": "   \n "}, {"revisit_message": "가" * 301},
     {"revisit_message": "안녕‮하세요"},
 ])
@@ -29,6 +30,7 @@ def test_범위_밖이나_빈_글은_거절한다(changes):
 @pytest.mark.parametrize("changes", [
     {"default_cycle_weeks": 1}, {"default_cycle_weeks": 52}, {"revisit_soon_days": 30},
     {"cycle_sample_visits": 3}, {"cycle_sample_visits": 12}, {"cycle_min_gap_days": 0}, {"cycle_min_gap_days": 28},
+    {"rest_after_months": 1}, {"rest_after_months": 12},
     {"revisit_message": "가" * 300}, {"revisit_message": "첫 줄\n둘째 줄"}, {"revisit_message": "칩이 없는 글"},
 ])
 def test_경계_안은_받는다(changes):
