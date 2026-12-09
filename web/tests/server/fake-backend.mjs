@@ -4,6 +4,7 @@
 //   ok    200 알림장 전체(모든 항목 켬)      gone  410
 //   min   200 끈 항목의 칸이 없는 알림장      rate  429
 //   vid   200 영상 하나뿐인 알림장            boom  500
+//   edu   200 교육 줄만 있는 알림장(사진·케어 메모 없음)
 //   nf    404 (그 밖의 앞머리도 404)          down  소켓을 끊는다
 //                                              slow  응답하지 않고 연결을 붙들고 있는다
 // POST /v1/public/report/viewed 도 같은 규칙이고 200 자리에 204 다.
@@ -98,7 +99,24 @@ const MINIMAL = {
 const only = video('only', 'after')
 const VIDEO_ONLY = { ...MINIMAL, pet_name: '두부', media: [only], cover: { url: only.thumb_url, width: 1080, height: 1920 } }
 
-const REPORTS = { ok: FULL, min: MINIMAL, vid: VIDEO_ONLY }
+// 사진도 케어 메모도 없고 교육 줄과 매장 칸만 있다. 백엔드가 이런 알림장을 보낼 수 있다.
+const TRAINING_ONLY = {
+  ...MINIMAL,
+  pet_name: '두부',
+  training: {
+    program: '입질 없는 미용 · 4회차',
+    goal: { label: '오늘의 목표', text: '드라이 30초 버티기' },
+    activities: { label: '한 것', items: ['매트', '욕조'] },
+    homework: { label: '집에서 해 볼 것', text: '저녁마다 발 만지기 연습' },
+    tension: { label: '긴장 정도', level: 2, name: '긴장' },
+    reactions: { label: '상황별 긴장 정도', items: [{ label: '목욕', level: 3, name: '많이 긴장' }] },
+    stopped: { label: '멈춤', text: '아이가 싫어해서 멈췄어요' },
+    extras: [{ label: '쉬는 시간', value: '10분' }],
+  },
+  extras: [{ label: '쓴 샴푸', value: '<b>저자극</b>' }],
+}
+
+const REPORTS = { ok: FULL, min: MINIMAL, vid: VIDEO_ONLY, edu: TRAINING_ONLY }
 const ERRORS = {
   gone: [410, 'REPORT_CLOSED'],
   rate: [429, 'TOO_MANY_ATTEMPTS'],
@@ -217,6 +235,7 @@ function guardianApi(req, url, send) {
     return send(200, { items: [ITEM_501, ITEM_502], next_cursor: 'c2' })
   }
   if (rest === '/reports/501' && linkId === 11) return send(200, { ...FULL, expires_at: null })
+  if (rest === '/reports/503' && linkId === 11) return send(200, { ...TRAINING_ONLY, expires_at: null })
   return error(404, 'REPORT_NOT_FOUND')
 }
 
@@ -299,7 +318,7 @@ async function formApi(req, url, send) {
   return error(404, 'FORM_NOT_FOUND')
 }
 
-const prefixOf = (token) => ['ok', 'min', 'vid', 'gone', 'rate', 'boom', 'down', 'slow'].find((prefix) => token.startsWith(prefix))
+const prefixOf = (token) => ['ok', 'min', 'vid', 'edu', 'gone', 'rate', 'boom', 'down', 'slow'].find((prefix) => token.startsWith(prefix))
 
 http
   .createServer((req, res) => {
