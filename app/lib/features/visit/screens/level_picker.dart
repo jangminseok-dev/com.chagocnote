@@ -20,6 +20,7 @@ class LevelPicker extends StatelessWidget {
     required this.value,
     required this.onChanged,
     required this.label,
+    this.keyPrefix,
   });
 
   final List<TrainingLevel> levels;
@@ -28,6 +29,9 @@ class LevelPicker extends StatelessWidget {
 
   /// 칸의 이름표에 붙는 칸 이름 — `'{label} {수} {이름}'`.
   final String label;
+
+  /// 칸의 위젯 키 앞부분 — `'$keyPrefix-{수}'`. 이름표는 겹칠 수 있어 정체(ID)로 만든다. 없으면 키를 달지 않는다.
+  final String? keyPrefix;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +42,9 @@ class LevelPicker extends StatelessWidget {
           if (i > 0) const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: _LevelCell(
-              key: ValueKey('level-$label-${levels[i].value}'),
+              key: keyPrefix == null
+                  ? null
+                  : ValueKey('$keyPrefix-${levels[i].value}'),
               level: levels[i],
               selected: value == levels[i].value,
               semanticLabel: '$label ${levels[i].value} ${levels[i].name}',

@@ -220,6 +220,7 @@ class RecordTrainingSection extends StatelessWidget {
                       LevelPicker(
                         levels: form.levels,
                         value: shown,
+                        keyPrefix: 'level-tension',
                         label: _label(
                           fieldTension,
                           AppStrings.trainingTensionLabel,
@@ -490,6 +491,7 @@ class RecordTrainingSection extends StatelessWidget {
                 LevelPicker(
                   levels: form.levels,
                   value: r.level,
+                  keyPrefix: 'level-${r.optionId}',
                   label: labels[r.optionId] ?? '',
                   onChanged: _enabled
                       ? (v) => _change(edit.withLevel(r.optionId, v))

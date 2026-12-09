@@ -105,8 +105,8 @@ TrainingDraft _draft({
 );
 
 Finder _chip(String label) => find.widgetWithText(Pressable, label);
-Finder _level(String label, int value) =>
-    find.byKey(ValueKey('level-$label-$value'));
+/// [who] 는 상황의 ID 또는 `tension`(그날 전체).
+Finder _level(String who, int value) => find.byKey(ValueKey('level-$who-$value'));
 
 /// 수 칸이 잉크로 채워져 골라졌는가.
 bool _picked(WidgetTester tester, Finder cell) {
@@ -214,14 +214,14 @@ void main() {
 
   testWidgets('상황 칩을 누르면 그 상황의 여섯 칸이 생긴다', (tester) async {
     await _pump(tester);
-    expect(_level('목욕', 0), findsNothing);
+    expect(_level('11', 0), findsNothing);
 
     await tester.tap(_chip('목욕'));
     await tester.pump();
 
     for (var i = 0; i < 6; i++) {
-      expect(_level('목욕', i), findsOneWidget);
-      expect(_picked(tester, _level('목욕', i)), false);
+      expect(_level('11', i), findsOneWidget);
+      expect(_picked(tester, _level('11', i)), false);
     }
   });
 
@@ -230,11 +230,11 @@ void main() {
     await tester.tap(_chip('목욕'));
     await tester.pump();
 
-    await tester.tap(_level('목욕', 3));
+    await tester.tap(_level('11', 3));
     await tester.pump();
 
-    expect(_picked(tester, _level('목욕', 3)), true);
-    expect(_picked(tester, _level('긴장 정도', 3)), true);
+    expect(_picked(tester, _level('11', 3)), true);
+    expect(_picked(tester, _level('tension', 3)), true);
     expect(find.text('불안의 뜻'), findsOneWidget);
   });
 
@@ -242,21 +242,21 @@ void main() {
     await _pump(tester);
     await tester.tap(_chip('목욕'));
     await tester.pump();
-    await tester.tap(_level('긴장 정도', 1));
+    await tester.tap(_level('tension', 1));
     await tester.pump();
 
-    await tester.tap(_level('목욕', 5));
+    await tester.tap(_level('11', 5));
     await tester.pump();
 
-    expect(_picked(tester, _level('긴장 정도', 1)), true);
-    expect(_picked(tester, _level('긴장 정도', 5)), false);
+    expect(_picked(tester, _level('tension', 1)), true);
+    expect(_picked(tester, _level('tension', 5)), false);
   });
 
   testWidgets('수를 길게 누르면 단계의 뜻이 시트로 보인다', (tester) async {
     await _pump(tester);
     expect(find.text(AppStrings.levelGuideTitle), findsNothing);
 
-    await tester.longPress(_level('긴장 정도', 2));
+    await tester.longPress(_level('tension', 2));
     await tester.pumpAndSettle();
 
     expect(find.text(AppStrings.levelGuideTitle), findsOneWidget);
@@ -278,7 +278,7 @@ void main() {
 
     expect(find.text('FAS'), findsOneWidget);
     expect(find.text(AppStrings.trainingTensionLabel), findsNothing);
-    expect(_level('FAS', 0), findsOneWidget);
+    expect(_level('tension', 0), findsOneWidget);
   });
 
   testWidgets('프로그램이 없으면 프로그램 줄이 없다', (tester) async {
@@ -363,6 +363,17 @@ void main() {
     expect(added, [TrainingList.situation, TrainingList.activity]);
   });
 
+  testWidgets('더하기 칩은 곁의 선택 칩과 높이가 같고 폭이 44 이상이다', (tester) async {
+    await _pump(tester);
+
+    for (final key in ['add-activity', 'add-situation']) {
+      final add = tester.getSize(find.byKey(ValueKey(key)));
+      final chip = tester.getSize(_chip('매트'));
+      expect(add.height, chip.height, reason: key);
+      expect(add.width, greaterThanOrEqualTo(44), reason: key);
+    }
+  });
+
   testWidgets('스무 개를 채우면 고르지 않은 칩은 눌리지 않는다', (tester) async {
     final changes = <TrainingEdit>[];
     await _pump(
@@ -412,16 +423,16 @@ void main() {
     );
 
     await tester.tap(_chip('매트'));
-    await tester.tap(_level('목욕', 2));
-    await tester.tap(_level('긴장 정도', 2));
+    await tester.tap(_level('11', 2));
+    await tester.tap(_level('tension', 2));
     await tester.tap(find.byType(AppSwitch));
     await tester.tap(find.text('입질 없는 미용 · 5회차'));
     await tester.tap(find.byKey(const ValueKey('add-activity')));
     await tester.pumpAndSettle();
 
     expect(_chipPicked(tester, '매트'), false);
-    expect(_picked(tester, _level('목욕', 2)), false);
-    expect(_picked(tester, _level('긴장 정도', 2)), false);
+    expect(_picked(tester, _level('11', 2)), false);
+    expect(_picked(tester, _level('tension', 2)), false);
     expect(find.text(AppStrings.trainingProgramNone), findsNothing);
     expect(
       tester.widget<TextField>(find.byType(TextField).first).enabled,
@@ -445,15 +456,15 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
-    for (final label in [long, '나' * 30]) {
+    for (final who in ['11', 'tension']) {
       for (var i = 0; i < 6; i++) {
-        expect(tester.getSize(_level(label, i)).height, greaterThanOrEqualTo(44));
+        expect(tester.getSize(_level(who, i)).height, greaterThanOrEqualTo(44));
       }
+      expect(
+        tester.getSize(_level(who, 0)).width,
+        tester.getSize(_level(who, 5)).width,
+      );
     }
-    expect(
-      tester.getSize(_level(long, 0)).width,
-      tester.getSize(_level(long, 5)).width,
-    );
   });
 
   testWidgets('닫힌 한 줄 — 프로그램 줄이 붙고, 일하는 중이면 눌리지 않는다', (tester) async {
