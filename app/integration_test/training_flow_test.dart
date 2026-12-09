@@ -192,6 +192,10 @@ void main() {
     await step('4', 'C(교육 메뉴) — 열린 채 시작 → 누르기 두 번 → [저장]', () async {
       await openRecord(visitC);
       await waitFor(find.byKey(const ValueKey('training-goal')));
+      soft(
+        find.textContaining(AppStrings.trainingAdd).evaluate().isEmpty,
+        '교육 부분이 열렸는데 닫힌 줄이 남아 있다',
+      );
       await shot('04a-open-at-start');
       var c = 0;
       await tap(chip(pickedActivity.label));
