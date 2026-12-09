@@ -77,7 +77,7 @@ class _CustomerListTabState extends ConsumerState<CustomerListTab> {
       q: _q,
       sort: _sort,
       includePassed: _includePassed,
-      hideResting: false,
+      hideResting: !_includePassed,
     );
   }
 

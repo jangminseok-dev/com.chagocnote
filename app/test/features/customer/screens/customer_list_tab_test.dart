@@ -76,7 +76,7 @@ void main() {
     expect(find.text('푸들 · 3살'), findsOneWidget);
     expect(find.text(AppStrings.conditionsBadge), findsOneWidget);
     expect(_listQueries(setup), [
-      {'sort': 'recent', 'include_passed': false},
+      {'sort': 'recent', 'include_passed': false, 'hide_resting': true},
     ]);
   });
 
@@ -120,10 +120,30 @@ void main() {
     await _settle(tester);
 
     expect(_listQueries(setup), [
-      {'sort': 'recent', 'include_passed': false},
-      {'sort': 'name', 'include_passed': false},
+      {'sort': 'recent', 'include_passed': false, 'hide_resting': true},
+      {'sort': 'name', 'include_passed': false, 'hide_resting': true},
+      // [쉬는 아이 포함]을 켜면 hide_resting 이 없다.
       {'sort': 'name', 'include_passed': true},
     ]);
+  });
+
+  testWidgets('저절로 쉬는 아이에게도 쉬는 아이 칩이 보인다', (tester) async {
+    final setup = CustomerTestSetup(
+      (options, body) => FakeResponse(
+        statusCode: 200,
+        data: pageJson(
+          items: [
+            familyJson(
+              pets: [petSummaryJson(passedAway: false, resting: true)],
+            ),
+          ],
+        ),
+      ),
+    );
+    addTearDown(setup.container.dispose);
+    await _openTab(tester, setup);
+
+    expect(find.text(AppStrings.restingBadge), findsOneWidget);
   });
 
   testWidgets('쉬는 아이 포함이 바뀌면 목록 스크롤을 맨 위로 되돌린다', (tester) async {

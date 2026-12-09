@@ -37,7 +37,7 @@ import 'intake_send_button.dart';
 
 /// 반려동물 한 마리 화면 — 큰 프로필 사진(최근 완료 기록의 대표 사진), 이름·요약, 탭 [기본 / 질병 / 보호자 /
 /// 기록](기록은 visit 가 그린다 — `petRecordsPlugProvider`),
-/// 같은 보호자의 다른 아이, 수정·무지개다리·삭제(설계 8.1).
+/// 같은 보호자의 다른 아이, 수정·쉬는 아이로 두기·삭제(설계 8.1).
 class PetDetailScreen extends ConsumerStatefulWidget {
   const PetDetailScreen({super.key, required this.petId, this.initialTab = 0});
 
@@ -294,10 +294,18 @@ class _DetailBody extends ConsumerWidget {
             Text(pet.name, style: AppTypography.titleKo),
             if (pet.hasConditions)
               AppChip(label: AppStrings.conditionCount(pet.conditions.length)),
-            if (pet.passedAway)
+            if (detail.resting)
               const AppChip(label: AppStrings.restingBadge),
           ],
         ),
+        // 저절로 쉬는 아이에게만 까닭을 한 줄로 알린다(직접 쉬게 둔 아이에게는 없다).
+        if (detail.restingByItself && detail.restAfterMonths != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            AppStrings.restingAutoLine(detail.restAfterMonths!),
+            style: AppTypography.caption,
+          ),
+        ],
         const SizedBox(height: AppSpacing.xs),
         Text(petSummaryLine(pet), style: AppTypography.caption),
         const SizedBox(height: AppSpacing.lg),
@@ -412,9 +420,9 @@ class _BasicTab extends StatelessWidget {
           label: AppStrings.petMemoLabel,
           value: pet.memo ?? AppStrings.none,
         ),
-        // 무지개다리를 건넌 아이는 미용을 받지 않는다 — 동의 줄이 없다.
+        // 직접 쉬게 둔 아이는 미용을 받지 않는다 — 동의 줄이 없다.
         if (!pet.passedAway) GroomingConsentRow(pet: pet),
-        // 미용 주기(⑬) — 동의 줄 아래. 무지개다리를 건넌 아이에게는 없다.
+        // 미용 주기(⑬) — 동의 줄 아래. 직접 쉬게 둔 아이에게는 없다.
         if (!pet.passedAway && revisit != null)
           GroomingCycleRow(petId: pet.petId, revisit: revisit!),
       ],
@@ -519,7 +527,7 @@ class _OwnerTab extends ConsumerWidget {
                       label: AppStrings.intakeSendAddPet,
                       customerId: customerId,
                     ),
-                    // 무지개다리를 건넌 아이의 정보는 다시 받지 않는다(서버도 받지 않는다).
+                    // 직접 쉬게 둔 아이의 정보는 다시 받지 않는다(서버도 받지 않는다).
                     if (!passedAway)
                       IntakeSendButton(
                         key: const ValueKey('intake-send-pet'),
@@ -621,7 +629,7 @@ class _Siblings extends StatelessWidget {
                   child: Row(
                     children: [
                       Text(s.name, style: AppTypography.bodyStrong),
-                      if (s.passedAway) ...[
+                      if (s.resting) ...[
                         const SizedBox(width: AppSpacing.sm),
                         const AppChip(label: AppStrings.restingBadge),
                       ],

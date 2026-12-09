@@ -4,6 +4,7 @@ import 'package:chagocnote/core/plugs/pet_records_plug.dart';
 import 'package:chagocnote/core/proxy/media_images.dart';
 import 'package:chagocnote/core/router/app_router.dart';
 import 'package:chagocnote/core/router/screen_keys.dart';
+import 'package:chagocnote/features/customer/screens/grooming_consent_row.dart';
 import 'package:chagocnote/features/customer/screens/pet_detail_screen.dart';
 import 'package:chagocnote/design/widgets/app_segment.dart';
 import 'package:chagocnote/design/widgets/app_back_button.dart';
@@ -238,6 +239,130 @@ void main() {
     await _chooseAction(tester, AppStrings.unmarkResting);
 
     expect(setup.calls, contains('DELETE /v1/shops/3/pets/11/passed-away'));
+  });
+
+  testWidgets('저절로 쉬는 아이 — 칩과 한 줄이 보이고, 버튼은 [쉬는 아이로 두기]다', (tester) async {
+    final setup = CustomerTestSetup((options, body) {
+      if (options.method == 'GET' && options.path == '/v1/shops/3/pets/11') {
+        return FakeResponse(
+          statusCode: 200,
+          data: petDetailJson(resting: true, restAfterMonths: 6),
+        );
+      }
+      if (_isGuardianLink(options)) return _notLinked;
+      fail('예상하지 못한 요청: ${options.method} ${options.path}');
+    });
+    addTearDown(setup.container.dispose);
+    await _openPet(tester, setup, 11);
+
+    expect(find.text(AppStrings.restingBadge), findsOneWidget);
+    expect(find.text(AppStrings.restingAutoLine(6)), findsOneWidget);
+    // 막는 것은 직접 쉬게 둔 아이뿐 — 동의 줄이 그대로 있다.
+    expect(find.byType(GroomingConsentRow), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(AppStrings.more));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.markResting), findsOneWidget);
+    expect(find.text(AppStrings.unmarkResting), findsNothing);
+  });
+
+  testWidgets('직접 쉬게 둔 아이 — 칩은 있고 한 줄은 없다, 버튼은 [쉬는 아이에서 되돌리기]다', (
+    tester,
+  ) async {
+    final setup = CustomerTestSetup((options, body) {
+      if (options.method == 'GET' && options.path == '/v1/shops/3/pets/11') {
+        return FakeResponse(
+          statusCode: 200,
+          data: petDetailJson(
+            pet: petJson(passedAwayAt: '2026-09-22T01:00:00Z'),
+            resting: true,
+            restAfterMonths: 6,
+          ),
+        );
+      }
+      if (_isGuardianLink(options)) return _notLinked;
+      fail('예상하지 못한 요청: ${options.method} ${options.path}');
+    });
+    addTearDown(setup.container.dispose);
+    await _openPet(tester, setup, 11);
+
+    expect(find.text(AppStrings.restingBadge), findsOneWidget);
+    expect(find.text(AppStrings.restingAutoLine(6)), findsNothing);
+    expect(find.byType(GroomingConsentRow), findsNothing);
+    await tester.tap(find.bySemanticsLabel(AppStrings.more));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.unmarkResting), findsOneWidget);
+    expect(find.text(AppStrings.markResting), findsNothing);
+  });
+
+  testWidgets('rest_after_months 가 없으면 한 줄을 그리지 않는다', (tester) async {
+    final setup = CustomerTestSetup((options, body) {
+      if (options.method == 'GET' && options.path == '/v1/shops/3/pets/11') {
+        return FakeResponse(statusCode: 200, data: petDetailJson(resting: true));
+      }
+      if (_isGuardianLink(options)) return _notLinked;
+      fail('예상하지 못한 요청: ${options.method} ${options.path}');
+    });
+    addTearDown(setup.container.dispose);
+    await _openPet(tester, setup, 11);
+
+    expect(find.text(AppStrings.restingBadge), findsOneWidget);
+    expect(find.textContaining('개월'), findsNothing);
+  });
+
+  testWidgets('형제 줄 — 저절로 쉬는 형제에게도 칩이 보인다', (tester) async {
+    final setup = CustomerTestSetup((options, body) {
+      if (options.method == 'GET' && options.path == '/v1/shops/3/pets/11') {
+        return FakeResponse(
+          statusCode: 200,
+          data: petDetailJson(
+            siblings: [siblingJson(passedAway: false, resting: true)],
+          ),
+        );
+      }
+      if (_isGuardianLink(options)) return _notLinked;
+      fail('예상하지 못한 요청: ${options.method} ${options.path}');
+    });
+    addTearDown(setup.container.dispose);
+    await _openPet(tester, setup, 11);
+
+    await tester.scrollUntilVisible(find.text('두부'), 200);
+    expect(find.text(AppStrings.restingBadge), findsOneWidget);
+  });
+
+  testWidgets('쉬는 아이로 두면 다시 읽은 상세로 그린다', (tester) async {
+    var passed = false;
+    final setup = CustomerTestSetup((options, body) {
+      switch ('${options.method} ${options.path}') {
+        case 'GET /v1/shops/3/pets/11':
+          return FakeResponse(
+            statusCode: 200,
+            data: petDetailJson(
+              pet: petJson(
+                passedAwayAt: passed ? '2026-09-22T01:00:00Z' : null,
+              ),
+              resting: passed,
+            ),
+          );
+        case 'POST /v1/shops/3/pets/11/passed-away':
+          passed = true;
+          // 쓰기의 응답은 그리지 않는다 — resting 이 거짓이다.
+          return FakeResponse(
+            statusCode: 200,
+            data: petDetailJson(resting: false),
+          );
+      }
+      if (_isGuardianLink(options)) return _notLinked;
+      fail('예상하지 못한 요청: ${options.method} ${options.path}');
+    });
+    addTearDown(setup.container.dispose);
+    await _openPet(tester, setup, 11);
+    expect(find.text(AppStrings.restingBadge), findsNothing);
+
+    await _chooseAction(tester, AppStrings.markResting);
+    await tester.tap(_button(AppStrings.markResting));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.restingBadge), findsOneWidget);
   });
 
   testWidgets('삭제는 확인을 거쳐 보내고, 끝나면 앞 화면으로 돌아간다', (tester) async {
