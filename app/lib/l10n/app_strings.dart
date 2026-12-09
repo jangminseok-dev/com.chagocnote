@@ -1218,6 +1218,7 @@ class AppStrings {
   static const fieldNumberInvalid = '0부터 99999까지, 소수 한 자리까지 적을 수 있어요.';
   static const trainingMenuSwitch = '교육 메뉴';
   static const trainingMenuCaption = '이 메뉴가 든 방문은 기록에 교육 칸이 열려 있어요.';
+  static const trainingMenuMark = '교육';
   static const trainingProgramLabel = '프로그램';
   static const trainingGoalLabel = '오늘의 목표';
   static const trainingActivitiesLabel = '한 것';
