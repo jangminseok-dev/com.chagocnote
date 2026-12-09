@@ -123,6 +123,7 @@ settings_req='{"default_cycle_weeks":8}'
 expect "9 직원은 다시 올 때의 설정을 바꾸지 못한다" "$(status PUT "$S/revisit-settings" "$staff" "$settings_req")" "403"
 expect "9 사장이 기본 간격을 8주로 바꾼다" "$(call PUT "$S/revisit-settings" "$owner" "$settings_req" | field "['default_cycle_weeks']")" "8"
 expect "9 보리가 지남에서 빠졌다" "$(counts "$owner")" "1 0"
+expect "9 로그인 없이는 401" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE$R/counts")" "401"
 # 10. 쉬는 아이 — 일곱 달 전 완료 방문만 있는 하늘은 저절로 쉬는 아이의 기준(처음 6개월)을 넘어 다시 올 때가 된 아이에서 빠진다.
 #     방금 등록한 아이는 등록한 날이 오늘이라 쉬는 아이가 아니다 — 숨기기와 예약하면 돌아오는 것은 통합 테스트가 덮는다.
 read -r haneul_owner haneul <<<"$(family 정하늘 "$(phone 4)" 하늘)"
@@ -136,5 +137,4 @@ expect "10 자동 전환을 끈다" "$(call PUT "$S/revisit-settings" "$owner" '
 expect "10 끄면 하늘이 지남에 다시 있다" "$(due_has)" "True"
 expect "10 설정을 처음 값으로 되돌린다" "$(call PUT "$S/revisit-settings" "$owner" '{"auto_rest":true,"rest_after_months":6}' | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['auto_rest'], d['rest_after_months'])")" "True 6"
 expect "10 되돌리면 하늘이 다시 빠진다" "$(due_has)" "False"
-expect "9 로그인 없이는 401" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE$R/counts")" "401"
 echo "전체 흐름 확인 완료"

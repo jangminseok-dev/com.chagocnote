@@ -55,7 +55,7 @@ async def revisit_board(
     ctx: ShopContext, history: VisitHistoryRepository, directory: CustomerDirectoryPort,
     settings: RevisitSettings, today: date,
 ) -> RevisitBoard:
-    """곧·지남의 아이들(⑬ 설계 3.3·4.2) — 후보(한 해 안·앞날 예약 없음)를 넓혀 읽고 파이썬에서 거른다.
+    """곧·지남의 아이들(⑬ 설계 3.3·4.2) — 후보(마지막 완료 방문이 `revisit_earliest` 이후 — 자동 전환이 켜져 있으면 쉬는 기준일, 꺼져 있으면 한 해 앞 — 이고 앞날 예약 없음)를 넓혀 읽고 파이썬에서 거른다.
     질의 수는 아이 수와 상관없이 고정이다: 후보·요약·직접 정한 값·완료 날짜 하나씩. 무지개다리·익명화·지운 아이는
     빠진다(⑧ 의 거르기 그대로)."""
     candidates = await history.revisit_candidates(ctx, revisit_earliest(today, settings), start_of_day(ctx, today))

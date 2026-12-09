@@ -55,4 +55,4 @@ class VisitLedgerPort(ABC):
     async def resting(self, ctx: ShopContext, pet_ids: Sequence[int] | None = None) -> RestingFacts:
         """저절로 쉬는 아이를 세는 사실(⑱) — 매장의 기준일 0시와 개월 수, 그 뒤에 시작하는 방문(예약됨·미용 중·완료)이
         있는 아이. pet_ids 가 None 이면 매장 전체, 있으면 그 아이들 가운데서만. 오늘은 구현이 자기 시계로 센다.
-        자동 전환이 꺼져 있으면 방문을 읽지 않고 NO_REST 를 준다. 질의는 아이 수와 상관없이 하나다."""
+        자동 전환이 꺼져 있으면 방문을 읽지 않고 NO_REST 를 준다. 질의는 아이 수와 상관없이 고정이다 — 설정 읽기 하나와 방문 질의 하나."""
