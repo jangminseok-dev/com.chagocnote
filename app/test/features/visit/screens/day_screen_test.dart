@@ -249,6 +249,15 @@ void main() {
 
     await tester.tap(_button(AppStrings.actionCompleteShort));
     await settle(tester);
+    // 기록 화면에 교육 줄이 생겨 버튼이 아래로 밀렸다 — 기록 화면의 목록을 굴린다.
+    await tester.scrollUntilVisible(
+      _button(AppStrings.completeWithoutRecord),
+      300,
+      scrollable: find.descendant(
+        of: find.byKey(ScreenKeys.visitRecord),
+        matching: find.byType(Scrollable),
+      ).first,
+    );
     await tester.tap(_button(AppStrings.completeWithoutRecord));
     await settle(tester);
     expect(sent, {
@@ -313,6 +322,15 @@ void main() {
       await tester.tap(_button(AppStrings.actionCompleteShort));
       await settle(tester);
       expect(find.byKey(ScreenKeys.visitRecord), findsOneWidget);
+      // 기록 화면에 교육 줄이 생겨 버튼이 아래로 밀렸다 — 기록 화면의 목록을 굴린다.
+      await tester.scrollUntilVisible(
+        _button(AppStrings.completeWithoutRecord),
+        300,
+        scrollable: find.descendant(
+          of: find.byKey(ScreenKeys.visitRecord),
+          matching: find.byType(Scrollable),
+        ).first,
+      );
       await tester.tap(_button(AppStrings.completeWithoutRecord));
       await settle(tester);
 

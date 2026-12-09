@@ -1213,6 +1213,7 @@ class AppStrings {
   static const levelGuideTitle = '긴장 정도의 뜻';
   static const trainingOptionAdd = '항목 더하기';
   static const trainingOptionHint = '이름';
+  static const trainingOptionSubmit = '더하기';
   static const trainingLoadFailed = '교육 칸을 불러오지 못했어요.';
   static const fieldNumberInvalid = '0부터 99999까지, 소수 한 자리까지 적을 수 있어요.';
   static const trainingMenuSwitch = '교육 메뉴';
