@@ -87,10 +87,10 @@ class TrainingEdit {
     );
   }
 
-  /// 같은 수를 다시 누르면 비운다. 어느 쪽이든 손댄 것이다.
+  /// 보이는 수를 다시 누르면 비운다(저절로 따라온 수도 같다). 어느 쪽이든 손댄 것이다.
   TrainingEdit withTension(int level) => _copy(
     tension: level,
-    clearTension: tension == level,
+    clearTension: shownTension == level,
     tensionTouched: true,
   );
 

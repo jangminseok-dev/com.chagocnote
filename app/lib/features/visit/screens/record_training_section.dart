@@ -1,0 +1,504 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../design/tokens/app_colors.dart';
+import '../../../design/tokens/app_radius.dart';
+import '../../../design/tokens/app_spacing.dart';
+import '../../../design/tokens/app_typography.dart';
+import '../../../design/widgets/app_card.dart';
+import '../../../design/widgets/app_choice_chip.dart';
+import '../../../design/widgets/app_sheet.dart';
+import '../../../design/widgets/app_sheet_action.dart';
+import '../../../design/widgets/app_switch.dart';
+import '../../../design/widgets/pressable.dart';
+import '../../../l10n/app_strings.dart';
+import '../api/record_models.dart';
+import '../api/training_models.dart';
+import '../state/training_rules.dart';
+import 'level_picker.dart';
+
+/// 한 것을 고를 수 있는 가장 많은 수, 상황별 긴장 정도의 가장 많은 줄(서버와 같다).
+const _maxPicks = 20;
+
+/// 글 칸 하나 — 컨트롤러·포커스·마이크는 기록 화면이 만든다.
+class TrainingTextSlot {
+  const TrainingTextSlot({
+    required this.controller,
+    required this.focusNode,
+    required this.mic,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final Widget mic;
+}
+
+/// 교육 부분이 닫혀 있을 때의 한 줄. [busy] 면 누름을 받지 않고 작은 스피너가 돈다.
+class TrainingClosedRow extends StatelessWidget {
+  const TrainingClosedRow({
+    super.key,
+    required this.programLine,
+    required this.busy,
+    required this.onTap,
+  });
+
+  final String? programLine;
+  final bool busy;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final line = programLine;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Pressable(
+        onTap: busy ? null : onTap,
+        semanticLabel: line == null
+            ? AppStrings.trainingAdd
+            : AppStrings.trainingAddFor(line),
+        child: SizedBox(
+          width: double.infinity,
+          child: AppCard(
+            child: Row(
+              children: [
+                Expanded(
+                  child: ExcludeSemantics(
+                    child: Text(
+                      line == null
+                          ? AppStrings.trainingAdd
+                          : AppStrings.trainingAddFor(line),
+                      style: AppTypography.body,
+                    ),
+                  ),
+                ),
+                if (busy)
+                  const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 기록 화면의 교육 부분. 상태를 들지 않는다 — 값과 콜백을 받는다.
+/// [onChanged] 가 null 이면(저장 중) 아무것도 눌리지 않는다.
+class RecordTrainingSection extends StatelessWidget {
+  const RecordTrainingSection({
+    super.key,
+    required this.form,
+    required this.draft,
+    required this.saved,
+    required this.edit,
+    required this.onChanged,
+    required this.onRemove,
+    required this.onAddOption,
+    required this.goal,
+    required this.note,
+    required this.nextPlan,
+    required this.homework,
+    this.fields,
+  });
+
+  final TrainingForm form;
+  final TrainingDraft? draft;
+  final RecordTraining? saved;
+  final TrainingEdit edit;
+  final ValueChanged<TrainingEdit>? onChanged;
+  final VoidCallback? onRemove;
+  final Future<void> Function(TrainingList)? onAddOption;
+  final TrainingTextSlot goal;
+  final TrainingTextSlot note;
+  final TrainingTextSlot nextPlan;
+  final TrainingTextSlot homework;
+
+  /// 교육 부분의 매장 칸.
+  final Widget? fields;
+
+  bool get _enabled => onChanged != null;
+
+  void _change(TrainingEdit next) => onChanged?.call(next);
+
+  String _label(String code, String fallback) => form.labelOf(code, fallback);
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = edit.shownTension;
+    final levelText = shown == null
+        ? AppStrings.levelLegend
+        : form.levels
+              .firstWhere(
+                (l) => l.value == shown,
+                orElse: () => TrainingLevel(
+                  value: shown,
+                  name: '',
+                  text: AppStrings.levelLegend,
+                ),
+              )
+              .text;
+    final programs = draft?.programs ?? const <DraftProgram>[];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: SizedBox(
+        width: double.infinity,
+        child: AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      AppStrings.trainingTitle,
+                      style: AppTypography.bodyStrong,
+                    ),
+                  ),
+                  Pressable(
+                    onTap: _enabled ? onRemove : null,
+                    semanticLabel: AppStrings.trainingRemove,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                        vertical: AppSpacing.sm,
+                      ),
+                      child: ExcludeSemantics(
+                        child: Text(
+                          AppStrings.trainingRemove,
+                          style: AppTypography.body.copyWith(
+                            color: AppColors.secondary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (programs.isNotEmpty || edit.programId != null)
+                _block(
+                  _label(fieldProgram, AppStrings.trainingProgramLabel),
+                  _programLine(context, programs),
+                ),
+              if (!form.isHidden(fieldGoal))
+                _text(
+                  fieldGoal,
+                  AppStrings.trainingGoalLabel,
+                  goal,
+                  'training-goal',
+                  maxLength: 300,
+                  multiline: false,
+                ),
+              if (!form.isHidden(fieldActivities))
+                _block(
+                  _label(fieldActivities, AppStrings.trainingActivitiesLabel),
+                  _chips(
+                    TrainingList.activity,
+                    form.activities,
+                    recent: draft?.activityIds ?? const [],
+                    picked: edit.activityIds,
+                    savedLabels: {
+                      for (final a in saved?.activities ?? const []) a.id: a.label,
+                    },
+                    onToggle: (id) => _change(edit.toggleActivity(id)),
+                  ),
+                ),
+              if (!form.isHidden(fieldReactions))
+                _block(
+                  _label(fieldReactions, AppStrings.trainingReactionsLabel),
+                  _reactions(),
+                ),
+              if (!form.isHidden(fieldTension))
+                _block(
+                  _label(fieldTension, AppStrings.trainingTensionLabel),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      LevelPicker(
+                        levels: form.levels,
+                        value: shown,
+                        label: _label(
+                          fieldTension,
+                          AppStrings.trainingTensionLabel,
+                        ),
+                        onChanged: _enabled
+                            ? (v) => _change(edit.withTension(v))
+                            : null,
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(levelText, style: AppTypography.caption),
+                    ],
+                  ),
+                ),
+              if (!form.isHidden(fieldStopped))
+                _block(
+                  _label(fieldStopped, AppStrings.trainingStoppedLabel),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          AppStrings.trainingStoppedText,
+                          style: AppTypography.body,
+                        ),
+                      ),
+                      AppSwitch(
+                        value: edit.stopped,
+                        semanticLabel: AppStrings.trainingStoppedText,
+                        onChanged: _enabled
+                            ? (v) => _change(edit.withStopped(v))
+                            : null,
+                      ),
+                    ],
+                  ),
+                ),
+              if (!form.isHidden(fieldNote))
+                _text(
+                  fieldNote,
+                  AppStrings.trainingNoteLabel,
+                  note,
+                  'training-note',
+                  maxLength: 1000,
+                  multiline: true,
+                ),
+              if (!form.isHidden(fieldNextPlan))
+                _text(
+                  fieldNextPlan,
+                  AppStrings.trainingNextPlanLabel,
+                  nextPlan,
+                  'training-nextPlan',
+                  maxLength: 300,
+                  multiline: false,
+                ),
+              if (!form.isHidden(fieldHomework))
+                _text(
+                  fieldHomework,
+                  AppStrings.trainingHomeworkLabel,
+                  homework,
+                  'training-homework',
+                  maxLength: 500,
+                  multiline: true,
+                ),
+              ?fields,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _block(String label, Widget child, {Widget? trailing}) => Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.md),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (trailing == null)
+          Text(label, style: AppTypography.caption)
+        else
+          Row(
+            children: [
+              Expanded(child: Text(label, style: AppTypography.caption)),
+              trailing,
+            ],
+          ),
+        const SizedBox(height: AppSpacing.xs),
+        child,
+      ],
+    ),
+  );
+
+  Widget _text(
+    String code,
+    String fallback,
+    TrainingTextSlot slot,
+    String key, {
+    required int maxLength,
+    required bool multiline,
+  }) => _block(
+    _label(code, fallback),
+    TextField(
+      key: ValueKey(key),
+      controller: slot.controller,
+      focusNode: slot.focusNode,
+      enabled: _enabled,
+      maxLines: multiline ? null : 1,
+      inputFormatters: [LengthLimitingTextInputFormatter(maxLength)],
+    ),
+    trailing: slot.mic,
+  );
+
+  /// 프로그램 줄의 글자. 이어져 있지 않으면 `잇지 않음`.
+  String _programText(List<DraftProgram> programs) {
+    final id = edit.programId;
+    if (id == null) return AppStrings.trainingProgramNone;
+    final s = saved;
+    final fromSaved = s != null && s.programId == id;
+    DraftProgram? program;
+    for (final p in programs) {
+      if (p.id == id) program = p;
+    }
+    final title =
+        program?.title ??
+        (fromSaved ? s.programTitle : null) ??
+        AppStrings.trainingProgramLabel;
+    final no = fromSaved && s.sessionNo != null
+        ? s.sessionNo
+        : program?.nextSessionNo;
+    return no == null ? title : '$title · ${AppStrings.trainingSession(no)}';
+  }
+
+  Widget _programLine(BuildContext context, List<DraftProgram> programs) =>
+      Pressable(
+        onTap: _enabled ? () => _pickProgram(context, programs) : null,
+        semanticLabel: _programText(programs),
+        child: SizedBox(
+          width: double.infinity,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            child: ExcludeSemantics(
+              child: Text(_programText(programs), style: AppTypography.body),
+            ),
+          ),
+        ),
+      );
+
+  Future<void> _pickProgram(
+    BuildContext context,
+    List<DraftProgram> programs,
+  ) {
+    final id = edit.programId;
+    final s = saved;
+    // 이어진 프로그램이 목록에 없으면(끝낸 프로그램) 저장된 제목으로 한 줄 더 둔다.
+    final ended =
+        id != null &&
+            s != null &&
+            s.programId == id &&
+            s.programTitle != null &&
+            !programs.any((p) => p.id == id)
+        ? s.programTitle
+        : null;
+    return AppSheet.show<void>(
+      context,
+      builder: (sheet) {
+        void choose(int? programId) {
+          Navigator.of(sheet).pop();
+          _change(edit.withProgram(programId));
+        }
+
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final p in programs)
+              AppSheetAction(
+                label:
+                    '${p.title} · ${AppStrings.trainingSession(p.nextSessionNo)}',
+                onTap: () => choose(p.id),
+              ),
+            if (ended != null) AppSheetAction(label: ended, onTap: () => choose(id)),
+            AppSheetAction(
+              label: AppStrings.trainingProgramNone,
+              onTap: () => choose(null),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _chips(
+    TrainingList list,
+    List<TrainingOption> all, {
+    required List<int> recent,
+    required List<int> picked,
+    required Map<int, String> savedLabels,
+    required ValueChanged<int> onToggle,
+  }) {
+    final options = shownOptions(
+      all,
+      recent: recent,
+      selected: picked.toSet(),
+      savedLabels: savedLabels,
+    );
+    final full = picked.length >= _maxPicks;
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      children: [
+        for (final o in options)
+          AppChoiceChip(
+            label: o.label,
+            selected: picked.contains(o.id),
+            onTap: !_enabled || (full && !picked.contains(o.id))
+                ? null
+                : () => onToggle(o.id),
+          ),
+        Pressable(
+          key: ValueKey(
+            list == TrainingList.activity ? 'add-activity' : 'add-situation',
+          ),
+          onTap: !_enabled || onAddOption == null
+              ? null
+              : () => onAddOption!(list),
+          semanticLabel: AppStrings.trainingOptionAdd,
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              border: Border.all(color: AppColors.line, width: 1),
+            ),
+            child: const Center(
+              widthFactor: 1,
+              child: ExcludeSemantics(child: Text('+', style: AppTypography.body)),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _reactions() {
+    final labels = {
+      for (final o in form.situations) o.id: o.label,
+      for (final r in saved?.reactions ?? const <TrainingReaction>[])
+        r.optionId: r.label,
+    };
+    final picked = [for (final r in edit.reactions) r.optionId];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _chips(
+          TrainingList.situation,
+          form.situations,
+          recent: draft?.situationIds ?? const [],
+          picked: picked,
+          savedLabels: {
+            for (final r in saved?.reactions ?? const <TrainingReaction>[])
+              r.optionId: r.label,
+          },
+          onToggle: (id) => _change(edit.toggleSituation(id)),
+        ),
+        for (final r in edit.reactions)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(labels[r.optionId] ?? '', style: AppTypography.body),
+                const SizedBox(height: AppSpacing.xs),
+                LevelPicker(
+                  levels: form.levels,
+                  value: r.level,
+                  label: labels[r.optionId] ?? '',
+                  onChanged: _enabled
+                      ? (v) => _change(edit.withLevel(r.optionId, v))
+                      : null,
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}

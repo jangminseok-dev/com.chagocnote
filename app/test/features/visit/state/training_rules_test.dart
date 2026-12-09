@@ -59,6 +59,16 @@ void main() {
     expect(edit.shownTension, isNull);
   });
 
+  test('저절로 따라온 수를 누르면 비운다', () {
+    final followed = const TrainingEdit().toggleSituation(11).withLevel(11, 3);
+    expect(followed.shownTension, 3);
+
+    final edit = followed.withTension(3);
+
+    expect(edit.shownTension, isNull);
+    expect(edit.tensionTouched, true);
+  });
+
   test('0 을 고르면 0 이다', () {
     expect(const TrainingEdit().withTension(0).shownTension, 0);
     expect(const TrainingEdit().toggleSituation(11).withLevel(11, 0).shownTension, 0);
