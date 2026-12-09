@@ -154,12 +154,18 @@ List<Map<String, dynamic>> _fieldsWith(
   String code, {
   String? label,
   bool hidden = false,
+  bool? reportVisible,
 }) {
   final base = trainingFormJson()['fields'] as List;
   return [
     for (final f in base)
       if ((f as Map<String, dynamic>)['code'] == code)
-        {...f, 'label': label ?? f['label'], 'hidden': hidden}
+        {
+          ...f,
+          'label': label ?? f['label'],
+          'hidden': hidden,
+          'report_visible': reportVisible ?? f['report_visible'],
+        }
       else
         f,
   ];
@@ -491,6 +497,103 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     await tester.tap(find.byType(TrainingClosedRow));
     expect(taps, 1);
+  });
+
+  group('누가 보는지 이름표에 적는다', () {
+    Finder mark(String text) => find.textContaining(text);
+
+    testWidgets('알림장에 실리는 칸에는 그렇게 적혀 있다', (tester) async {
+      await _pump(
+        tester,
+        form: _formWith(fields: _fieldsWith('goal', reportVisible: true)),
+      );
+
+      expect(mark(AppStrings.trainingGoesToReport), findsOneWidget);
+      final label = _top(tester, find.text(AppStrings.trainingGoalLabel));
+      expect(
+        _top(tester, mark(AppStrings.trainingGoesToReport)),
+        closeTo(label, 6),
+        reason: '이름표와 같은 줄',
+      );
+    });
+
+    testWidgets('내부 글 칸에는 매장만 본다고 적혀 있다', (tester) async {
+      await _pump(tester);
+
+      expect(mark(AppStrings.trainingShopOnly), findsNWidgets(2));
+      final note = _top(tester, find.text(AppStrings.trainingNoteLabel));
+      final plan = _top(tester, find.text(AppStrings.trainingNextPlanLabel));
+      expect(_top(tester, mark(AppStrings.trainingShopOnly).at(0)), closeTo(note, 6));
+      expect(_top(tester, mark(AppStrings.trainingShopOnly).at(1)), closeTo(plan, 6));
+    });
+
+    testWidgets('싣지 않는 칸에는 아무 표시가 없다', (tester) async {
+      await _pump(tester);
+
+      expect(mark(AppStrings.trainingGoesToReport), findsNothing);
+      expect(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text(AppStrings.trainingTensionLabel),
+            matching: find.byType(Row),
+          ).first,
+          matching: find.byType(Text),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('폭 320 에서 30자 이름과 표시가 넘치지 않는다', (tester) async {
+      await _pump(
+        tester,
+        width: 320,
+        form: _formWith(
+          fields: _fieldsWith(
+            'goal',
+            label: '가' * 30,
+            reportVisible: true,
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(mark(AppStrings.trainingGoesToReport), findsOneWidget);
+      expect(
+        tester.getTopRight(mark(AppStrings.trainingGoesToReport)).dx,
+        lessThanOrEqualTo(320),
+      );
+    });
+
+    testWidgets('매장 칸에도 알림장에 싣는 칸에만 표시가 붙는다', (tester) async {
+      _view(tester);
+      final fields = [
+        for (final j in [
+          recordFieldJson(id: 7, label: '털 길이', kind: 'text', reportVisible: true),
+          recordFieldJson(id: 8, label: '특이 사항', kind: 'text', position: 2),
+        ])
+          ?RecordField.tryParse(j),
+      ];
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: appTheme(),
+          home: Scaffold(
+            body: RecordFieldInputs(
+              fields: fields,
+              controllers: {
+                7: TextEditingController(),
+                8: TextEditingController(),
+              },
+              checked: const {},
+              onChecked: (_, _) {},
+              badNumbers: const {},
+              enabled: true,
+            ),
+          ),
+        ),
+      );
+
+      expect(mark(AppStrings.trainingGoesToReport), findsOneWidget);
+    });
   });
 
   group('매장 칸', () {

@@ -1212,6 +1212,8 @@ class AppStrings {
   static const levelLegend = '0 편안함부터 5 공격까지예요. 길게 누르면 뜻이 보여요.';
   static const levelGuideTitle = '긴장 정도의 뜻';
   static const trainingOptionAdd = '항목 더하기';
+  static const trainingGoesToReport = '알림장에 실려요';
+  static const trainingShopOnly = '매장만 봐요';
   static const trainingOptionHint = '이름';
   static const trainingOptionSubmit = '더하기';
   static const trainingLoadFailed = '교육 칸을 불러오지 못했어요.';

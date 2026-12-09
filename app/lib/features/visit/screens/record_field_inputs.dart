@@ -8,6 +8,31 @@ import '../../../l10n/app_strings.dart';
 import '../api/record_models.dart';
 import '../api/training_models.dart';
 
+/// 칸의 이름표 — 끝에 흐린 글로 누가 보는지([mark])를 적는다. 이름표가 길면 이름표가 말줄임되고
+/// 표시는 남는다.
+class FieldName extends StatelessWidget {
+  const FieldName(this.label, {super.key, this.mark, this.style});
+
+  final String label;
+  final String? mark;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Flexible(
+        child: Text(
+          label,
+          style: style ?? AppTypography.caption,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+      if (mark != null) Text(' · $mark', style: AppTypography.caption),
+    ],
+  );
+}
+
 /// 매장이 더한 칸의 입력들. 글 칸은 한 줄 200자, 수 칸은 숫자 자판에 단위가 붙고,
 /// 체크 칸은 스위치다. 값은 컨트롤러·[checked] 가 들고 이 위젯은 상태가 없다.
 class RecordFieldInputs extends StatelessWidget {
@@ -34,13 +59,16 @@ class RecordFieldInputs extends StatelessWidget {
     children: [for (final f in fields) _input(f)],
   );
 
+  String? _mark(RecordField f) =>
+      f.reportVisible ? AppStrings.trainingGoesToReport : null;
+
   Widget _input(RecordField f) {
     final key = ValueKey('field-${f.id}');
     switch (f.kind) {
       case FieldKind.check:
         return Row(
           children: [
-            Expanded(child: Text(f.label, style: AppTypography.body)),
+            Expanded(child: FieldName(f.label, mark: _mark(f), style: AppTypography.body)),
             AppSwitch(
               key: key,
               value: checked.contains(f.id),
@@ -90,7 +118,7 @@ class RecordFieldInputs extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(f.label, style: AppTypography.caption),
+        FieldName(f.label, mark: _mark(f)),
         const SizedBox(height: AppSpacing.xs),
         input,
       ],

@@ -16,6 +16,11 @@ import '../api/record_models.dart';
 import '../api/training_models.dart';
 import '../state/training_rules.dart';
 import 'level_picker.dart';
+import 'record_field_inputs.dart';
+
+/// 묶음 사이의 세로 간격. 마이크 줄은 이름표가 높이 44 줄의 가운데라 그만큼 덜 띄운다.
+const _plainLead = AppSpacing.xl;
+const _micLead = AppSpacing.md;
 
 /// 한 것을 고를 수 있는 가장 많은 수, 상황별 긴장 정도의 가장 많은 줄(서버와 같다).
 const _maxPicks = 20;
@@ -61,6 +66,10 @@ class TrainingClosedRow extends StatelessWidget {
           child: AppCard(
             child: Row(
               children: [
+                const ExcludeSemantics(
+                  child: Icon(Icons.add, size: 20, color: AppColors.ink),
+                ),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: ExcludeSemantics(
                     child: Text(
@@ -103,6 +112,7 @@ class RecordTrainingSection extends StatelessWidget {
     required this.nextPlan,
     required this.homework,
     this.fields,
+    this.extraLabels = const {},
   });
 
   final TrainingForm form;
@@ -119,6 +129,9 @@ class RecordTrainingSection extends StatelessWidget {
 
   /// 교육 부분의 매장 칸.
   final Widget? fields;
+
+  /// 이 화면에서 더한 항목의 이름 — 양식을 다시 읽기 전에도 보인다.
+  final Map<int, String> extraLabels;
 
   bool get _enabled => onChanged != null;
 
@@ -142,6 +155,16 @@ class RecordTrainingSection extends StatelessWidget {
               )
               .text;
     final programs = draft?.programs ?? const <DraftProgram>[];
+    final programShown = programs.isNotEmpty || edit.programId != null;
+    // 묶음 사이는 같은 간격이다. 마이크 줄(높이 44)은 이름표가 줄 가운데라 그만큼 덜 띄우고,
+    // 프로그램 줄 바로 아래는 그 줄의 아래 여백만큼 덜 띄운다.
+    var after = programShown ? AppSpacing.sm : 0.0;
+    double lead({required bool mic}) {
+      final v = (mic ? _micLead : _plainLead) - after;
+      after = 0;
+      return v < 0 ? 0 : v;
+    }
+
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: SizedBox(
@@ -178,10 +201,12 @@ class RecordTrainingSection extends StatelessWidget {
                   ),
                 ],
               ),
-              if (programs.isNotEmpty || edit.programId != null)
+              if (programShown)
                 _block(
                   _label(fieldProgram, AppStrings.trainingProgramLabel),
                   _programLine(context, programs),
+                  code: fieldProgram,
+                  lead: _plainLead,
                 ),
               if (!form.isHidden(fieldGoal))
                 _text(
@@ -191,6 +216,7 @@ class RecordTrainingSection extends StatelessWidget {
                   'training-goal',
                   maxLength: 300,
                   multiline: false,
+                  lead: lead(mic: true),
                 ),
               if (!form.isHidden(fieldActivities))
                 _block(
@@ -201,15 +227,20 @@ class RecordTrainingSection extends StatelessWidget {
                     recent: draft?.activityIds ?? const [],
                     picked: edit.activityIds,
                     savedLabels: {
+                      ...extraLabels,
                       for (final a in saved?.activities ?? const []) a.id: a.label,
                     },
                     onToggle: (id) => _change(edit.toggleActivity(id)),
                   ),
+                  code: fieldActivities,
+                  lead: lead(mic: false),
                 ),
               if (!form.isHidden(fieldReactions))
                 _block(
                   _label(fieldReactions, AppStrings.trainingReactionsLabel),
                   _reactions(),
+                  code: fieldReactions,
+                  lead: lead(mic: false),
                 ),
               if (!form.isHidden(fieldTension))
                 _block(
@@ -233,6 +264,8 @@ class RecordTrainingSection extends StatelessWidget {
                       Text(levelText, style: AppTypography.caption),
                     ],
                   ),
+                  code: fieldTension,
+                  lead: lead(mic: false),
                 ),
               if (!form.isHidden(fieldStopped))
                 _block(
@@ -254,6 +287,8 @@ class RecordTrainingSection extends StatelessWidget {
                       ),
                     ],
                   ),
+                  code: fieldStopped,
+                  lead: lead(mic: false),
                 ),
               if (!form.isHidden(fieldNote))
                 _text(
@@ -263,6 +298,7 @@ class RecordTrainingSection extends StatelessWidget {
                   'training-note',
                   maxLength: 1000,
                   multiline: true,
+                  lead: lead(mic: true),
                 ),
               if (!form.isHidden(fieldNextPlan))
                 _text(
@@ -272,6 +308,7 @@ class RecordTrainingSection extends StatelessWidget {
                   'training-nextPlan',
                   maxLength: 300,
                   multiline: false,
+                  lead: lead(mic: true),
                 ),
               if (!form.isHidden(fieldHomework))
                 _text(
@@ -281,6 +318,7 @@ class RecordTrainingSection extends StatelessWidget {
                   'training-homework',
                   maxLength: 500,
                   multiline: true,
+                  lead: lead(mic: true),
                 ),
               ?fields,
             ],
@@ -290,17 +328,33 @@ class RecordTrainingSection extends StatelessWidget {
     );
   }
 
-  Widget _block(String label, Widget child, {Widget? trailing}) => Padding(
-    padding: const EdgeInsets.only(top: AppSpacing.md),
+  /// 이름표 끝에 적는 누가 보는지. 내부 글 칸 둘은 매장만, 그 밖은 알림장에 싣는 칸만 적는다.
+  String? _mark(String code) {
+    if (code == fieldNote || code == fieldNextPlan) {
+      return AppStrings.trainingShopOnly;
+    }
+    return form.fields[code]?.reportVisible == true
+        ? AppStrings.trainingGoesToReport
+        : null;
+  }
+
+  Widget _block(
+    String label,
+    Widget child, {
+    Widget? trailing,
+    required String code,
+    required double lead,
+  }) => Padding(
+    padding: EdgeInsets.only(top: lead),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (trailing == null)
-          Text(label, style: AppTypography.caption)
+          FieldName(label, mark: _mark(code))
         else
           Row(
             children: [
-              Expanded(child: Text(label, style: AppTypography.caption)),
+              Expanded(child: FieldName(label, mark: _mark(code))),
               trailing,
             ],
           ),
@@ -317,6 +371,7 @@ class RecordTrainingSection extends StatelessWidget {
     String key, {
     required int maxLength,
     required bool multiline,
+    required double lead,
   }) => _block(
     _label(code, fallback),
     TextField(
@@ -328,6 +383,8 @@ class RecordTrainingSection extends StatelessWidget {
       inputFormatters: [LengthLimitingTextInputFormatter(maxLength)],
     ),
     trailing: slot.mic,
+    code: code,
+    lead: lead,
   );
 
   /// 프로그램 줄의 글자. 이어져 있지 않으면 `잇지 않음`.
@@ -359,7 +416,22 @@ class RecordTrainingSection extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
             child: ExcludeSemantics(
-              child: Text(_programText(programs), style: AppTypography.body),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _programText(programs),
+                      style: AppTypography.body,
+                    ),
+                  ),
+                  if (_enabled)
+                    const Icon(
+                      Icons.chevron_right,
+                      size: 18,
+                      color: AppColors.secondary,
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -461,6 +533,7 @@ class RecordTrainingSection extends StatelessWidget {
 
   Widget _reactions() {
     final labels = {
+      ...extraLabels,
       for (final o in form.situations) o.id: o.label,
       for (final r in saved?.reactions ?? const <TrainingReaction>[])
         r.optionId: r.label,
@@ -475,6 +548,7 @@ class RecordTrainingSection extends StatelessWidget {
           recent: draft?.situationIds ?? const [],
           picked: picked,
           savedLabels: {
+            ...extraLabels,
             for (final r in saved?.reactions ?? const <TrainingReaction>[])
               r.optionId: r.label,
           },
