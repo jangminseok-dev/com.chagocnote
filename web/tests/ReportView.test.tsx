@@ -278,7 +278,6 @@ test('리뷰 줄이 없거나 https 가 아니면 그리지 않고, 대문자 �
   expect(show({ ...makeFullReport(), review_url: 'HTTPS://naver.me/x' }).section('review')).not.toBeNull()
 })
 
-
 test('교육 부분과 매장 칸은 케어 메모 아래·오늘의 케어 위에 있다', () => {
   const { sections } = show(makeFullReport({ training: makeTraining(), extras: [{ label: '쓴 샴푸', value: '저자극' }] }))
 

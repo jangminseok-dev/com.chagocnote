@@ -24,7 +24,7 @@ export function Training({ training }: { training: TrainingData }) {
         <i className={styles.serif}>Training</i>
         <span>오늘의 교육</span>
       </div>
-      <div className={styles.card}>
+      <div className={`${styles.card} ${styles.training}`}>
         {program && (
           <p data-line="program" className={styles.program}>
             {program}

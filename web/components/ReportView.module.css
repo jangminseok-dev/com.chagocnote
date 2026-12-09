@@ -364,7 +364,6 @@
   text-align: center;
 }
 
-
 /* 교육 부분·미용 부분의 매장 칸(⑰) — 긴 글이 화면을 밀지 않게 이름과 값 모두 어디서든 끊는다. */
 .extras {
   margin-top: 10px;
@@ -398,10 +397,14 @@
   text-align: right;
 }
 
+/* 교육 카드의 줄 사이 선은 직계 자식 규칙 하나다 — 줄의 종류마다 따로 두지 않는다. */
+.training > * + * {
+  border-top: 1px solid #eee;
+}
+
 .program {
   margin: 0;
   padding: 8px 0;
-  border-bottom: 1px solid #eee;
   font-size: 13.5px;
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -410,7 +413,6 @@
 .stack {
   min-width: 0;
   padding: 8px 0;
-  border-bottom: 1px solid #eee;
 }
 
 .stack > span {
@@ -429,8 +431,4 @@
 
 .stack .pairs li:first-child {
   padding-top: 4px;
-}
-
-.card > :last-child {
-  border-bottom: 0;
 }

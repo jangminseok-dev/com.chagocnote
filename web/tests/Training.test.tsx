@@ -131,3 +131,10 @@ test('매장 칸이 없으면 구역이 없다', () => {
 
   expect(container).toBeEmptyDOMElement()
 })
+
+test('교육 카드의 직계 자식이 곧 줄들이다 — 줄 사이 선을 카드의 규칙 하나로 긋기 위해', () => {
+  const { container } = render(<Training training={makeTraining()} />)
+
+  const card = container.querySelector('[data-section="training"]')!.children[1]
+  expect([...card.children].map((el) => el.getAttribute('data-line'))).toEqual(lines(container))
+})
