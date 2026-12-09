@@ -278,10 +278,8 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       errors['amount'] = AppStrings.amountTooLarge;
     }
     // 양식을 읽지 못했으면(읽는 중·실패·아이 없음) 교육 부분·매장 칸을 보내지 않는다 — 서버가 지금 값을 둔다.
-    final shopId = _shopId;
-    final form = shopId == null || detail.visit.pet == null
-        ? null
-        : ref.read(trainingFormProvider(shopId)).value;
+    // 프로바이더의 지금 값이 아니라 화면이 동기화를 마친 양식만 쓴다(그 사이 build 가 없었을 수 있다).
+    final form = _t.form;
     final bad = form == null
         ? const <int>{}
         : badNumberFields(form, _t.fieldEdits, trainingOpen: _t.open);
@@ -295,7 +293,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       training = null;
     } else if (_t.open) {
       training = TrainingPatch.set(trainingInputOf(_t.edit, _t.texts));
-    } else if (detail.record?.training != null) {
+    } else if (_t.decided && _t.hadSaved) {
       training = const TrainingPatch.remove();
     } else {
       training = null;
@@ -330,6 +328,8 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     TrainingForm form,
     AsyncValue<TrainingDraft> draft,
   ) {
+    if (_t.form == null) _t.hadSaved = detail.record?.training != null;
+    _t.form = form;
     _t.syncFields(form, detail.record);
     if (_t.decided) return;
     final saved = detail.record?.training;

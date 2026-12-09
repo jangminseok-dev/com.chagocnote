@@ -60,6 +60,13 @@ class RecordTrainingState {
 
   List<DictationSlot> get slots => [goal, note, nextPlan, homework];
 
+  /// 화면이 동기화를 마친 양식 — 요청은 프로바이더의 지금 값이 아니라 이것만 본다. 아직 없으면 null.
+  TrainingForm? form;
+
+  /// 양식을 처음 동기화할 때 저장된 교육 부분이 있었는가. 닫고 저장하면 지울지를 이것으로 정한다
+  /// (그 뒤 상세가 다시 읽혀 생긴 교육 부분은 이 기기가 본 적이 없다).
+  bool hadSaved = false;
+
   /// 처음 열지 닫아 둘지 정했다 — 한 번만 정하고 양식이 다시 읽혀도 적던 것을 덮지 않는다.
   bool decided = false;
   bool open = false;

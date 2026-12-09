@@ -1093,6 +1093,50 @@ void main() {
       await settle(tester);
     });
 
+    testWidgets('양식이 막 왔을 때 곧바로 저장해도 저장된 교육 부분과 칸 값이 지워지지 않는다', (tester) async {
+      final server = _Server(
+        record: savedWithTraining(
+          fieldValues: [
+            fieldValueJson(fieldId: 7, kind: 'text', label: '쓴 샴푸', text: '순한 샴푸'),
+          ],
+        ),
+      )..formGate = Completer<FakeResponse>();
+      server.trainingForm = formWith(
+        grooming: [recordFieldJson(id: 7, label: '쓴 샴푸', kind: 'text')],
+      );
+      await _open(tester, server, height: tall);
+
+      server.formGate!.complete(
+        FakeResponse(statusCode: 200, data: server.trainingForm),
+      );
+      // 프레임 없이 마이크로태스크만 — 양식은 왔지만 화면은 아직 다시 그리지 않았다.
+      await tester.idle();
+      await tester.tap(_button(AppStrings.save));
+      await settle(tester);
+
+      final sent = server.puts.single;
+      if (sent.containsKey('training')) expect(sent['training'], isNotNull);
+      expect(sent['field_values'], isNot(<Object>[]));
+      if (sent.containsKey('field_values')) {
+        expect(sent['field_values'], [
+          {'field_id': 7, 'text': '순한 샴푸'},
+        ]);
+      }
+    });
+
+    testWidgets('처음에 없던 교육 부분이 다른 기기에서 생겨도 닫힌 채 저장하면 지우지 않는다', (tester) async {
+      final server = _Server(record: recordJson(careNote: '메모', version: 2));
+      final (app, _) = await _open(tester, server, height: tall);
+      expect(closedRow(), findsOneWidget);
+
+      server.record = savedWithTraining();
+      app.setup.container.invalidate(visitDetailProvider);
+      await settle(tester);
+      await _tap(tester, _button(AppStrings.save));
+
+      expect(server.puts.single.containsKey('training'), isFalse);
+    });
+
     testWidgets('양식을 읽지 못하면 그 자리에 다시 시도가 보이고 저장은 된다', (tester) async {
       final server = _Server(record: savedWithTraining())
         ..formResponse = const FakeResponse(statusCode: 500, data: 'x');
@@ -1289,6 +1333,7 @@ void main() {
       final server = _Server();
       await _open(tester, server, height: tall);
       await _tap(tester, closedRow());
+      await tester.enterText(_field('training-goal'), '적던 목표');
 
       await _tap(tester, _field('add-activity'));
       await tester.enterText(_field('option-name'), '빗질 놀이');
@@ -1309,6 +1354,7 @@ void main() {
       expect(server.optionPosts.single, {'list': 'activity', 'label': '빗질 놀이'});
       expect(_field('option-name'), findsNothing);
       expect(chipPicked(tester, '빗질 놀이'), isTrue);
+      expect(_text(tester, 'training-goal'), '적던 목표', reason: '양식이 다시 읽혀도 적던 글이 남는다');
       await _tap(tester, _button(AppStrings.save));
       expect(trainingOf(server)['activity_ids'], [4]);
     });
