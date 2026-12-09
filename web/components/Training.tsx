@@ -14,9 +14,9 @@ function Stack({ line, label, text }: { line: string; label: string; text: strin
 /** 교육 부분. 온 줄만 그리고, 줄이 하나도 없으면 구역도 없다. 이름은 매장이 바꾼 것을 그대로 쓴다. */
 export function Training({ training }: { training: TrainingData }) {
   const { program, goal, activities, tension, reactions, stopped, homework, extras } = training
-  const hasActivities = activities !== undefined && activities.items.length > 0
-  const hasReactions = reactions !== undefined && reactions.items.length > 0
-  const hasExtras = extras !== undefined && extras.length > 0
+  const hasActivities = activities != null && activities.items.length > 0
+  const hasReactions = reactions != null && reactions.items.length > 0
+  const hasExtras = extras != null && extras.length > 0
   if (!program && !goal && !hasActivities && !tension && !hasReactions && !stopped && !homework && !hasExtras) return null
   return (
     <section data-section="training">

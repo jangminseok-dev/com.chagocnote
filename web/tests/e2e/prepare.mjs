@@ -219,7 +219,13 @@ const restField = (await call('POST', `${S}/record-fields`, owner.access_token, 
 const shampooField = (await call('POST', `${S}/record-fields`, owner.access_token, {
   section: 'grooming', kind: 'text', label: '쓴 샴푸', unit: null, report_visible: true,
 })).id
-const program = (await call('POST', `${S}/pets/${pet}/training-programs`, staff, { name: '입질 없는 미용' })).id
+const longFieldLabel = '띄어쓰기없는아주긴칸이름'.repeat(3).slice(0, 30)
+const longField = (await call('POST', `${S}/record-fields`, owner.access_token, {
+  section: 'grooming', kind: 'text', label: longFieldLabel, unit: null, report_visible: true,
+})).id
+const program = (await call('POST', `${S}/pets/${pet}/training-programs`, staff, {
+  name: '입질 없는 미용', goal: 'e2e-프로그램-목표', background: 'e2e-시작-상태',
+})).id
 const longSituation = '띄어쓰기없는아주긴상황이름'.repeat(3).slice(0, 30)
 const longSituationId = (await call('POST', `${S}/training-options`, owner.access_token, { list: 'situation', label: longSituation })).id
 async function trainingReport(starts, training, fieldValues) {
@@ -233,14 +239,15 @@ async function trainingReport(starts, training, fieldValues) {
 }
 const training = await trainingReport(daysAgoAt(4, '10'), {
   program_id: program, goal: '드라이 30초 버티기', activity_ids: [matId, tubId],
-  reactions: [{ option_id: bathId, level: 3 }, { option_id: dryerId, level: 2 }], tension: 3, stopped: true,
+  reactions: [{ option_id: bathId, level: 3 }, { option_id: dryerId, level: 2 }], tension: 4, stopped: true,
   note: 'e2e-내부-메모', next_plan: 'e2e-다음에-할-것', homework: '저녁마다 발 만지기 연습\n간식은 작게 잘라 주세요',
 }, [{ field_id: restField, number: 10 }, { field_id: shampooField, text: '저자극' }])
 const trainingLong = await trainingReport(daysAgoAt(3, '10'), {
   program_id: program, goal: '가'.repeat(300), activity_ids: [matId],
   reactions: [{ option_id: longSituationId, level: 4 }], tension: 3, stopped: true,
   homework: '나'.repeat(500),
-}, [{ field_id: restField, number: 10 }, { field_id: shampooField, text: '다'.repeat(200) }])
+}, [{ field_id: restField, number: 10 }, { field_id: shampooField, text: '다'.repeat(200) },
+  { field_id: longField, text: '라'.repeat(200) }])
 
 mkdirSync('test-results', { recursive: true })
 writeFileSync('test-results/e2e-links.json', JSON.stringify(
@@ -252,7 +259,7 @@ writeFileSync('test-results/e2e-links.json', JSON.stringify(
     consentPetName: '초코', consentPetBody: consentPet('초코'),
     intakeNew: intakeNew.url, intakeUpdate: intakeUpdate.url, intakeClosed: intakeGone.url, intakeAnswers: `${S}/intake-answers`,
     intakeConsent: intakeConsent.url,
-    training, trainingLong,
+    training, trainingLong, longFieldLabel,
     archiveReview, archiveNoReview, reviewUrl: REVIEW_URL, archiveShop: shop.name,
     archiveLogin: `e2e-archive-${STAMP}`, familyA: `e2e-family-a-${STAMP}`, familyB: `e2e-family-b-${STAMP}`,
     intakePetName: '보리', intakePhone: `010-${String((STAMP + 6) % 100000000).padStart(8, '0').replace(/(\d{4})(\d{4})/, '$1-$2')}`,

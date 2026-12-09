@@ -388,7 +388,8 @@
 }
 
 .pairs li span:first-child {
-  flex: 1 1 0;
+  flex: 0 1 auto;
+  max-width: calc(50% - 6px); /* 이름이 길어도 반 폭까지 — 틈(12px)의 절반을 뺀다 */
   color: var(--mute);
 }
 
@@ -431,4 +432,8 @@
 
 .stack .pairs li:first-child {
   padding-top: 4px;
+}
+
+.stack .pairs li:last-child {
+  padding-bottom: 0;
 }

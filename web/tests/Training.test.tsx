@@ -138,3 +138,11 @@ test('교육 카드의 직계 자식이 곧 줄들이다 — 줄 사이 선을 �
   const card = container.querySelector('[data-section="training"]')!.children[1]
   expect([...card.children].map((el) => el.getAttribute('data-line'))).toEqual(lines(container))
 })
+
+test('목록 칸이 null 로 와도 던지지 않고 그 줄만 없다', () => {
+  const { goal } = makeTraining()
+  const broken = { goal, activities: null, reactions: null, extras: null } as unknown as Parameters<typeof Training>[0]['training']
+  const { container } = render(<Training training={broken} />)
+
+  expect(lines(container)).toEqual(['goal'])
+})
