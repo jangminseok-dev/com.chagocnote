@@ -19,11 +19,13 @@ async def list_customers(
     q: Annotated[str | None, Query(max_length=50), AfterValidator(reject_control_chars)] = None,
     sort: Literal["recent", "name", "last_visit"] = "recent",
     include_passed: bool = False,
+    hide_resting: bool = False,
     cursor: Annotated[str | None, Query(max_length=500)] = None,
     ctx: ShopContext = Depends(get_shop_context),
     use_case: ListCustomersUseCase = Depends(get_list_customers_use_case),
 ) -> CustomerListSchema:
     view = await use_case.list_customers(
-        ListCustomersQuery(ctx=ctx, q=q, sort=sort, include_passed=include_passed, cursor=cursor)
+        ListCustomersQuery(ctx=ctx, q=q, sort=sort, include_passed=include_passed, cursor=cursor,
+                           hide_resting=hide_resting)
     )
     return CustomerListSchema.of(view)

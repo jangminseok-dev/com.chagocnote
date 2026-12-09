@@ -5,7 +5,7 @@ import binascii
 import json
 from datetime import datetime, timezone
 
-from sqlalchemy import and_, delete, exists, func, or_, select, tuple_, update
+from sqlalchemy import and_, any_, delete, exists, func, or_, select, tuple_, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
@@ -15,6 +15,7 @@ from customer.app.dtos.customer_search_dto import SearchPage, SearchRequest, Sor
 from customer.app.ports.output.customer_search_port import CustomerSearchPort
 from customer.domain.errors import CustomerInputError
 from customer.domain.services.search_terms import SearchWord, build_search_entry
+from hub.app.dtos.resting import RestingFacts
 from hub.app.dtos.shop_context import ShopContext
 
 Entry = CustomerSearchEntryOrm
@@ -101,7 +102,23 @@ class CustomerSearchPgAdapter(CustomerSearchPort):
             .values(last_visit_at=at)
         )
 
-    def _matching(self, ctx: ShopContext, words: tuple[SearchWord, ...], include_passed: bool):
+    @staticmethod
+    def _visible(pet, rest: RestingFacts | None):
+        """보이는 아이의 조건 — 가족을 거르는 exists 와 아이 수 세기가 같은 것을 쓴다.
+
+        무지개다리가 아니고, (rest 가 없거나 자동 전환이 꺼져 있거나 · 기준일 뒤에 방문이 있거나 · 기준일 뒤에 등록했다).
+        rest 가 없거나 since 가 없으면 예전 조건(무지개다리 아님)뿐이다 — ANY·created_at 절을 덧붙이지 않는다.
+        아이 ID 들은 배열 인자 하나로 싣는다(수천 개여도 IN 목록을 펼치지 않는다).
+        """
+        condition = pet.passed_away_at.is_(None)
+        if rest is None or rest.since is None:
+            return condition
+        return and_(condition, or_(pet.id == any_(list(rest.active_pet_ids)), pet.created_at >= rest.since))
+
+    def _matching(
+        self, ctx: ShopContext, words: tuple[SearchWord, ...], include_passed: bool,
+        rest: RestingFacts | None = None,
+    ):
         """검색어의 모든 낱말에 걸리는 이 매장의 가족. 기본은 살아 있는 반려동물이 한 마리라도 있는 가족만."""
         conditions = [Entry.shop_id == ctx.shop_id]
         for word in words:
@@ -113,7 +130,7 @@ class CustomerSearchPgAdapter(CustomerSearchPort):
         if not include_passed:
             live = aliased(PetOrm)   # 반려동물 수를 셀 때 바깥 쿼리의 pets 와 섞이지 않게 따로 부른다
             conditions.append(
-                exists().where(live.customer_id == Entry.customer_id, live.passed_away_at.is_(None))
+                exists().where(live.customer_id == Entry.customer_id, self._visible(live, rest))
             )
         return conditions
 
@@ -143,7 +160,7 @@ class CustomerSearchPgAdapter(CustomerSearchPort):
             "recent": Entry.last_activity_at, "name": Entry.sort_name, "last_visit": Entry.last_visit_at,
         }[request.sort]
         stmt = select(Entry.customer_id, key_column).where(
-            *self._matching(ctx, request.words, request.include_passed)
+            *self._matching(ctx, request.words, request.include_passed, request.rest)
         )
         if request.cursor is not None:
             key, after_id = _decode_cursor(request.cursor, request.sort)
@@ -185,13 +202,14 @@ class CustomerSearchPgAdapter(CustomerSearchPort):
         )
 
     async def count_pets(
-        self, ctx: ShopContext, words: tuple[SearchWord, ...], include_passed: bool
+        self, ctx: ShopContext, words: tuple[SearchWord, ...], include_passed: bool,
+        rest: RestingFacts | None = None,
     ) -> int:
         stmt = (
             select(func.count(PetOrm.id))
             .join(Entry, Entry.customer_id == PetOrm.customer_id)
-            .where(*self._matching(ctx, words, include_passed))
+            .where(*self._matching(ctx, words, include_passed, rest))
         )
         if not include_passed:
-            stmt = stmt.where(PetOrm.passed_away_at.is_(None))
+            stmt = stmt.where(self._visible(PetOrm, rest))
         return (await self._session.execute(stmt)).scalar_one()

@@ -13,6 +13,7 @@ class ListCustomersQuery:
     sort: SortKey
     include_passed: bool
     cursor: str | None
+    hide_resting: bool = False   # 쉬는 아이를 카드와 수에서 뺀다(검색어·include_passed 가 있으면 무시)
 
 
 @dataclass(frozen=True)
@@ -24,6 +25,7 @@ class PetSummaryView:
     age_label: str
     has_conditions: bool
     passed_away: bool
+    resting: bool       # 직접 쉬게 뒀거나 오래 오지 않은 아이
     photo: str | None   # 프로필 사진 썸네일 URL
 
 

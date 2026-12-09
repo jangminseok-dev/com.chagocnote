@@ -5,6 +5,7 @@ from datetime import datetime
 
 from customer.app.dtos.customer_search_dto import SearchPage, SearchRequest
 from customer.domain.services.search_terms import SearchWord
+from hub.app.dtos.resting import RestingFacts
 from hub.app.dtos.shop_context import ShopContext
 
 
@@ -34,9 +35,12 @@ class CustomerSearchPort(ABC):
 
     @abstractmethod
     async def count_pets(
-        self, ctx: ShopContext, words: tuple[SearchWord, ...], include_passed: bool
+        self, ctx: ShopContext, words: tuple[SearchWord, ...], include_passed: bool,
+        rest: RestingFacts | None = None,
     ) -> int:
-        """검색에 걸린 가족들의 반려동물 수(목록 제목의 'N마리'). 쪽과 상관없이 전체를 센다."""
+        """검색에 걸린 가족들의 반려동물 수(목록 제목의 'N마리'). 쪽과 상관없이 전체를 센다.
+
+        rest 가 있으면 가족을 거르는 것과 같은 조건으로 쉬는 아이를 뺀다."""
 
     @abstractmethod
     async def match_any(self, ctx: ShopContext, words: tuple[SearchWord, ...], limit: int) -> list[int]:

@@ -38,6 +38,7 @@ def to_pet(orm: PetOrm, conditions: list[PetCondition]) -> Pet:
         memo=orm.memo,
         passed_away_at=orm.passed_away_at,
         conditions=tuple(conditions),
+        created_at=orm.created_at,
         grooming_consent_on=orm.grooming_consent_on,
         grooming_consent_signature_id=orm.grooming_consent_signature_id,
         grooming_cycle_weeks=orm.grooming_cycle_weeks,

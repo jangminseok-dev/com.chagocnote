@@ -123,11 +123,12 @@ class FakePets(PetRepository):
         self.rows: dict[int, Pet] = {}
         self._next = 101
 
-    def seed(self, customer_id, name="콩이", passed_away=False, conditions=()) -> Pet:
+    def seed(self, customer_id, name="콩이", passed_away=False, conditions=(), created_at=NOW) -> Pet:
         pet = Pet(id=self._next, customer_id=customer_id, name=name, species="dog", breed="말티즈",
                   sex="female", neutered=True, birth_date=None, birth_year=2021,
                   weight_kg=Decimal("3.2"), no_known_conditions=not conditions,
-                  memo=None, passed_away_at=NOW if passed_away else None, conditions=tuple(conditions))
+                  memo=None, passed_away_at=NOW if passed_away else None, conditions=tuple(conditions),
+                  created_at=created_at)
         self.rows[pet.id] = pet
         self._next += 1
         return pet
@@ -230,8 +231,8 @@ class FakeSearch(CustomerSearchPort):
         self.requests.append((ctx, request))
         return self.page
 
-    async def count_pets(self, ctx, words, include_passed):
-        self.requests.append((ctx, words, include_passed))
+    async def count_pets(self, ctx, words, include_passed, rest=None):
+        self.requests.append((ctx, words, include_passed, rest))
         return self.pet_count
 
     async def match_any(self, ctx, words, limit):

@@ -13,6 +13,7 @@ class PetSummarySchema(BaseModel):
     age_label: str
     has_conditions: bool
     passed_away: bool
+    resting: bool       # 직접 쉬게 뒀거나 오래 오지 않은 아이
     photo: str | None   # 프로필 사진 썸네일 URL
 
 
@@ -41,7 +42,7 @@ class CustomerListSchema(BaseModel):
                         PetSummarySchema(
                             pet_id=p.pet_id, name=p.name, species=p.species, breed=p.breed,
                             age_label=p.age_label, has_conditions=p.has_conditions,
-                            passed_away=p.passed_away, photo=p.photo,
+                            passed_away=p.passed_away, resting=p.resting, photo=p.photo,
                         )
                         for p in card.pets
                     ],
