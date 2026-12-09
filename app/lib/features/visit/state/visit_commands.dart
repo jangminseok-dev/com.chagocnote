@@ -196,6 +196,9 @@ class VisitCommands {
       _ref.invalidate(revisitCountsProvider);
       _ref.invalidate(dayVisitsProvider);
       _ref.invalidate(calendarMonthProvider);
+      // 자동 전환·개월 수가 바뀌면 고객 탭과 상세의 '쉬는 아이'가 달라진다.
+      _ref.invalidate(customerListControllerProvider);
+      _ref.invalidate(petDetailProvider);
     }
   }
 

@@ -7,6 +7,10 @@ import '../api/visit_models.dart';
 
 const revisitMessageMax = 300;
 
+/// 쉬는 아이로 넘어가는 개월 수가 매장의 기본 간격보다 길지 않은가 — 그러면 다시 올 때가 오기 전에 쉬는 아이가 된다.
+/// 알리기만 하고 막지 않는다.
+bool restShorterThanCycle(int months, int weeks) => months * 30 <= weeks * 7;
+
 /// 넣을 수 있는 자리 — 서버가 채우는 셋.
 const revisitSlotPet = '{아이}';
 const revisitSlotWeeks = '{주}';

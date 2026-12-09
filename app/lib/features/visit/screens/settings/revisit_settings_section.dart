@@ -102,27 +102,11 @@ class _RevisitSettingsSectionState extends ConsumerState<RevisitSettingsSection>
             note: _preview(s),
             onTap: () => context.push('/settings/revisit-message'),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            child: Row(
-              children: [
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(AppStrings.revisitCountUnsentLabel, style: AppTypography.body),
-                      SizedBox(height: AppSpacing.xs),
-                      Text(AppStrings.revisitCountUnsentNote, style: AppTypography.caption),
-                    ],
-                  ),
-                ),
-                AppSwitch(
-                  value: s.countUnsentReports,
-                  semanticLabel: AppStrings.revisitCountUnsentLabel,
-                  onChanged: _busy ? null : (on) => _send({'count_unsent_reports': on}),
-                ),
-              ],
-            ),
+          _SwitchRow(
+            label: AppStrings.revisitCountUnsentLabel,
+            note: AppStrings.revisitCountUnsentNote,
+            value: s.countUnsentReports,
+            onChanged: _busy ? null : (on) => _send({'count_unsent_reports': on}),
           ),
           _Row(
             label: AppStrings.revisitSampleVisitsLabel,
@@ -160,10 +144,39 @@ class _RevisitSettingsSectionState extends ConsumerState<RevisitSettingsSection>
               s.cycleMinGapDays,
             ),
           ),
+          if (s.autoRest != null)
+            _SwitchRow(
+              label: AppStrings.revisitAutoRestLabel,
+              note: AppStrings.revisitAutoRestNote,
+              value: s.autoRest!,
+              onChanged: _busy ? null : (on) => _send({'auto_rest': on}),
+            ),
+          if (s.autoRest == true)
+            _Row(
+              label: AppStrings.revisitRestMonthsLabel,
+              value: AppStrings.monthsUnit(s.restAfterMonths),
+              note: _restNote(s.restAfterMonths, s.defaultCycleWeeks),
+              onTap: () => _pick(
+                'rest_after_months',
+                () => pickRevisitNumber(
+                  context,
+                  title: AppStrings.revisitRestMonthsLabel,
+                  initial: s.restAfterMonths,
+                  min: 1,
+                  max: 12,
+                  unit: AppStrings.monthsUnit,
+                  note: (v) => _restNote(v, s.defaultCycleWeeks),
+                ),
+                s.restAfterMonths,
+              ),
+            ),
         ],
       ),
     );
   }
+
+  String _restNote(int months, int weeks) =>
+      restShorterThanCycle(months, weeks) ? AppStrings.revisitRestShortNote(weeks) : AppStrings.revisitRestMonthsNote(months);
 
   /// 보호자가 받는 모습의 첫 줄 — 예시 아이 이름과 매장의 기본 간격으로 채운다.
   String _preview(RevisitSettings s) => fillRevisitMessage(
@@ -172,6 +185,38 @@ class _RevisitSettingsSectionState extends ConsumerState<RevisitSettingsSection>
     pet: AppStrings.revisitSamplePet,
     weeks: s.defaultCycleWeeks,
   ).split('\n').first;
+}
+
+/// 이름 + 아래 한 줄 + 스위치 — 누르면 바로 그 칸 하나를 보낸다.
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({required this.label, required this.note, required this.value, required this.onChanged});
+
+  final String label;
+  final String note;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: AppTypography.body),
+                const SizedBox(height: AppSpacing.xs),
+                Text(note, style: AppTypography.caption),
+              ],
+            ),
+          ),
+          AppSwitch(value: value, semanticLabel: label, onChanged: onChanged),
+        ],
+      ),
+    );
+  }
 }
 
 class _Row extends StatelessWidget {
