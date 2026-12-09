@@ -13,6 +13,7 @@
 - **설정 넷은 필수다**: `API_BASE_URL`, `REPORT_WEB_SECRET`, `AUTH_BASE_URL`(인증 프로세스), `WEB_SESSION_SECRET`(쿠키를 봉하는 값, 32글자 이상). `DEV_LOGIN=1` 은 개발용 로그인을 켠다(기본 꺼짐 — 운영에 두지 않는다). `process.env` 는 `lib/config.ts` 에서만 읽는다. `NEXT_PUBLIC_` 을 쓰지 않는다(브라우저로 나가는 값이 없다). 넷 중 하나라도 없으면 `instrumentation.ts` 의 `register()` 가 변수 이름을 담아 던진다. `next start` 는 떠 있되 모든 요청에 500 을 내고(`process.exit` 는 넣지 않았다), `next dev`(compose 의 web)는 그 오류를 찍고 종료 코드 1 로 끝난다.
 - **응답 헤더 셋**(`X-Robots-Tag: noindex, nofollow`, `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`)은 `next.config.ts` 의 `headers()` 가 단다. `_next/static/`(글꼴 등)과 `/og-default.png` 는 뺀다 — 토큰과 상관없고, 미리보기 로봇이 캐시 금지 그림을 버릴 수 있다.
 - **끈 항목은 칸이 없다**(`undefined`), 켰지만 값이 없으면 `null` 이다. 형(`lib/report.ts` 의 `Report`)에 그대로 담고 웹은 온 것만 그린다. 숨기는 것은 백엔드이지 웹이 아니다.
+- **교육 부분과 매장 칸(⑰-2)**: `training`·`extras` 는 올 때만 그린다(`components/Training.tsx`·`components/Extras.tsx`, 서버 컴포넌트). 자리는 케어 메모 → 매장 칸(`extras`) → 교육 부분(`training`) → 오늘의 케어. 칸의 이름은 백엔드가 준 `label` 그대로(매장이 바꾼 이름), 웹이 적는 글은 `Training`·`오늘의 교육` 뿐이다. 줄 순서는 프로그램 → 목표 → 한 것 → 긴장 정도 → 상황별 → 멈춤 → 집에서 해 볼 것 → 교육 부분의 매장 칸이고, 긴장 정도는 `{수} {이름}` 글자뿐(색·그림 없음), 내부 칸은 응답에 없다. 사진도 케어 메모도 없는 교육 알림장이 있다 — 머리 아래에 곧바로 교육 부분이다.
 - 외부 스크립트·외부 글꼴·분석 도구를 넣지 않는다. 브라우저가 부르는 곳은 웹 자신과 미디어 서명 주소뿐이다. Pretendard 는 `next/font/local` 로 subset 셋(400·600·700)만 싣고, 세리프·명조는 시스템 글꼴 스택이다.
 - **열람 신호는 브라우저 스크립트만 보낸다**(`components/ViewedSignal.tsx`, 설계 R12). 페이지를 서버에서 그릴 때 보내지 않는다 — 미리보기 로봇이 '열람'으로 찍힌다. 신호 경로는 `Sec-Fetch-Site` 가 있고 `same-origin` 이 아니면 403 이다.
 - **뒤로 가기는 크게 보기만 닫는다**(`components/Lightbox.tsx`). 열 때 `history.pushState(null, '')` 로 한 칸을 쌓고(URL 인자를 넣지 않는다 — 토큰이 든 주소를 더 만들지 않는다) `popstate` 에 닫는다. 닫기 버튼·Esc 는 `history.back()` 으로 그 칸을 치운다. 넘기기는 칸을 쌓지 않는다.
@@ -66,6 +67,8 @@
 - 이름·서명·요청 본문을 `console.*` 에 넣지 않는다.
 - 닫힌 서류의 화면에는 로그인 링크가 없다(`ErrorScreen` 의 `what="form"`) — 서류는 계정에 잇지 않는다.
 - 구역: `head`·`partial`·`pets`·`part`·`sign`·`foot`, 낸 뒤 `submitted`.
+- 가짜 백엔드의 알림장 앞머리 `edu`: 교육 줄만 있는 알림장(사진·케어 메모 없음). 보호자 한 장은 연결 11 의 503.
+- e2e `training.spec.ts` 는 준비 스크립트가 만든 두부의 교육 알림장 둘(교육 줄만 있는 것·긴 글)을 쓴다. 준비 스크립트가 그 매장의 교육 줄 셋(긴장 정도·상황별·멈춤)을 알림장에 켠다. 화면 사진은 환경 변수 `SHOTS_DIR` 가 있을 때만 찍는다.
 - 가짜 백엔드의 서류 앞머리: 읽기 `ok`(아이 둘·토막 셋)·`part`(바뀐 부분만)·`sent`(보냈어요)·`gone`·`rate`·`boom`·`slow`·`down`, 제출 `ok` 204·`chg` 409·`gone` 410·`big` 413·`bad` 422·`rate` 429.
 - **e2e 에서 `getByRole('alert')` 은 구역 안에서 찾는다** — `next dev` 의 경로 알림도 `role="alert"` 다. 스크립트를 끈 브라우저 테스트는 `<noscript>` 가 보이는지가 아니라 문서에 실려 왔는지를 본다(Playwright 가 스크립트를 끄는 방식으로는 크롬이 `<noscript>` 를 그리지 않는다).
 
@@ -93,7 +96,7 @@
 
 - 데이터 가져오기는 `lib/` 와 `page.tsx` 에, 화면은 props 를 받는 컴포넌트에 둔다 — Vitest 는 async 서버 컴포넌트를 렌더링하지 못한다.
 - 브라우저 동작이 필요한 것만 `'use client'` 다(`MediaGallery`·`Lightbox`·`SaveAllButton`·`KakaoNotice`·`ViewedSignal`·`UnlinkButton`·`ConsentSubmit`·`SignaturePad`·`IntakeForm`·`PhotoGrid`·`BackToList`·`FamilyInviteButton`).
-- 구역마다 `data-section` 이 있다(알림장 `head`·`date`·`title`·`hero`·`strip`·`note`·`care`·`save-all`·`shop`·`review`·`claim`·`foot`, 로그인 `login`, 내 기록 `me-head`·`notice`·`shop`·`family`·`empty`·`logout`, 목록 `list-head`·`tabs`·`item`·`more`·`empty`, 한 장 위의 `back`, 사진 모아 보기와 초대 받은 화면은 위 "기록 모아 보기와 가족" 절). 테스트가 이것으로 구역을 찾는다.
+- 구역마다 `data-section` 이 있다(알림장 `head`·`date`·`title`·`hero`·`strip`·`note`·`extras`·`training`·`care`·`save-all`·`shop`·`review`·`claim`·`foot`, 로그인 `login`, 내 기록 `me-head`·`notice`·`shop`·`family`·`empty`·`logout`, 목록 `list-head`·`tabs`·`item`·`more`·`empty`, 한 장 위의 `back`, 사진 모아 보기와 초대 받은 화면은 위 "기록 모아 보기와 가족" 절). 테스트가 이것으로 구역을 찾는다.
 
 ## 테스트 세 층
 

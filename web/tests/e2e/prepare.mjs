@@ -6,6 +6,7 @@
 // 동의서 흐름(consent.spec.ts)이 쓸 고객 둘도 만든다 — 서명할 동의서 링크 하나와 끊은 링크 하나.
 // 문진표 흐름(intake.spec.ts)이 쓸 링크 셋도 만든다 — 새 손님용, 있는 아이의 다시 받기, 끊은 링크.
 // 기록 모아 보기·가족 흐름(archive.spec.ts)이 쓸 셋째 고객(콩이)도 만든다 — 날이 다른 알림장 둘(리뷰 줄 있음·뺌), 로그인할 이름 셋.
+// 교육 흐름(training.spec.ts)이 쓸 알림장 둘도 만든다 — 그 매장의 교육 줄 셋(긴장 정도·상황별·멈춤)을 알림장에 켠다.
 // 이 매장의 알림장 설정은 몸무게가 켜지고 리뷰 주소가 들어간다.
 // 사용: infra/ 에서 개발 스택과 web 을 띄운 뒤 web/ 에서 pnpm e2e:prepare → pnpm e2e.
 // e2e 는 살아 있는 링크를 아직 아무도 열지 않았다고 보므로 e2e 를 돌릴 때마다 먼저 이것을 돌린다.
@@ -200,6 +201,47 @@ await call('DELETE', `${S}/forms/${intakeGone.form_id}`, staff)
 const redis = (...args) => execFileSync('docker', ['compose', '-f', '../infra/docker-compose.yml', 'exec', '-T', 'redis', 'redis-cli', ...args])
 for (const key of String(redis('--scan', '--pattern', 'customer:form-*')).split('\n').filter(Boolean)) redis('del', key)
 
+// 8. 교육 흐름(training.spec.ts, ⑰-2) — 두부의 방문 둘(교육 줄만 있는 것, 긴 글). 앞의 것이 시작 시각이 빨라 1회차다.
+//    그 매장의 교육 줄 셋(긴장 정도·상황별·멈춤)을 알림장에 켜고, 매장 칸 둘(교육 부분의 수 칸·미용 부분의 글 칸)을 만든다.
+const trainingForm = await call('GET', `${S}/training-form`, staff)
+const optionId = (list, label) => trainingForm.options[list].find((o) => o.label === label).id
+const matId = optionId('activity', '매트')
+const tubId = optionId('activity', '욕조')
+const bathId = optionId('situation', '목욕')
+const dryerId = optionId('situation', '드라이')
+const reportOn = (code) => ({ code, label: null, hidden: false, report_visible: true })
+await call('PUT', `${S}/training-form/fields`, owner.access_token, {
+  fields: ['tension', 'reactions', 'stopped'].map(reportOn),
+})
+const restField = (await call('POST', `${S}/record-fields`, owner.access_token, {
+  section: 'training', kind: 'number', label: '쉬는 시간', unit: '분', report_visible: true,
+})).id
+const shampooField = (await call('POST', `${S}/record-fields`, owner.access_token, {
+  section: 'grooming', kind: 'text', label: '쓴 샴푸', unit: null, report_visible: true,
+})).id
+const program = (await call('POST', `${S}/pets/${pet}/training-programs`, staff, { name: '입질 없는 미용' })).id
+const longSituation = '띄어쓰기없는아주긴상황이름'.repeat(3).slice(0, 30)
+const longSituationId = (await call('POST', `${S}/training-options`, owner.access_token, { list: 'situation', label: longSituation })).id
+async function trainingReport(starts, training, fieldValues) {
+  const id = (await call('POST', `${S}/visits`, staff, {
+    customer_id: registered.customer.customer_id, pet_ids: [pet], starts_at: starts,
+  })).visits[0].visit_id
+  await call('POST', `${S}/visits/transitions`, staff, { visit_ids: [id], action: 'start' })
+  await call('PUT', `${S}/visits/${id}/record`, staff, { training, field_values: fieldValues })
+  await call('POST', `${S}/visits/transitions`, staff, { visit_ids: [id], action: 'complete' })
+  return (await call('PUT', `${S}/visits/${id}/report`, staff, { hidden_media_ids: [] })).link.url
+}
+const training = await trainingReport(daysAgoAt(4, '10'), {
+  program_id: program, goal: '드라이 30초 버티기', activity_ids: [matId, tubId],
+  reactions: [{ option_id: bathId, level: 3 }, { option_id: dryerId, level: 2 }], tension: 3, stopped: true,
+  note: 'e2e-내부-메모', next_plan: 'e2e-다음에-할-것', homework: '저녁마다 발 만지기 연습\n간식은 작게 잘라 주세요',
+}, [{ field_id: restField, number: 10 }, { field_id: shampooField, text: '저자극' }])
+const trainingLong = await trainingReport(daysAgoAt(3, '10'), {
+  program_id: program, goal: '가'.repeat(300), activity_ids: [matId],
+  reactions: [{ option_id: longSituationId, level: 4 }], tension: 3, stopped: true,
+  homework: '나'.repeat(500),
+}, [{ field_id: restField, number: 10 }, { field_id: shampooField, text: '다'.repeat(200) }])
+
 mkdirSync('test-results', { recursive: true })
 writeFileSync('test-results/e2e-links.json', JSON.stringify(
   {
@@ -210,6 +252,7 @@ writeFileSync('test-results/e2e-links.json', JSON.stringify(
     consentPetName: '초코', consentPetBody: consentPet('초코'),
     intakeNew: intakeNew.url, intakeUpdate: intakeUpdate.url, intakeClosed: intakeGone.url, intakeAnswers: `${S}/intake-answers`,
     intakeConsent: intakeConsent.url,
+    training, trainingLong,
     archiveReview, archiveNoReview, reviewUrl: REVIEW_URL, archiveShop: shop.name,
     archiveLogin: `e2e-archive-${STAMP}`, familyA: `e2e-family-a-${STAMP}`, familyB: `e2e-family-b-${STAMP}`,
     intakePetName: '보리', intakePhone: `010-${String((STAMP + 6) % 100000000).padStart(8, '0').replace(/(\d{4})(\d{4})/, '$1-$2')}`,
