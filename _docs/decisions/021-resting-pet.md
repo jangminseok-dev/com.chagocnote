@@ -55,3 +55,12 @@
 3. 반려동물 상세의 `resting`·`rest_after_months` 는 응답의 최상위다(`pet` 안이 아니다). 형제 줄과 목록의 아이는 그 줄 안에 `resting` 이 있다.
 4. 설정 화면은 개월 수가 기본 간격(`default_cycle_weeks`)보다 짧으면 알린다(알려진 한계 4).
 5. 고객 탭은 `hide_resting=true` 를 보내고, [쉬는 아이 포함]을 켜면 `include_passed=true`(와 `hide_resting=false`)를 보낸다. 예약 화면의 아이 고르기는 지금 그대로(`hide_resting` 없이) 부른다 — 저절로 쉬는 아이에게도 예약을 잡을 수 있어야 한다.
+
+## 앱에서 정한 것
+
+- **Ruling 1** — `CustomerApi.list` 는 `hideResting` 이 참일 때만 `hide_resting=true` 를 싣는다(거짓이면 키가 없다). 예약 화면의 요청은 예전과 글자까지 같다.
+- **Ruling 2** — 설정의 개월 수 줄은 자동 전환이 켜져 있을 때만 보인다(꺼져 있으면 고를 것이 없다).
+- **Ruling 3** — "기본 간격보다 짧다"의 판정은 순수 함수 `restShorterThanCycle(months, weeks) => months * 30 <= weeks * 7` 이다(6개월·26주부터, 1개월·5주부터 — 알려진 한계 4 와 같은 경계). 알리기만 하고 막지 않는다.
+- **Ruling 4** — 흐름의 준비 스크립트는 저절로 쉬는 아이를 만들려고 개발 DB 에서 그 아이 한 마리의 등록한 날(`pets.created_at`)을 과거로 돌린다(`WHERE id = <그 아이>`). API 로는 등록한 날을 돌릴 수 없어서다.
+- 픽스처·모델은 응답에 `resting`·`auto_rest` 가 없는 예전 백엔드를 견딘다(`resting` 은 `passed_away` 로, `auto_rest` 는 없으면 그 줄을 그리지 않는다).
+- 시뮬레이터 흐름(`resting_flow_test.dart`, iOS·Android 5/5)이 실제 백엔드로 고객 탭 숨기기·포함, 상세의 까닭 한 줄, 설정 변경이 목록에 바로 닿는 것, 직접 쉬게 두고 되돌리기, 예약하면 돌아오는 것을 확인했다.
