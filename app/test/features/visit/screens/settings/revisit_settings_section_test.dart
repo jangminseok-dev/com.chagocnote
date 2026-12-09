@@ -131,4 +131,109 @@ void main() {
 
     expect(find.byKey(ScreenKeys.revisitMessage), findsOneWidget);
   });
+
+  Finder autoRestSwitch() => find.byWidgetPredicate(
+    (w) => w is AppSwitch && w.semanticLabel == AppStrings.revisitAutoRestLabel,
+  );
+
+  testWidgets('자동 전환이 켜져 있으면 스위치와 개월 수 줄과 아래 글이 보인다', (tester) async {
+    await _open(tester, _Server());
+
+    expect(tester.widget<AppSwitch>(autoRestSwitch()).value, isTrue);
+    expect(find.text(AppStrings.revisitAutoRestNote), findsOneWidget);
+    expect(find.text(AppStrings.revisitRestMonthsLabel), findsOneWidget);
+    expect(find.text(AppStrings.monthsUnit(6)), findsOneWidget);
+    expect(find.text(AppStrings.revisitRestMonthsNote(6)), findsOneWidget);
+  });
+
+  testWidgets('스위치를 누르면 auto_rest 하나만 보내고, 꺼지면 개월 수 줄이 없다', (tester) async {
+    final server = _Server();
+    await _open(tester, server);
+
+    await _tap(tester, autoRestSwitch());
+
+    expect(server.puts, [
+      {'auto_rest': false},
+    ]);
+    expect(tester.widget<AppSwitch>(autoRestSwitch()).value, isFalse);
+    expect(find.text(AppStrings.revisitRestMonthsLabel), findsNothing);
+  });
+
+  testWidgets('개월 수 줄에서 3 으로 저장하면 rest_after_months 하나만 보낸다 — 1·12 에서 막힌다', (tester) async {
+    final server = _Server();
+    await _open(tester, server);
+
+    await _tap(tester, find.text(AppStrings.revisitRestMonthsLabel));
+    for (var i = 0; i < 5; i++) {
+      await _tap(tester, find.bySemanticsLabel(AppStrings.stepDown).last);
+    }
+    expect(find.text(AppStrings.monthsUnit(1)), findsWidgets);
+    await _tap(tester, find.bySemanticsLabel(AppStrings.stepDown).last);
+    expect(find.text(AppStrings.monthsUnit(1)), findsWidgets);
+    for (var i = 0; i < 11; i++) {
+      await _tap(tester, find.bySemanticsLabel(AppStrings.stepUp).last);
+    }
+    expect(find.text(AppStrings.monthsUnit(12)), findsWidgets);
+    await _tap(tester, find.bySemanticsLabel(AppStrings.stepUp).last);
+    expect(find.text(AppStrings.monthsUnit(12)), findsWidgets);
+    for (var i = 0; i < 9; i++) {
+      await _tap(tester, find.bySemanticsLabel(AppStrings.stepDown).last);
+    }
+    await _tap(tester, _button(AppStrings.save).last);
+
+    expect(server.puts, [
+      {'rest_after_months': 3},
+    ]);
+  });
+
+  testWidgets('쉬는 기간이 기본 간격보다 짧으면 알리고, 시트 안에서도 값에 따라 바뀐다 — 막지 않는다', (tester) async {
+    final server = _Server()..current = revisitSettingsJson(defaultWeeks: 26, restMonths: 6);
+    await _open(tester, server);
+
+    expect(find.text(AppStrings.revisitRestShortNote(26)), findsOneWidget);
+
+    await _tap(tester, find.text(AppStrings.revisitRestMonthsLabel));
+    expect(find.text(AppStrings.revisitRestShortNote(26)), findsNWidgets(2));
+    await _tap(tester, find.bySemanticsLabel(AppStrings.stepUp).last);
+    expect(find.text(AppStrings.revisitRestMonthsNote(7)), findsOneWidget);
+    await _tap(tester, find.bySemanticsLabel(AppStrings.stepDown).last);
+    await _tap(tester, find.bySemanticsLabel(AppStrings.stepDown).last);
+    await _tap(tester, _button(AppStrings.save).last);
+
+    expect(server.puts, [
+      {'rest_after_months': 5},
+    ]);
+  });
+
+  testWidgets('응답에 auto_rest 가 없으면(예전 백엔드) 두 줄이 없고 다른 여섯 줄은 그대로다', (tester) async {
+    final server = _Server()..current = revisitSettingsJson(autoRest: null);
+    await _open(tester, server);
+
+    expect(find.text(AppStrings.revisitAutoRestLabel), findsNothing);
+    expect(find.text(AppStrings.revisitRestMonthsLabel), findsNothing);
+    for (final label in [
+      AppStrings.revisitDefaultWeeksLabel,
+      AppStrings.revisitSoonDaysLabel,
+      AppStrings.revisitMessageLabel,
+      AppStrings.revisitCountUnsentLabel,
+      AppStrings.revisitSampleVisitsLabel,
+      AppStrings.revisitMinGapLabel,
+    ]) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+  });
+
+  testWidgets('보내는 중에는 자동 전환 스위치가 눌리지 않는다', (tester) async {
+    final server = _Server();
+    await _open(tester, server);
+
+    final sw = tester.widget<AppSwitch>(autoRestSwitch());
+    sw.onChanged!(false);
+    await tester.pump();
+    expect(tester.widget<AppSwitch>(autoRestSwitch()).onChanged, isNull);
+    await settle(tester);
+    expect(server.puts, [
+      {'auto_rest': false},
+    ]);
+  });
 }

@@ -347,6 +347,35 @@ void main() {
     );
   });
 
+  testWidgets('목록 요청에 hide_resting 이 없고, 저절로 쉬는 아이의 칩은 방문 폼에 있다', (tester) async {
+    final backend = VisitTestBackend();
+    backend.routes['GET /v1/shops/3/customers/7'] = (o, b) => FakeResponse(
+      statusCode: 200,
+      data: customerDetailJson(
+        customer: customerJson(name: '이수진'),
+        pets: [
+          // 고객 상세의 아이는 passed_away_at 만 본다 — resting 이 와도 거르지 않는다.
+          {...petJson(petId: 11, name: '두부'), 'resting': true},
+          petJson(petId: 12, name: '보리'),
+        ],
+      ),
+    );
+    final setup = CustomerTestSetup(backend.call, overrides: _today);
+    addTearDown(setup.container.dispose);
+    await _open(tester, setup);
+    await _pickCustomer(tester);
+
+    expect(find.bySemanticsLabel('두부'), findsWidgets);
+    final listRequests = [
+      for (final r in setup.adapter.requests)
+        if (r.path == '/v1/shops/3/customers') r.queryParameters,
+    ];
+    expect(listRequests, isNotEmpty);
+    for (final q in listRequests) {
+      expect(q.containsKey('hide_resting'), isFalse);
+    }
+  });
+
   testWidgets('두 마리를 고르면 한 번에 둘을, "보호자만"이면 반려동물 없이 보낸다', (tester) async {
     final backend = VisitTestBackend();
     backend.routes['GET /v1/shops/3/customers/7'] = (o, b) => FakeResponse(

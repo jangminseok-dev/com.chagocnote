@@ -13,7 +13,7 @@ import '../../../support/customer_test_app.dart';
 import '../../../support/fake_http_client_adapter.dart';
 
 const _shop = customerTestShopId;
-const _query = (shopId: _shop, q: '', sort: 'recent', includePassed: false);
+const _query = (shopId: _shop, q: '', sort: 'recent', includePassed: false, hideResting: false);
 const _petKey = (shopId: _shop, petId: 11);
 const _customerKey = (shopId: _shop, customerId: 7);
 

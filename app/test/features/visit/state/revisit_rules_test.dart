@@ -70,4 +70,12 @@ void main() {
           DateTime(2026, 11, 20, 14, 0));
     });
   });
+
+  test('쉬는 기간이 기본 간격보다 길지 않으면 짧다고 본다', () {
+    expect(restShorterThanCycle(6, 26), isTrue);
+    expect(restShorterThanCycle(6, 25), isFalse);
+    expect(restShorterThanCycle(1, 5), isTrue);
+    expect(restShorterThanCycle(1, 4), isFalse);
+    expect(restShorterThanCycle(12, 52), isTrue);
+  });
 }

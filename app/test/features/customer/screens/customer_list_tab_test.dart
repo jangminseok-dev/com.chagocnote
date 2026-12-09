@@ -76,7 +76,7 @@ void main() {
     expect(find.text('푸들 · 3살'), findsOneWidget);
     expect(find.text(AppStrings.conditionsBadge), findsOneWidget);
     expect(_listQueries(setup), [
-      {'sort': 'recent', 'include_passed': false},
+      {'sort': 'recent', 'include_passed': false, 'hide_resting': true},
     ]);
   });
 
@@ -107,7 +107,7 @@ void main() {
     expect(find.byKey(const Key('pet_tile_11')), findsOneWidget);
   });
 
-  testWidgets('정렬과 무지개다리 포함을 바꾸면 그 조건으로 다시 부른다', (tester) async {
+  testWidgets('정렬과 쉬는 아이 포함을 바꾸면 그 조건으로 다시 부른다', (tester) async {
     final setup = CustomerTestSetup(
       (options, body) => FakeResponse(statusCode: 200, data: _twoFamilies),
     );
@@ -116,17 +116,37 @@ void main() {
 
     await tester.tap(find.text(AppStrings.sortName));
     await _settle(tester);
-    await tester.tap(find.bySemanticsLabel(AppStrings.includePassed));
+    await tester.tap(find.bySemanticsLabel(AppStrings.includeResting));
     await _settle(tester);
 
     expect(_listQueries(setup), [
-      {'sort': 'recent', 'include_passed': false},
-      {'sort': 'name', 'include_passed': false},
+      {'sort': 'recent', 'include_passed': false, 'hide_resting': true},
+      {'sort': 'name', 'include_passed': false, 'hide_resting': true},
+      // [쉬는 아이 포함]을 켜면 hide_resting 이 없다.
       {'sort': 'name', 'include_passed': true},
     ]);
   });
 
-  testWidgets('무지개다리 포함이 바뀌면 목록 스크롤을 맨 위로 되돌린다', (tester) async {
+  testWidgets('저절로 쉬는 아이에게도 쉬는 아이 칩이 보인다', (tester) async {
+    final setup = CustomerTestSetup(
+      (options, body) => FakeResponse(
+        statusCode: 200,
+        data: pageJson(
+          items: [
+            familyJson(
+              pets: [petSummaryJson(passedAway: false, resting: true)],
+            ),
+          ],
+        ),
+      ),
+    );
+    addTearDown(setup.container.dispose);
+    await _openTab(tester, setup);
+
+    expect(find.text(AppStrings.restingBadge), findsOneWidget);
+  });
+
+  testWidgets('쉬는 아이 포함이 바뀌면 목록 스크롤을 맨 위로 되돌린다', (tester) async {
     final items = [
       for (var i = 1; i <= 12; i++) familyJson(customerId: i, name: '보호자$i'),
     ];
@@ -146,7 +166,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.state<ScrollableState>(list).position.pixels, greaterThan(0));
 
-    await tester.tap(find.bySemanticsLabel(AppStrings.includePassed));
+    await tester.tap(find.bySemanticsLabel(AppStrings.includeResting));
     await _settle(tester);
 
     expect(tester.state<ScrollableState>(list).position.pixels, 0);
@@ -428,5 +448,60 @@ void main() {
         .whereType<BoxDecoration>();
     expect(boxes.any((d) => d.image?.image == images.image), isTrue);
     expect(images.urls.toSet(), {photo});
+  });
+
+  group('빈 화면', () {
+    final empty = pageJson(items: []);
+    FakeResponse byInclude(
+      RequestOptions o, {
+      required Map<String, dynamic> hidden,
+      required Map<String, dynamic> included,
+    }) => FakeResponse(
+      statusCode: 200,
+      data: o.queryParameters['include_passed'] == true ? included : hidden,
+    );
+
+    testWidgets('아이가 전부 쉬는 아이면 쉬는 아이만 있어요로 알리고, 포함을 켜면 보인다', (tester) async {
+      final setup = CustomerTestSetup(
+        (options, body) =>
+            byInclude(options, hidden: empty, included: _twoFamilies),
+      );
+      addTearDown(setup.container.dispose);
+      await _openTab(tester, setup);
+
+      expect(find.text(AppStrings.customersOnlyResting), findsOneWidget);
+      expect(find.text(AppStrings.customersOnlyRestingCaption), findsOneWidget);
+      expect(find.text(AppStrings.customersEmpty), findsNothing);
+
+      await tester.tap(find.bySemanticsLabel(AppStrings.includeResting));
+      await _settle(tester);
+
+      expect(find.byKey(const Key('pet_row_11')), findsOneWidget);
+    });
+
+    testWidgets('정말 비었으면 등록된 고객이 없어요 그대로다', (tester) async {
+      final setup = CustomerTestSetup(
+        (options, body) => FakeResponse(statusCode: 200, data: empty),
+      );
+      addTearDown(setup.container.dispose);
+      await _openTab(tester, setup);
+
+      expect(find.text(AppStrings.customersEmpty), findsOneWidget);
+      expect(find.text(AppStrings.customersEmptyCaption), findsOneWidget);
+      expect(find.text(AppStrings.customersOnlyResting), findsNothing);
+    });
+
+    testWidgets('목록에 아이가 있으면 포함을 켠 요청은 나가지 않는다', (tester) async {
+      final setup = CustomerTestSetup(
+        (options, body) => FakeResponse(statusCode: 200, data: _twoFamilies),
+      );
+      addTearDown(setup.container.dispose);
+      await _openTab(tester, setup);
+
+      expect(
+        _listQueries(setup).where((q) => q['include_passed'] == true),
+        isEmpty,
+      );
+    });
   });
 }

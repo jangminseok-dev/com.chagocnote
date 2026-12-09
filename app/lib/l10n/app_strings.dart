@@ -109,10 +109,22 @@ class AppStrings {
   static const petTabRecords = '기록';
   static const petRecordsEmpty = '아직 끝난 미용 기록이 없어요';
   static const loadMore = '더 보기';
-  static const passedAwayBadge = '무지개다리';
-  static const markPassedAway = '무지개다리 표시';
-  static const unmarkPassedAway = '무지개다리 되돌리기';
-  static const markPassedAwayConfirm = '무지개다리를 건넜다고 표시할까요? 목록에서 숨겨지고 기록은 남아요.';
+  static const restingBadge = '쉬는 아이';
+  static const markResting = '쉬는 아이로 두기';
+  static const unmarkResting = '쉬는 아이에서 되돌리기';
+  static const markRestingConfirm =
+      '쉬는 아이로 둘까요? 목록에서 숨기고 예약과 연락을 멈춰요. 기록은 그대로 남아요.';
+  static String restingAutoLine(int months) =>
+      '$months개월 동안 방문이 없어 쉬는 아이로 두었어요. 예약을 잡으면 돌아와요.';
+  static const revisitAutoRestLabel = '오래 오지 않은 아이는 쉬는 아이로';
+  static const revisitAutoRestNote =
+      '쉬는 아이는 고객 목록과 다시 올 때가 된 아이에서 빠져요. 예약을 잡으면 돌아와요.';
+  static const revisitRestMonthsLabel = '마지막 방문 뒤';
+  static String monthsUnit(int n) => '$n개월';
+  static String revisitRestMonthsNote(int months) =>
+      '$months개월 동안 방문도 예약도 없으면 쉬는 아이가 돼요';
+  static String revisitRestShortNote(int weeks) =>
+      '기본 간격 $weeks주보다 짧아요. 다시 올 때가 되기 전에 쉬는 아이가 돼요.';
   static const deletePet = '반려동물 삭제';
   static const deletePetConfirm =
       '잘못 등록한 반려동물을 삭제할까요? 질병 기록도 함께 지워지고 되돌릴 수 없어요.';
@@ -145,10 +157,12 @@ class AppStrings {
   static const sortLastVisit = '최근 방문순';
   static const upcomingVisitsLabel = '다가오는 예약';
   static const noUpcomingVisits = '없음';
-  static const includePassed = '무지개다리 포함';
+  static const includeResting = '쉬는 아이 포함';
   static const customerSearchHint = '번호 뒷자리, 이름, 반려동물 (초성 가능)';
   static const customersEmpty = '등록된 고객이 없어요';
   static const customersEmptyCaption = '+ 버튼으로 첫 고객을 등록해 보세요.';
+  static const customersOnlyResting = '쉬는 아이만 있어요';
+  static const customersOnlyRestingCaption = "'쉬는 아이 포함'을 켜면 볼 수 있어요.";
   static const customersNoMatch = '찾는 고객이 없어요';
   static const conditionsBadge = '질병';
 

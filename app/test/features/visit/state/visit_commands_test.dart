@@ -28,6 +28,7 @@ const _listQuery = (
   q: '',
   sort: 'last_visit',
   includePassed: false,
+  hideResting: false,
 );
 
 /// 하루 목록·월 요약·방문 상세·고객 상세·고객 목록을 모두 보고 있는 상태를 만든다.
@@ -353,4 +354,27 @@ void main() {
     );
     expect(checks, 2);
   });
+
+  for (final fails in [false, true]) {
+    test('다시 올 때 설정을 보내면(${fails ? '실패해도' : '성공하면'}) 고객 목록·반려동물 상세도 다시 읽는다', () async {
+      final setup = await _watchingEverything(
+        (options, body) => fails
+            ? const FakeResponse(statusCode: 500, data: {'code': 'INTERNAL', 'message': 'x'})
+            : FakeResponse(statusCode: 200, data: revisitSettingsJson()),
+      );
+      addTearDown(setup.container.dispose);
+
+      try {
+        await setup.container
+            .read(visitCommandsProvider)
+            .updateRevisitSettings(_shop, {'auto_rest': false});
+      } on ApiException {
+        // 실패 쪽 — 그래도 다시 읽는다.
+      }
+      await _settle(setup);
+
+      expect(setup.calls, contains('GET /v1/shops/3/customers'));
+      expect(setup.calls, contains('GET /v1/shops/3/pets/11'));
+    });
+  }
 }

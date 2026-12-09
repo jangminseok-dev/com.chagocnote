@@ -16,6 +16,7 @@ const _query = (
   q: '',
   sort: 'recent',
   includePassed: false,
+  hideResting: false,
 );
 
 /// 컨트롤러를 붙잡아 두는 구독(autoDispose 가 중간에 버리지 않게).
@@ -271,7 +272,7 @@ void main() {
     );
   });
 
-  test('조건마다 따로 불러온다 — 검색어·정렬·무지개다리 포함이 쿼리에 실린다', () async {
+  test('조건마다 따로 불러온다 — 검색어·정렬·쉬는 아이 포함이 쿼리에 실린다', () async {
     final setup = CustomerTestSetup((options, body) {
       return FakeResponse(statusCode: 200, data: pageJson(items: []));
     });
@@ -281,6 +282,7 @@ void main() {
       q: 'ㅋㅇ',
       sort: 'name',
       includePassed: true,
+      hideResting: false,
     );
     _listen(setup.container, query);
 
@@ -309,5 +311,33 @@ void main() {
       throwsA(isA<ApiException>()),
     );
     expect(setup.gateway.refreshMeCallCount, 1);
+  });
+
+  test('hideResting 은 첫 쪽과 다음 쪽 요청에 모두 hide_resting 을 싣는다', () async {
+    final setup = CustomerTestSetup((options, body) {
+      final cursor = options.queryParameters['cursor'];
+      return FakeResponse(
+        statusCode: 200,
+        data: pageJson(items: [familyJson()], nextCursor: cursor == null ? 'c1' : null),
+      );
+    });
+    addTearDown(setup.container.dispose);
+    const query = (
+      shopId: customerTestShopId,
+      q: '',
+      sort: 'recent',
+      includePassed: false,
+      hideResting: true,
+    );
+    _listen(setup.container, query);
+    await setup.container.read(customerListControllerProvider(query).future);
+    await setup.container
+        .read(customerListControllerProvider(query).notifier)
+        .loadMore();
+
+    expect(setup.adapter.requests.length, 2);
+    for (final r in setup.adapter.requests) {
+      expect(r.queryParameters['hide_resting'], isTrue);
+    }
   });
 }

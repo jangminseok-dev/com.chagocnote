@@ -17,6 +17,7 @@ typedef CustomerListQuery = ({
   String q,
   String sort,
   bool includePassed,
+  bool hideResting,
 });
 
 /// 지금까지 불러온 가족 카드와 다음 페이지 상태.
@@ -68,6 +69,7 @@ class CustomerListController extends AsyncNotifier<CustomerListState> {
     q: query.q,
     sort: query.sort,
     includePassed: query.includePassed,
+    hideResting: query.hideResting,
     cursor: cursor,
   );
 

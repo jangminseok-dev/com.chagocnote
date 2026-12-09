@@ -15,6 +15,7 @@ class CustomerApi {
     String? q,
     String sort = 'recent',
     bool includePassed = false,
+    bool hideResting = false,
     String? cursor,
   }) async {
     final data =
@@ -24,6 +25,7 @@ class CustomerApi {
                 if (q != null && q.isNotEmpty) 'q': q,
                 'sort': sort,
                 'include_passed': includePassed,
+                if (hideResting) 'hide_resting': true,
                 'cursor': ?cursor,
               },
             )

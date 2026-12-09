@@ -604,7 +604,13 @@ Map<String, dynamic> revisitSettingsJson({
   bool countUnsent = true,
   int sampleVisits = 6,
   int minGapDays = 7,
+  bool? autoRest = true,
+  int restMonths = 6,
 }) => {
+  if (autoRest != null) ...{
+    'auto_rest': autoRest,
+    'rest_after_months': restMonths,
+  },
   'default_cycle_weeks': defaultWeeks,
   'revisit_soon_days': soonDays,
   'revisit_message': message,
