@@ -1665,6 +1665,24 @@ void main() {
       expect(find.text('집에서 앉아'), findsOneWidget);
     });
 
+    testWidgets('긴장 정도가 0 이면 0 으로 보인다', (tester) async {
+      final server = _Server(status: 'completed')
+        ..record = recordJson(training: trainingJson(goal: '앉아', tension: 0));
+      await open(tester, server);
+
+      expect(find.text('0 편안함'), findsOneWidget);
+    });
+
+    testWidgets('멈추지 않았으면 멈춤 줄이 없다', (tester) async {
+      final server = _Server(status: 'completed')
+        ..record = recordJson(
+          training: trainingJson(goal: '앉아', tension: 2, stopped: false),
+        );
+      await open(tester, server);
+
+      expect(find.text(AppStrings.trainingStoppedText), findsNothing);
+    });
+
     testWidgets('교육 부분만 있는 기록도 기록 적기가 아니라 기록으로 보인다', (tester) async {
       final server = _Server(status: 'completed')
         ..record = recordJson(training: trainingJson(goal: '앉아'));

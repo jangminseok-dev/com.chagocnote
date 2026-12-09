@@ -72,6 +72,9 @@ class RecordTrainingState {
   bool open = false;
   TrainingEdit edit = const TrainingEdit();
 
+  /// 이 화면에서 더한 항목의 이름 — 양식을 다시 읽는 것을 기다리지 않고 칩이 보이게 한다.
+  final addedLabels = <int, String>{};
+
   /// 닫힌 줄을 눌러 초안을 기다리는 중.
   bool opening = false;
 
@@ -96,6 +99,8 @@ class RecordTrainingState {
 
   /// 저장된 교육 부분의 글로 연다.
   void openSaved(RecordTraining saved) {
+    // 화면에 열린 저장된 교육 부분은 이 기기가 본 것이다 — 빼고 저장하면 지운다.
+    hadSaved = true;
     openWith(editOfSaved(saved), goalText: saved.goal ?? '');
     note.controller.text = saved.note ?? '';
     nextPlan.controller.text = saved.nextPlan ?? '';

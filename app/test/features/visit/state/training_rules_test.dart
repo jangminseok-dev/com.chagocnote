@@ -88,7 +88,7 @@ void main() {
     expect(edit.reactions, [(optionId: 11, level: null)]);
   });
 
-  test('저장된 교육 부분을 열면 손댄 것으로 본다', () {
+  test('저장된 것에 상황의 수가 있으면 손댄 것으로 본다', () {
     final saved = RecordTraining.fromJson(
       trainingJson(
         reactions: [
@@ -109,6 +109,20 @@ void main() {
     expect(edit.activityIds, [1]);
     expect(edit.reactions, [(optionId: 11, level: 3)]);
     expect(edit.stopped, true);
+  });
+
+  test('저장된 것에 상황도 전체도 없으면 다시 열어 상황의 수를 고를 때 따라온다', () {
+    final saved = RecordTraining.fromJson(
+      trainingJson(
+        activities: [
+          {'id': 1, 'label': '매트'},
+        ],
+      ),
+    );
+
+    final edit = editOfSaved(saved).toggleSituation(11).withLevel(11, 3);
+
+    expect(edit.shownTension, 3);
   });
 
   test('초안으로 열면 프로그램만 이어져 있고 고른 것은 없다', () {

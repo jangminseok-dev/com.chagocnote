@@ -1359,6 +1359,70 @@ void main() {
       expect(trainingOf(server)['activity_ids'], [4]);
     });
 
+    testWidgets('한 것만 적어 둔 기록을 다시 열어 상황의 수를 고르면 그날 전체가 따라온다', (tester) async {
+      final server = _Server(
+        record: savedWithTraining(
+          activities: [
+            {'id': 1, 'label': '매트'},
+          ],
+        ),
+      );
+      await _open(tester, server, height: tall);
+
+      await _tap(tester, chip('드라이'));
+      await _tap(tester, level('12', 3));
+      await _tap(tester, _button(AppStrings.save));
+
+      expect(trainingOf(server)['tension'], 3);
+    });
+
+    testWidgets('초안을 기다리는 사이 생긴 교육 부분을 열어 빼면 training 이 null 이다', (tester) async {
+      final server = _Server(trainingMenu: true)
+        ..draftGate = Completer<FakeResponse>();
+      final (app, _) = await _open(tester, server, height: tall);
+      expect(closedRow(), findsOneWidget);
+
+      server.record = savedWithTraining();
+      app.setup.container.invalidate(visitDetailProvider);
+      await settle(tester);
+      expect(closedRow(), findsNothing);
+      expect(_field('training-goal'), findsOneWidget);
+
+      await _tap(tester, find.bySemanticsLabel(AppStrings.trainingRemove));
+      await _tap(tester, _button(AppStrings.trainingRemoveConfirm));
+      await _tap(tester, _button(AppStrings.save));
+
+      expect(server.puts.single.containsKey('training'), isTrue);
+      expect(server.puts.single['training'], isNull);
+    });
+
+    testWidgets('교육 메뉴 방문에서 초안을 읽지 못하면 닫힌 채이고 저장에 training 키가 없다', (tester) async {
+      final server = _Server(trainingMenu: true)
+        ..draftResponse = const FakeResponse(statusCode: 500, data: 'x');
+      await _open(tester, server, height: tall);
+
+      expect(closedRow(), findsOneWidget);
+      expect(find.text(AppStrings.trainingAdd), findsOneWidget);
+      await _tap(tester, _button(AppStrings.save));
+
+      expect(server.puts.single.containsKey('training'), isFalse);
+    });
+
+    testWidgets('항목을 더한 뒤 양식을 다시 읽지 못해도 그 항목이 골라진 채 보인다', (tester) async {
+      final server = _Server();
+      await _open(tester, server, height: tall);
+      await _tap(tester, closedRow());
+
+      await _tap(tester, _field('add-activity'));
+      await tester.enterText(_field('option-name'), '빗질 놀이');
+      server.formResponse = const FakeResponse(statusCode: 500, data: 'x');
+      await _tap(tester, _button(AppStrings.trainingOptionSubmit));
+
+      expect(chipPicked(tester, '빗질 놀이'), isTrue);
+      await _tap(tester, _button(AppStrings.save));
+      expect(trainingOf(server)['activity_ids'], [4]);
+    });
+
     testWidgets('항목 더하기가 실패하면 시트가 남아 까닭을 보인다', (tester) async {
       final server = _Server()
         ..optionResponse = const FakeResponse(statusCode: 500, data: 'x');
@@ -1494,7 +1558,7 @@ void main() {
 
       await _tap(tester, _button(AppStrings.save));
 
-      expect(find.textContaining('고른 프로그램이나 항목이 바뀌었어요'), findsOneWidget);
+      expect(find.textContaining('이어 둔 프로그램을 쓸 수 없어요'), findsOneWidget);
       expect(_text(tester, 'training-goal'), '적던 목표');
       expect(closed.closed, isFalse);
     });
@@ -1562,6 +1626,11 @@ void main() {
           programs: [draftProgramJson()],
           programId: 31,
         );
+      // 오늘의 목표는 알림장에 싣는 칸이다 — 이름표 끝의 표시가 골든에 보인다.
+      for (final f in server.trainingForm['fields'] as List) {
+        final m = f as Map<String, dynamic>;
+        if (m['code'] == 'goal') m['report_visible'] = true;
+      }
       await _open(tester, server, height: 2000);
       tester.view.physicalSize = const Size(390, 2000);
       await tester.pumpAndSettle();

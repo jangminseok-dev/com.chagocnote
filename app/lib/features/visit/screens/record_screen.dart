@@ -422,6 +422,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     if (option == null || !mounted) return;
     final edit = _t.edit;
     setState(() {
+      _t.addedLabels[option.id] = option.label;
       _t.edit = switch (list) {
         TrainingList.activity =>
           edit.activityIds.length >= 20
@@ -647,6 +648,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       onChanged: _busy ? null : (next) => setState(() => _t.edit = next),
       onRemove: () => unawaited(_removeTraining()),
       onAddOption: (list) => _addOption(list),
+      extraLabels: _t.addedLabels,
       goal: slot(
         form.labelOf(fieldGoal, AppStrings.trainingGoalLabel),
         _t.goal,

@@ -108,7 +108,8 @@ class TrainingEdit {
   }
 }
 
-/// 저장된 교육 부분으로 연다 — 그날 전체는 손댄 것으로 본다.
+/// 저장된 교육 부분으로 연다 — 그날 전체나 상황의 수가 저장돼 있으면 손댄 것으로 보고,
+/// 둘 다 없으면 아직 정하지 않은 것으로 본다(상황의 수를 고르면 따라온다).
 TrainingEdit editOfSaved(RecordTraining saved) => TrainingEdit(
   programId: saved.programId,
   activityIds: [for (final a in saved.activities) a.id],
@@ -116,7 +117,7 @@ TrainingEdit editOfSaved(RecordTraining saved) => TrainingEdit(
     for (final r in saved.reactions) (optionId: r.optionId, level: r.level),
   ],
   tension: saved.tension,
-  tensionTouched: true,
+  tensionTouched: saved.tension != null || saved.reactions.isNotEmpty,
   stopped: saved.stopped,
 );
 
