@@ -365,6 +365,86 @@ void main() {
     expect(find.text(AppStrings.restingBadge), findsOneWidget);
   });
 
+  testWidgets('저절로 쉬는 아이를 직접 쉬게 두면 한 줄이 사라지고 버튼이 되돌리기로 바뀐다', (tester) async {
+    var passed = false;
+    final setup = CustomerTestSetup((options, body) {
+      switch ('${options.method} ${options.path}') {
+        case 'GET /v1/shops/3/pets/11':
+          return FakeResponse(
+            statusCode: 200,
+            data: petDetailJson(
+              pet: petJson(
+                passedAwayAt: passed ? '2026-09-22T01:00:00Z' : null,
+              ),
+              resting: true,
+              restAfterMonths: 6,
+            ),
+          );
+        case 'POST /v1/shops/3/pets/11/passed-away':
+          passed = true;
+          return FakeResponse(statusCode: 200, data: petDetailJson());
+      }
+      if (_isGuardianLink(options)) return _notLinked;
+      fail('예상하지 못한 요청: ${options.method} ${options.path}');
+    });
+    addTearDown(setup.container.dispose);
+    await _openPet(tester, setup, 11);
+    expect(find.text(AppStrings.restingAutoLine(6)), findsOneWidget);
+
+    await _chooseAction(tester, AppStrings.markResting);
+    await tester.tap(_button(AppStrings.markResting));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.restingBadge), findsOneWidget);
+    expect(find.text(AppStrings.restingAutoLine(6)), findsNothing);
+    await tester.tap(find.bySemanticsLabel(AppStrings.more));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.unmarkResting), findsOneWidget);
+    expect(find.text(AppStrings.markResting), findsNothing);
+  });
+
+  testWidgets('오래 안 온 아이를 되돌리면 칩은 남고 한 줄이 생기며 버튼이 쉬는 아이로 두기로 바뀐다', (
+    tester,
+  ) async {
+    var passed = true;
+    final setup = CustomerTestSetup((options, body) {
+      switch ('${options.method} ${options.path}') {
+        case 'GET /v1/shops/3/pets/11':
+          return FakeResponse(
+            statusCode: 200,
+            data: petDetailJson(
+              pet: petJson(
+                passedAwayAt: passed ? '2026-09-22T01:00:00Z' : null,
+              ),
+              resting: true,
+              restAfterMonths: 6,
+            ),
+          );
+        case 'DELETE /v1/shops/3/pets/11/passed-away':
+          passed = false;
+          // 쓰기의 응답은 resting = passed_away 라 그리지 않는다.
+          return FakeResponse(
+            statusCode: 200,
+            data: petDetailJson(resting: false),
+          );
+      }
+      if (_isGuardianLink(options)) return _notLinked;
+      fail('예상하지 못한 요청: ${options.method} ${options.path}');
+    });
+    addTearDown(setup.container.dispose);
+    await _openPet(tester, setup, 11);
+    expect(find.text(AppStrings.restingAutoLine(6)), findsNothing);
+
+    await _chooseAction(tester, AppStrings.unmarkResting);
+
+    expect(find.text(AppStrings.restingBadge), findsOneWidget);
+    expect(find.text(AppStrings.restingAutoLine(6)), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(AppStrings.more));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.markResting), findsOneWidget);
+    expect(find.text(AppStrings.unmarkResting), findsNothing);
+  });
+
   testWidgets('삭제는 확인을 거쳐 보내고, 끝나면 앞 화면으로 돌아간다', (tester) async {
     final setup = CustomerTestSetup((options, body) {
       switch ('${options.method} ${options.path}') {

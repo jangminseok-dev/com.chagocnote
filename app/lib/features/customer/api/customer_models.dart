@@ -119,7 +119,7 @@ class CustomerPage {
   /// 다음 페이지 커서. 해석하지 않고 그대로 돌려보낸다. 없으면 마지막 페이지.
   final String? nextCursor;
 
-  /// 검색·무지개다리 조건에 맞는 반려동물 수("고객 N마리").
+  /// 검색·쉬는 아이 조건에 맞는 반려동물 수("고객 N마리").
   final int petCount;
 }
 
@@ -140,7 +140,7 @@ class CustomerLookup {
   final int customerId;
   final String name;
 
-  /// 무지개다리 아이는 들어 있지 않다.
+  /// 직접 쉬게 둔 아이는 들어 있지 않다.
   final List<String> petNames;
 }
 

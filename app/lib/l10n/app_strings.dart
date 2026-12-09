@@ -161,6 +161,8 @@ class AppStrings {
   static const customerSearchHint = '번호 뒷자리, 이름, 반려동물 (초성 가능)';
   static const customersEmpty = '등록된 고객이 없어요';
   static const customersEmptyCaption = '+ 버튼으로 첫 고객을 등록해 보세요.';
+  static const customersOnlyResting = '쉬는 아이만 있어요';
+  static const customersOnlyRestingCaption = "'쉬는 아이 포함'을 켜면 볼 수 있어요.";
   static const customersNoMatch = '찾는 고객이 없어요';
   static const conditionsBadge = '질병';
 

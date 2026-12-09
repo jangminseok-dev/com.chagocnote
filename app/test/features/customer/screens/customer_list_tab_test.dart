@@ -449,4 +449,59 @@ void main() {
     expect(boxes.any((d) => d.image?.image == images.image), isTrue);
     expect(images.urls.toSet(), {photo});
   });
+
+  group('빈 화면', () {
+    final empty = pageJson(items: []);
+    FakeResponse byInclude(
+      RequestOptions o, {
+      required Map<String, dynamic> hidden,
+      required Map<String, dynamic> included,
+    }) => FakeResponse(
+      statusCode: 200,
+      data: o.queryParameters['include_passed'] == true ? included : hidden,
+    );
+
+    testWidgets('아이가 전부 쉬는 아이면 쉬는 아이만 있어요로 알리고, 포함을 켜면 보인다', (tester) async {
+      final setup = CustomerTestSetup(
+        (options, body) =>
+            byInclude(options, hidden: empty, included: _twoFamilies),
+      );
+      addTearDown(setup.container.dispose);
+      await _openTab(tester, setup);
+
+      expect(find.text(AppStrings.customersOnlyResting), findsOneWidget);
+      expect(find.text(AppStrings.customersOnlyRestingCaption), findsOneWidget);
+      expect(find.text(AppStrings.customersEmpty), findsNothing);
+
+      await tester.tap(find.bySemanticsLabel(AppStrings.includeResting));
+      await _settle(tester);
+
+      expect(find.byKey(const Key('pet_row_11')), findsOneWidget);
+    });
+
+    testWidgets('정말 비었으면 등록된 고객이 없어요 그대로다', (tester) async {
+      final setup = CustomerTestSetup(
+        (options, body) => FakeResponse(statusCode: 200, data: empty),
+      );
+      addTearDown(setup.container.dispose);
+      await _openTab(tester, setup);
+
+      expect(find.text(AppStrings.customersEmpty), findsOneWidget);
+      expect(find.text(AppStrings.customersEmptyCaption), findsOneWidget);
+      expect(find.text(AppStrings.customersOnlyResting), findsNothing);
+    });
+
+    testWidgets('목록에 아이가 있으면 포함을 켠 요청은 나가지 않는다', (tester) async {
+      final setup = CustomerTestSetup(
+        (options, body) => FakeResponse(statusCode: 200, data: _twoFamilies),
+      );
+      addTearDown(setup.container.dispose);
+      await _openTab(tester, setup);
+
+      expect(
+        _listQueries(setup).where((q) => q['include_passed'] == true),
+        isEmpty,
+      );
+    });
+  });
 }

@@ -81,6 +81,20 @@ class _CustomerListTabState extends ConsumerState<CustomerListTab> {
     );
   }
 
+  /// 빈 화면이 "쉬는 아이만 있어요"인지 가르려고 읽는 쿼리 — [쉬는 아이 포함]을
+  /// 누르면 만들어질 쿼리와 같은 키다. 검색 중이거나 이미 포함이면 읽지 않는다.
+  CustomerListQuery? get _restingProbe {
+    final query = _query;
+    if (query == null || _q.isNotEmpty || _includePassed) return null;
+    return (
+      shopId: query.shopId,
+      q: '',
+      sort: _sort,
+      includePassed: true,
+      hideResting: false,
+    );
+  }
+
   /// 끝에서 400px 안으로 내려오면 다음 페이지를 부른다. 다음 페이지가 한 번
   /// 실패했으면 스크롤로는 다시 부르지 않는다 — 목록 끝의 "다시 시도"로만.
   void _maybeLoadMore() {
@@ -192,12 +206,17 @@ class _CustomerListTabState extends ConsumerState<CustomerListTab> {
               // 보호자가 그 사이 낸 문진표·닫힌 링크도 함께 다시 읽는다.
               ref.invalidate(receivedIntakeProvider(query!.shopId));
               ref.invalidate(sentFormsProvider(query.shopId));
+              final probe = _restingProbe;
+              if (probe != null) {
+                ref.invalidate(customerListControllerProvider(probe));
+              }
               return ref.refresh(customerListControllerProvider(query).future);
             },
             builder: (state) => _CardList(
               state: state,
               mode: mode,
               searching: _q.isNotEmpty,
+              restingProbe: _restingProbe,
               scroll: _scroll,
               onRetryMore: () => ref
                   .read(customerListControllerProvider(query!).notifier)
@@ -215,6 +234,7 @@ class _CardList extends StatelessWidget {
     required this.state,
     required this.mode,
     required this.searching,
+    required this.restingProbe,
     required this.scroll,
     required this.onRetryMore,
   });
@@ -222,6 +242,9 @@ class _CardList extends StatelessWidget {
   final CustomerListState state;
   final CustomerViewMode mode;
   final bool searching;
+
+  /// 빈 화면에서 아이가 전부 쉬는 아이인지 보려고 읽을 쿼리. 읽지 않을 때는 null.
+  final CustomerListQuery? restingProbe;
   final ScrollController scroll;
   final VoidCallback onRetryMore;
 
@@ -237,23 +260,9 @@ class _CardList extends StatelessWidget {
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.xl),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      searching
-                          ? AppStrings.customersNoMatch
-                          : AppStrings.customersEmpty,
-                      style: AppTypography.body,
-                    ),
-                    if (!searching) ...[
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        AppStrings.customersEmptyCaption,
-                        style: AppTypography.caption,
-                      ),
-                    ],
-                  ],
+                child: _EmptyCustomers(
+                  searching: searching,
+                  restingProbe: restingProbe,
                 ),
               ),
             ),
@@ -291,6 +300,47 @@ class _CardList extends StatelessWidget {
           child: FamilyCardView(card: state.items[index], mode: mode),
         );
       },
+    );
+  }
+}
+
+/// 고객 목록이 빈 화면의 글. 포함을 켠 쿼리에 아이가 있으면 "쉬는 아이만 있어요"로
+/// 바꾼다(읽는 중·실패·정말 빈 경우는 그대로).
+class _EmptyCustomers extends ConsumerWidget {
+  const _EmptyCustomers({required this.searching, required this.restingProbe});
+
+  final bool searching;
+  final CustomerListQuery? restingProbe;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final probe = restingProbe;
+    final onlyResting =
+        probe != null &&
+        (ref.watch(customerListControllerProvider(probe)).value?.items ??
+                const [])
+            .isNotEmpty;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          searching
+              ? AppStrings.customersNoMatch
+              : onlyResting
+              ? AppStrings.customersOnlyResting
+              : AppStrings.customersEmpty,
+          style: AppTypography.body,
+        ),
+        if (!searching) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            onlyResting
+                ? AppStrings.customersOnlyRestingCaption
+                : AppStrings.customersEmptyCaption,
+            style: AppTypography.caption,
+          ),
+        ],
+      ],
     );
   }
 }

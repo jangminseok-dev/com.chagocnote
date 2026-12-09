@@ -111,7 +111,7 @@ class RevisitCounts {
   int get total => soon + due;
 }
 
-/// 매장의 다시 올 때 설정 여섯 칸(⑬ 설계 3.7). [revisitMessage] 가 null 이면 처음 글([defaultMessage])이다.
+/// 매장의 다시 올 때 설정 여덟 칸(⑬ 설계 3.7). [revisitMessage] 가 null 이면 처음 글([defaultMessage])이다.
 class RevisitSettings {
   const RevisitSettings({
     required this.defaultCycleWeeks,
