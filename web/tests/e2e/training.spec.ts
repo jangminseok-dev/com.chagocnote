@@ -42,6 +42,10 @@ test('내부 글은 화면 어디에도 없다', async ({ page }) => {
   const html = await page.content()
   expect(html).not.toContain('e2e-내부-메모')
   expect(html).not.toContain('e2e-다음에-할-것')
+  // 첫 HTML(하이드레이션 전)에도 없다.
+  const first = await (await page.request.get(links.training)).text()
+  expect(first.includes('e2e-내부-메모'), '첫 HTML 에 내부 메모가 있다').toBe(false)
+  expect(first.includes('e2e-다음에-할-것'), '첫 HTML 에 다음에 할 것이 있다').toBe(false)
 })
 
 test('집에서 해 볼 것의 줄바꿈이 보인다', async ({ page }) => {
