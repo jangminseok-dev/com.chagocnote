@@ -339,3 +339,60 @@ async def test_무지개다리_아이가_있어도_살아있는_아이_삭제는
 
     assert (await wired.api.post(f"/v1/shops/{shop_id}/pets/{kong}/passed-away", headers=headers)).status_code == 200
     assert (await wired.api.delete(f"/v1/shops/{shop_id}/pets/{dubu}", headers=headers)).status_code == 204
+
+
+async def test_일곱_달_전에_온_아이는_hide_resting_에서_빠지고_예약하면_다시_나온다(wired):
+    """쉬는 아이 — 저장하지 않고 읽을 때 센다. hide_resting 이 없으면 목록은 그대로다."""
+    from sqlalchemy import text
+
+    from tests.integration.test_revisit_wiring import _done_on
+    from tests.integration.test_sales_wiring import _family as _sales_family, _shop, _visit
+
+    shop_id, o, _ = await _shop(wired)
+    old_c, old = await _sales_family(wired, shop_id, o, phone="010-1111-0001", pet_name="오래")
+    new_c, new = await _sales_family(wired, shop_id, o, phone="010-1111-0002", pet_name="최근")
+    await _done_on(wired, shop_id, o, old_c, old, -215)    # 일곱 달 전 완료 방문뿐
+    await _done_on(wired, shop_id, o, new_c, new, -30)
+    async with wired.engine.begin() as conn:   # 오래전에 등록한 아이로 만든다(갓 등록한 아이는 쉬지 않는다)
+        await conn.execute(text("UPDATE pets SET created_at = now() - interval '1 year'"))
+
+    plain = await _list(wired, shop_id, o)
+    assert {i["customer_id"] for i in plain["items"]} == {new_c, old_c}
+    assert plain["pet_count"] == 2
+    by_pet = {p["pet_id"]: p["resting"] for i in plain["items"] for p in i["pets"]}
+    assert by_pet == {old: True, new: False}
+
+    hidden = await _list(wired, shop_id, o, "?hide_resting=true")
+    assert [i["customer_id"] for i in hidden["items"]] == [new_c]
+    assert hidden["pet_count"] == 1
+
+    # 예약을 잡으면(막히지 않는다, 201) 다시 나온다
+    await _visit(wired, shop_id, o, old_c, old, days=3)
+    back = await _list(wired, shop_id, o, "?hide_resting=true")
+    assert {i["customer_id"] for i in back["items"]} == {old_c, new_c}
+    assert back["pet_count"] == 2
+
+
+async def test_자동_전환을_끄면_예약_없이도_나오고_상세의_resting_과_개월_수가_맞다(wired):
+    from sqlalchemy import text
+
+    from tests.integration.test_revisit_wiring import _done_on
+    from tests.integration.test_sales_wiring import _family as _sales_family, _shop
+
+    shop_id, o, _ = await _shop(wired)
+    old_c, old = await _sales_family(wired, shop_id, o, phone="010-1111-0001", pet_name="오래")
+    await _done_on(wired, shop_id, o, old_c, old, -215)
+    async with wired.engine.begin() as conn:
+        await conn.execute(text("UPDATE pets SET created_at = now() - interval '1 year'"))
+
+    detail = (await wired.api.get(f"/v1/shops/{shop_id}/pets/{old}", headers=o)).json()
+    assert (detail["resting"], detail["rest_after_months"], detail["pet"]["passed_away_at"]) == (True, 6, None)
+    assert (await _list(wired, shop_id, o, "?hide_resting=true"))["items"] == []
+
+    put = await wired.api.put(f"/v1/shops/{shop_id}/revisit-settings", json={"auto_rest": False}, headers=o)
+    assert put.status_code == 200, put.text
+    assert [i["customer_id"] for i in (await _list(wired, shop_id, o, "?hide_resting=true"))["items"]] == [old_c]
+    detail = (await wired.api.get(f"/v1/shops/{shop_id}/pets/{old}", headers=o)).json()
+    assert (detail["resting"], detail["rest_after_months"]) == (False, None)
+    # 검색어가 있으면 숨기지 않는다
+    assert len((await _list(wired, shop_id, o, "?hide_resting=true&q=%EC%98%A4%EB%9E%98"))["items"]) == 1

@@ -41,7 +41,7 @@ class DeletePetInteractor(DeletePetUseCase):
         customer_id = await self._pets.lock_owner(command.ctx, command.pet_id)
         # 고객 행을 쥔 뒤에 묻는다 — 예약 등록도 같은 고객 행을 먼저 잠그므로 그 사이 방문이 생기지 않는다.
         if await self._ledger.pet_has_visits(command.ctx, command.pet_id):
-            raise PetHasVisitsError("방문 기록이나 교육 프로그램이 있는 반려동물은 지울 수 없습니다. 무지개다리를 이용해 주세요.")
+            raise PetHasVisitsError("방문 기록이나 교육 프로그램이 있는 반려동물은 지울 수 없습니다. 쉬는 아이로 두어 주세요.")
         if await self._pets.count_for_customer(command.ctx, customer_id) <= 1:
             raise LastPetError("마지막 반려동물은 지울 수 없습니다. 고객 삭제를 이용해 주세요.")
         # 서류(⑪) — 살아 있는 링크에서 덜어 내고 그 아이의 서명을 지운다(서명의 줄이 아이를 가리킨다).

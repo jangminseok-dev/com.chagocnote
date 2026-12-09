@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta
 
-from sqlalchemy import and_, delete, func, insert, or_, select, tuple_, update
+from sqlalchemy import and_, any_, delete, func, insert, or_, select, tuple_, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -23,7 +23,7 @@ from visit.domain.entities.visit import ACTIVE_STATUSES, COMPLETED, IN_PROGRESS,
 from visit.domain.errors import VisitDuplicateError, VisitInputError, VisitNotFoundError
 from visit.domain.services.visit_schedule import MAX_DURATION
 from visit.domain.state.visit_state import StatusChange
-from visit.domain.state.visit_status import STARTED_STATUSES
+from visit.domain.state.visit_status import COUNTED_STATUSES, STARTED_STATUSES
 from visit.domain.value_objects.new_visit import NewVisit
 from visit.domain.value_objects.revisit import RevisitCandidate
 
@@ -44,9 +44,6 @@ def _decode_feed_cursor(cursor: str) -> tuple[datetime, int]:
         return moment, visit_id
     except (ValueError, TypeError, OverflowError, binascii.Error, UnicodeDecodeError):
         raise VisitInputError("목록 위치(cursor)가 올바르지 않습니다.") from None
-
-
-REVISIT_WITHIN_DAYS = 365   # 마지막 완료 방문이 한 해를 넘긴 아이는 다시 올 때가 된 아이에 넣지 않는다(⑧ 그대로)
 
 
 def _upcoming(since: datetime):
@@ -287,7 +284,7 @@ class VisitPgRepository(
             )
         ).scalar_one()
 
-    async def revisit_candidates(self, ctx: ShopContext, today: date, since: datetime) -> list[RevisitCandidate]:
+    async def revisit_candidates(self, ctx: ShopContext, earliest: date, since: datetime) -> list[RevisitCandidate]:
         day = func.date(func.timezone(ctx.timezone, VisitOrm.starts_at))
         latest = (
             select(VisitOrm.pet_id, VisitOrm.id.label("visit_id"), day.label("day"))
@@ -300,10 +297,21 @@ class VisitPgRepository(
             VisitOrm.shop_id == ctx.shop_id, VisitOrm.pet_id == latest.c.pet_id, _upcoming(since))
         rows = await self._session.execute(
             select(latest.c.pet_id, latest.c.visit_id, latest.c.day)
-            .where(latest.c.day >= today - timedelta(days=REVISIT_WITHIN_DAYS), ~upcoming.exists())
+            .where(latest.c.day >= earliest, ~upcoming.exists())
             .order_by(latest.c.day, latest.c.pet_id)
         )
         return [RevisitCandidate(pet_id=p, last_visit_id=v, last_day=d) for p, v, d in rows]
+
+    async def pets_active_since(self, ctx: ShopContext, since: datetime, pet_ids: Sequence[int] | None) -> set[int]:
+        stmt = select(VisitOrm.pet_id).distinct().where(
+            VisitOrm.shop_id == ctx.shop_id, VisitOrm.pet_id.is_not(None),
+            VisitOrm.status.in_(COUNTED_STATUSES), VisitOrm.starts_at >= since,
+        )
+        if pet_ids is not None:
+            if not pet_ids:
+                return set()
+            stmt = stmt.where(VisitOrm.pet_id == any_(list(pet_ids)))
+        return set((await self._session.execute(stmt)).scalars())
 
     async def pet_has_visits(self, ctx: ShopContext, pet_id: int, active_only: bool) -> bool:
         stmt = select(VisitOrm.id).where(VisitOrm.shop_id == ctx.shop_id, VisitOrm.pet_id == pet_id)

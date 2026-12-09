@@ -23,6 +23,7 @@ class SiblingSchema(BaseModel):
     name: str
     species: str
     passed_away: bool
+    resting: bool
 
 
 class PetDetailSchema(BaseModel):
@@ -30,6 +31,7 @@ class PetDetailSchema(BaseModel):
     owner: OwnerSummarySchema
     siblings: list[SiblingSchema]
     caution: CautionSchema | None   # 보호자의 살아 있는 주의 표시(③-B)
+    resting: bool                   # 쉬는 아이인가(직접 쉬게 뒀거나 오래 오지 않음)
 
     @classmethod
     def of(cls, view: PetDetailView) -> PetDetailSchema:
@@ -41,13 +43,14 @@ class PetDetailSchema(BaseModel):
             ),
             siblings=[
                 SiblingSchema(pet_id=s.pet_id, name=s.name, species=s.species,
-                              passed_away=s.passed_away)
+                              passed_away=s.passed_away, resting=s.resting)
                 for s in view.siblings
             ],
             caution=(
                 None if view.caution is None
                 else CautionSchema(reason=view.caution.reason, until=view.caution.until)
             ),
+            resting=view.resting,
         )
 
 
@@ -70,6 +73,7 @@ class PetOverviewSchema(PetDetailSchema):
 
     pet: PetWithPhotoSchema
     revisit: PetRevisitSchema | None
+    rest_after_months: int | None   # 매장이 정한 쉬는 아이 전환 개월 수 — 자동 전환이 꺼져 있으면 None
 
     @classmethod
     def of_overview(cls, view: PetOverviewView) -> PetOverviewSchema:
@@ -81,4 +85,5 @@ class PetOverviewSchema(PetDetailSchema):
             estimated=r.estimated, has_upcoming=r.has_upcoming, nudged_on=r.nudged_on,
         )
         return cls(pet=PetWithPhotoSchema.with_photo(view.detail.pet, view.photo), owner=detail.owner,
-                   siblings=detail.siblings, caution=detail.caution, revisit=revisit)
+                   siblings=detail.siblings, caution=detail.caution, resting=detail.resting,
+                   revisit=revisit, rest_after_months=view.rest_after_months)

@@ -82,6 +82,22 @@ async def test_앞날_예약_무지개다리_익명화_한_해_넘김_다른_매
     assert (await w.counts()).due == 0
 
 
+async def test_일곱_달_전_방문만_있는_아이는_지남에_없고_다섯_달_전은_있다():
+    w = _World()
+    w.came(101, 213)    # 7개월 전 — 기준일(6개월 전) 앞
+    w.came(102, 152)    # 5개월 전
+    assert [i.pet.pet_id for i in (await w.list("due")).items] == [102]
+    assert (await w.counts()).due == 1
+
+
+async def test_자동_전환을_끄면_일곱_달_전도_한_해_안이면_지남에_든다():
+    w = _World()
+    w.settings.rows[1] = RevisitSettings(auto_rest=False)
+    w.came(101, 213)
+    w.came(102, 400)    # 한 해를 넘기면 여전히 빠진다
+    assert [i.pet.pet_id for i in (await w.list("due")).items] == [101]
+
+
 async def test_안내_글은_매장_이름_아이_이름_지난_주_수를_채운다():
     w = _World()
     w.came(101, 43)

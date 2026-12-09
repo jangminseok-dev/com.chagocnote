@@ -147,6 +147,7 @@ class SiblingView:
     name: str
     species: str
     passed_away: bool
+    resting: bool = False
 
 
 @dataclass(frozen=True)
@@ -155,6 +156,7 @@ class PetDetailView:
     owner: OwnerSummaryView
     siblings: list[SiblingView]
     caution: CautionView | None = None   # 보호자의 살아 있는 주의 표시 — [보호자] 탭이 이 응답으로 그린다
+    resting: bool = False   # 쉬는 아이인가. 쓰기 응답은 passed_away 와 같다(앱이 상세를 다시 읽는다)
 
 
 @dataclass(frozen=True)
@@ -164,3 +166,4 @@ class PetOverviewView:
     detail: PetDetailView
     photo: str | None
     revisit: PetRevisitView | None = None   # 미용 주기와 다음 올 때(⑬) — visit 이 계산한다
+    rest_after_months: int | None = None    # 매장이 정한 쉬는 아이 전환 개월 수. 자동 전환이 꺼져 있으면 None

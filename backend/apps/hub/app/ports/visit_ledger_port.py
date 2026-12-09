@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
 
 from hub.app.dtos.pet_revisit import PetRevisitFact, PetRevisitView
+from hub.app.dtos.resting import RestingFacts
 from hub.app.dtos.shop_context import ShopContext
 from hub.app.dtos.upcoming_visit import UpcomingVisit
 
@@ -48,3 +50,9 @@ class VisitLedgerPort(ABC):
         """그 아이의 미용 주기와 다음 올 때(⑬) — customer 가 가진 사실(직접 정한 주기·안내한 날)을 넘기면 visit 이
         매장의 값과 지난 완료 방문으로 계산하고 안내한 날을 목록과 같은 규칙으로 거른다. 반려동물 상세의 주기 줄의
         원본이다."""
+
+    @abstractmethod
+    async def resting(self, ctx: ShopContext, pet_ids: Sequence[int] | None = None) -> RestingFacts:
+        """저절로 쉬는 아이를 세는 사실(⑱) — 매장의 기준일 0시와 개월 수, 그 뒤에 시작하는 방문(예약됨·미용 중·완료)이
+        있는 아이. pet_ids 가 None 이면 매장 전체, 있으면 그 아이들 가운데서만. 오늘은 구현이 자기 시계로 센다.
+        자동 전환이 꺼져 있으면 방문을 읽지 않고 NO_REST 를 준다. 질의는 아이 수와 상관없이 고정이다 — 설정 읽기 하나와 방문 질의 하나."""

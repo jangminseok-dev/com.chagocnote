@@ -59,8 +59,9 @@ async def test_무지개다리_아이면_허브_오류_PET_PASSED_AWAY_다():
     _, customers, pets, _, directory = _directory()
     customer = customers.seed()
     star = pets.seed(customer.id, "별이", passed_away=True)
-    with pytest.raises(FamilyPetPassedAwayError):
+    with pytest.raises(FamilyPetPassedAwayError) as caught:
         await directory.lock_family(ctx(), customer.id, (star.id,))
+    assert str(caught.value) == "쉬는 아이에게는 예약을 잡을 수 없습니다. 먼저 되돌려 주세요."
 
 
 async def test_다른_매장의_고객이면_허브_오류_CUSTOMER_NOT_FOUND_다():

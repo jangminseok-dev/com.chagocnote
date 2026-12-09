@@ -31,6 +31,7 @@ from hub.app.ports.domain_event_port import DomainEventPort
 from hub.app.ports.media_library_port import MediaLibraryPort
 from hub.app.ports.search_index_port import SearchIndexPort
 from hub.app.dtos.pet_revisit import PetRevisitView
+from hub.app.dtos.resting import NO_REST, RestingFacts
 from hub.app.ports.visit_ledger_port import VisitLedgerPort
 
 TODAY = date(2026, 9, 22)
@@ -122,11 +123,12 @@ class FakePets(PetRepository):
         self.rows: dict[int, Pet] = {}
         self._next = 101
 
-    def seed(self, customer_id, name="콩이", passed_away=False, conditions=()) -> Pet:
+    def seed(self, customer_id, name="콩이", passed_away=False, conditions=(), created_at=NOW) -> Pet:
         pet = Pet(id=self._next, customer_id=customer_id, name=name, species="dog", breed="말티즈",
                   sex="female", neutered=True, birth_date=None, birth_year=2021,
                   weight_kg=Decimal("3.2"), no_known_conditions=not conditions,
-                  memo=None, passed_away_at=NOW if passed_away else None, conditions=tuple(conditions))
+                  memo=None, passed_away_at=NOW if passed_away else None, conditions=tuple(conditions),
+                  created_at=created_at)
         self.rows[pet.id] = pet
         self._next += 1
         return pet
@@ -229,8 +231,8 @@ class FakeSearch(CustomerSearchPort):
         self.requests.append((ctx, request))
         return self.page
 
-    async def count_pets(self, ctx, words, include_passed):
-        self.requests.append((ctx, words, include_passed))
+    async def count_pets(self, ctx, words, include_passed, rest=None):
+        self.requests.append((ctx, words, include_passed, rest))
         return self.pet_count
 
     async def match_any(self, ctx, words, limit):
@@ -250,6 +252,7 @@ class FakeLedger(VisitLedgerPort):
         self.no_shows: dict[int, int] = {}
         self.upcoming: dict[int, list] = {}
         self.covers: dict[int, int] = {}   # 반려동물 ID → 대표 사진 media_id
+        self.rest: RestingFacts = NO_REST   # 테스트가 바꿔 끼운다
 
     async def pet_has_visits(self, ctx, pet_id):
         return pet_id in self.pets_with_visits | self.pets_with_upcoming
@@ -268,6 +271,10 @@ class FakeLedger(VisitLedgerPort):
 
     async def clear_customer_memos(self, ctx, customer_id):
         self.journal.append(("clear_visit_memos", customer_id))
+
+    async def resting(self, ctx, pet_ids=None):
+        self.journal.append(("resting", tuple(pet_ids) if pet_ids is not None else None))
+        return self.rest
 
     async def latest_covers(self, ctx, pet_ids):
         self.journal.append(("latest_covers", sorted(pet_ids)))

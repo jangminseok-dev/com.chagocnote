@@ -164,6 +164,12 @@ class ProgramNotFoundError(VisitError):
     code = "PROGRAM_NOT_FOUND"
 
 
+class ProgramPetPassedAwayError(VisitError):
+    """무지개다리를 건넌 아이에게는 프로그램을 새로 만들 수 없다(⑰). 422 — 예약을 막는 허브 오류와 같은 코드다."""
+
+    code = "PET_PASSED_AWAY"
+
+
 class ProgramVersionConflictError(VisitError):
     """보낸 버전이 지금 프로그램의 버전과 다르다(⑰). 409."""
 

@@ -139,3 +139,24 @@ async def test_익명화한_고객의_아이에게는_프로그램을_만들_수
     async with wired.engine.connect() as conn:
         assert (await conn.execute(text("SELECT count(*) FROM training_programs WHERE pet_id = :p"),
                                    {"p": pet_id})).scalar() == 0
+
+
+async def test_무지개다리_아이에게는_프로그램을_만들_수_없고_있던_프로그램은_끝낼_수_있다(wired, media_storage):
+    shop_id, o, _ = await _shop(wired)
+    _, pet_id = await _family(wired, shop_id, o)
+    base = f"/v1/shops/{shop_id}"
+    made = await wired.api.post(f"{base}/pets/{pet_id}/training-programs", headers=o, json={"name": "입질 고치기"})
+    assert made.status_code == 201, made.text
+    assert (await wired.api.post(f"{base}/pets/{pet_id}/passed-away", headers=o)).status_code == 200
+    refused = await wired.api.post(f"{base}/pets/{pet_id}/training-programs", headers=o, json={"name": "하나 더"})
+    assert error_of(refused) == (422, "PET_PASSED_AWAY"), refused.text
+    async with wired.engine.connect() as conn:
+        assert (await conn.execute(text("SELECT count(*) FROM training_programs WHERE pet_id = :p"),
+                                   {"p": pet_id})).scalar() == 1
+    program = made.json()
+    ended = await wired.api.put(f"{base}/training-programs/{program['id']}", headers=o, json={
+        "version": program["version"], "name": program["name"], "goal": program["goal"],
+        "background": program["background"], "started_on": program["started_on"], "baseline": [], "ended": True})
+    assert ended.status_code == 200, ended.text
+    assert ended.json()["active"] is False
+

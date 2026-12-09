@@ -15,7 +15,13 @@ from visit.app.use_cases.list_pet_programs_interactor import ListPetProgramsInte
 from visit.app.use_cases.update_program_interactor import UpdateProgramInteractor
 from visit.domain.entities.training import ACTIVITY, SITUATION, Reaction, TrainingOption, TrainingRecord
 from visit.domain.entities.visit_record import VisitRecord
-from visit.domain.errors import ProgramNotFoundError, ProgramVersionConflictError, TrainingRefError, VisitInputError
+from visit.domain.errors import (
+    ProgramNotFoundError,
+    ProgramPetPassedAwayError,
+    ProgramVersionConflictError,
+    TrainingRefError,
+    VisitInputError,
+)
 from visit.tests.helpers.builders import ctx, kst
 from visit.tests.helpers.fakes import (
     FakeDirectory,
@@ -162,6 +168,43 @@ async def test_잠근_뒤에_아이가_없으면_PROGRAM_NOT_FOUND():
     with pytest.raises(ProgramNotFoundError):
         await w.make()
     assert w.programs.rows == {} and w.events.changed == []
+
+
+async def test_무지개다리_아이에게는_프로그램을_만들_수_없다():
+    w = _World()
+    w.directory.family(1, pets=(101, 102), passed=(102,))
+    with pytest.raises(ProgramPetPassedAwayError) as caught:
+        await w.make(pet_id=102)
+    assert str(caught.value) == "쉬는 아이에게는 교육 프로그램을 만들 수 없습니다. 먼저 되돌려 주세요."
+    assert w.programs.rows == {} and w.events.changed == []
+    assert (await w.make(pet_id=101)).title == "교육 1"   # 같은 가족의 다른 아이는 된다
+
+
+async def test_잠근_뒤에_무지개다리가_됐으면_만들지_않는다():
+    """확인과 잠금 사이에 다른 기기가 무지개다리로 표시했다(그 표시도 고객 행을 잡는다)."""
+    w = _World()
+    lock = w.directory.lock_family
+
+    async def lock_then_passed(context, customer_id, pet_ids):
+        await lock(context, customer_id, pet_ids)
+        w.directory.families[1][1][101] = True
+
+    w.directory.lock_family = lock_then_passed
+    with pytest.raises(ProgramPetPassedAwayError):
+        await w.make()
+    assert w.programs.rows == {} and w.events.changed == []
+
+
+async def test_무지개다리_아이의_프로그램도_읽고_고치고_끝내고_지울_수_있다():
+    """만든 뒤에 무지개다리를 건넌 아이 — 있던 프로그램을 정리할 길은 막지 않는다."""
+    w = _World()
+    made = await w.make()
+    w.directory.families[1][1][101] = True
+    assert (await w.read(made.id)).id == made.id
+    ended = await w.edit(made.id, made.version, ended=True)
+    assert ended.ended_on == TODAY
+    await w.delete.delete_program(DeleteProgramCommand(ctx=ctx(), program_id=made.id))
+    assert w.programs.rows == {}
 
 
 async def test_다른_매장의_프로그램은_읽지도_고치지도_지우지도_못한다():

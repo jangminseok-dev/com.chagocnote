@@ -70,7 +70,7 @@ class VisitMyselfInteractor(VisitMyselfUseCase):
                 "POST /record-fields·PUT /record-fields/{field_id}·DELETE /record-fields/{field_id} 는 매장 칸"
                 "(글·수·체크, 부분마다 20개, shop:update)입니다. "
                 "GET /pets/{pet_id}/training-programs·POST /pets/{pet_id}/training-programs 는 아이의 프로그램 목록과 "
-                "만들기(지난 교육 기록 잇기), GET /training-programs/{program_id}·PUT /training-programs/{program_id}"
+                "만들기(지난 교육 기록 잇기, 직접 쉬게 둔 아이면 422 PET_PASSED_AWAY), GET /training-programs/{program_id}·PUT /training-programs/{program_id}"
                 "(버전, ended 로 끝내기·다시 열기)·DELETE /training-programs/{program_id}(record:delete, 이어진 기록은 "
                 "남고 이음만 풀림)가 있고 처음 → 지금과 회차 목록을 담습니다. "
                 "GET /visits/{visit_id}/training-draft 는 교육 부분을 열 때 미리 채울 프로그램·목표·한 것입니다. "
@@ -82,6 +82,8 @@ class VisitMyselfInteractor(VisitMyselfUseCase):
                 "방문 쓰기와 상태 전이는 reservation:write(사장·직원), 일정·메뉴·알림장 설정 수정은 shop:update(사장)가 필요합니다. "
                 "시각은 시간대를 붙여 받고 매장 시간대로 돌려줍니다. 예약 시각은 10분 단위, 오늘 기준 앞뒤 1년, "
                 "끝나는 시각이 그날 자정을 넘으면 안 됩니다. 같은 아이의 같은 시각에 살아 있는 예약은 하나입니다(409). "
+                "다시 올 때 설정(/revisit-settings)의 auto_rest·rest_after_months 는 오래 오지 않은 아이를 저절로 쉬는 아이로 보는 "
+                "여부와 개월 수(기본 켜짐·6, 1~12)이고, 쉬는 아이는 다시 올 때가 된 아이에서 빠집니다. "
                 "다른 매장의 방문·메뉴 ID 는 404 입니다."
             ),
         )

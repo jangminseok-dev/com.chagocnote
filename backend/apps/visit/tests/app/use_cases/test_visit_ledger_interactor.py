@@ -2,9 +2,11 @@ from dataclasses import replace
 from datetime import timedelta
 from decimal import Decimal
 
+from hub.app.dtos.resting import NO_REST, RestingFacts
 from visit.domain.entities.training import FieldValue, Reaction, TrainingRecord
 
 from visit.app.use_cases.visit_ledger_interactor import VisitLedgerInteractor
+from visit.domain.value_objects.revisit_settings import RevisitSettings
 from visit.tests.helpers.builders import ctx, kst, record
 from visit.tests.helpers.fakes import FakePrograms, FakeRecords, FakeReportRepository, FakeRevisitSettingsRepository, FakeVisits
 
@@ -150,3 +152,51 @@ async def test_익명화는_교육_글과_프로그램_글을_비우고_수는_�
     assert records.rows[other.id].training.note == "보호자 이름"            # 남의 것은 그대로
     assert records.rows[other.id].field_values[0].text == "전화번호"
     assert ledger._programs.rows[other_program.id].goal == "남의 목표"
+
+
+class _SpyHistory:
+    """pets_active_since 가 받은 인자를 적고 정해 둔 아이를 준다."""
+
+    def __init__(self, found):
+        self.found, self.calls = found, []
+
+    async def pets_active_since(self, ctx, since, pet_ids):
+        self.calls.append((since, pet_ids))
+        return self.found
+
+
+def _resting_ledger(found=frozenset({101}), settings=None):
+    visits = FakeVisits()
+    spy = _SpyHistory(set(found))
+    repo = FakeRevisitSettingsRepository()
+    if settings is not None:
+        repo.rows[1] = settings
+    ledger = VisitLedgerInteractor(
+        visits, FakeRecords(visits), FakeReportRepository(visits), now=lambda: NOW, history=spy,
+        revisit_settings=repo, programs=FakePrograms(FakeRecords(visits)))
+    return spy, ledger
+
+
+async def test_resting_은_기준일_0시와_그_뒤에_방문이_있는_아이를_준다():
+    spy, ledger = _resting_ledger()
+    facts = await ledger.resting(ctx())      # 오늘 2026-09-23(KST), 기본 6개월 → 2026-03-23 0시
+    assert facts == RestingFacts(since=kst(3, 23, 0), months=6, active_pet_ids=frozenset({101}))
+    assert spy.calls == [(kst(3, 23, 0), None)]
+
+
+async def test_개월_수는_매장이_정한_대로_센다():
+    spy, ledger = _resting_ledger(settings=RevisitSettings(rest_after_months=3))
+    facts = await ledger.resting(ctx())
+    assert (facts.since, facts.months) == (kst(6, 23, 0), 3)
+
+
+async def test_자동_전환이_꺼져_있으면_NO_REST_이고_방문을_읽지_않는다():
+    spy, ledger = _resting_ledger(settings=RevisitSettings(auto_rest=False))
+    assert await ledger.resting(ctx()) is NO_REST
+    assert spy.calls == []
+
+
+async def test_pet_ids_를_주면_그대로_넘긴다():
+    spy, ledger = _resting_ledger()
+    await ledger.resting(ctx(), [101, 102])
+    assert spy.calls == [(kst(3, 23, 0), [101, 102])]

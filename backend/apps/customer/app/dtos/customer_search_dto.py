@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from customer.domain.services.search_terms import SearchWord
+from hub.app.dtos.resting import RestingFacts
 
 SortKey = Literal["recent", "name", "last_visit"]
 PAGE_SIZE = 30
@@ -16,6 +17,7 @@ class SearchRequest:
     include_passed: bool
     cursor: str | None
     limit: int = PAGE_SIZE
+    rest: RestingFacts | None = None   # 있으면 쉬는 아이만 있는 가족을 거른다. None 이면 거르지 않는다
 
 
 @dataclass(frozen=True)

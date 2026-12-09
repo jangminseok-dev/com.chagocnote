@@ -26,8 +26,10 @@ async def test_다시_올_때의_설정은_처음_값으로_보이고_보낸_칸
     assert got == {
         "default_cycle_weeks": 4, "revisit_soon_days": 7, "revisit_message": None, "count_unsent_reports": True,
         "cycle_sample_visits": 6, "cycle_min_gap_days": 7,
+        "auto_rest": True, "rest_after_months": 6,
         "defaults": {"default_cycle_weeks": 4, "revisit_soon_days": 7, "revisit_message": DEFAULT_MESSAGE,
-                     "count_unsent_reports": True, "cycle_sample_visits": 6, "cycle_min_gap_days": 7},
+                     "count_unsent_reports": True, "cycle_sample_visits": 6, "cycle_min_gap_days": 7,
+                     "auto_rest": True, "rest_after_months": 6},
     }
 
     saved = await wired.api.put(settings_url(shop_id), headers=o, json={"revisit_soon_days": 10})
@@ -40,6 +42,12 @@ async def test_다시_올_때의_설정은_처음_값으로_보이고_보낸_칸
     assert (kept["revisit_soon_days"], kept["revisit_message"], kept["cycle_min_gap_days"]) == (
         10, "{아이} 미용할 때가 됐어요", 0)
 
+    # 쉬는 아이 개월 수만 보내면 그 칸만 바뀐다(⑱).
+    rest = await wired.api.put(settings_url(shop_id), headers=o, json={"rest_after_months": 3})
+    assert rest.status_code == 200, rest.text
+    after = (await wired.api.get(settings_url(shop_id), headers=o)).json()
+    assert (after["rest_after_months"], after["auto_rest"], after["revisit_soon_days"]) == (3, True, 10)
+
     # null 은 처음 글로 돌아가기다.
     reset = await wired.api.put(settings_url(shop_id), headers=o, json={"revisit_message": None})
     assert reset.json()["revisit_message"] is None
@@ -47,6 +55,7 @@ async def test_다시_올_때의_설정은_처음_값으로_보이고_보낸_칸
 
 @pytest.mark.parametrize("body", [
     {"default_cycle_weeks": 53}, {"revisit_soon_days": 0}, {"cycle_sample_visits": 2}, {"cycle_min_gap_days": 29},
+    {"rest_after_months": 13}, {"rest_after_months": 0}, {"auto_rest": "no"},
     {"revisit_message": ""}, {"revisit_message": "가" * 301}, {"count_unsent_reports": "yes"},
 ])
 async def test_범위_밖이나_빈_글은_422_이고_저장되지_않는다(wired, body):
@@ -274,6 +283,23 @@ async def test_다시_올_때가_된_아이는_곧과_지남으로_나뉘고_수
     # 안내한 날은 마지막 방문 뒤에만 실린다.
     await wired.api.put(f"/v1/shops/{shop_id}/pets/{bori}/revisit-nudge", headers=o)
     assert (await _list(wired, shop_id, o, "soon"))["items"][0]["nudged_on"] == _day(0).isoformat()
+
+
+async def test_여섯_달_넘게_안_온_아이는_지남에서_빠지고_자동_전환을_끄면_돌아온다(wired):
+    shop_id, o, _ = await _shop(wired)
+    old_c, old = await _family(wired, shop_id, o, phone="010-1111-0005", pet_name="오래")
+    await _done_on(wired, shop_id, o, old_c, old, -200)           # 6개월 전 기준일보다 앞
+    new_c, new = await _family(wired, shop_id, o, phone="010-1111-0006", pet_name="최근")
+    await _done_on(wired, shop_id, o, new_c, new, -150)           # 6개월 안
+    due = await _list(wired, shop_id, o, "due")
+    assert [i["pet"]["name"] for i in due["items"]] == ["최근"]
+    assert (await _counts(wired, shop_id, o))["due"] == 1
+
+    put = await wired.api.put(f"/v1/shops/{shop_id}/revisit-settings", json={"auto_rest": False}, headers=o)
+    assert put.status_code == 200, put.text
+    due = await _list(wired, shop_id, o, "due")
+    assert [i["pet"]["name"] for i in due["items"]] == ["오래", "최근"]
+    assert (await _counts(wired, shop_id, o))["due"] == 2
 
 
 async def test_묶음은_soon_과_due_만이고_깨진_커서는_422_다(wired):

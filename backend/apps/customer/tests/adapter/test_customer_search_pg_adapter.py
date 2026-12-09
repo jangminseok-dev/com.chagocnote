@@ -1,6 +1,6 @@
 import base64
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 from sqlalchemy import text
@@ -12,6 +12,7 @@ from customer.app.dtos.customer_search_dto import SearchRequest
 from customer.domain.errors import CustomerInputError
 from customer.domain.services.search_terms import parse_query
 from customer.tests.helpers.profiles import ctx, customer_profile, pet_profile
+from hub.app.dtos.resting import RestingFacts
 
 pytestmark = pytest.mark.integration
 
@@ -279,3 +280,127 @@ async def test_match_any_도_LIKE_특수_문자를_글자_그대로_찾는다(db
     await _family(db_session, "김민지", "01098765678", ["두부"])
     assert await _any(db_session, "%보") == [percent]   # "%" 는 글자 그대로(두 글자라 부분 일치)
     assert await _any(db_session, "\\") == []
+
+
+# ---- 쉬는 아이(rest) ----
+
+SINCE = datetime(2026, 3, 22, tzinfo=timezone.utc)
+
+
+async def _pet_ids(session, customer_id):
+    return [p.id for p in await PetPgRepository(session).list_for_customers(A, [customer_id])]
+
+
+async def _set_created(session, pet_id, created_at):
+    await session.execute(text("UPDATE pets SET created_at = :at WHERE id = :id"), {"at": created_at, "id": pet_id})
+
+
+async def _resting_world(session):
+    """가족 셋 — ㉮ 아이 둘 중 하나만 active ㉯ 아이 하나·active 아님·오래전 등록 ㉰ 아이 하나·active 아님·어제 등록."""
+    old = SINCE - timedelta(days=100)
+    a = await _family(session, "가가", "01011110001", ["콩이", "두부"])
+    b = await _family(session, "나나", "01011110002", ["보리"])
+    c = await _family(session, "다다", "01011110003", ["구름"])
+    a_pets = await _pet_ids(session, a)
+    for pet_id in [*a_pets, *await _pet_ids(session, b)]:
+        await _set_created(session, pet_id, old)
+    await _set_created(session, (await _pet_ids(session, c))[0], SINCE + timedelta(days=50))
+    return a, b, c, a_pets
+
+
+def _rest(active, since=SINCE):
+    return RestingFacts(since=since, months=6, active_pet_ids=frozenset(active))
+
+
+async def _find_rest(session, rest, **kwargs):
+    page = await CustomerSearchPgAdapter(session).search(
+        A, SearchRequest(words=parse_query(""), sort=kwargs.pop("sort", "recent"), include_passed=False,
+                         cursor=kwargs.pop("cursor", None), limit=kwargs.pop("limit", 30), rest=rest),
+    )
+    return page
+
+
+async def test_rest_가_있으면_쉬는_아이만_있는_가족이_빠지고_아이_수도_준다(db_session):
+    a, b, c, a_pets = await _resting_world(db_session)
+    rest = _rest([a_pets[0]])
+    assert set((await _find_rest(db_session, rest)).customer_ids) == {a, c}
+    adapter = CustomerSearchPgAdapter(db_session)
+    assert await adapter.count_pets(A, parse_query(""), False, rest) == 2   # ㉮ 의 활동 아이와 ㉰
+
+
+async def test_rest_가_없으면_셋_다와_네_마리다(db_session):
+    a, b, c, _ = await _resting_world(db_session)
+    assert set((await _find_rest(db_session, None)).customer_ids) == {a, b, c}
+    assert await CustomerSearchPgAdapter(db_session).count_pets(A, parse_query(""), False, None) == 4
+    assert await CustomerSearchPgAdapter(db_session).count_pets(A, parse_query(""), False) == 4
+
+
+async def test_자동_전환이_꺼져_있으면_since_가_없어_거르지_않는다(db_session):
+    a, b, c, _ = await _resting_world(db_session)
+    off = RestingFacts(since=None, months=None, active_pet_ids=frozenset())
+    assert set((await _find_rest(db_session, off)).customer_ids) == {a, b, c}
+    assert await CustomerSearchPgAdapter(db_session).count_pets(A, parse_query(""), False, off) == 4
+
+
+async def test_최근_방문한_아이가_하나도_없어도_갓_등록한_아이만_보이고_깨지지_않는다(db_session):
+    a, b, c, _ = await _resting_world(db_session)
+    rest = _rest([])
+    assert (await _find_rest(db_session, rest)).customer_ids == [c]
+    assert await CustomerSearchPgAdapter(db_session).count_pets(A, parse_query(""), False, rest) == 1
+
+
+async def test_등록한_시각이_기준과_같으면_쉬는_아이가_아니다(db_session):
+    a = await _family(db_session, "가가", "01011110001", ["콩이"])
+    await _set_created(db_session, (await _pet_ids(db_session, a))[0], SINCE)
+    assert (await _find_rest(db_session, _rest([]))).customer_ids == [a]
+    await _set_created(db_session, (await _pet_ids(db_session, a))[0], SINCE - timedelta(microseconds=1))
+    assert (await _find_rest(db_session, _rest([]))).customer_ids == []
+
+
+async def test_다른_매장의_아이_ID_가_active_에_섞여도_이_매장의_가족은_나오지_않는다(db_session):
+    a, b, c, a_pets = await _resting_world(db_session)
+    other = await _family(db_session, "남의", "01022220001", ["남의콩"], shop=B)
+    foreign = (await PetPgRepository(db_session).list_for_customers(B, [other]))[0].id
+    ids = (await _find_rest(db_session, _rest([foreign]))).customer_ids
+    assert ids == [c]    # 남의 아이 ID 는 이 매장의 쉬는 아이를 살리지 않는다
+    assert other not in ids
+
+
+async def test_정렬_셋과_커서가_rest_와_함께_돌아_빠지거나_겹치지_않는다(db_session):
+    old = SINCE - timedelta(days=100)
+    keep, drop = [], []
+    for i in range(7):
+        customer_id = await _family(db_session, f"고객{i}", f"0101111{i:04d}", ["콩이"])
+        pet_id = (await _pet_ids(db_session, customer_id))[0]
+        await _set_created(db_session, pet_id, old)
+        (keep if i % 2 == 0 else drop).append((customer_id, pet_id))
+        await db_session.execute(text(
+            "UPDATE customer_search_entries SET last_activity_at = now() - make_interval(mins => :m), "
+            "last_visit_at = CASE WHEN :m % 3 = 0 THEN NULL ELSE now() - make_interval(mins => :m) END "
+            "WHERE customer_id = :id"), {"m": 20 - i, "id": customer_id})
+    rest = _rest([pet for _, pet in keep])
+
+    async def read_all(sort):
+        seen, cursor = [], None
+        while True:
+            page = await _find_rest(db_session, rest, sort=sort, cursor=cursor, limit=2)
+            seen += page.customer_ids
+            if page.next_cursor is None:
+                return seen
+            cursor = page.next_cursor
+
+    for sort in ("recent", "name", "last_visit"):
+        seen = await read_all(sort)
+        assert sorted(seen) == sorted(c for c, _ in keep), sort
+        assert len(seen) == len(set(seen)), sort
+    # 거르지 않은 같은 정렬의 순서에서 빠진 가족만 뺀 것과 같다
+    everything = (await _find_rest(db_session, None, sort="recent", limit=50)).customer_ids
+    assert await read_all("recent") == [c for c in everything if c in {k for k, _ in keep}]
+
+
+async def test_일부_쉬는_가족은_남고_활동_아이만_센다(db_session):
+    a, b, c, a_pets = await _resting_world(db_session)
+    await PetPgRepository(db_session).set_passed_away(A, a_pets[0], True)
+    rest = _rest([a_pets[1]])
+    assert set((await _find_rest(db_session, rest)).customer_ids) == {a, c}
+    assert await CustomerSearchPgAdapter(db_session).count_pets(A, parse_query(""), False, rest) == 2

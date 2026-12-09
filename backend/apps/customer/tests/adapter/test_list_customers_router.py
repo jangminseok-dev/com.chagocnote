@@ -13,7 +13,7 @@ class _StubUseCase:
     async def list_customers(self, query):
         self.queries.append(query)
         pet = PetSummaryView(pet_id=101, name="콩이", species="dog", breed="말티즈", age_label="5살",
-                             has_conditions=True, passed_away=False, photo="t/51")
+                             has_conditions=True, passed_away=False, resting=False, photo="t/51")
         card = FamilyCardView(customer_id=1, name="김민지", phone_masked="010-12··-5678", pets=[pet])
         return CustomerListView(items=[card], next_cursor="next", pet_count=1)
 
@@ -42,6 +42,15 @@ async def test_검색어_정렬_포함_여부_커서를_넘긴다():
     await _get(stub, "/v1/shops/3/customers?q=5678%20%EC%BD%A9&sort=name&include_passed=true&cursor=abc")
     query = stub.queries[0]
     assert (query.q, query.sort, query.include_passed, query.cursor) == ("5678 콩", "name", True, "abc")
+
+
+async def test_hide_resting_을_넘기고_기본은_거짓이며_응답의_아이에_resting_이_있다():
+    stub = _StubUseCase()
+    response = await _get(stub, "/v1/shops/3/customers")
+    assert stub.queries[0].hide_resting is False
+    assert response.json()["items"][0]["pets"][0]["resting"] is False
+    await _get(stub, "/v1/shops/3/customers?hide_resting=true")
+    assert stub.queries[1].hide_resting is True
 
 
 async def test_최근_방문순_정렬을_받는다():

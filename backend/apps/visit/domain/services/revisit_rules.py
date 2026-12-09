@@ -8,6 +8,7 @@ from visit.domain.value_objects.revisit_settings import (
     DEFAULT_CYCLE_WEEKS_RANGE,
     MESSAGE_MAX,
     MIN_GAP_DAYS_RANGE,
+    REST_MONTHS_RANGE,
     SAMPLE_VISITS_RANGE,
     SOON_DAYS_RANGE,
     RevisitSettings,
@@ -31,6 +32,7 @@ def check_revisit_settings(settings: RevisitSettings) -> None:
         (settings.revisit_soon_days, SOON_DAYS_RANGE),
         (settings.cycle_sample_visits, SAMPLE_VISITS_RANGE),
         (settings.cycle_min_gap_days, MIN_GAP_DAYS_RANGE),
+        (settings.rest_after_months, REST_MONTHS_RANGE),
     )
     if not all(_between(value, bounds) for value, bounds in ranges):
         raise VisitInputError("다시 올 때 설정의 값이 고를 수 있는 범위 밖입니다.")

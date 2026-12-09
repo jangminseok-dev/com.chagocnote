@@ -119,7 +119,7 @@ async def test_다른_매장의_방문은_어디에도_섞이지_않는다(db_se
     assert await repo.report_counts(A, *NOV) == (0, 0)
     assert await repo.remaining_reserved(A, kst(11, 14, 15), NOV[1]) == RemainingBookings(0, None)
     assert await repo.list_visits(A, *NOV, "menu", menus["목욕"], None, 20) == []
-    assert await VisitPgRepository(db_session).revisit_candidates(A, date(2027, 2, 1), seoul(2027, 2, 1, 9)) == []
+    assert await VisitPgRepository(db_session).revisit_candidates(A, date(2026, 2, 1), seoul(2027, 2, 1, 9)) == []
     assert (await repo.totals(B, *NOV)).revenue == 70_000
 
 
@@ -354,10 +354,18 @@ async def test_다시_올_때의_후보는_한_해_안에_마지막으로_완료
     await _done(db_session, days_ago(366), 10_000, pet_id=104)      # 한 해가 넘었다 — 떠난 손님
     await _done(db_session, days_ago(100), 10_000, pet_id=None)     # 보호자만의 방문
 
-    found = await repo.revisit_candidates(A, today, now)
+    found = await repo.revisit_candidates(A, today - timedelta(days=365), now)
     assert _pairs(found) == [(103, today - timedelta(days=365)), (102, today - timedelta(days=57)),
                              (101, today - timedelta(days=3))]
     assert all(c.last_visit_id > 0 for c in found)
+
+
+async def test_다시_올_때의_후보는_가장_이른_날_당일이면_들고_하루_앞이면_빠진다(db_session):
+    repo = VisitPgRepository(db_session)
+    await _done(db_session, seoul(2026, 6, 9, 0, 0), 10_000, pet_id=101)    # 가장 이른 날 0시 정각
+    await _done(db_session, seoul(2026, 6, 8, 23, 59), 10_000, pet_id=102)  # 하루 앞
+    found = await repo.revisit_candidates(A, date(2026, 6, 9), kst(11, 14, 15))
+    assert _pairs(found) == [(101, date(2026, 6, 9))]
 
 
 async def test_다시_올_때는_마지막_완료_방문으로_보고_앞으로의_예약이_있으면_뺀다(db_session):
@@ -376,7 +384,7 @@ async def test_다시_올_때는_마지막_완료_방문으로_보고_앞으로�
     await insert_visit(db_session, kst(11, 6, 11), "canceled", pet_id=105)
     await _done(db_session, kst(8, 5, 15), 10_000, pet_id=106)                  # 같은 날이면 pet_id 순
 
-    assert _pairs(await repo.revisit_candidates(A, today, now)) == [
+    assert _pairs(await repo.revisit_candidates(A, today - timedelta(days=365), now)) == [
         (103, date(2026, 8, 3)), (105, date(2026, 8, 5)), (106, date(2026, 8, 5)), (101, date(2026, 11, 1))]
 
 
@@ -391,6 +399,6 @@ async def test_완료_날짜와_후보의_마지막_날은_매장_시간대의_�
 
     assert await repo.completed_days(A, [101, 102, 103], 2) == {
         101: [date(2026, 11, 2), date(2026, 10, 1)], 102: [date(2026, 11, 3)]}
-    assert _pairs(await repo.revisit_candidates(A, date(2026, 11, 14), kst(11, 14, 15))) == [
+    assert _pairs(await repo.revisit_candidates(A, date(2025, 11, 14), kst(11, 14, 15))) == [
         (101, date(2026, 11, 2)), (102, date(2026, 11, 3))]
 

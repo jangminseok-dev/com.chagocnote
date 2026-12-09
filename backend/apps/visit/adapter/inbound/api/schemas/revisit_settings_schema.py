@@ -15,6 +15,8 @@ class RevisitSettingsValuesSchema(BaseModel):
     count_unsent_reports: bool     # 알림장을 안 보낸 방문을 남은 일로 세기
     cycle_sample_visits: int       # 주기 계산에서 볼 최근 방문 수(3~12)
     cycle_min_gap_days: int        # 이보다 짧은 간격은 손질로 보고 뺀다(0~28)
+    auto_rest: bool                # 오래 안 온 아이를 저절로 쉬는 아이로 보기
+    rest_after_months: int         # 방문도 예약도 없이 이만큼 지나면 쉬는 아이(1~12개월)
 
 
 class RevisitSettingsSchema(RevisitSettingsValuesSchema):
@@ -34,6 +36,7 @@ def _values(s: RevisitSettings) -> dict[str, Any]:
         "default_cycle_weeks": s.default_cycle_weeks, "revisit_soon_days": s.revisit_soon_days,
         "revisit_message": s.revisit_message, "count_unsent_reports": s.count_unsent_reports,
         "cycle_sample_visits": s.cycle_sample_visits, "cycle_min_gap_days": s.cycle_min_gap_days,
+        "auto_rest": s.auto_rest, "rest_after_months": s.rest_after_months,
     }
 
 
@@ -47,6 +50,8 @@ class UpdateRevisitSettingsRequestSchema(BaseModel):
     count_unsent_reports: StrictBool | None = None
     cycle_sample_visits: StrictInt | None = None
     cycle_min_gap_days: StrictInt | None = None
+    auto_rest: StrictBool | None = None
+    rest_after_months: StrictInt | None = None
 
     def changes(self) -> dict[str, Any]:
         sent = {name: getattr(self, name) for name in self.model_fields_set}
