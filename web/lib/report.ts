@@ -22,6 +22,27 @@ export type Menu = { name: string; amount?: number | null }
 
 export type Shop = { name: string; phone: string | null; address: string | null }
 
+/** 교육 부분의 글 줄. label 은 매장이 바꾼 이름이다. */
+export type Line = { label: string; text: string }
+export type ItemList = { label: string; items: string[] }
+/** 긴장 정도 — 수와 이름은 글자로만 그린다. */
+export type Level = { label: string; level: number; name: string }
+export type Reactions = { label: string; items: Level[] }
+/** 매장 칸 하나. value 는 보여 줄 글이다. */
+export type Extra = { label: string; value: string }
+
+/** 교육 부분. 끈 줄은 칸이 없다. */
+export type Training = {
+  program?: string
+  goal?: Line
+  activities?: ItemList
+  homework?: Line
+  tension?: Level
+  reactions?: Reactions
+  stopped?: Line
+  extras?: Extra[]
+}
+
 /** 공개 알림장. 매장이 끈 항목은 칸이 없고(undefined), 켰지만 값이 없으면 null 이다. */
 export type Report = {
   pet_name: string | null
@@ -36,6 +57,8 @@ export type Report = {
   shop?: Shop | null
   review_url?: string // 알림장 끝의 리뷰 줄(⑫) — 매장이 주소를 넣었고 이 알림장이 빼지 않았을 때만 온다
   review_text?: string // 그 줄의 문구(매장의 글이거나 기본 문구 — 백엔드가 채워 준다)
+  training?: Training // 나갈 교육 줄이 있을 때만 온다
+  extras?: Extra[] // 미용 부분의 매장 칸 — 있을 때만 온다
 }
 
 export type ReportResult = { kind: 'ok'; report: Report } | { kind: ErrorKind }
