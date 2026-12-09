@@ -5,6 +5,7 @@ import 'package:chagocnote/core/proxy/media_picker.dart';
 import 'package:chagocnote/core/router/screen_keys.dart';
 import 'package:chagocnote/core/time/grooming_cycle.dart';
 import 'package:chagocnote/features/visit/api/record_models.dart';
+import 'package:chagocnote/features/visit/screens/visit_training_card.dart';
 import 'package:chagocnote/features/visit/state/upload_job.dart';
 import 'package:chagocnote/features/visit/state/upload_queue.dart';
 import 'package:chagocnote/design/widgets/app_button.dart';
@@ -47,6 +48,9 @@ class _Server {
           reportSkipped: reportSkipped,
         ),
       ),
+      'GET /v1/shops/3/training-form': (o, b) =>
+          formResponse ??
+          FakeResponse(statusCode: 200, data: trainingFormJson()),
       'GET /v1/shops/3/visits/102': (o, b) => FakeResponse(
         statusCode: 200,
         data: visitDetailJson(visit: _bori(), group: [_dubu()]),
@@ -96,6 +100,9 @@ class _Server {
   String status;
   String? cancelReason;
   Map<String, dynamic>? record;
+
+  /// 교육 양식 읽기의 응답. null 이면 기본 양식.
+  FakeResponse? formResponse;
   Map<String, dynamic> report = reportLinkJson();
   bool paid = false;
   bool reportSkipped = false;
@@ -1611,6 +1618,183 @@ void main() {
         find.byKey(ScreenKeys.visitDetail),
         matchesGoldenFile('goldens/visit_detail_notifications.png'),
       );
+    });
+  });
+
+  group('교육 카드', () {
+    Future<CustomerTestSetup> open(WidgetTester tester, _Server server) async {
+      final setup = CustomerTestSetup(server.backend.call, overrides: _today);
+      addTearDown(setup.container.dispose);
+      await _open(tester, setup);
+      return setup;
+    }
+
+    Map<String, dynamic> fullTraining() => trainingJson(
+      programId: 5,
+      programTitle: '산책 훈련',
+      sessionNo: 3,
+      goal: '목줄 당기지 않기',
+      activities: [
+        {'id': 1, 'label': '매트'},
+        {'id': 2, 'label': '욕조'},
+      ],
+      reactions: [
+        {'option_id': 11, 'label': '목욕', 'level': 3},
+        {'option_id': 12, 'label': '드라이', 'level': 2},
+      ],
+      tension: 4,
+      stopped: true,
+      note: '교육 내부 메모',
+      nextPlan: '다음엔 산책',
+      homework: '집에서 앉아',
+    );
+
+    testWidgets('교육 부분이 있는 기록은 교육 카드에 적은 것이 보인다', (tester) async {
+      final server = _Server(status: 'completed')
+        ..record = recordJson(careNote: '미용 메모', training: fullTraining());
+      await open(tester, server);
+
+      expect(find.text('${AppStrings.trainingTitle} · 산책 훈련 3회차'), findsOneWidget);
+      expect(find.text('목줄 당기지 않기'), findsOneWidget);
+      expect(find.text('매트 · 욕조'), findsOneWidget);
+      expect(find.text('4 심함'), findsOneWidget);
+      expect(find.text('목욕 3 · 드라이 2'), findsOneWidget);
+      expect(find.text(AppStrings.trainingStoppedText), findsOneWidget);
+      expect(find.text('교육 내부 메모'), findsOneWidget);
+      expect(find.text('다음엔 산책'), findsOneWidget);
+      expect(find.text('집에서 앉아'), findsOneWidget);
+    });
+
+    testWidgets('긴장 정도가 0 이면 0 으로 보인다', (tester) async {
+      final server = _Server(status: 'completed')
+        ..record = recordJson(training: trainingJson(goal: '앉아', tension: 0));
+      await open(tester, server);
+
+      expect(find.text('0 편안함'), findsOneWidget);
+    });
+
+    testWidgets('멈추지 않았으면 멈춤 줄이 없다', (tester) async {
+      final server = _Server(status: 'completed')
+        ..record = recordJson(
+          training: trainingJson(goal: '앉아', tension: 2, stopped: false),
+        );
+      await open(tester, server);
+
+      expect(find.text(AppStrings.trainingStoppedText), findsNothing);
+    });
+
+    testWidgets('교육 부분만 있는 기록도 기록 적기가 아니라 기록으로 보인다', (tester) async {
+      final server = _Server(status: 'completed')
+        ..record = recordJson(training: trainingJson(goal: '앉아'));
+      await open(tester, server);
+
+      expect(_button(AppStrings.writeRecord), findsNothing);
+      expect(_button(AppStrings.editRecord), findsOneWidget);
+      expect(find.text('앉아'), findsOneWidget);
+      // 미용 칸이 다 비었으면 줄 없는 빈 카드를 그리지 않는다.
+      expect(find.textContaining(AppStrings.todayCareLabel), findsNothing);
+    });
+
+    testWidgets('매장이 바꾼 칸 이름으로 보이고 끈 칸은 보이지 않는다', (tester) async {
+      final form = trainingFormJson();
+      for (final f in form['fields'] as List) {
+        final m = f as Map<String, dynamic>;
+        if (m['code'] == 'goal') m['label'] = '이번 목표';
+        if (m['code'] == 'note') m['hidden'] = true;
+      }
+      final server = _Server(status: 'completed')
+        ..formResponse = FakeResponse(statusCode: 200, data: form)
+        ..record = recordJson(
+          training: trainingJson(goal: '앉아', note: '숨길 메모', homework: '숙제'),
+        );
+      await open(tester, server);
+
+      expect(find.text('이번 목표'), findsOneWidget);
+      expect(find.text(AppStrings.trainingGoalLabel), findsNothing);
+      expect(find.text('앉아'), findsOneWidget);
+      expect(find.text('숨길 메모'), findsNothing);
+      expect(find.text('숙제'), findsOneWidget);
+    });
+
+    testWidgets('양식을 읽지 못해도 기본 이름과 수로 보인다', (tester) async {
+      final server = _Server(status: 'completed')
+        ..formResponse = const FakeResponse(
+          statusCode: 500,
+          data: {'code': 'HTTP_ERROR', 'message': 'x'},
+        )
+        ..record = recordJson(training: trainingJson(tension: 4, note: '메모'));
+      await open(tester, server);
+
+      expect(find.text(AppStrings.trainingTensionLabel), findsOneWidget);
+      expect(find.text('4'), findsOneWidget);
+      expect(find.text(AppStrings.trainingNoteLabel), findsOneWidget);
+    });
+
+    testWidgets('교육 부분이 없는 기록에는 교육 카드가 없고 양식도 읽지 않는다', (tester) async {
+      final server = _Server(status: 'completed')
+        ..record = recordJson(careNote: '미용 메모', weightKg: 4.2);
+      final setup = await open(tester, server);
+
+      expect(find.byType(VisitTrainingCard), findsNothing);
+      expect(setup.calls, isNot(contains('GET /v1/shops/3/training-form')));
+    });
+
+    testWidgets('매장 칸의 값은 단위와 함께 보인다', (tester) async {
+      final server = _Server(status: 'completed')
+        ..record = recordJson(
+          careNote: '미용 메모',
+          training: trainingJson(goal: '앉아'),
+          fieldValues: [
+            fieldValueJson(
+              fieldId: 1,
+              section: 'training',
+              label: '쉬는 시간',
+              unit: '분',
+              number: 10,
+            ),
+            fieldValueJson(
+              fieldId: 2,
+              section: 'training',
+              label: '간식 줌',
+              kind: 'check',
+              checked: true,
+            ),
+            fieldValueJson(
+              fieldId: 3,
+              section: 'grooming',
+              label: '털 길이',
+              kind: 'text',
+              text: '3mm',
+            ),
+          ],
+        );
+      await open(tester, server);
+
+      expect(find.text('쉬는 시간'), findsOneWidget);
+      expect(find.text('10분'), findsOneWidget);
+      expect(find.text('간식 줌'), findsOneWidget);
+      expect(find.text('털 길이'), findsOneWidget);
+      expect(find.text('3mm'), findsOneWidget);
+    });
+
+    testWidgets('미용 부분의 매장 칸 값만 있으면 머리 없이 값만 보인다', (tester) async {
+      final server = _Server(status: 'completed')
+        ..record = recordJson(
+          careNote: '미용 메모',
+          fieldValues: [
+            fieldValueJson(
+              section: 'grooming',
+              label: '털 길이',
+              kind: 'text',
+              text: '3mm',
+            ),
+          ],
+        );
+      await open(tester, server);
+
+      expect(find.text('털 길이'), findsOneWidget);
+      expect(find.text('3mm'), findsOneWidget);
+      expect(find.text(AppStrings.trainingTitle), findsNothing);
     });
   });
 }

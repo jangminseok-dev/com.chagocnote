@@ -18,19 +18,25 @@ import '../../../design/widgets/app_back_button.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_card.dart';
 import '../../../design/widgets/app_choice_chip.dart';
+import '../../../design/widgets/app_error_retry.dart';
 import '../../../design/widgets/app_mic_button.dart';
+import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/app_snack_bar.dart';
-import '../../../design/widgets/dictation_text_editing_controller.dart';
 import '../../../l10n/app_strings.dart';
 import '../../auth/state/shop_selection.dart';
 import '../../customer/state/customer_input.dart';
 import '../api/record_models.dart';
+import '../api/training_models.dart';
 import '../api/visit_models.dart';
 import '../state/dictation.dart';
 import '../state/record_rules.dart';
+import '../state/training_rules.dart';
 import '../state/visit_commands.dart';
 import '../state/visit_providers.dart';
+import 'record_field_inputs.dart';
 import 'record_photos.dart';
+import 'record_training_section.dart';
+import 'record_training_state.dart';
 import 'visit_labels.dart';
 
 /// 미용 기록 — 완료 흐름과 [기록 수정]이 같은 폼이다(설계 10.1 ④).
@@ -62,12 +68,9 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
   bool _started = false;
   final _weight = TextEditingController();
   final _total = TextEditingController();
-  final _careNote = DictationTextEditingController();
-  final _internalNote = DictationTextEditingController();
-  final _careFocus = FocusNode();
-  final _internalFocus = FocusNode();
-  late final Dictation _careDictation;
-  late final Dictation _internalDictation;
+  late final DictationSlot _care;
+  late final DictationSlot _internal;
+  late final RecordTrainingState _t;
   late final AppLifecycleListener _lifecycle;
 
   /// 칸마다 마지막으로 스낵바에 띄운 오류 — 알림이 거듭 와도 한 번만 띄운다.
@@ -93,31 +96,22 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
 
   int? get _shopId => ref.read(selectedShopIdProvider);
 
-  List<Dictation> get _dictations => [_careDictation, _internalDictation];
+  /// 듣기를 끊을 칸들 — 교육 글 칸은 교육 부분이 열려 있을 때만(닫혀 있으면 칸이 화면에 없다).
+  List<Dictation> get _dictations => [
+    _care.dictation,
+    _internal.dictation,
+    if (_t.open) for (final s in _t.slots) s.dictation,
+  ];
 
   @override
   void initState() {
     super.initState();
     final recognizer = ref.read(speechRecognizerProvider);
-    Dictation dictation(DictationTextEditingController controller) =>
-        Dictation(
-          recognizer: recognizer,
-          controller: controller,
-          maxLength: maxNoteLength,
-        );
-    _careDictation = dictation(_careNote);
-    _internalDictation = dictation(_internalNote);
-    for (final (d, focus) in [
-      (_careDictation, _careFocus),
-      (_internalDictation, _internalFocus),
-    ]) {
-      d.addListener(() => _showError(d));
-      // 다른 칸을 눌러 포커스가 옮겨 가면 끝낸다. stop 이 아니라 cancel 인 까닭: stop 뒤 네이티브의 늦은
-      // 결과가 곧 시작할 다른 칸에 섞일 수 있다. 듣는 중일 때만 — 끝난 칸의 cancel 도 네이티브에 가므로,
-      // 마이크가 옮긴 포커스로 부르면 방금 시작한 다른 칸의 세션을 끊는다.
-      focus.addListener(() {
-        if (!focus.hasFocus && d.listening) unawaited(d.cancel());
-      });
+    _care = DictationSlot(recognizer, maxLength: maxNoteLength);
+    _internal = DictationSlot(recognizer, maxLength: maxNoteLength);
+    _t = RecordTrainingState(recognizer);
+    for (final slot in [_care, _internal, ..._t.slots]) {
+      slot.listen(() => _showError(slot.dictation));
     }
     _lifecycle = AppLifecycleListener(onHide: _cancelDictations);
   }
@@ -132,18 +126,10 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
   void dispose() {
     _lifecycle.dispose();
     _cancelDictations();
-    for (final d in _dictations) {
-      d.dispose();
-    }
-    _careFocus.dispose();
-    _internalFocus.dispose();
-    for (final c in [
-      _weight,
-      _total,
-      _careNote,
-      _internalNote,
-      ..._amounts.values,
-    ]) {
+    _care.dispose();
+    _internal.dispose();
+    _t.dispose();
+    for (final c in [_weight, _total, ..._amounts.values]) {
       c.dispose();
     }
     super.dispose();
@@ -222,8 +208,8 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     _totalTouched = total != null && '$total' != sumText(start.lines);
     _total.text = total == null ? sumText(start.lines) : '$total';
     _payment = start.payment;
-    _careNote.text = start.careNote;
-    _internalNote.text = start.internalNote;
+    _care.controller.text = start.careNote;
+    _internal.controller.text = start.internalNote;
     _media = start.media;
     _version = start.version;
     _started = true;
@@ -291,13 +277,39 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     if ((total ?? 0) > maxAmount || amounts.any((a) => a > maxAmount)) {
       errors['amount'] = AppStrings.amountTooLarge;
     }
-    setState(() => _fieldErrors = errors);
-    if (errors.isNotEmpty) return null;
+    // 양식을 읽지 못했으면(읽는 중·실패·아이 없음) 교육 부분·매장 칸을 보내지 않는다 — 서버가 지금 값을 둔다.
+    // 프로바이더의 지금 값이 아니라 화면이 동기화를 마친 양식만 쓴다(그 사이 build 가 없었을 수 있다).
+    final form = _t.form;
+    final bad = form == null
+        ? const <int>{}
+        : badNumberFields(form, _t.fieldEdits, trainingOpen: _t.open);
+    setState(() {
+      _fieldErrors = errors;
+      _t.badNumbers = bad;
+    });
+    if (errors.isNotEmpty || bad.isNotEmpty) return null;
+    final TrainingPatch? training;
+    if (form == null) {
+      training = null;
+    } else if (_t.open) {
+      training = TrainingPatch.set(trainingInputOf(_t.edit, _t.texts));
+    } else if (_t.decided && _t.hadSaved) {
+      training = const TrainingPatch.remove();
+    } else {
+      training = null;
+    }
     return RecordInput(
       version: _version,
       weightKg: weight,
-      careNote: noteOrNull(_careNote.text),
-      internalNote: noteOrNull(_internalNote.text),
+      careNote: noteOrNull(_care.controller.text),
+      internalNote: noteOrNull(_internal.controller.text),
+      training: training,
+      fieldValues: fieldValueInputs(
+        form: form,
+        record: detail.record,
+        edits: _t.fieldEdits,
+        trainingOpen: _t.open,
+      ),
       paymentMethod: _payment,
       totalAmount: total,
       items: [
@@ -306,6 +318,120 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       ],
       media: placementsOf(_media),
     );
+  }
+
+  /// 양식이 왔으면 매장 칸의 컨트롤러를 맞추고, 처음 한 번 교육 부분을 열지 정한다(적던 것은 덮지 않는다).
+  /// 메뉴로 여는 경우는 초안이 온 뒤에 정한다 — 초안을 읽지 못하면 닫힌 채다.
+  void _syncTraining(
+    VisitDetail detail,
+    List<Menu> menus,
+    TrainingForm form,
+    AsyncValue<TrainingDraft> draft,
+  ) {
+    if (_t.form == null) _t.hadSaved = detail.record?.training != null;
+    _t.form = form;
+    _t.syncFields(form, detail.record);
+    if (_t.decided) return;
+    final saved = detail.record?.training;
+    if (saved != null) {
+      _t.openSaved(saved);
+    } else if (!opensByMenu(detail, menus)) {
+      _t.decided = true;
+    } else if (draft.value != null) {
+      _t.openDraft(draft.value!);
+    } else if (draft.hasError) {
+      _t.decided = true;
+    }
+  }
+
+  /// 닫힌 줄을 눌렀다 — 초안이 오면(읽는 중이면 기다리고, 실패해 있으면 한 번 다시 읽어) 연다.
+  Future<void> _openTraining(VisitKey key) async {
+    if (_busy || _t.opening || _t.open) return;
+    final provider = trainingDraftProvider(key);
+    setState(() => _t.opening = true);
+    TrainingDraft? draft;
+    Object? failure;
+    try {
+      draft = await ref.read(provider.future);
+    } catch (_) {
+      ref.invalidate(provider);
+      try {
+        draft = await ref.read(provider.future);
+      } catch (e) {
+        failure = e;
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _t.opening = false;
+      if (draft != null && !_t.open) _t.openDraft(draft);
+    });
+    if (failure != null) AppSnackBar.show(context, loadMessageFor(failure));
+  }
+
+  /// [빼기] — 적은 것이 있으면 한 번 묻는다.
+  Future<void> _removeTraining() async {
+    if (hasTrainingContent(_t.edit, _t.texts)) {
+      final ok = await AppSheet.show<bool>(
+        context,
+        builder: (sheet) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              AppStrings.trainingRemoveAsk,
+              style: AppTypography.bodyStrong,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            const Text(
+              AppStrings.trainingRemoveNote,
+              style: AppTypography.caption,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            AppButton(
+              label: AppStrings.trainingRemoveConfirm,
+              filled: true,
+              onPressed: () => Navigator.of(sheet).pop(true),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            AppButton(
+              label: AppStrings.cancel,
+              onPressed: () => Navigator.of(sheet).pop(false),
+            ),
+          ],
+        ),
+      );
+      if (ok != true || !mounted) return;
+    }
+    setState(_t.close);
+  }
+
+  /// 항목 더하기 — 성공하면 그 항목을 골라 둔다(이미 스무 개를 골랐으면 고르지 않는다).
+  Future<void> _addOption(TrainingList list) async {
+    final shopId = _shopId;
+    if (shopId == null) return;
+    final commands = ref.read(visitCommandsProvider);
+    final option = await AppSheet.show<TrainingOption>(
+      context,
+      builder: (_) => _OptionSheet(
+        submit: (label) =>
+            commands.addTrainingOption(shopId, list: list, label: label),
+      ),
+    );
+    if (option == null || !mounted) return;
+    final edit = _t.edit;
+    setState(() {
+      _t.addedLabels[option.id] = option.label;
+      _t.edit = switch (list) {
+        TrainingList.activity =>
+          edit.activityIds.length >= 20
+              ? edit
+              : edit.toggleActivity(option.id),
+        TrainingList.situation =>
+          edit.reactions.length >= 20 ? edit : edit.toggleSituation(option.id),
+      };
+    });
   }
 
   /// 저장. 버전이 어긋나면 다시 읽어 새 사진만 더하고 한 번 더 보낸다.
@@ -394,6 +520,16 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     final d = detail.value;
     final m = menus.value;
     if (!_started && d != null && m != null) _start(d, m);
+    // 교육 양식·초안은 폼을 기다리게 하지 않는다 — 아이가 있는 방문만 읽는다.
+    final hasPet = d != null && d.visit.pet != null;
+    final formAsync = shopId == null || !hasPet
+        ? null
+        : ref.watch(trainingFormProvider(shopId));
+    final draftAsync = shopId == null || !hasPet
+        ? null
+        : ref.watch(trainingDraftProvider(key));
+    final form = formAsync?.value;
+    if (_started && form != null) _syncTraining(d!, m!, form, draftAsync!);
     return Scaffold(
       key: ScreenKeys.visitRecord,
       body: AppBackground(
@@ -446,7 +582,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                     ref.invalidate(visitDetailProvider(key));
                     ref.invalidate(menusProvider);
                   },
-                  builder: (_) => _form(d!, m!),
+                  builder: (_) => _form(d!, m!, formAsync, draftAsync),
                 ),
               ),
             ],
@@ -466,7 +602,92 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
         ),
       );
 
-  Widget _form(VisitDetail detail, List<Menu> menus) {
+  Widget _training(
+    VisitDetail detail,
+    AsyncValue<TrainingForm>? formAsync,
+    AsyncValue<TrainingDraft>? draftAsync,
+  ) {
+    final form = formAsync?.value;
+    if (formAsync == null) return const SizedBox.shrink();
+    if (form == null) {
+      if (!formAsync.hasError) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+        child: AppErrorRetry.row(
+          message: AppStrings.trainingLoadFailed,
+          onRetry: () {
+            ref.invalidate(trainingFormProvider(_shopId!));
+            ref.invalidate(
+              trainingDraftProvider((
+                shopId: _shopId!,
+                visitId: widget.visitId,
+              )),
+            );
+          },
+        ),
+      );
+    }
+    final key = (shopId: _shopId!, visitId: widget.visitId);
+    if (!_t.open) {
+      return TrainingClosedRow(
+        programLine: draftProgramLine(draftAsync?.value),
+        busy: _t.opening,
+        onTap: () => unawaited(_openTraining(key)),
+      );
+    }
+    TrainingTextSlot slot(String label, DictationSlot s) => TrainingTextSlot(
+      controller: s.controller,
+      focusNode: s.focus,
+      mic: _mic(label, s.dictation, s.focus),
+    );
+    return RecordTrainingSection(
+      form: form,
+      draft: draftAsync?.value,
+      saved: detail.record?.training,
+      edit: _t.edit,
+      onChanged: _busy ? null : (next) => setState(() => _t.edit = next),
+      onRemove: () => unawaited(_removeTraining()),
+      onAddOption: (list) => _addOption(list),
+      extraLabels: _t.addedLabels,
+      goal: slot(
+        form.labelOf(fieldGoal, AppStrings.trainingGoalLabel),
+        _t.goal,
+      ),
+      note: slot(
+        form.labelOf(fieldNote, AppStrings.trainingNoteLabel),
+        _t.note,
+      ),
+      nextPlan: slot(
+        form.labelOf(fieldNextPlan, AppStrings.trainingNextPlanLabel),
+        _t.nextPlan,
+      ),
+      homework: slot(
+        form.labelOf(fieldHomework, AppStrings.trainingHomeworkLabel),
+        _t.homework,
+      ),
+      fields: form.trainingFields.isEmpty ? null : _fieldInputs(form.trainingFields),
+    );
+  }
+
+  Widget _fieldInputs(List<RecordField> fields) => Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.md),
+    child: RecordFieldInputs(
+      fields: fields,
+      controllers: _t.fieldControllers,
+      checked: _t.checked,
+      onChecked: (id, on) =>
+          setState(() => on ? _t.checked.add(id) : _t.checked.remove(id)),
+      badNumbers: _t.badNumbers,
+      enabled: !_busy,
+    ),
+  );
+
+  Widget _form(
+    VisitDetail detail,
+    List<Menu> menus,
+    AsyncValue<TrainingForm>? formAsync,
+    AsyncValue<TrainingDraft>? draftAsync,
+  ) {
     final visit = detail.visit;
     final selected = {for (final l in _lines) l.menuId};
     final active = {for (final menu in menus) menu.menuId};
@@ -526,6 +747,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
               ),
             ),
           ),
+        if (visit.pet != null) _training(detail, formAsync, draftAsync),
         _Section(
           label: AppStrings.recordMenusLabel,
           child: Column(
@@ -609,13 +831,13 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
           label: AppStrings.careNoteLabel,
           trailing: _mic(
             AppStrings.careNoteLabel,
-            _careDictation,
-            _careFocus,
+            _care.dictation,
+            _care.focus,
           ),
           child: TextField(
             key: const ValueKey('careNote'),
-            controller: _careNote,
-            focusNode: _careFocus,
+            controller: _care.controller,
+            focusNode: _care.focus,
             maxLines: null,
             inputFormatters: [LengthLimitingTextInputFormatter(maxNoteLength)],
             decoration: const InputDecoration(
@@ -627,13 +849,13 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
           label: AppStrings.internalNoteLabel,
           trailing: _mic(
             AppStrings.internalNoteLabel,
-            _internalDictation,
-            _internalFocus,
+            _internal.dictation,
+            _internal.focus,
           ),
           child: TextField(
             key: const ValueKey('internalNote'),
-            controller: _internalNote,
-            focusNode: _internalFocus,
+            controller: _internal.controller,
+            focusNode: _internal.focus,
             maxLines: null,
             inputFormatters: [LengthLimitingTextInputFormatter(maxNoteLength)],
             decoration: const InputDecoration(
@@ -641,6 +863,16 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
             ),
           ),
         ),
+        if ((formAsync?.value?.groomingFields ?? const []).isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: SizedBox(
+              width: double.infinity,
+              child: AppCard(
+                child: _fieldInputs(formAsync!.value!.groomingFields),
+              ),
+            ),
+          ),
         if (_errorText != null)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -664,6 +896,79 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       ],
     );
   }
+}
+
+/// 항목 더하기 시트 — 이름 한 칸(30자)과 [더하기]. 보내는 중·오류 글은 시트가 든다.
+class _OptionSheet extends StatefulWidget {
+  const _OptionSheet({required this.submit});
+
+  final Future<TrainingOption> Function(String label) submit;
+
+  @override
+  State<_OptionSheet> createState() => _OptionSheetState();
+}
+
+class _OptionSheetState extends State<_OptionSheet> {
+  final _name = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final label = _name.text.trim();
+    if (label.isEmpty || _busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final option = await widget.submit(label);
+      if (mounted) Navigator.of(context).pop(option);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = messageFor(e);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Text(AppStrings.trainingOptionAdd, style: AppTypography.titleKo),
+      const SizedBox(height: AppSpacing.md),
+      TextField(
+        key: const ValueKey('option-name'),
+        controller: _name,
+        autofocus: true,
+        enabled: !_busy,
+        inputFormatters: [LengthLimitingTextInputFormatter(30)],
+        decoration: const InputDecoration(
+          hintText: AppStrings.trainingOptionHint,
+        ),
+      ),
+      if (_error != null)
+        Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.sm),
+          child: Text(_error!, style: AppTypography.caption),
+        ),
+      const SizedBox(height: AppSpacing.md),
+      AppButton(
+        label: AppStrings.trainingOptionSubmit,
+        filled: true,
+        busy: _busy,
+        onPressed: _busy ? null : _submit,
+      ),
+    ],
+  );
 }
 
 /// 칸이 틀려 보내지 않았다 — 문구는 칸 아래에 이미 달았다.

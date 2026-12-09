@@ -1,5 +1,6 @@
 import 'package:chagocnote/core/router/screen_keys.dart';
 import 'package:chagocnote/design/widgets/app_button.dart';
+import 'package:chagocnote/design/widgets/app_switch.dart';
 import 'package:chagocnote/core/time/today_provider.dart';
 import 'package:chagocnote/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +21,7 @@ class _Server {
           FakeResponse(statusCode: 200, data: {'items': menus}),
       'POST /v1/shops/3/menus': (o, body) {
         final sent = bodyOf(body);
+        sentBodies.add(sent);
         writes.add('POST ${sent['name']} ${sent['price']}');
         if (menus.any((m) => m['name'] == sent['name'])) {
           return const FakeResponse(
@@ -33,6 +35,7 @@ class _Server {
           defaultDurationMinutes: sent['default_duration_minutes'] as int?,
           sortOrder: 6,
           price: sent['price'] as int?,
+          isTraining: sent['is_training'] == true,
         );
         menus.add(created);
         return FakeResponse(statusCode: 201, data: created);
@@ -41,6 +44,7 @@ class _Server {
     for (final m in defaultMenusJson()) {
       backend.routes['PUT /v1/shops/3/menus/${m['menu_id']}'] = (o, body) {
         final sent = bodyOf(body);
+        sentBodies.add(sent);
         writes.add('PUT ${m['menu_id']} ${sent['sort_order']}');
         final i = menus.indexWhere((x) => x['menu_id'] == m['menu_id']);
         menus[i] = menuJson(
@@ -49,6 +53,9 @@ class _Server {
           defaultDurationMinutes: sent['default_duration_minutes'] as int?,
           sortOrder: sent['sort_order'] as int,
           price: sent['price'] as int?,
+          isTraining:
+              sent['is_training'] as bool? ??
+              (menus[i]['is_training'] as bool? ?? false),
         );
         prices[m['menu_id'] as int] = sent['price'] as int?;
         return FakeResponse(statusCode: 200, data: menus[i]);
@@ -67,6 +74,9 @@ class _Server {
 
   final menus = defaultMenusJson();
   final writes = <String>[];
+
+  /// 메뉴 쓰기(POST·PUT)가 보낸 본문들.
+  final sentBodies = <Map<String, dynamic>>[];
 
   /// 메뉴마다 마지막 PUT 이 보낸 정가.
   final prices = <int, int?>{};
@@ -292,6 +302,90 @@ void main() {
 
     expect(find.text(AppStrings.amountTooLarge), findsOneWidget);
     expect(server.writes, isEmpty);
+  });
+
+  testWidgets('메뉴를 고칠 때 교육 메뉴를 켜면 is_training 이 실린다', (tester) async {
+    final server = _Server();
+    await _open(tester, server);
+
+    await _tap(tester, find.bySemanticsLabel('${AppStrings.edit} 목욕'));
+    expect(find.text(AppStrings.trainingMenuSwitch), findsOneWidget);
+    expect(find.text(AppStrings.trainingMenuCaption), findsOneWidget);
+    await _tap(tester, find.byType(AppSwitch));
+    await _tap(tester, _button(AppStrings.save));
+
+    expect(server.sentBodies.single['is_training'], true);
+    expect(server.menus.first['is_training'], true);
+  });
+
+  testWidgets('교육 메뉴를 끄고 저장하면 is_training 이 false 로 실린다', (tester) async {
+    final server = _Server();
+    server.menus[0] = menuJson(menuId: 1, name: '목욕', isTraining: true);
+    await _open(tester, server);
+
+    await _tap(tester, find.bySemanticsLabel('${AppStrings.edit} 목욕'));
+    await _tap(tester, find.byType(AppSwitch));
+    await _tap(tester, _button(AppStrings.save));
+
+    expect(server.sentBodies.single['is_training'], false);
+  });
+
+  testWidgets('새 메뉴는 교육 메뉴가 꺼진 채 실린다', (tester) async {
+    final server = _Server();
+    await _open(tester, server);
+
+    await _tap(tester, _button(AppStrings.addMenu));
+    await tester.enterText(find.byType(TextField).first, '발톱');
+    await _tap(tester, _button(AppStrings.save));
+
+    expect(server.sentBodies.single['is_training'], isNot(true));
+  });
+
+  testWidgets('새 메뉴를 교육 메뉴로 만들면 is_training 이 실린다', (tester) async {
+    final server = _Server();
+    await _open(tester, server);
+
+    await _tap(tester, _button(AppStrings.addMenu));
+    await tester.enterText(find.byType(TextField).first, '발톱');
+    await _tap(tester, find.byType(AppSwitch));
+    await _tap(tester, _button(AppStrings.save));
+
+    expect(server.sentBodies.single['is_training'], true);
+  });
+
+  testWidgets('순서를 바꿀 때는 is_training 을 싣지 않는다', (tester) async {
+    final server = _Server();
+    server.menus[0] = menuJson(menuId: 1, name: '목욕', isTraining: true);
+    await _open(tester, server);
+
+    await _tap(tester, find.bySemanticsLabel('${AppStrings.moveDown} 목욕'));
+
+    expect(server.sentBodies, hasLength(2));
+    for (final body in server.sentBodies) {
+      expect(body.containsKey('is_training'), isFalse);
+    }
+  });
+
+  testWidgets('교육 메뉴의 줄에는 교육이라고 보인다', (tester) async {
+    final server = _Server();
+    server.menus[1] = menuJson(
+      menuId: 2,
+      name: '위생',
+      sortOrder: 2,
+      isTraining: true,
+    );
+    await _open(tester, server);
+
+    expect(
+      find.text(
+        '${AppStrings.durationText(60)} · ${AppStrings.priceUnset} · ${AppStrings.trainingMenuMark}',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text('${AppStrings.durationText(60)} · ${AppStrings.priceUnset}'),
+      findsOneWidget,
+    );
   });
 
   test('금액은 세 자리마다 쉼표를 찍는다', () {

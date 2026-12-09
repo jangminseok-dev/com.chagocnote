@@ -5,6 +5,7 @@ import '../../auth/state/shop_scoped.dart';
 import '../api/check_models.dart';
 import '../api/media_api.dart';
 import '../api/revisit_models.dart';
+import '../api/training_models.dart';
 import '../api/visit_api.dart';
 import '../api/visit_models.dart';
 
@@ -93,6 +94,24 @@ final visitSettingsProvider = FutureProvider.autoDispose
     .family<VisitSettings, int>(
       (ref, shopId) =>
           runShopScoped(ref, () => ref.read(visitApiProvider).settings(shopId)),
+    );
+
+/// 교육 기록 양식(⑰). 기록 화면은 이것을 기다리지 않는다.
+final trainingFormProvider = FutureProvider.autoDispose
+    .family<TrainingForm, int>(
+      (ref, shopId) => runShopScoped(
+        ref,
+        () => ref.read(visitApiProvider).trainingForm(shopId),
+      ),
+    );
+
+/// 방문의 교육 부분 초안(⑰).
+final trainingDraftProvider = FutureProvider.autoDispose
+    .family<TrainingDraft, VisitKey>(
+      (ref, key) => runShopScoped(
+        ref,
+        () => ref.read(visitApiProvider).trainingDraft(key.shopId, key.visitId),
+      ),
     );
 
 final menusProvider = FutureProvider.autoDispose.family<List<Menu>, MenusKey>(

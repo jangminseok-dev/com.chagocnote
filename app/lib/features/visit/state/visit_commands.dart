@@ -10,6 +10,7 @@ import '../../customer/state/customer_providers.dart';
 import '../../auth/state/shop_scoped.dart';
 import '../api/record_models.dart';
 import '../api/revisit_models.dart';
+import '../api/training_models.dart';
 import '../api/visit_api.dart';
 import '../api/visit_models.dart';
 import 'feed_controller.dart';
@@ -90,12 +91,14 @@ class VisitCommands {
     required String name,
     int? defaultDurationMinutes,
     int? price,
+    bool isTraining = false,
   }) => _menuWrite(
     () => _api.createMenu(
       shopId,
       name: name,
       defaultDurationMinutes: defaultDurationMinutes,
       price: price,
+      isTraining: isTraining,
     ),
   );
 
@@ -106,6 +109,7 @@ class VisitCommands {
     required int? defaultDurationMinutes,
     required int sortOrder,
     required int? price,
+    bool? isTraining,
   }) => _menuWrite(
     () => _api.updateMenu(
       shopId,
@@ -114,8 +118,25 @@ class VisitCommands {
       defaultDurationMinutes: defaultDurationMinutes,
       sortOrder: sortOrder,
       price: price,
+      isTraining: isTraining,
     ),
   );
+
+  /// 한 것·상황 목록에 항목을 더한다(⑰). 성공하든 실패하든 양식을 다시 읽게 한다.
+  Future<TrainingOption> addTrainingOption(
+    int shopId, {
+    required TrainingList list,
+    required String label,
+  }) async {
+    try {
+      return await runShopScoped(
+        _ref,
+        () => _api.addTrainingOption(shopId, list: list, label: label),
+      );
+    } finally {
+      _ref.invalidate(trainingFormProvider(shopId));
+    }
+  }
 
   Future<Menu> archiveMenu(int shopId, int menuId) =>
       _menuWrite(() => _api.archiveMenu(shopId, menuId));

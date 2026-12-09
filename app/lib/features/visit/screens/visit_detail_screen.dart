@@ -41,6 +41,7 @@ import 'visit_actions.dart';
 import 'visit_checks_block.dart';
 import 'visit_labels.dart';
 import 'visit_notifications_block.dart';
+import 'visit_training_card.dart';
 
 /// 방문 하나 — 기울어진 사진 넘기기(누르면 크게 보기)와 그 위 이름 카드(이름·품종·몸무게·상태), 보호자, 사진 줄과 [사진 추가](미용 중·완료),
 /// "오늘의 케어"(기록)와 [기록 수정], 날짜·메뉴·메모·지난 방문·노쇼 횟수, 상태에 맞는 버튼
@@ -463,6 +464,9 @@ class _Body extends ConsumerWidget {
               // 사진만 붙은 기록(대기열이 만든 것)은 적은 것이 없어 케어 카드를 숨기고 [기록 쓰기]로 보인다.
               if (!isBlankRecord(record))
                 _CareCard(record: record!, startsAt: visit.startsAt),
+              if (record != null &&
+                  (record.training != null || record.fieldValues.isNotEmpty))
+                VisitTrainingCard(record: record),
               if (recordable)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -776,6 +780,12 @@ class _CareCard extends StatelessWidget {
           if (payment != null) paymentLabel(payment),
         ].join(' · '),
     ];
+    // 교육 부분만 있는 기록은 이 카드에 적을 줄이 없다 — 빈 카드를 그리지 않는다.
+    if (lines.isEmpty &&
+        record.careNote == null &&
+        record.internalNote == null) {
+      return const SizedBox.shrink();
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: SizedBox(

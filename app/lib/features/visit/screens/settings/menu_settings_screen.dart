@@ -14,6 +14,7 @@ import '../../../../design/widgets/app_button.dart';
 import '../../../../design/widgets/app_card.dart';
 import '../../../../design/widgets/app_choice_chip.dart';
 import '../../../../design/widgets/app_sheet.dart';
+import '../../../../design/widgets/app_switch.dart';
 import '../../../../design/widgets/pressable.dart';
 import '../../../../l10n/app_strings.dart';
 import '../../../auth/state/shop_selection.dart';
@@ -74,6 +75,7 @@ class _MenuSettingsScreenState extends ConsumerState<MenuSettingsScreen> {
             name: value.name,
             defaultDurationMinutes: value.durationMinutes,
             price: value.price,
+            isTraining: value.isTraining,
           ),
     );
   }
@@ -96,6 +98,7 @@ class _MenuSettingsScreenState extends ConsumerState<MenuSettingsScreen> {
             defaultDurationMinutes: value.durationMinutes,
             sortOrder: menu.sortOrder,
             price: value.price,
+            isTraining: value.isTraining,
           ),
     );
   }
@@ -317,7 +320,8 @@ class _MenuRow extends StatelessWidget {
                 Text(menu.name, style: AppTypography.bodyStrong),
                 Text(
                   '${duration == null ? AppStrings.useShopDefault : AppStrings.durationText(duration)}'
-                  ' · ${price == null ? AppStrings.priceUnset : AppStrings.wonText(price)}',
+                  ' · ${price == null ? AppStrings.priceUnset : AppStrings.wonText(price)}'
+                  '${menu.isTraining ? ' · ${AppStrings.trainingMenuMark}' : ''}',
                   style: AppTypography.caption,
                 ),
               ],
@@ -358,7 +362,12 @@ class _MenuRow extends StatelessWidget {
 }
 
 class _MenuValue {
-  const _MenuValue(this.name, this.durationMinutes, this.price);
+  const _MenuValue(
+    this.name,
+    this.durationMinutes,
+    this.price,
+    this.isTraining,
+  );
 
   final String name;
 
@@ -367,6 +376,9 @@ class _MenuValue {
 
   /// null 이면 가격 미정.
   final int? price;
+
+  /// 교육 메뉴 표시.
+  final bool isTraining;
 }
 
 /// 이름·기본 소요·정가를 적는 시트(추가·수정).
@@ -385,6 +397,7 @@ class _MenuSheetState extends State<_MenuSheet> {
     text: widget.initial?.price?.toString() ?? '',
   );
   late int? _duration = widget.initial?.defaultDurationMinutes;
+  late bool _isTraining = widget.initial?.isTraining ?? false;
   String? _nameError;
   String? _priceError;
 
@@ -406,7 +419,7 @@ class _MenuSheetState extends State<_MenuSheet> {
           : null;
     });
     if (_nameError != null || _priceError != null) return;
-    Navigator.of(context).pop(_MenuValue(name, _duration, price));
+    Navigator.of(context).pop(_MenuValue(name, _duration, price, _isTraining));
   }
 
   @override
@@ -495,6 +508,26 @@ class _MenuSheetState extends State<_MenuSheet> {
             suffixText: AppStrings.wonUnit,
             errorText: _priceError,
           ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                AppStrings.trainingMenuSwitch,
+                style: AppTypography.body,
+              ),
+            ),
+            AppSwitch(
+              value: _isTraining,
+              semanticLabel: AppStrings.trainingMenuSwitch,
+              onChanged: (v) => setState(() => _isTraining = v),
+            ),
+          ],
+        ),
+        const Text(
+          AppStrings.trainingMenuCaption,
+          style: AppTypography.caption,
         ),
         const SizedBox(height: AppSpacing.lg),
         AppButton(label: AppStrings.save, filled: true, onPressed: _submit),

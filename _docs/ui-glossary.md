@@ -58,10 +58,10 @@
 | 토글 (Switch) | 설정을 바로 켜고 끈다. [저장] 단추가 없다 | `AppSwitch` |
 | 스테퍼 (Stepper) | `[−] 값 [+]`. 정확한 수(미용 주기) | `AppStepper` |
 | 시간 칸 (Time slots) | 예약 시각은 정해진 칸에서 고른다 | `visit_form.dart` |
-| 길게 누르기 (Long press) | 시간·길이를 크게 바꾸는 지름길에만 | `visit_form.dart`, 일정 설정 |
+| 길게 누르기 (Long press) | 시간·길이를 크게 바꾸는 지름길에만. 긴장 정도의 뜻 보기 | `visit_form.dart`, 일정 설정, `level_picker.dart` |
 | 검색창 (Search bar) | 고객 찾기, 기록 찾기. 0.5초 쉬면 묻는다 | `AppSearchField` |
 | 알약 버튼 (Pill button) | 채움(주요) / 테두리(보조). `busy`면 단추 안 스피너 | `AppButton` |
-| 마이크 토글 | 기록 화면의 케어 메모·내부 메모에만 | `AppMicButton` |
+| 마이크 토글 | 기록 화면의 케어 메모·내부 메모와 교육 부분의 글 칸(오늘의 목표·교육 메모·다음에 할 것·집에서 해 볼 것)에만 | `AppMicButton` |
 
 ### 알리기
 
