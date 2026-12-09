@@ -11,6 +11,7 @@ Map<String, dynamic> petSummaryJson({
   String ageLabel = '5살',
   bool hasConditions = false,
   bool passedAway = false,
+  bool? resting,
   String? photo,
 }) => {
   'pet_id': petId,
@@ -20,6 +21,7 @@ Map<String, dynamic> petSummaryJson({
   'age_label': ageLabel,
   'has_conditions': hasConditions,
   'passed_away': passedAway,
+  'resting': ?resting,
   'photo': photo,
 };
 
@@ -164,8 +166,12 @@ Map<String, dynamic> petDetailJson({
   List<Map<String, dynamic>> siblings = const [],
   Map<String, dynamic>? caution,
   Map<String, dynamic>? revisit,
+  bool? resting,
+  int? restAfterMonths,
 }) => {
   'pet': pet ?? petJson(customerId: customerId),
+  'resting': ?resting,
+  'rest_after_months': ?restAfterMonths,
   'caution': caution,
   'revisit': revisit,
   'owner': {
@@ -181,11 +187,13 @@ Map<String, dynamic> siblingJson({
   String name = '두부',
   String species = 'dog',
   bool passedAway = false,
+  bool? resting,
 }) => {
   'pet_id': petId,
   'name': name,
   'species': species,
   'passed_away': passedAway,
+  'resting': ?resting,
 };
 
 const conditionTypesJson = [

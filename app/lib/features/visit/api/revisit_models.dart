@@ -121,6 +121,8 @@ class RevisitSettings {
     required this.cycleSampleVisits,
     required this.cycleMinGapDays,
     required this.defaultMessage,
+    required this.autoRest,
+    required this.restAfterMonths,
   });
 
   factory RevisitSettings.fromJson(Map<String, dynamic> json) => RevisitSettings(
@@ -132,6 +134,8 @@ class RevisitSettings {
     cycleMinGapDays: json['cycle_min_gap_days'] as int,
     defaultMessage:
         (json['defaults'] as Map<String, dynamic>)['revisit_message'] as String,
+    autoRest: json['auto_rest'] as bool?,
+    restAfterMonths: json['rest_after_months'] as int? ?? 6,
   );
 
   final int defaultCycleWeeks;
@@ -141,6 +145,12 @@ class RevisitSettings {
   final int cycleSampleVisits;
   final int cycleMinGapDays;
   final String defaultMessage;
+
+  /// 오래 오지 않은 아이를 저절로 쉬는 아이로 두는가. 예전 응답이면 null.
+  final bool? autoRest;
+
+  /// 마지막 방문 뒤 몇 개월이면 쉬는 아이가 되는가. 예전 응답이면 6.
+  final int restAfterMonths;
 
   /// 지금 쓰는 템플릿.
   String get message => revisitMessage ?? defaultMessage;

@@ -123,4 +123,13 @@ void main() {
       7,
     ));
   });
+
+  test('자동 전환 설정 — 두 키가 없는 예전 응답이면 (null, 6)', () {
+    final on = RevisitSettings.fromJson(
+      revisitSettingsJson(autoRest: false, restMonths: 3),
+    );
+    expect((on.autoRest, on.restAfterMonths), (false, 3));
+    final old = RevisitSettings.fromJson(revisitSettingsJson(autoRest: null));
+    expect((old.autoRest, old.restAfterMonths), (null, 6));
+  });
 }

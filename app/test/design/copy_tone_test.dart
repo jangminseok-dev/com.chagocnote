@@ -20,4 +20,13 @@ void main() {
 
     expect(violations, isEmpty, reason: '합니다체 문구: $violations');
   });
+
+  test('화면 문구와 오류 문구에 무지개다리가 없다(주석 포함)', () {
+    for (final path in [
+      'lib/l10n/app_strings.dart',
+      'lib/core/error/error_messages.dart',
+    ]) {
+      expect(File(path).readAsStringSync(), isNot(contains('무지개다리')), reason: path);
+    }
+  });
 }

@@ -80,7 +80,14 @@ void main() {
       expect(messageFor(_error(code, message: '서버 문구')), isNot('서버 문구'), reason: code);
     }
     expect(messageFor(_error('VISIT_CROSSES_MIDNIGHT', status: 422)), contains('소요'));
-    expect(messageFor(_error('PET_HAS_VISITS', status: 409)), contains('무지개다리'));
+    expect(
+      messageFor(_error('PET_HAS_VISITS', status: 409)),
+      equals('방문 기록이 있는 아이는 지울 수 없어요. 쉬는 아이로 두면 목록에서 숨길 수 있어요.'),
+    );
+    expect(
+      messageFor(_error('PET_PASSED_AWAY', status: 409)),
+      equals('쉬는 아이예요. 되돌린 뒤에 할 수 있어요.'),
+    );
   });
 
   test('기록·사진 코드(④ 설계 9절)는 모두 앱의 문구가 있다', () {

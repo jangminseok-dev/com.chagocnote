@@ -107,7 +107,7 @@ void main() {
     expect(find.byKey(const Key('pet_tile_11')), findsOneWidget);
   });
 
-  testWidgets('정렬과 무지개다리 포함을 바꾸면 그 조건으로 다시 부른다', (tester) async {
+  testWidgets('정렬과 쉬는 아이 포함을 바꾸면 그 조건으로 다시 부른다', (tester) async {
     final setup = CustomerTestSetup(
       (options, body) => FakeResponse(statusCode: 200, data: _twoFamilies),
     );
@@ -116,7 +116,7 @@ void main() {
 
     await tester.tap(find.text(AppStrings.sortName));
     await _settle(tester);
-    await tester.tap(find.bySemanticsLabel(AppStrings.includePassed));
+    await tester.tap(find.bySemanticsLabel(AppStrings.includeResting));
     await _settle(tester);
 
     expect(_listQueries(setup), [
@@ -126,7 +126,7 @@ void main() {
     ]);
   });
 
-  testWidgets('무지개다리 포함이 바뀌면 목록 스크롤을 맨 위로 되돌린다', (tester) async {
+  testWidgets('쉬는 아이 포함이 바뀌면 목록 스크롤을 맨 위로 되돌린다', (tester) async {
     final items = [
       for (var i = 1; i <= 12; i++) familyJson(customerId: i, name: '보호자$i'),
     ];
@@ -146,7 +146,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.state<ScrollableState>(list).position.pixels, greaterThan(0));
 
-    await tester.tap(find.bySemanticsLabel(AppStrings.includePassed));
+    await tester.tap(find.bySemanticsLabel(AppStrings.includeResting));
     await _settle(tester);
 
     expect(tester.state<ScrollableState>(list).position.pixels, 0);

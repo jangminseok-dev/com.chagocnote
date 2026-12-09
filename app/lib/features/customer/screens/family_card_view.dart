@@ -80,7 +80,7 @@ class _Badges extends StatelessWidget {
       spacing: AppSpacing.xs,
       children: [
         if (pet.hasConditions) const AppChip(label: AppStrings.conditionsBadge),
-        if (pet.passedAway) const AppChip(label: AppStrings.passedAwayBadge),
+        if (pet.passedAway) const AppChip(label: AppStrings.restingBadge),
       ],
     );
   }

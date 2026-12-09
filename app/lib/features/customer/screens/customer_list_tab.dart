@@ -21,7 +21,7 @@ import 'received_intake_screens.dart';
 import 'sent_forms_screen.dart';
 import 'family_card_view.dart';
 
-/// 홈의 "고객" 탭 — 제목과 반려동물 수, 보기 전환, 정렬, 무지개다리 포함,
+/// 홈의 "고객" 탭 — 제목과 반려동물 수, 보기 전환, 정렬, 쉬는 아이 포함,
 /// 검색창, 가족 카드 목록(아래로 내리면 다음 페이지).
 class CustomerListTab extends ConsumerStatefulWidget {
   const CustomerListTab({super.key});
@@ -49,7 +49,7 @@ class _CustomerListTabState extends ConsumerState<CustomerListTab> {
   /// 조건이 바뀌어 새로 불러오는 동안 앞선 결과를 그대로 보인다(깜빡임 방지).
   CustomerListState? _lastShown;
 
-  /// 검색어·정렬·무지개다리 포함이 바뀌면 목록 스크롤을 맨 위로 되돌린다.
+  /// 검색어·정렬·쉬는 아이 포함이 바뀌면 목록 스크롤을 맨 위로 되돌린다.
   void _scrollToTop() {
     if (_scroll.hasClients) _scroll.jumpTo(0);
   }
@@ -72,7 +72,13 @@ class _CustomerListTabState extends ConsumerState<CustomerListTab> {
   CustomerListQuery? get _query {
     final shopId = ref.read(selectedShopIdProvider);
     if (shopId == null) return null;
-    return (shopId: shopId, q: _q, sort: _sort, includePassed: _includePassed);
+    return (
+      shopId: shopId,
+      q: _q,
+      sort: _sort,
+      includePassed: _includePassed,
+      hideResting: false,
+    );
   }
 
   /// 끝에서 400px 안으로 내려오면 다음 페이지를 부른다. 다음 페이지가 한 번
@@ -152,7 +158,7 @@ class _CustomerListTabState extends ConsumerState<CustomerListTab> {
               ),
               const Spacer(),
               AppChoiceChip(
-                label: AppStrings.includePassed,
+                label: AppStrings.includeResting,
                 selected: _includePassed,
                 onTap: () => setState(() {
                   _includePassed = !_includePassed;

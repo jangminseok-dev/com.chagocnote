@@ -28,6 +28,7 @@ const _listQuery = (
   q: '',
   sort: 'last_visit',
   includePassed: false,
+  hideResting: false,
 );
 
 /// 하루 목록·월 요약·방문 상세·고객 상세·고객 목록을 모두 보고 있는 상태를 만든다.

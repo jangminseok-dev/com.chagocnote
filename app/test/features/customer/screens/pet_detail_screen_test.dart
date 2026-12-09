@@ -184,7 +184,7 @@ void main() {
     expect(find.text(AppStrings.noKnownConditionsConfirmed), findsOneWidget);
   });
 
-  testWidgets('무지개다리는 확인을 거쳐 표시하고, 다시 불러온 상세에 표시가 보인다', (tester) async {
+  testWidgets('쉬는 아이로 두기는 확인을 거쳐 표시하고, 다시 불러온 상세에 표시가 보인다', (tester) async {
     var passed = false;
     final setup = CustomerTestSetup((options, body) {
       switch ('${options.method} ${options.path}') {
@@ -207,16 +207,16 @@ void main() {
     addTearDown(setup.container.dispose);
     await _openPet(tester, setup, 11);
 
-    await _chooseAction(tester, AppStrings.markPassedAway);
-    expect(find.text(AppStrings.markPassedAwayConfirm), findsOneWidget);
-    await tester.tap(_button(AppStrings.markPassedAway));
+    await _chooseAction(tester, AppStrings.markResting);
+    expect(find.text(AppStrings.markRestingConfirm), findsOneWidget);
+    await tester.tap(_button(AppStrings.markResting));
     await tester.pumpAndSettle();
 
     expect(setup.calls, contains('POST /v1/shops/3/pets/11/passed-away'));
-    expect(find.text(AppStrings.passedAwayBadge), findsOneWidget);
+    expect(find.text(AppStrings.restingBadge), findsOneWidget);
   });
 
-  testWidgets('무지개다리 되돌리기는 확인 없이 바로 보낸다', (tester) async {
+  testWidgets('쉬는 아이에서 되돌리기는 확인 없이 바로 보낸다', (tester) async {
     final setup = CustomerTestSetup((options, body) {
       switch ('${options.method} ${options.path}') {
         case 'GET /v1/shops/3/pets/11':
@@ -235,7 +235,7 @@ void main() {
     addTearDown(setup.container.dispose);
     await _openPet(tester, setup, 11);
 
-    await _chooseAction(tester, AppStrings.unmarkPassedAway);
+    await _chooseAction(tester, AppStrings.unmarkResting);
 
     expect(setup.calls, contains('DELETE /v1/shops/3/pets/11/passed-away'));
   });
@@ -364,12 +364,12 @@ void main() {
     addTearDown(setup.container.dispose);
     await _openPet(tester, setup, 11);
 
-    await _chooseAction(tester, AppStrings.unmarkPassedAway);
+    await _chooseAction(tester, AppStrings.unmarkResting);
     await tester.tap(find.bySemanticsLabel(AppStrings.more));
     await tester.pumpAndSettle();
 
     expect(
-      find.text(AppStrings.unmarkPassedAway),
+      find.text(AppStrings.unmarkResting),
       findsNothing,
       reason: '시트가 열리지 않는다',
     );

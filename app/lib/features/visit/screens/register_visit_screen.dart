@@ -391,6 +391,7 @@ class _CustomerSearchState extends ConsumerState<_CustomerSearch> {
       q: _q,
       sort: 'recent',
       includePassed: false,
+      hideResting: false,
     );
     final list = ref.watch(customerListControllerProvider(query));
     return Column(

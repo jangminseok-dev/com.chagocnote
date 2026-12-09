@@ -16,6 +16,7 @@ class PetSummary {
     required this.ageLabel,
     required this.hasConditions,
     required this.passedAway,
+    required this.resting,
     required this.photo,
   });
 
@@ -27,6 +28,7 @@ class PetSummary {
     ageLabel: json['age_label'] as String,
     hasConditions: json['has_conditions'] as bool,
     passedAway: json['passed_away'] as bool,
+    resting: json['resting'] as bool? ?? json['passed_away'] as bool,
     photo: json['photo'] as String?,
   );
 
@@ -39,6 +41,9 @@ class PetSummary {
   final String ageLabel;
   final bool hasConditions;
   final bool passedAway;
+
+  /// 쉬는 아이 — 직접 쉬게 둔 아이이거나 오래 오지 않아 저절로 쉬는 아이. 예전 응답이면 [passedAway].
+  final bool resting;
 
   /// 프로필 사진 — 가장 최근 완료 기록의 대표 사진 썸네일 서명 URL. 없으면 회색 자리.
   final String? photo;
@@ -384,6 +389,7 @@ class Sibling {
     required this.name,
     required this.species,
     required this.passedAway,
+    required this.resting,
   });
 
   factory Sibling.fromJson(Map<String, dynamic> json) => Sibling(
@@ -391,12 +397,16 @@ class Sibling {
     name: json['name'] as String,
     species: json['species'] as String,
     passedAway: json['passed_away'] as bool,
+    resting: json['resting'] as bool? ?? json['passed_away'] as bool,
   );
 
   final int petId;
   final String name;
   final String species;
   final bool passedAway;
+
+  /// 쉬는 아이(직접 + 저절로). 예전 응답이면 [passedAway].
+  final bool resting;
 }
 
 /// 반려동물 상세 — 반려동물 전체, 보호자 요약, 같은 보호자의 다른 아이.
@@ -405,6 +415,8 @@ class PetDetail {
     required this.pet,
     required this.owner,
     required this.siblings,
+    required this.resting,
+    this.restAfterMonths,
     this.caution,
     this.revisit,
   });
@@ -415,6 +427,10 @@ class PetDetail {
     siblings: (json['siblings'] as List)
         .map((e) => Sibling.fromJson(e as Map<String, dynamic>))
         .toList(),
+    resting:
+        json['resting'] as bool? ??
+        (json['pet'] as Map<String, dynamic>)['passed_away_at'] != null,
+    restAfterMonths: json['rest_after_months'] as int?,
     caution: Caution.maybe(json['caution']),
     revisit: PetRevisit.maybe(json['revisit']),
   );
@@ -422,6 +438,15 @@ class PetDetail {
   final Pet pet;
   final OwnerSummary owner;
   final List<Sibling> siblings;
+
+  /// 쉬는 아이(직접 + 저절로) — 응답의 최상위 칸. 예전 응답이면 [Pet.passedAway].
+  final bool resting;
+
+  /// 저절로 쉬는 기준 개월 수. 예전 응답이면 null.
+  final int? restAfterMonths;
+
+  /// 직접 쉬게 두지 않았는데 쉬는 아이 — 오래 오지 않아 저절로.
+  bool get restingByItself => resting && !pet.passedAway;
 
   /// 보호자의 주의 표시.
   final Caution? caution;

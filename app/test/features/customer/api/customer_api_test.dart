@@ -137,6 +137,30 @@ void main() {
     });
   });
 
+  test('resting 을 읽는다 — 없으면 passed_away 를 쓴다', () {
+    expect(PetSummary.fromJson(petSummaryJson(passedAway: false, resting: true)).resting, isTrue);
+    expect(PetSummary.fromJson(petSummaryJson(passedAway: true)).resting, isTrue);
+    expect(PetSummary.fromJson(petSummaryJson(passedAway: false)).resting, isFalse);
+    expect(Sibling.fromJson(siblingJson(passedAway: false, resting: true)).resting, isTrue);
+    expect(Sibling.fromJson(siblingJson(passedAway: true)).resting, isTrue);
+    final d = PetDetail.fromJson(petDetailJson(resting: true, restAfterMonths: 6));
+    expect((d.resting, d.restAfterMonths, d.restingByItself), (true, 6, true));
+    final old = PetDetail.fromJson(
+      petDetailJson(pet: petJson(passedAwayAt: '2026-09-22T01:00:00Z')),
+    );
+    expect((old.resting, old.restAfterMonths, old.restingByItself), (true, null, false));
+  });
+
+  test('hide_resting 은 참일 때만 싣는다', () async {
+    final s = _build((options, body) {
+      return FakeResponse(statusCode: 200, data: pageJson(items: []));
+    });
+    await s.api.list(3, hideResting: true);
+    await s.api.list(3);
+    expect(s.adapter.requests[0].queryParameters['hide_resting'], isTrue);
+    expect(s.adapter.requests[1].queryParameters.containsKey('hide_resting'), isFalse);
+  });
+
   group('lookup', () {
     test('있으면 보호자 이름과 반려동물 이름을 돌려준다', () async {
       final s = _build((options, body) {

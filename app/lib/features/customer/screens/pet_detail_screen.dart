@@ -68,8 +68,8 @@ class _PetDetailScreenState extends ConsumerState<PetDetailScreen> {
         children: [
           AppSheetAction(
             label: detail.pet.passedAway
-                ? AppStrings.unmarkPassedAway
-                : AppStrings.markPassedAway,
+                ? AppStrings.unmarkResting
+                : AppStrings.markResting,
             onTap: () => Navigator.of(context).pop('passed'),
           ),
           AppSheetAction(
@@ -96,8 +96,8 @@ class _PetDetailScreenState extends ConsumerState<PetDetailScreen> {
       return;
     }
     final confirmed = await _confirm(
-      AppStrings.markPassedAwayConfirm,
-      AppStrings.markPassedAway,
+      AppStrings.markRestingConfirm,
+      AppStrings.markResting,
     );
     if (confirmed != true || !mounted) return;
     await _run(() => commands.markPassedAway(shopId, pet.petId));
@@ -295,7 +295,7 @@ class _DetailBody extends ConsumerWidget {
             if (pet.hasConditions)
               AppChip(label: AppStrings.conditionCount(pet.conditions.length)),
             if (pet.passedAway)
-              const AppChip(label: AppStrings.passedAwayBadge),
+              const AppChip(label: AppStrings.restingBadge),
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -623,7 +623,7 @@ class _Siblings extends StatelessWidget {
                       Text(s.name, style: AppTypography.bodyStrong),
                       if (s.passedAway) ...[
                         const SizedBox(width: AppSpacing.sm),
-                        const AppChip(label: AppStrings.passedAwayBadge),
+                        const AppChip(label: AppStrings.restingBadge),
                       ],
                       const Spacer(),
                       const Icon(Icons.chevron_right),
