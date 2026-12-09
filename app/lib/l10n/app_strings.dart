@@ -1197,4 +1197,33 @@ class AppStrings {
   static const searchKindCustomerMemo = '보호자 메모';
   static String searchMeta(String kind, DateTime date) => '$kind · ${date.month}월 ${date.day}일';
   static String searchRowLabel(String title, String meta, String snippet) => '$title, $meta, $snippet';
+
+  // 교육 기록(⑰)
+  static const trainingAdd = '교육 기록 더하기';
+  static String trainingAddFor(String line) => '교육 기록 더하기 · $line';
+  static const trainingTitle = '교육';
+  static const trainingRemove = '빼기';
+  static const trainingRemoveAsk = '교육 기록을 뺄까요?';
+  static const trainingRemoveNote = '여기에 적은 내용이 지워져요.';
+  static const trainingRemoveConfirm = '교육 기록 빼기';
+  static const trainingProgramNone = '잇지 않음';
+  static String trainingSession(int n) => '$n회차';
+  static const trainingStoppedText = '아이가 싫어해서 멈췄어요';
+  static const levelLegend = '0 편안함부터 5 공격까지예요. 길게 누르면 뜻이 보여요.';
+  static const levelGuideTitle = '긴장 정도의 뜻';
+  static const trainingOptionAdd = '항목 더하기';
+  static const trainingOptionHint = '이름';
+  static const trainingLoadFailed = '교육 칸을 불러오지 못했어요.';
+  static const fieldNumberInvalid = '0부터 99999까지, 소수 한 자리까지 적을 수 있어요.';
+  static const trainingMenuSwitch = '교육 메뉴';
+  static const trainingMenuCaption = '이 메뉴가 든 방문은 기록에 교육 칸이 열려 있어요.';
+  static const trainingProgramLabel = '프로그램';
+  static const trainingGoalLabel = '오늘의 목표';
+  static const trainingActivitiesLabel = '한 것';
+  static const trainingReactionsLabel = '상황별 긴장 정도';
+  static const trainingTensionLabel = '긴장 정도';
+  static const trainingStoppedLabel = '멈춤';
+  static const trainingNoteLabel = '교육 메모';
+  static const trainingNextPlanLabel = '다음에 할 것';
+  static const trainingHomeworkLabel = '집에서 해 볼 것';
 }

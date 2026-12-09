@@ -134,4 +134,17 @@ void main() {
     expect(coverOf([m(9, 'after', kind: 'video')])?.mediaId, 9);
     expect(coverOf(const []), isNull);
   });
+
+  test('교육 부분만 있는 기록은 비어 있지 않다', () {
+    final r = VisitRecord.fromJson(recordJson(training: trainingJson()));
+
+    expect(isBlankRecord(r), false);
+    expect(isBlankRecord(VisitRecord.fromJson(recordJson())), true);
+  });
+
+  test('매장 칸의 값만 있는 기록은 비어 있지 않다', () {
+    final r = VisitRecord.fromJson(recordJson(fieldValues: [fieldValueJson()]));
+
+    expect(isBlankRecord(r), false);
+  });
 }

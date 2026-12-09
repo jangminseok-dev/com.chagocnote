@@ -267,6 +267,8 @@ Map<String, dynamic> recordJson({
   List<Map<String, dynamic>> items = const [],
   List<Map<String, dynamic>> media = const [],
   int version = 1,
+  Map<String, dynamic>? training,
+  List<Map<String, dynamic>>? fieldValues,
 }) => {
   'visit_id': visitId,
   'weight_kg': weightKg,
@@ -277,7 +279,165 @@ Map<String, dynamic> recordJson({
   'items': items,
   'media': media,
   'version': version,
+  // 줄 때만 싣는다 — 키가 없는 예전 응답과 같은 모양이다.
+  'training': ?training,
+  'field_values': ?fieldValues,
 };
+
+/// 기록의 교육 부분 응답(⑰).
+Map<String, dynamic> trainingJson({
+  int? programId,
+  String? programTitle,
+  int? sessionNo,
+  String? goal,
+  List<Map<String, dynamic>> activities = const [],
+  List<Map<String, dynamic>> reactions = const [],
+  int? tension,
+  bool stopped = false,
+  String? note,
+  String? nextPlan,
+  String? homework,
+}) => {
+  'program_id': programId,
+  'program_title': programTitle,
+  'session_no': sessionNo,
+  'goal': goal,
+  'activities': activities,
+  'reactions': reactions,
+  'tension': tension,
+  'stopped': stopped,
+  'note': note,
+  'next_plan': nextPlan,
+  'homework': homework,
+};
+
+/// 기록의 매장 칸 값 응답(⑰).
+Map<String, dynamic> fieldValueJson({
+  int fieldId = 7,
+  String section = 'grooming',
+  String label = '털 길이',
+  String kind = 'number',
+  String? unit,
+  String? text,
+  num? number,
+  bool? checked,
+}) => {
+  'field_id': fieldId,
+  'section': section,
+  'label': label,
+  'kind': kind,
+  'unit': unit,
+  'text': text,
+  'number': number,
+  'checked': checked,
+};
+
+Map<String, dynamic> _optionJson(
+  int id,
+  String label,
+  int position, {
+  String? code,
+  bool hidden = false,
+}) => {
+  'id': id,
+  'code': code,
+  'label': label,
+  'position': position,
+  'hidden': hidden,
+};
+
+/// 교육 기록 양식 응답(⑰). 기본은 단계 여섯, 기본 칸 아홉이 켜져 있고 매장 칸은 없다.
+Map<String, dynamic> trainingFormJson({
+  List<Map<String, dynamic>>? levels,
+  List<Map<String, dynamic>>? fields,
+  List<Map<String, dynamic>>? activities,
+  List<Map<String, dynamic>>? situations,
+  List<Map<String, dynamic>> groomingFields = const [],
+  List<Map<String, dynamic>> trainingFields = const [],
+}) {
+  const levelNames = ['편안함', '약간 긴장', '긴장', '불안', '심함', '공격'];
+  const labels = {
+    'program': '프로그램',
+    'goal': '오늘의 목표',
+    'activities': '한 것',
+    'reactions': '상황별 긴장 정도',
+    'tension': '긴장 정도',
+    'stopped': '멈춤',
+    'note': '교육 메모',
+    'next_plan': '다음에 할 것',
+    'homework': '집에서 해 볼 것',
+  };
+  return {
+    'levels':
+        levels ??
+        [
+          for (var i = 0; i < 6; i++)
+            {'value': i, 'name': levelNames[i], 'text': '${levelNames[i]}의 뜻'},
+        ],
+    'fields':
+        fields ??
+        [
+          for (final e in labels.entries)
+            {
+              'code': e.key,
+              'label': e.value,
+              'default_label': e.value,
+              'hidden': false,
+              'hideable': e.key != 'program',
+              'report_visible': false,
+              'reportable': e.key != 'note' && e.key != 'next_plan',
+            },
+        ],
+    'options': {
+      'activity':
+          activities ??
+          [_optionJson(1, '매트', 1), _optionJson(2, '욕조', 2), _optionJson(3, '놀이', 3)],
+      'situation':
+          situations ??
+          [_optionJson(11, '목욕', 1), _optionJson(12, '드라이', 2), _optionJson(13, '발톱', 3)],
+    },
+    'record_fields': {'grooming': groomingFields, 'training': trainingFields},
+  };
+}
+
+/// 양식의 매장 칸 정의 하나(`record_fields` 안).
+Map<String, dynamic> recordFieldJson({
+  int id = 7,
+  String label = '털 길이',
+  String kind = 'number',
+  String? unit,
+  bool reportVisible = false,
+  int position = 1,
+}) => {
+  'id': id,
+  'label': label,
+  'kind': kind,
+  'unit': unit,
+  'report_visible': reportVisible,
+  'position': position,
+};
+
+/// 교육 부분 초안 응답(⑰). 기본은 전부 비어 있다.
+Map<String, dynamic> trainingDraftJson({
+  List<Map<String, dynamic>> programs = const [],
+  int? programId,
+  String? goal,
+  List<int> activityIds = const [],
+  List<int> situationIds = const [],
+}) => {
+  'programs': programs,
+  'program_id': programId,
+  'goal': goal,
+  'activity_ids': activityIds,
+  'situation_ids': situationIds,
+};
+
+/// 초안의 프로그램 하나.
+Map<String, dynamic> draftProgramJson({
+  int id = 31,
+  String title = '입질 없는 미용',
+  int nextSessionNo = 5,
+}) => {'id': id, 'title': title, 'next_session_no': nextSessionNo};
 
 /// 썸네일 서명 URL 모양 — 사진 로더는 서명을 뺀 주소로 캐시한다.
 String thumbUrl(int mediaId) =>
@@ -646,6 +806,7 @@ Map<String, dynamic> menuJson({
   int sortOrder = 1,
   bool archived = false,
   int? price,
+  bool isTraining = false,
 }) => {
   'menu_id': menuId,
   'name': name,
@@ -653,6 +814,7 @@ Map<String, dynamic> menuJson({
   'sort_order': sortOrder,
   'archived': archived,
   'price': price,
+  'is_training': isTraining,
 };
 
 /// 기본 메뉴 다섯(서버가 매장을 처음 쓸 때 넣는 것).

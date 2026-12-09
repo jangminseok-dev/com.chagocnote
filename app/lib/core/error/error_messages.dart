@@ -52,6 +52,7 @@ const Map<String, String> _messages = {
   'RECORD_NOT_FOUND': '기록이 없어요. 이미 지워졌을 수 있어요.',
   'RECORD_VERSION_CONFLICT': '다른 기기에서 기록이 먼저 바뀌었어요. 화면을 새로 불러왔어요.',
   'RECORD_WEIGHT_WITHOUT_PET': '보호자만의 방문에는 몸무게를 적을 수 없어요.',
+  'TRAINING_REF_INVALID': '고른 프로그램이나 항목이 바뀌었어요. 기록을 다시 열어 주세요.',
   'RECORD_ITEM_DUPLICATE': '같은 메뉴를 두 번 적을 수 없어요.',
   'MEDIA_NOT_FOUND': '사진을 찾을 수 없어요. 다시 올려 주세요.',
   'MEDIA_NOT_UPLOADED': '사진이 아직 다 올라가지 않았어요.',

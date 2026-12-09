@@ -3,6 +3,7 @@ import 'check_models.dart';
 import 'feed_models.dart';
 import 'record_models.dart';
 import 'revisit_models.dart';
+import 'training_models.dart';
 import 'visit_models.dart';
 import 'wrap_up_models.dart';
 
@@ -250,6 +251,7 @@ class VisitApi {
     required String name,
     int? defaultDurationMinutes,
     int? price,
+    bool isTraining = false,
   }) async => Menu.fromJson(
     await _client.post(
           '/v1/shops/$shopId/menus',
@@ -257,6 +259,8 @@ class VisitApi {
             'name': name,
             'default_duration_minutes': defaultDurationMinutes,
             'price': price,
+            // 거짓이면 싣지 않는다 — 서버의 기본값이 거짓이라 뜻이 같다.
+            if (isTraining) 'is_training': true,
           },
         )
         as Map<String, dynamic>,
@@ -269,6 +273,7 @@ class VisitApi {
     required int? defaultDurationMinutes,
     required int sortOrder,
     required int? price,
+    bool? isTraining,
   }) async => Menu.fromJson(
     // 전체 교체다 — 정가를 빼면 서버가 가격 미정으로 바꾼다. 순서만 바꿀 때도 정가를 그대로 보낸다.
     await _client.put(
@@ -278,6 +283,8 @@ class VisitApi {
             'default_duration_minutes': defaultDurationMinutes,
             'sort_order': sortOrder,
             'price': price,
+            // 모르면 보내지 않는다 — 서버가 지금 값을 둔다.
+            'is_training': ?isTraining,
           },
         )
         as Map<String, dynamic>,
@@ -285,6 +292,29 @@ class VisitApi {
 
   Future<Menu> archiveMenu(int shopId, int menuId) async => Menu.fromJson(
     await _client.post('/v1/shops/$shopId/menus/$menuId/archive')
+        as Map<String, dynamic>,
+  );
+
+  /// 매장의 교육 기록 양식(⑰) — 단계·칸 설정·항목·매장 칸.
+  Future<TrainingForm> trainingForm(int shopId) async =>
+      TrainingForm.fromJson(await _get('/v1/shops/$shopId/training-form'));
+
+  /// 방문의 교육 부분을 처음 열 때의 초안(읽기).
+  Future<TrainingDraft> trainingDraft(int shopId, int visitId) async =>
+      TrainingDraft.fromJson(
+        await _get('/v1/shops/$shopId/visits/$visitId/training-draft'),
+      );
+
+  /// 한 것·상황 목록에 항목을 더한다.
+  Future<TrainingOption> addTrainingOption(
+    int shopId, {
+    required TrainingList list,
+    required String label,
+  }) async => TrainingOption.fromJson(
+    await _client.post(
+          '/v1/shops/$shopId/training-options',
+          data: {'list': list.name, 'label': label},
+        )
         as Map<String, dynamic>,
   );
 

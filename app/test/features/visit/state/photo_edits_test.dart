@@ -110,4 +110,14 @@ void main() {
       'media': <Object>[],
     });
   });
+
+  test('사진 보기의 저장은 training·field_values 키를 싣지 않는다', () {
+    final record = VisitRecord.fromJson(
+      recordJson(training: trainingJson(goal: '목표'), fieldValues: [fieldValueJson()], media: [recordMediaJson(mediaId: 51)]),
+    );
+    final json = recordInputOf(record, const []).toJson();
+
+    expect(json.containsKey('training'), false);
+    expect(json.containsKey('field_values'), false);
+  });
 }

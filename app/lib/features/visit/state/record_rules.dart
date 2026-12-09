@@ -58,7 +58,9 @@ class RecordFormStart {
 /// 사진만 있거나 아무것도 없는 기록 — 대기열이 사진을 붙이며 만든 기록도 여기 든다.
 bool isBlankRecord(VisitRecord? r) =>
     r == null ||
-    (r.weightKg == null &&
+    (r.training == null &&
+        r.fieldValues.isEmpty &&
+        r.weightKg == null &&
         r.items.isEmpty &&
         r.totalAmount == null &&
         r.paymentMethod == null &&

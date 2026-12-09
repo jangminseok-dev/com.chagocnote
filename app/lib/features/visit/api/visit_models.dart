@@ -616,6 +616,7 @@ class Menu {
     required this.sortOrder,
     required this.archived,
     required this.price,
+    this.isTraining = false,
   });
 
   factory Menu.fromJson(Map<String, dynamic> json) => Menu(
@@ -625,6 +626,7 @@ class Menu {
     sortOrder: json['sort_order'] as int,
     archived: json['archived'] as bool,
     price: json['price'] as int?,
+    isTraining: json['is_training'] as bool? ?? false,
   );
 
   final int menuId;
@@ -637,6 +639,9 @@ class Menu {
 
   /// 정가(원). null 이면 가격 미정 — 기록 화면이 금액을 미리 채우지 않는다.
   final int? price;
+
+  /// 교육 메뉴(⑰) — 이 메뉴가 든 방문은 기록의 교육 부분이 처음부터 열려 있다.
+  final bool isTraining;
 }
 
 /// 예약 등록 요청. [startsAt]은 서버가 준 시각 문자열을 그대로 쓴다.

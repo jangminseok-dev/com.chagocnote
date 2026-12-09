@@ -68,4 +68,14 @@ void main() {
       {'media_id': 52, 'phase': 'after', 'sort_order': 0},
     ]);
   });
+
+  test('하루 마무리의 결제 저장은 training·field_values 키를 싣지 않는다', () {
+    final record = VisitRecord.fromJson(
+      recordJson(training: trainingJson(goal: '목표'), fieldValues: [fieldValueJson()]),
+    );
+    final json = paymentInputOf(record, total: 28000, method: PaymentMethod.cash).toJson();
+
+    expect(json.containsKey('training'), false);
+    expect(json.containsKey('field_values'), false);
+  });
 }
