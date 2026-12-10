@@ -1254,6 +1254,7 @@ class AppStrings {
   static const programSessionsTitle = '회차';
   static const programSessionsEmpty = '아직 이어진 회차가 없어요.';
   static const programSessionsEmptyNote = '기록의 교육 부분에서 이 프로그램을 고르면 회차로 이어져요.';
+  static String programSessionLine(int n, DateTime d) => '${trainingSession(n)} · ${d.month}월 ${d.day}일';
   static const programFillPrompt = '목표와 시작할 때의 상태 적기';
   static const programMore = '더 보기';
   static const programLess = '접기';

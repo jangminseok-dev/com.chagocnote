@@ -31,6 +31,8 @@ import '../../features/visit/api/visit_models.dart';
 import '../../features/visit/screens/day_screen.dart';
 import '../../features/visit/screens/draft_screen.dart';
 import '../../features/visit/screens/photo_viewer_screen.dart';
+import '../../features/visit/screens/program_edit_screen.dart';
+import '../../features/visit/screens/program_screen.dart';
 import '../../features/visit/screens/record_screen.dart';
 import '../../features/visit/screens/register_visit_screen.dart';
 import '../../features/visit/screens/report_preview_screen.dart';
@@ -260,6 +262,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => SearchScreen(
           petId: int.tryParse(state.uri.queryParameters['pet_id'] ?? ''),
           petName: state.uri.queryParameters['pet'],
+        ),
+      ),
+      // 교육 프로그램(⑰-3b) — 회차·처음 → 지금을 보고, 고치고, 끝내고, 지운다.
+      GoRoute(
+        path: '/training-programs/:programId',
+        builder: (context, state) => ProgramScreen(
+          programId: int.parse(state.pathParameters['programId']!),
+        ),
+      ),
+      GoRoute(
+        path: '/training-programs/:programId/edit',
+        builder: (context, state) => ProgramEditScreen(
+          programId: int.parse(state.pathParameters['programId']!),
         ),
       ),
       GoRoute(
