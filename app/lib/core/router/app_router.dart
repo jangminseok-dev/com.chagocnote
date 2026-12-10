@@ -53,6 +53,7 @@ import '../../features/visit/screens/settings/schedule_settings_screen.dart';
 import '../../features/visit/screens/visit_detail_screen.dart';
 import '../../features/visit/screens/visit_edit_screen.dart';
 import '../../features/visit/state/visit_prefill.dart';
+import 'screen_page.dart';
 
 /// go_router의 `refreshListenable`은 평범한 [Listenable]을 요구한다. 세션이
 /// 바뀔 때마다 이걸로 "redirect를 다시 평가해라"라고 알린다.
@@ -104,55 +105,55 @@ final routerProvider = Provider<GoRouter>((ref) {
       };
     },
     routes: [
-      GoRoute(
+      entryRoute(
         path: '/splash',
         builder: (context, state) => const SplashScreen(),
       ),
-      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
-      GoRoute(
+      entryRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+      screenRoute(
         path: '/invite',
         builder: (context, state) => const InviteCodeScreen(),
       ),
-      GoRoute(
+      screenRoute(
         path: '/shops/select',
         builder: (context, state) => const ShopSelectScreen(),
       ),
-      GoRoute(path: '/home', builder: (context, state) => const HomeShell()),
-      GoRoute(
+      entryRoute(path: '/home', builder: (context, state) => const HomeShell()),
+      screenRoute(
         path: '/settings',
         builder: (context, state) => const SettingsScreen(),
       ),
-      GoRoute(
+      screenRoute(
         path: '/settings/members',
         builder: (context, state) => const MembersScreen(),
       ),
-      GoRoute(
+      screenRoute(
         path: '/settings/shop',
         builder: (context, state) => const ShopSettingsScreen(),
       ),
-      GoRoute(
+      screenRoute(
         path: '/settings/schedule',
         builder: (context, state) => const ScheduleSettingsScreen(),
       ),
       // 다시 올 때가 된 아이에게 보낼 글의 템플릿(⑬).
-      GoRoute(
+      screenRoute(
         path: '/settings/revisit-message',
         builder: (context, state) => const RevisitMessageScreen(),
       ),
-      GoRoute(
+      screenRoute(
         path: '/settings/menus',
         builder: (context, state) => const MenuSettingsScreen(),
       ),
-      GoRoute(
+      screenRoute(
         path: '/settings/report',
         builder: (context, state) => const ReportSettingsScreen(),
       ),
       // 교육 기록 설정(⑰-3c) — 첫 화면과 그 아래 둘(목록·매장 칸). 모르는 경로는 첫 화면을 보인다.
-      GoRoute(
+      screenRoute(
         path: '/settings/training',
         builder: (context, state) => const TrainingSettingsScreen(),
       ),
-      GoRoute(
+      screenRoute(
         path: '/settings/training/options/:list',
         builder: (context, state) {
           final list = TrainingList.values
@@ -163,7 +164,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               : TrainingOptionsScreen(list: list);
         },
       ),
-      GoRoute(
+      screenRoute(
         path: '/settings/training/fields/:section',
         builder: (context, state) {
           final section = FieldSection.tryCode(
@@ -174,29 +175,29 @@ final routerProvider = Provider<GoRouter>((ref) {
               : RecordFieldsScreen(section: section);
         },
       ),
-      GoRoute(path: '/settings/forms', builder: (context, state) => const FormSettingsScreen()),
-      GoRoute(path: '/settings/forms/questions', builder: (context, state) => const IntakeQuestionsScreen()),
-      GoRoute(
+      screenRoute(path: '/settings/forms', builder: (context, state) => const FormSettingsScreen()),
+      screenRoute(path: '/settings/forms/questions', builder: (context, state) => const IntakeQuestionsScreen()),
+      screenRoute(
         path: '/settings/forms/text/:part',
         builder: (context, state) => ConsentTextEditScreen(partName: state.pathParameters['part']!),
       ),
-      GoRoute(
+      screenRoute(
         path: '/settings/forms/message/:kind',
         builder: (context, state) => BundleTextEditScreen(kind: state.pathParameters['kind']!),
       ),
-      GoRoute(
+      screenRoute(
         path: '/settings/notification',
         builder: (context, state) => const NotificationSettingsScreen(),
       ),
-      GoRoute(
+      screenRoute(
         path: '/settings/account',
         builder: (context, state) => const AccountScreen(),
       ),
-      GoRoute(
+      screenRoute(
         path: '/settings/account/withdraw',
         builder: (context, state) => const WithdrawScreen(),
       ),
-      GoRoute(
+      screenRoute(
         path: '/pets/:petId',
         // tab=owner 면 [보호자] 탭, tab=records 면 [기록] 탭으로 연다(기록 찾기에서 왔다).
         builder: (context, state) => PetDetailScreen(
@@ -208,33 +209,33 @@ final routerProvider = Provider<GoRouter>((ref) {
           },
         ),
       ),
-      GoRoute(
+      screenRoute(
         path: '/pets/:petId/edit',
         builder: (context, state) => PetFormScreen.edit(
           petId: int.parse(state.pathParameters['petId']!),
         ),
       ),
-      GoRoute(
+      screenRoute(
         path: '/customers/:customerId/pets/new',
         builder: (context, state) => PetFormScreen.add(
           customerId: int.parse(state.pathParameters['customerId']!),
         ),
       ),
-      GoRoute(
+      screenRoute(
         path: '/customers/:customerId/edit',
         builder: (context, state) => CustomerEditScreen(
           customerId: int.parse(state.pathParameters['customerId']!),
         ),
       ),
       // `?pick=1`이면 예약 ①에서 연 것 — 등록한 고객 ID 를 돌려주며 닫는다.
-      GoRoute(
+      screenRoute(
         path: '/customers/new',
         builder: (context, state) => RegisterCustomerScreen(
           pickForReservation: state.uri.queryParameters['pick'] == '1',
         ),
       ),
       // `?date=2026-10-02`면 그 날로 연다. `extra`가 다음 예약 초안이면 ②를 채워 연다.
-      GoRoute(
+      screenRoute(
         path: '/visits/new',
         builder: (context, state) {
           final date = state.uri.queryParameters['date'];
@@ -246,41 +247,41 @@ final routerProvider = Provider<GoRouter>((ref) {
           );
         },
       ),
-      GoRoute(
+      screenRoute(
         path: '/sales/visits',
         builder: (context, state) => SalesVisitsScreen(query: state.uri.queryParameters),
       ),
       // 다시 올 때가 된 아이(⑬) — bucket=soon 이면 곧으로 연다(없으면 지남).
-      GoRoute(
+      screenRoute(
         path: '/revisits',
         builder: (context, state) => RevisitsScreen(
           initial: RevisitBucket.parse(state.uri.queryParameters['bucket']),
         ),
       ),
       // 기록 찾기(⑨). pet_id 를 주면 그 아이 안에서만 찾는다 — pet 은 화면 위에 보일 이름이다.
-      GoRoute(
+      screenRoute(
         path: '/forms',
         builder: (context, state) => const SentFormsScreen(),
       ),
-      GoRoute(path: '/intake-answers', builder: (context, state) => const ReceivedIntakeScreen()),
-      GoRoute(
+      screenRoute(path: '/intake-answers', builder: (context, state) => const ReceivedIntakeScreen()),
+      screenRoute(
         path: '/intake-answers/:answerId',
         builder: (context, state) => IntakeAnswerScreen(answerId: int.parse(state.pathParameters['answerId']!)),
       ),
-      GoRoute(
+      screenRoute(
         path: '/intake-answers/:answerId/register',
         builder: (context, state) => IntakeRegisterScreen(answerId: int.parse(state.pathParameters['answerId']!)),
       ),
-      GoRoute(
+      screenRoute(
         path: '/pets/:petId/signatures',
         builder: (context, state) => ConsentSignaturesScreen(petId: int.parse(state.pathParameters['petId']!)),
       ),
-      GoRoute(
+      screenRoute(
         path: '/consent-signatures/:signatureId',
         builder: (context, state) =>
             ConsentSignatureScreen(signatureId: int.parse(state.pathParameters['signatureId']!)),
       ),
-      GoRoute(
+      screenRoute(
         // 매장에서 바로 받는 동의서 서명(⑪). for_date 는 예약 날이다 — 없거나 깨졌으면 오늘로 본다.
         path: '/consent/sign',
         builder: (context, state) => ConsentSignScreen(
@@ -291,7 +292,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           forDate: DateTime.tryParse(state.uri.queryParameters['for_date'] ?? ''),
         ),
       ),
-      GoRoute(
+      screenRoute(
         path: '/search',
         builder: (context, state) => SearchScreen(
           petId: int.tryParse(state.uri.queryParameters['pet_id'] ?? ''),
@@ -299,50 +300,50 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       // 교육 프로그램(⑰-3b) — 회차·처음 → 지금을 보고, 고치고, 끝내고, 지운다.
-      GoRoute(
+      screenRoute(
         path: '/training-programs/:programId',
         builder: (context, state) => ProgramScreen(
           programId: int.parse(state.pathParameters['programId']!),
         ),
       ),
-      GoRoute(
+      screenRoute(
         path: '/training-programs/:programId/edit',
         builder: (context, state) => ProgramEditScreen(
           programId: int.parse(state.pathParameters['programId']!),
         ),
       ),
-      GoRoute(
+      screenRoute(
         path: '/visits/draft',
         builder: (context, state) => DraftScreen(text: state.extra as String),
       ),
       // 하루 마무리(⑬) — kind 를 주면 그 종류의 장부터 연다.
-      GoRoute(
+      screenRoute(
         path: '/days/:date/wrap-up',
         builder: (context, state) => WrapUpScreen(
           date: parseDay(state.pathParameters['date']!),
           start: WrapUpKind.tryParse(state.uri.queryParameters['kind']),
         ),
       ),
-      GoRoute(
+      screenRoute(
         path: '/visits/day/:date',
         builder: (context, state) =>
             DayScreen(date: parseDay(state.pathParameters['date']!)),
       ),
       // '/visits/new' 뒤에 둔다 — 먼저 두면 'new'를 방문 ID 로 읽는다.
-      GoRoute(
+      screenRoute(
         path: '/visits/:visitId',
         builder: (context, state) => VisitDetailScreen(
           visitId: int.parse(state.pathParameters['visitId']!),
         ),
       ),
-      GoRoute(
+      screenRoute(
         path: '/visits/:visitId/edit',
         builder: (context, state) => VisitEditScreen(
           visitId: int.parse(state.pathParameters['visitId']!),
         ),
       ),
       // `?complete=1`이면 완료 흐름 — 저장 버튼이 "완료하기"이고 완료하면 true 로 닫힌다.
-      GoRoute(
+      screenRoute(
         path: '/visits/:visitId/record',
         builder: (context, state) => RecordScreen(
           visitId: int.parse(state.pathParameters['visitId']!),
@@ -351,7 +352,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       // 알림장 보내기 전 미리보기. `?pick=1`이면 보낸 뒤의 [보낼 사진 고르기] — 버튼이 [저장]이고
       // 공유 시트를 열지 않는다. 보냈거나 저장했으면 true 로 닫힌다.
-      GoRoute(
+      screenRoute(
         path: '/visits/:visitId/report',
         builder: (context, state) => ReportPreviewScreen(
           visitId: int.parse(state.pathParameters['visitId']!),
@@ -359,7 +360,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       // 크게 보기 — [mediaId]의 사진부터 연다.
-      GoRoute(
+      screenRoute(
         path: '/visits/:visitId/photos/:mediaId',
         builder: (context, state) => PhotoViewerScreen(
           visitId: int.parse(state.pathParameters['visitId']!),
