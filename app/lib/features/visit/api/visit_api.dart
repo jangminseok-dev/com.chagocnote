@@ -1,6 +1,7 @@
 import '../../../core/proxy/api_client.dart';
 import 'check_models.dart';
 import 'feed_models.dart';
+import 'program_models.dart';
 import 'record_models.dart';
 import 'revisit_models.dart';
 import 'training_models.dart';
@@ -317,6 +318,45 @@ class VisitApi {
         )
         as Map<String, dynamic>,
   );
+
+  /// 한 아이의 교육 프로그램 목록(⑰-3b).
+  Future<ProgramList> petPrograms(int shopId, int petId) async =>
+      ProgramList.fromJson(
+        await _get('/v1/shops/$shopId/pets/$petId/training-programs'),
+      );
+
+  Future<TrainingProgram> program(int shopId, int programId) async =>
+      TrainingProgram.fromJson(
+        await _get('/v1/shops/$shopId/training-programs/$programId'),
+      );
+
+  Future<TrainingProgram> createProgram(
+    int shopId,
+    int petId,
+    ProgramCreate input,
+  ) async => TrainingProgram.fromJson(
+    await _client.post(
+          '/v1/shops/$shopId/pets/$petId/training-programs',
+          data: input.toJson(),
+        )
+        as Map<String, dynamic>,
+  );
+
+  Future<TrainingProgram> updateProgram(
+    int shopId,
+    int programId,
+    ProgramUpdate input,
+  ) async => TrainingProgram.fromJson(
+    await _client.put(
+          '/v1/shops/$shopId/training-programs/$programId',
+          data: input.toJson(),
+        )
+        as Map<String, dynamic>,
+  );
+
+  Future<void> deleteProgram(int shopId, int programId) async {
+    await _client.delete('/v1/shops/$shopId/training-programs/$programId');
+  }
 
   /// 다시 올 때가 된 아이 한 쪽(⑬, 20개). 지남은 오래 지난 순, 곧은 가까운 순.
   Future<RevisitPage> revisits(

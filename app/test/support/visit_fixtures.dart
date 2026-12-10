@@ -887,3 +887,88 @@ Map<String, dynamic> checksPreviewJson({
     for (final e in pets.entries) {'pet_id': e.key, 'checks': e.value},
   ],
 };
+
+Map<String, dynamic> programSummaryJson({
+  int id = 31,
+  String title = '입질 없는 미용',
+  bool active = true,
+  String startedOn = '2026-11-01',
+  String? endedOn,
+  int sessionCount = 0,
+  String? lastSessionOn,
+}) => {
+  'id': id,
+  'title': title,
+  'active': active,
+  'started_on': startedOn,
+  'ended_on': endedOn,
+  'session_count': sessionCount,
+  'last_session_on': lastSessionOn,
+};
+
+Map<String, dynamic> programListJson({
+  List<Map<String, dynamic>> programs = const [],
+  int unlinkedCount = 0,
+}) => {'programs': programs, 'unlinked_count': unlinkedCount};
+
+Map<String, dynamic> programReactionJson({
+  int optionId = 5,
+  String label = '드라이기',
+  int level = 3,
+}) => {'option_id': optionId, 'label': label, 'level': level};
+
+Map<String, dynamic> programProgressJson({
+  int optionId = 5,
+  String label = '드라이기',
+  int first = 5,
+  int? now,
+}) => {'option_id': optionId, 'label': label, 'first': first, 'now': now};
+
+Map<String, dynamic> programSessionJson({
+  int visitId = 101,
+  int sessionNo = 1,
+  String date = '2026-11-05',
+  List<String> activities = const [],
+  int? tension,
+  bool stopped = false,
+  String? noteHead,
+}) => {
+  'visit_id': visitId,
+  'session_no': sessionNo,
+  'date': date,
+  'activities': activities,
+  'tension': tension,
+  'stopped': stopped,
+  'note_head': noteHead,
+};
+
+Map<String, dynamic> programJson({
+  int id = 31,
+  int petId = 11,
+  String title = '입질 없는 미용',
+  String? name = '입질 없는 미용',
+  String? goal,
+  String? background,
+  String startedOn = '2026-11-01',
+  String? endedOn,
+  String? endNote,
+  int version = 1,
+  List<Map<String, dynamic>> baseline = const [],
+  List<Map<String, dynamic>> progress = const [],
+  List<Map<String, dynamic>> sessions = const [],
+}) => {
+  'id': id,
+  'pet_id': petId,
+  'title': title,
+  'name': name,
+  'goal': goal,
+  'background': background,
+  'started_on': startedOn,
+  'ended_on': endedOn,
+  'end_note': endNote,
+  'active': endedOn == null,
+  'version': version,
+  'baseline': baseline,
+  'progress': progress,
+  'sessions': sessions,
+};

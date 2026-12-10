@@ -1195,6 +1195,8 @@ class AppStrings {
   static const searchKindPetMemo = '특이사항';
   static const searchKindConditionNote = '지병';
   static const searchKindCustomerMemo = '보호자 메모';
+  static const searchKindTrainingNote = '교육 기록';
+  static const searchKindProgramNote = '교육 프로그램';
   static String searchMeta(String kind, DateTime date) => '$kind · ${date.month}월 ${date.day}일';
   static String searchRowLabel(String title, String meta, String snippet) => '$title, $meta, $snippet';
 
@@ -1230,4 +1232,39 @@ class AppStrings {
   static const trainingNoteLabel = '교육 메모';
   static const trainingNextPlanLabel = '다음에 할 것';
   static const trainingHomeworkLabel = '집에서 해 볼 것';
+
+  static const programsTitle = '교육 프로그램';
+  static const programCreate = '교육 프로그램 만들기';
+  static const programCreateShort = '프로그램 만들기';
+  static const programView = '프로그램 보기';
+  static const programNameHint = '이름';
+  static const programNameNote = "비워 두면 '교육 1'처럼 번호로 이름이 붙어요.";
+  static String programAttachPast(int n) => '지난 교육 기록 $n개 잇기';
+  static const programAttachPastNote = '프로그램 없이 적은 교육 기록을 이 프로그램의 회차로 세요.';
+  static const programCreateSubmit = '만들기';
+  static String programEndedCount(int n) => '끝난 프로그램 $n개';
+  static const programActive = '진행 중';
+  static String programStartedOnLine(DateTime d) => '${d.month}월 ${d.day}일 시작';
+  static String programEndedLine(DateTime d) => '끝남 · ${d.month}월 ${d.day}일';
+  static const programGoalLabel = '목표';
+  static const programBackgroundLabel = '시작할 때의 상태';
+  static const programStartedOnLabel = '시작한 날';
+  static const programBaselineLabel = '처음 긴장 정도';
+  static const programProgressTitle = '처음 → 지금';
+  static const programSessionsTitle = '회차';
+  static const programSessionsEmpty = '아직 이어진 회차가 없어요.';
+  static const programSessionsEmptyNote = '기록의 교육 부분에서 이 프로그램을 고르면 회차로 이어져요.';
+  static const programFillPrompt = '목표와 시작할 때의 상태 적기';
+  static const programMore = '더 보기';
+  static const programLess = '접기';
+  static const programEnd = '끝내기';
+  static const programEndTitle = '프로그램을 끝낼까요?';
+  static const programEndNoteHint = '끝낸 까닭 (적지 않아도 돼요)';
+  static const programReopen = '다시 열기';
+  static const programEdit = '고치기';
+  static const programDelete = '지우기';
+  static const programDeleteAsk = '이 프로그램을 지울까요?';
+  static const programDeleteNote = '이어진 회차 기록은 남고 프로그램과의 이음만 풀려요.';
+  static const programStartedOnInvalid = '날짜를 YYYY.MM.DD 로 입력해 주세요(오늘까지).';
+  static const programBaselineUnavailable = '상황 목록을 불러오지 못해 처음 긴장 정도는 지금 고칠 수 없어요.';
 }

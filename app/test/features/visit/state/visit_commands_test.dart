@@ -3,9 +3,11 @@ import 'package:chagocnote/core/plugs/care_marks_plug.dart';
 import 'package:chagocnote/features/auth/state/session_controller.dart';
 import 'package:chagocnote/features/customer/state/customer_list_controller.dart';
 import 'package:chagocnote/features/customer/state/customer_providers.dart';
+import 'package:chagocnote/features/visit/api/program_models.dart';
 import 'package:chagocnote/features/visit/api/record_models.dart';
 import 'package:chagocnote/features/visit/api/visit_models.dart';
 import 'package:chagocnote/features/visit/state/feed_controller.dart';
+import 'package:chagocnote/features/visit/state/program_rules.dart';
 import 'package:chagocnote/features/visit/state/visit_commands.dart';
 import 'package:chagocnote/features/visit/state/visit_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,10 +17,13 @@ import '../../../support/customer_fixtures.dart';
 import '../../../support/customer_test_app.dart';
 import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/visit_fixtures.dart';
+import '../../../support/visit_test_backend.dart' show bodyOf;
 
 const _shop = customerTestShopId;
 final _dayKey = (shopId: _shop, date: DateTime(2026, 10, 2));
 final _monthKey = monthKeyOf(_shop, DateTime(2026, 10, 2));
+const _programsKey = (shopId: _shop, petId: 11);
+const _programKey = (shopId: _shop, programId: 31);
 const _visitKey = (shopId: _shop, visitId: 101);
 const _customerKey = (shopId: _shop, customerId: 7);
 const _petKey = (shopId: _shop, petId: 11);
@@ -377,4 +382,165 @@ void main() {
       expect(setup.calls, contains('GET /v1/shops/3/pets/11'));
     });
   }
+
+  group('교육 프로그램 쓰기', () {
+    const programPath = '/v1/shops/3/training-programs/31';
+
+    test('프로그램 고치기가 409 면 다시 읽어 바꾼 칸만 새 값 위에 얹어 한 번 더 보낸다', () async {
+      final puts = <Map<String, dynamic>>[];
+      final setup = CustomerTestSetup((options, body) {
+        if (options.method == 'PUT' && options.path == programPath) {
+          puts.add(bodyOf(body));
+          if (puts.length == 1) {
+            return const FakeResponse(
+              statusCode: 409,
+              data: {'code': 'PROGRAM_VERSION_CONFLICT', 'message': 'x'},
+            );
+          }
+          return FakeResponse(statusCode: 200, data: programJson(version: 3));
+        }
+        if (options.method == 'GET' && options.path == programPath) {
+          return FakeResponse(
+            statusCode: 200,
+            data: programJson(version: 2, goal: '다른 기기'),
+          );
+        }
+        fail('예상하지 못한 요청: ${options.method} ${options.path}');
+      });
+      addTearDown(setup.container.dispose);
+
+      await setup.container
+          .read(visitCommandsProvider)
+          .updateProgram(
+            _shop,
+            TrainingProgram.fromJson(programJson(goal: '옛 목표')),
+            const ProgramPatch(name: '새 이름'),
+          );
+
+      expect(puts, hasLength(2));
+      expect(puts[0]['version'], 1);
+      expect(puts[0]['goal'], '옛 목표');
+      expect(puts[1]['version'], 2);
+      expect(puts[1]['goal'], '다른 기기');
+      expect(puts[1]['name'], '새 이름');
+    });
+
+    test('두 번째도 409 면 그대로 던진다', () async {
+      var puts = 0;
+      final setup = CustomerTestSetup((options, body) {
+        if (options.method == 'PUT') {
+          puts++;
+          return const FakeResponse(
+            statusCode: 409,
+            data: {'code': 'PROGRAM_VERSION_CONFLICT', 'message': 'x'},
+          );
+        }
+        return FakeResponse(statusCode: 200, data: programJson(version: 2));
+      });
+      addTearDown(setup.container.dispose);
+
+      await expectLater(
+        setup.container
+            .read(visitCommandsProvider)
+            .updateProgram(
+              _shop,
+              TrainingProgram.fromJson(programJson()),
+              const ProgramPatch(name: '새 이름'),
+            ),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.code,
+            'code',
+            'PROGRAM_VERSION_CONFLICT',
+          ),
+        ),
+      );
+      expect(puts, 2);
+    });
+
+    test('409 가 아닌 실패는 다시 읽지 않고 던진다', () async {
+      final setup = CustomerTestSetup(
+        (options, body) => const FakeResponse(
+          statusCode: 404,
+          data: {'code': 'PROGRAM_NOT_FOUND', 'message': 'x'},
+        ),
+      );
+      addTearDown(setup.container.dispose);
+
+      await expectLater(
+        setup.container
+            .read(visitCommandsProvider)
+            .updateProgram(
+              _shop,
+              TrainingProgram.fromJson(programJson()),
+              const ProgramPatch(name: '새 이름'),
+            ),
+        throwsA(isA<ApiException>()),
+      );
+      expect(setup.calls, ['PUT $programPath']);
+    });
+
+    for (final fails in [false, true]) {
+      test('프로그램 지우기는(${fails ? '실패해도' : '성공하면'}) 목록·프로그램을 다시 읽게 한다', () async {
+        var lists = 0;
+        var reads = 0;
+        final setup = CustomerTestSetup((options, body) {
+          if (options.method == 'DELETE') {
+            return fails
+                ? const FakeResponse(
+                    statusCode: 500,
+                    data: {'code': 'INTERNAL', 'message': 'x'},
+                  )
+                : const FakeResponse(statusCode: 204, data: null);
+          }
+          if (options.path.endsWith('/pets/11/training-programs')) {
+            lists++;
+            return FakeResponse(statusCode: 200, data: programListJson());
+          }
+          reads++;
+          return FakeResponse(statusCode: 200, data: programJson());
+        });
+        final c = setup.container;
+        addTearDown(c.dispose);
+        c.listen(petProgramsProvider(_programsKey), (_, _) {});
+        c.listen(trainingProgramProvider(_programKey), (_, _) {});
+        await c.read(petProgramsProvider(_programsKey).future);
+        await c.read(trainingProgramProvider(_programKey).future);
+
+        try {
+          await c.read(visitCommandsProvider).deleteProgram(_shop, 31);
+        } on ApiException {
+          // 실패 쪽 — 그래도 다시 읽는다.
+        }
+        await c.read(petProgramsProvider(_programsKey).future);
+        await c.read(trainingProgramProvider(_programKey).future);
+
+        expect(lists, 2);
+        expect(reads, 2);
+      });
+    }
+
+    test('기록 저장 뒤에는 프로그램 목록·프로그램도 다시 읽는다', () async {
+      var lists = 0;
+      final setup = CustomerTestSetup((options, body) {
+        if (options.method == 'DELETE') {
+          return const FakeResponse(statusCode: 204, data: null);
+        }
+        if (options.path.endsWith('/pets/11/training-programs')) {
+          lists++;
+          return FakeResponse(statusCode: 200, data: programListJson());
+        }
+        return FakeResponse(statusCode: 200, data: programJson());
+      });
+      final c = setup.container;
+      addTearDown(c.dispose);
+      c.listen(petProgramsProvider(_programsKey), (_, _) {});
+      await c.read(petProgramsProvider(_programsKey).future);
+
+      await c.read(visitCommandsProvider).deleteRecord(_shop, 101);
+      await c.read(petProgramsProvider(_programsKey).future);
+
+      expect(lists, 2);
+    });
+  });
 }
