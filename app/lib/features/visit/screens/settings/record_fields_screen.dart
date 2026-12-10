@@ -158,6 +158,8 @@ class _RecordFieldsScreenState extends ConsumerState<RecordFieldsScreen> {
         ? const AsyncValue<TrainingForm>.loading()
         : ref.watch(trainingFormProvider(shopId));
     final canEdit = ref.watch(isOwnerProvider);
+    // 맨 위 한 줄 — 굴러가는 목록 밖이라 긴 목록에서도 늘 보인다.
+    final notice = canEdit ? _errorText : AppStrings.trainingSettingsOwnerOnly;
     return Scaffold(
       key: ScreenKeys.recordFields,
       body: AppBackground(
@@ -180,6 +182,16 @@ class _RecordFieldsScreenState extends ConsumerState<RecordFieldsScreen> {
                   ],
                 ),
               ),
+              if (notice != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    0,
+                    AppSpacing.lg,
+                    AppSpacing.md,
+                  ),
+                  child: Text(notice, style: AppTypography.caption),
+                ),
               Expanded(
                 child: AsyncBody<TrainingForm>(
                   value: form,
@@ -195,7 +207,6 @@ class _RecordFieldsScreenState extends ConsumerState<RecordFieldsScreen> {
   }
 
   Widget _body(List<RecordField> items, {required bool canEdit}) {
-    final notice = canEdit ? _errorText : AppStrings.trainingSettingsOwnerOnly;
     final atLimit = items.length >= _fieldLimit;
     final idle = canEdit && !_busy;
     return ListView(
@@ -206,11 +217,6 @@ class _RecordFieldsScreenState extends ConsumerState<RecordFieldsScreen> {
         AppSpacing.xxl,
       ),
       children: [
-        if (notice != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: Text(notice, style: AppTypography.caption),
-          ),
         if (items.isNotEmpty)
           AppCard(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),

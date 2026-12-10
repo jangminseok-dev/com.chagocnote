@@ -277,6 +277,27 @@ void main() {
     expect(find.text('미용칸'), findsNothing);
   });
 
+  testWidgets('긴 목록 아래에서 ▲ 가 실패해도 까닭이 화면 안에 보인다', (tester) async {
+    final server = _server(
+      grooming: [
+        for (var i = 1; i <= 20; i++)
+          recordFieldJson(id: i, label: '칸$i', kind: 'text', position: i),
+      ],
+    )..failWriteNumber = 1;
+    await openTrainingSettings(tester, server, _path);
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pump();
+
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -5000));
+    await tester.pumpAndSettle();
+    await _tap(tester, _up(20));
+
+    final text = find.textContaining('서버에 잠시 문제가');
+    expect(text, findsOneWidget);
+    final top = tester.getTopLeft(text).dy;
+    expect(top, inInclusiveRange(0, 844));
+  });
+
   testWidgets('직원은 ▲▼·더하기가 눌리지 않고 시트가 열리지 않는다', (tester) async {
     final server = _server();
     await openTrainingSettings(tester, server, _path, role: 'staff');

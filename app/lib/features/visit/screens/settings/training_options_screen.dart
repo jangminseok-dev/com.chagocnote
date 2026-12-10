@@ -165,6 +165,8 @@ class _TrainingOptionsScreenState extends ConsumerState<TrainingOptionsScreen> {
         ? const AsyncValue<TrainingForm>.loading()
         : ref.watch(trainingFormProvider(shopId));
     final canEdit = ref.watch(isOwnerProvider);
+    // 맨 위 한 줄 — 굴러가는 목록 밖이라 긴 목록에서도 늘 보인다.
+    final notice = canEdit ? _errorText : AppStrings.trainingSettingsOwnerOnly;
     return Scaffold(
       key: ScreenKeys.trainingOptions,
       body: AppBackground(
@@ -187,6 +189,16 @@ class _TrainingOptionsScreenState extends ConsumerState<TrainingOptionsScreen> {
                   ],
                 ),
               ),
+              if (notice != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    0,
+                    AppSpacing.lg,
+                    AppSpacing.md,
+                  ),
+                  child: Text(notice, style: AppTypography.caption),
+                ),
               Expanded(
                 child: AsyncBody<TrainingForm>(
                   value: form,
@@ -202,7 +214,6 @@ class _TrainingOptionsScreenState extends ConsumerState<TrainingOptionsScreen> {
   }
 
   Widget _body(List<TrainingOption> items, {required bool canEdit}) {
-    final notice = canEdit ? _errorText : AppStrings.trainingSettingsOwnerOnly;
     final atLimit = items.length >= _optionLimit;
     final idle = canEdit && !_busy;
     return ListView(
@@ -213,11 +224,6 @@ class _TrainingOptionsScreenState extends ConsumerState<TrainingOptionsScreen> {
         AppSpacing.xxl,
       ),
       children: [
-        if (notice != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: Text(notice, style: AppTypography.caption),
-          ),
         const Text(
           AppStrings.trainingOptionsHint,
           style: AppTypography.caption,
