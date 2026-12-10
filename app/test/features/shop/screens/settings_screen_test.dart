@@ -300,6 +300,36 @@ void main() {
     expect(find.byKey(ScreenKeys.reportSettings), findsOneWidget);
   });
 
+  for (final (role, shop) in [('사장', _hissHaus), ('직원', _staffShop)]) {
+    testWidgets('"교육 기록" 줄은 $role에게도 "알림장" 위에 있고 누르면 교육 기록 설정이 열린다', (
+      tester,
+    ) async {
+      final container = _containerWith(
+        Me(
+          id: 1,
+          displayName: '민석',
+          profileImageUrl: null,
+          identities: const ['apple'],
+          shops: [shop],
+        ),
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(_appWith(container));
+      await tester.pumpAndSettle();
+      container.read(routerProvider).go('/settings');
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getTopLeft(find.text(AppStrings.settingsTraining)).dy,
+        lessThan(tester.getTopLeft(find.text(AppStrings.settingsReport)).dy),
+      );
+      await tester.tap(find.text(AppStrings.settingsTraining));
+      await tester.pumpAndSettle();
+      expect(find.byKey(ScreenKeys.trainingSettings), findsOneWidget);
+    });
+  }
+
   testWidgets('"알림톡" 줄은 직원에게도 보이고 누르면 알림톡 설정이 열린다(읽기 전용 — ⑥ 설계 8.1)', (
     tester,
   ) async {
@@ -405,6 +435,9 @@ void main() {
       await tester.pumpWidget(_appWith(container));
       await tester.pumpAndSettle();
       container.read(routerProvider).go('/settings');
+      await tester.pumpAndSettle();
+      // 설정 목록에 줄이 늘어 화면 밖으로 밀릴 수 있다.
+      await tester.ensureVisible(find.text(AppStrings.settingsJoinByInvite));
       await tester.pumpAndSettle();
       await tester.tap(find.text(AppStrings.settingsJoinByInvite));
       await tester.pumpAndSettle();

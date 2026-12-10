@@ -44,6 +44,7 @@ class RecordFieldInputs extends StatelessWidget {
     required this.onChecked,
     required this.badNumbers,
     required this.enabled,
+    this.fieldKeys = const {},
   });
 
   final List<RecordField> fields;
@@ -53,10 +54,16 @@ class RecordFieldInputs extends StatelessWidget {
   final Set<int> badNumbers;
   final bool enabled;
 
+  /// 칸마다의 자리(이름표·입력·문구를 함께 감싼다) — 틀린 칸으로 굴릴 때 쓴다.
+  final Map<int, GlobalKey> fieldKeys;
+
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
-    children: [for (final f in fields) _input(f)],
+    children: [
+      for (final f in fields)
+        KeyedSubtree(key: fieldKeys[f.id], child: _input(f)),
+    ],
   );
 
   String? _mark(RecordField f) =>

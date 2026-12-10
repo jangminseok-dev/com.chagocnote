@@ -19,6 +19,10 @@ final _trainingDraftPath = RegExp(r'^/v1/shops/3/visits/\d+/training-draft$');
 final _petProgramsPath = RegExp(r'^/v1/shops/3/pets/\d+/training-programs$');
 final _programPath = RegExp(r'^/v1/shops/3/training-programs/(\d+)$');
 
+// 교육 기록 설정(⑰-3c)의 쓰기 — 따로 정하지 않은 테스트에는 보낸 값으로 만든 응답이다.
+final _optionPath = RegExp(r'^/v1/shops/3/training-options/(\d+)$');
+final _recordFieldPath = RegExp(r'^/v1/shops/3/record-fields/(\d+)$');
+
 class VisitTestBackend {
   VisitTestBackend([Map<String, FakeHandler> overrides = const {}]) {
     routes.addAll(overrides);
@@ -114,6 +118,51 @@ class VisitTestBackend {
         statusCode: 200,
         data: programJson(id: int.parse(programMatch.group(1)!)),
       );
+    }
+    if (handler == null) {
+      final key = '${options.method} ${options.path}';
+      if (key == 'PUT /v1/shops/3/training-form/fields') {
+        return FakeResponse(
+          statusCode: 200,
+          data: {
+            'fields': [
+              for (final f
+                  in (bodyOf(body)['fields'] as List).cast<Map<String, dynamic>>())
+                {
+                  ...f,
+                  'label': f['label'] ?? '기본-${f['code']}',
+                  'default_label': '기본-${f['code']}',
+                  'hideable': true,
+                  'reportable': true,
+                },
+            ],
+          },
+        );
+      }
+      final option = _optionPath.firstMatch(options.path);
+      if (option != null && options.method == 'PUT') {
+        return FakeResponse(
+          statusCode: 200,
+          data: {'id': int.parse(option.group(1)!), 'code': null, ...bodyOf(body)},
+        );
+      }
+      if (key == 'POST /v1/shops/3/record-fields') {
+        return FakeResponse(
+          statusCode: 201,
+          data: {'id': 99, 'position': 0, ...bodyOf(body)},
+        );
+      }
+      final field = _recordFieldPath.firstMatch(options.path);
+      if (field != null && options.method == 'PUT') {
+        return FakeResponse(
+          statusCode: 200,
+          data: {'id': int.parse(field.group(1)!), 'kind': 'text', ...bodyOf(body)},
+        );
+      }
+      if (options.method == 'DELETE' &&
+          (option != null || field != null)) {
+        return const FakeResponse(statusCode: 204);
+      }
     }
     if (handler == null) {
       fail('예상하지 못한 요청: ${options.method} ${options.path}');

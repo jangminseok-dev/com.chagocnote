@@ -101,6 +101,13 @@ void main() {
     }
   });
 
+  test('REPORT_EMPTY 는 나가는 교육 줄도 말한다', () {
+    expect(
+      messageFor(_error('REPORT_EMPTY')),
+      '보여 줄 사진·영상, 케어 메모나 알림장에 나가는 교육 줄이 있어야 보낼 수 있어요.',
+    );
+  });
+
   test('알림장 코드(⑤ 설계 6.1·6.2)는 모두 앱의 문구가 있다 — VISIT_REPORT_SENT 는 설계 9.3 의 글자 그대로', () {
     const codes = ['VISIT_REPORT_SENT', 'VISIT_NOT_COMPLETED', 'REPORT_EMPTY', 'REPORT_NOT_FOUND'];
     for (final code in codes) {

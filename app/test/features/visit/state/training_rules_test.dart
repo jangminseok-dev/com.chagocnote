@@ -157,6 +157,29 @@ void main() {
     expect(input.stopped, true);
   });
 
+  test('보낼 값 — 긴장 정도를 끈 매장은 손대지 않은 그날 전체를 상황의 가장 큰 수로 보내지 않는다', () {
+    final followed = const TrainingEdit().toggleSituation(11).withLevel(11, 4);
+    expect(followed.shownTension, 4);
+
+    expect(trainingInputOf(followed, _empty, tensionHidden: true).tension, isNull);
+    expect(trainingInputOf(followed, _empty).tension, 4, reason: '켠 매장은 그대로 따라간다');
+    // 손댄 것(끄기 전에 고른 것)은 그대로다.
+    expect(trainingInputOf(followed.withTension(2), _empty, tensionHidden: true).tension, 2);
+  });
+
+  test('보낼 값 — 긴장 정도를 꺼도 저장된 값으로 연 것은 그 값을 다시 싣는다', () {
+    final saved = RecordTraining.fromJson(
+      trainingJson(
+        reactions: [
+          {'option_id': 11, 'label': '목욕', 'level': 3},
+        ],
+        tension: 5,
+      ),
+    );
+
+    expect(trainingInputOf(editOfSaved(saved), _empty, tensionHidden: true).tension, 5);
+  });
+
   test('프로그램만 이은 것은 내용이 아니다', () {
     const linked = TrainingEdit(programId: 31);
 

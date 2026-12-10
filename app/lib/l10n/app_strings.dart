@@ -1268,4 +1268,80 @@ class AppStrings {
   static const programDeleteNote = '이어진 회차 기록은 남고 프로그램과의 이음만 풀려요.';
   static const programStartedOnInvalid = '날짜를 YYYY.MM.DD 로 입력해 주세요(오늘까지).';
   static const programBaselineUnavailable = '상황 목록을 불러오지 못해 처음 긴장 정도는 지금 고칠 수 없어요.';
+
+  // --- 교육 기록 설정·알림장의 교육 부분(⑰-3c) ---
+  static const settingsTraining = '교육 기록';
+  static const trainingSettingsTitle = '교육 기록';
+  static const trainingSettingsOwnerOnly = '교육 기록 설정은 사장님만 바꿀 수 있어요.';
+  static const trainingFieldsSection = '기록 칸';
+  static const trainingFieldsHint =
+      '끈 칸은 기록 화면과 알림장에서 빠지고, 적어 둔 값은 남아요. 이름을 누르면 바꿀 수 있어요.';
+  static String trainingFieldDefaultName(String name) => '기본 이름 $name';
+  static const trainingFieldNameTitle = '칸 이름';
+  static const trainingOptionNameTitle = '항목 이름';
+  static const recordFieldEdit = '칸 고치기';
+  static const trainingFieldNameReset = '기본 이름으로';
+  static const trainingLevelsRow = '긴장 정도 단계';
+  static const trainingLevelsFixed = '단계의 뜻은 어느 매장에서나 같아서 바꿀 수 없어요. 칸 이름은 바꿀 수 있어요.';
+  static const trainingListsSection = '고르는 목록';
+  static const trainingListActivity = '한 것';
+  static const trainingListSituation = '상황';
+  static String trainingCountLine(String name, int n) => '$name · $n개';
+  static const trainingRecordFieldsSection = '매장이 더한 칸';
+  static const recordSectionGrooming = '미용 부분';
+  static const recordSectionTraining = '교육 부분';
+  static const trainingReportLinkRow = '알림장에 나가는 줄은 알림장 설정에서 정해요';
+  static const trainingOptionsHint =
+      '끈 항목은 새 기록에 나오지 않고, 지난 기록에는 그대로 보여요. 기본 항목은 지울 수 없고 끌 수 있어요. 이름을 누르면 바꾸거나 지울 수 있어요.';
+  static const trainingOptionRemoveConfirm =
+      '이 항목을 지울까요? 새 기록에 나오지 않고, 지난 기록에는 그대로 보여요.';
+  static const trainingOptionLimit = '항목은 60개까지 둘 수 있어요.';
+  static const trainingRecordFieldsHint = '이름을 누르면 고치거나 지울 수 있어요.';
+  static const recordFieldAdd = '칸 더하기';
+  static const recordFieldKindText = '글';
+  static const recordFieldKindNumber = '수';
+  static const recordFieldKindCheck = '체크';
+  static const recordFieldKindFixed = '종류는 만든 뒤 바꿀 수 없어요.';
+  static const recordFieldUnit = '단위';
+  static const recordFieldUnitHint = '예: 분, 회';
+  static const recordFieldReportVisible = '알림장에 보이기';
+
+  /// 매장 칸 한 줄의 설명. [kindCode] 는 서버 글자(`text`·`number`·`check`)다.
+  static String recordFieldMeta(
+    String kindCode, {
+    String? unit,
+    required bool reportVisible,
+  }) {
+    final kind = switch (kindCode) {
+      'text' => '$recordFieldKindText · 200자까지',
+      'number' =>
+        unit == null || unit.isEmpty
+            ? recordFieldKindNumber
+            : '$recordFieldKindNumber · $unit',
+      _ => recordFieldKindCheck,
+    };
+    return reportVisible ? '$kind · 알림장에 보여요' : kind;
+  }
+
+  static const recordFieldRemoveConfirm =
+      '이 칸을 지울까요? 새 기록과 알림장에서 빠지고, 지난 기록에 적은 값은 남아요.';
+  static const recordFieldLimit = '칸은 부분마다 20개까지 둘 수 있어요.';
+  static const settingNameEmpty = '이름을 적어 주세요.';
+  static const settingNameTooLong = '이름은 30자까지 적을 수 있어요.';
+  static const settingNameOneLine = '이름은 한 줄로 적어 주세요.';
+  static const fieldUnitTooLong = '단위는 10자까지 적을 수 있어요.';
+  static String moveUpOf(String name) => '$name 위로';
+  static String moveDownOf(String name) => '$name 아래로';
+  static const reportTrainingSection = '교육';
+  static const reportTrainingFieldHidden = '기록에서 끈 칸이에요';
+  static const reportTrainingInternalNote = '교육 메모·다음에 할 것은 매장만 봐요.';
+  static const reportTrainingPreviewOff = '꺼져 있어요 — 교육 부분이 알림장에 나가지 않아요.';
+  static const reportTrainingTitle = '오늘의 교육';
+  static const reportTrainingSampleProgram = '입질 없는 미용 · 4회차';
+  static const reportTrainingSampleGoal = '드라이 30초 버티기';
+  static const reportTrainingSampleStopped = '아이가 싫어해서 멈췄어요';
+  static const reportTrainingSampleHomework = '하루 두 번 발 만지기 놀이';
+  static const reportTrainingSampleText = '적은 글';
+  static const reportTrainingSampleNumber = '3';
+  static const reportTrainingSampleCheck = '예';
 }

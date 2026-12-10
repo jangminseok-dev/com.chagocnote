@@ -72,6 +72,11 @@ class SettingsScreen extends ConsumerWidget {
                   label: AppStrings.settingsMenus,
                   onTap: () => context.push('/settings/menus'),
                 ),
+              // 교육 기록 설정(⑰-3c)도 직원에게 보인다 — 읽기 전용으로 열린다. 경로로만 간다.
+              _SettingsRow(
+                label: AppStrings.settingsTraining,
+                onTap: () => context.push('/settings/training'),
+              ),
               // 알림장 설정도 사장만 바꾸지만 직원에게도 보인다 — 읽기 전용으로 열린다(⑤ 설계 9.1).
               _SettingsRow(
                 label: AppStrings.settingsReport,

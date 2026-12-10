@@ -51,12 +51,13 @@ Future<void> _pump(
   List<TrainingList>? added,
   Widget? fields,
   double width = 390,
+  double height = 3000,
   VoidCallback? onCreateProgram,
   Future<TrainingDraft?> Function()? onLoadDraft,
   ValueChanged<int>? onOpenProgram,
   Map<int, String> createdPrograms = const {},
 }) async {
-  _view(tester, width: width);
+  _view(tester, width: width, height: height);
   final slots = _Slots();
   var current = edit;
   await tester.pumpWidget(
@@ -526,6 +527,81 @@ void main() {
     await tester.pumpAndSettle();
     expect(loads, 3);
     expect(created, 1);
+    expect(find.byType(AppSheetAction), findsNothing);
+  });
+
+  testWidgets('초안을 모르면 이어진 것·만든 것이 있어도 줄을 누를 때 먼저 초안을 받아 그것으로 고르기 시트를 연다', (
+    tester,
+  ) async {
+    var loads = 0;
+    TrainingDraft? loaded;
+    final saved = RecordTraining.fromJson(
+      trainingJson(programId: 31, programTitle: '입질 없는 미용', sessionNo: 4),
+    );
+    await _pump(
+      tester,
+      saved: saved,
+      edit: editOfSaved(saved),
+      createdPrograms: const {40: '산책 교정'},
+      onLoadDraft: () async {
+        loads++;
+        return loaded;
+      },
+    );
+
+    // 받지 못했다 — 낡은 줄들로 시트를 열지 않는다.
+    await tester.tap(find.text('입질 없는 미용 · 4회차'));
+    await tester.pumpAndSettle();
+    expect(loads, 1);
+    expect(find.byType(AppSheetAction), findsNothing);
+
+    loaded = _draft(
+      programs: [
+        draftProgramJson(),
+        draftProgramJson(id: 32, title: '산책 교육', nextSessionNo: 2),
+      ],
+    );
+    await tester.tap(find.text('입질 없는 미용 · 4회차'));
+    await tester.pumpAndSettle();
+    expect(loads, 2);
+    expect(_sheetRows(tester), [
+      '입질 없는 미용 · 5회차',
+      '산책 교육 · 2회차',
+      '산책 교정',
+      AppStrings.trainingProgramNone,
+      AppStrings.programView,
+      AppStrings.programCreateShort,
+    ]);
+  });
+
+  testWidgets('진행 중 프로그램이 열둘이어도 고르기 시트를 굴려 마지막 줄을 고른다(폭 320·높이 640)', (
+    tester,
+  ) async {
+    final changes = <TrainingEdit>[];
+    await _pump(
+      tester,
+      width: 320,
+      height: 640,
+      draft: _draft(
+        programs: [
+          for (var i = 0; i < 12; i++)
+            draftProgramJson(id: 100 + i, title: '프로그램 $i', nextSessionNo: 1),
+        ],
+      ),
+      edit: const TrainingEdit(programId: 100),
+      changes: changes,
+    );
+
+    await tester.ensureVisible(find.text('프로그램 0 · 1회차'));
+    await tester.tap(find.text('프로그램 0 · 1회차'));
+    await tester.pumpAndSettle();
+    final last = find.text('프로그램 11 · 1회차');
+    await tester.ensureVisible(last);
+    await tester.pumpAndSettle();
+    await tester.tap(last);
+    await tester.pumpAndSettle();
+
+    expect(changes.last.programId, 111);
     expect(find.byType(AppSheetAction), findsNothing);
   });
 

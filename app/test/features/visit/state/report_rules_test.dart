@@ -11,6 +11,23 @@ ReportMedia _media(int id, {bool hidden = false}) =>
 /// 서버의 지금 상태 — 1 보임, 2 뺌, 3 보임.
 final _server = [_media(1), _media(2, hidden: true), _media(3)];
 
+VisitReportPreview _preview({
+  List<ReportMedia>? media,
+  String? careNote,
+  Map<String, dynamic>? training,
+  List<Map<String, dynamic>>? extras,
+}) => VisitReportPreview.fromJson(
+  visitReportJson(
+    media: [
+      for (final m in media ?? _server)
+        reportMediaJson(mediaId: m.mediaId, hidden: m.hidden),
+    ],
+    careNote: careNote,
+    training: training,
+    extras: extras,
+  ),
+);
+
 void main() {
   group('hiddenIdsOf', () {
     test('누른 것은 서버 상태를 덮고, 누르지 않은 것은 서버의 뺌을 따른다', () {
@@ -29,26 +46,61 @@ void main() {
   });
 
   group('hasSomethingToShow', () {
+    test('나갈 교육 줄이 있으면 사진·메모가 없어도 true', () {
+      const all = {1: true, 3: true};
+      final preview = _preview(
+        training: {
+          'program': 'P',
+          'goal': null,
+          'activities': null,
+          'tension': null,
+          'reactions': null,
+          'stopped': null,
+          'homework': null,
+          'extras': <Object>[],
+        },
+      );
+
+      expect(hasSomethingToShow(preview, all), isTrue);
+    });
+
+    test('보이는 매장 칸(extras)만 있어도 true, 넷 다 없으면 false', () {
+      const all = {1: true, 3: true};
+
+      expect(
+        hasSomethingToShow(
+          _preview(
+            extras: [
+              {'label': 'x', 'value': 'v'},
+            ],
+          ),
+          all,
+        ),
+        isTrue,
+      );
+      expect(hasSomethingToShow(_preview(extras: const []), all), isFalse);
+    });
+
     test('보일 것이 없으면 false — 전부 뺐고 메모도 없다', () {
       const all = {1: true, 3: true};
 
-      expect(hasSomethingToShow(_server, all, null), isFalse);
+      expect(hasSomethingToShow(_preview(), all), isFalse);
       // 서버는 빈칸뿐인 메모를 없는 것으로 본다.
-      expect(hasSomethingToShow(_server, all, '  \n'), isFalse);
-      expect(hasSomethingToShow(const [], const {}, null), isFalse);
+      expect(hasSomethingToShow(_preview(careNote: '  \n'), all), isFalse);
+      expect(hasSomethingToShow(_preview(media: const []), const {}), isFalse);
     });
 
     test('메모만 있으면 true', () {
       expect(
-        hasSomethingToShow(_server, {1: true, 3: true}, '발바닥 각질'),
+        hasSomethingToShow(_preview(careNote: '발바닥 각질'), {1: true, 3: true}),
         isTrue,
       );
     });
 
     test('미디어 하나라도 보이면 true — 뺐던 것을 다시 넣어도', () {
-      expect(hasSomethingToShow(_server, {1: true}, null), isTrue);
+      expect(hasSomethingToShow(_preview(), {1: true}), isTrue);
       expect(
-        hasSomethingToShow(_server, {1: true, 2: false, 3: true}, null),
+        hasSomethingToShow(_preview(), {1: true, 2: false, 3: true}),
         isTrue,
       );
     });

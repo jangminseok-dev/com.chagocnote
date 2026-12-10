@@ -450,7 +450,8 @@ class RecordTrainingSection extends StatelessWidget {
 
   /// 고를 것도 이어진 것도 없으면 줄이 `프로그램 만들기` 이고 누르면 곧바로 만든다. 다만 초안을 모르면
   /// (읽는 중·실패) 고를 것이 없는지도 모른다 — 줄은 `잇지 않음` 이고, 누르면 초안을 받아 본 뒤 정한다
-  /// (모르는 채 만들면 진행 중인 프로그램을 또 만든다).
+  /// (모르는 채 만들면 진행 중인 프로그램을 또 만든다). 이어진 것·만든 것이 있어도 초안을 모르면 같다 —
+  /// 초안의 다른 진행 중 프로그램이 빠진 시트를 띄우지 않는다.
   Widget _programLine(BuildContext context, List<DraftProgram> programs) {
     final choices = _choices(programs);
     final none = choices.isEmpty && edit.programId == null;
@@ -463,7 +464,7 @@ class RecordTrainingSection extends StatelessWidget {
           ? null
           : create
           ? onCreateProgram
-          : none
+          : draft == null
           ? () => _loadThenChoose(context)
           : () => _pickProgram(context, choices),
       semanticLabel: text,
@@ -531,8 +532,21 @@ class RecordTrainingSection extends StatelessWidget {
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final c in choices)
-              AppSheetAction(label: c.label, onTap: () => choose(c.id)),
+            // 프로그램이 많으면 그 줄들만 굴린다 — 아래 줄들은 늘 보인다.
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(sheet).height * 0.6,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final c in choices)
+                      AppSheetAction(label: c.label, onTap: () => choose(c.id)),
+                  ],
+                ),
+              ),
+            ),
             AppSheetAction(
               label: AppStrings.trainingProgramNone,
               onTap: () => choose(null),

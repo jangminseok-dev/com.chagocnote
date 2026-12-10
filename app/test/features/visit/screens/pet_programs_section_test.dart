@@ -133,6 +133,39 @@ void main() {
     expect(_path(setup), '/training-programs/32');
   });
 
+  testWidgets('끝난 프로그램이 많으면 시트를 굴려 마지막 줄을 고른다(폭 320·높이 640)', (tester) async {
+    // 열여섯 줄 — 줄 목록이 굴러가지 않으면 시트가 화면보다 길다.
+    final (setup, _, _) = await _open(
+      tester,
+      list: FakeResponse(
+        statusCode: 200,
+        data: programListJson(
+          programs: [
+            for (var i = 0; i < 16; i++)
+              programSummaryJson(
+                id: 100 + i,
+                title: '옛 프로그램 $i',
+                active: false,
+              ),
+          ],
+        ),
+      ),
+    );
+    tester.view.physicalSize = const Size(320, 640);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text(AppStrings.programEndedCount(16)));
+    await tester.tap(find.text(AppStrings.programEndedCount(16)));
+    await settle(tester);
+    final last = find.text('옛 프로그램 15');
+    await tester.ensureVisible(last);
+    await tester.pumpAndSettle();
+    await tester.tap(last);
+    await settle(tester);
+
+    expect(_path(setup), '/training-programs/115');
+  });
+
   testWidgets('만들면 프로그램 화면으로 간다', (tester) async {
     final (setup, _, posts) = await _open(
       tester,

@@ -130,9 +130,10 @@ Future<(CustomerTestSetup, Closed<Object?>)> _open(
   String path = '/training-programs/31',
   String role = 'owner',
   double width = 390,
+  double height = 2000,
 }) async {
   useTallView(tester);
-  tester.view.physicalSize = Size(width, 2000);
+  tester.view.physicalSize = Size(width, height);
   final setup = CustomerTestSetup(
     server.backend.call,
     role: role,
@@ -619,6 +620,55 @@ void main() {
       );
       await _tap(tester, _button(AppStrings.save));
       expect(server.puts.single['started_on'], '2026-11-03');
+    });
+
+    testWidgets('고치기 — 처음 긴장 정도 줄이 많아 시작한 날이 화면 밖이어도 틀리면 그 칸으로 굴린다', (
+      tester,
+    ) async {
+      final server = _Server(
+        program: programJson(
+          baseline: [
+            for (var i = 0; i < 12; i++)
+              programReactionJson(optionId: 100 + i, label: '상황 $i', level: 2),
+          ],
+        ),
+      );
+      await _open(
+        tester,
+        server,
+        path: '/training-programs/31/edit',
+        height: 640,
+      );
+      final startedOn = find.byKey(const ValueKey('program-started-on'));
+      // 폼의 세로 목록이 보이는 자리.
+      Rect shown() => tester.getRect(find.byType(ListView));
+
+      await tester.enterText(startedOn, '2026.13.40');
+      // 다른 곳을 눌러 칸을 떠났다 — 화면에서 멀어지면 그 칸은 그려 두지 않는다.
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      // 목록이 게으르게 그려 [저장]은 굴려 가며 찾는다.
+      await tester.scrollUntilVisible(
+        _button(AppStrings.save),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+      await _tap(tester, _button(AppStrings.save));
+
+      expect(server.puts, isEmpty);
+      final rect = tester.getRect(startedOn);
+      expect(rect.top, greaterThanOrEqualTo(shown().top));
+      expect(rect.bottom, lessThanOrEqualTo(shown().bottom));
+      final error = tester.getRect(
+        find.text(AppStrings.programStartedOnInvalid),
+      );
+      expect(error.bottom, lessThanOrEqualTo(shown().bottom));
     });
 
     testWidgets('고치기 — 고친 것이 있으면 나가기 전에 묻는다', (tester) async {

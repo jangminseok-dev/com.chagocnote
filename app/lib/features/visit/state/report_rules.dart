@@ -15,15 +15,16 @@ List<int> hiddenIdsOf(List<ReportMedia> media, Map<int, bool> changes) => [
     if (changes[m.mediaId] ?? m.hidden) m.mediaId,
 ];
 
-/// 보호자에게 보일 것이 하나라도 있는가 — 빼지 않은 미디어가 있거나 케어 메모가 있다
-/// (서버의 `REPORT_EMPTY` 와 같은 규칙. 빈칸뿐인 메모는 없는 것이다).
-bool hasSomethingToShow(
-  List<ReportMedia> media,
-  Map<int, bool> changes,
-  String? careNote,
-) =>
-    hiddenIdsOf(media, changes).length < media.length ||
-    (careNote != null && careNote.trim().isNotEmpty);
+/// 보호자에게 보일 것이 하나라도 있는가 — 빼지 않은 미디어가 있거나, 케어 메모가 있거나, 나갈 교육 줄이
+/// 있거나, 보이는 매장 칸이 있다(서버의 `REPORT_EMPTY` 와 같은 규칙. 빈칸뿐인 메모는 없는 것이다).
+bool hasSomethingToShow(VisitReportPreview preview, Map<int, bool> changes) {
+  final media = preview.media;
+  final note = preview.careNote;
+  return hiddenIdsOf(media, changes).length < media.length ||
+      (note != null && note.trim().isNotEmpty) ||
+      preview.training != null ||
+      preview.extras.isNotEmpty;
+}
 
 // --- 알림장 끝의 리뷰 남기기 줄(⑫ 설계 3.6) ---
 // 서버(`visit/domain/services/report_rules.check_review`)와 같은 규칙이다 — 앱이 먼저 짚어 [저장]이

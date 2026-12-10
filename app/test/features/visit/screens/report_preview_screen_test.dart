@@ -35,6 +35,8 @@ class _Server {
 
   /// 매장이 넣은 리뷰 주소(⑫) — 있으면 미리보기에 리뷰 줄의 두 칸이 온다.
   String? reviewUrl;
+  Map<String, dynamic>? training;
+  List<Map<String, dynamic>>? extras;
   FakeResponse? getError;
   FakeResponse? putError;
   Completer<void>? putGate;
@@ -49,6 +51,8 @@ class _Server {
       settings: settings,
       reviewUrl: reviewUrl,
       reviewText: '후기 한 줄 부탁드려요',
+      training: training,
+      extras: extras,
     ),
   );
 
@@ -264,7 +268,7 @@ void main() {
   testWidgets('보여 줄 것이 없으면 [보내기]가 눌리지 않고 이유를 보인다', (tester) async {
     final server = _Server(media: [reportMediaJson(mediaId: 51, hidden: true)]);
     final (app, closed) = await _open(tester, server);
-    const reason = '보여 줄 사진·영상이나 케어 메모가 있어야 보낼 수 있어요.';
+    const reason = '보여 줄 사진·영상, 케어 메모나 알림장에 나가는 교육 줄이 있어야 보낼 수 있어요.';
 
     expect(find.text(reason), findsOneWidget);
     expect(_enabled(tester, '보내기'), isFalse);
@@ -388,7 +392,7 @@ void main() {
 
     await _tap(tester, _button('보내기'));
 
-    expect(find.text('보여 줄 사진·영상이나 케어 메모가 있어야 보낼 수 있어요.'), findsOneWidget);
+    expect(find.text('보여 줄 사진·영상, 케어 메모나 알림장에 나가는 교육 줄이 있어야 보낼 수 있어요.'), findsOneWidget);
     expect(closed.closed, isFalse);
     expect(app.setup.shareSheet.shared, isEmpty);
     // 실패하면 미리보기를 다시 읽는다 — 서버는 51 을 아직 보이는 것으로 주지만 화면은 누른 대로다.
@@ -582,6 +586,77 @@ void main() {
 
     await _tap(tester, _button(AppStrings.save));
     expect(server.puts.single['show_review'], isFalse);
+  });
+
+  testWidgets('사진·케어 메모 없이 교육 줄만 있어도 케어 메모 카드 아래에 보이고 [보내기]가 눌린다', (tester) async {
+    final server = _Server(media: [])
+      ..training = {
+        'program': '기초 복종 3주차',
+        'tension': {'label': '긴장 정도', 'level': 2, 'name': '긴장'},
+      };
+    await _open(tester, server);
+
+    expect(find.text('오늘의 교육'), findsOneWidget);
+    expect(find.text('2 긴장'), findsOneWidget);
+    expect(find.text('보여 줄 사진·영상, 케어 메모나 알림장에 나가는 교육 줄이 있어야 보낼 수 있어요.'), findsNothing);
+    expect(_enabled(tester, '보내기'), isTrue);
+    expect(
+      tester.getTopLeft(find.text('오늘의 교육')).dy,
+      greaterThan(tester.getBottomLeft(find.text(AppStrings.careNoteLabel)).dy),
+    );
+  });
+
+  testWidgets('매장 칸(미용 부분)만 있어도 보낼 수 있다', (tester) async {
+    final server = _Server(media: [])
+      ..extras = [
+        {'label': '샴푸', 'value': '순한 것'},
+      ];
+    await _open(tester, server);
+
+    expect(find.byKey(const ValueKey('report-section-extras')), findsOneWidget);
+    expect(find.text('오늘의 교육'), findsNothing);
+    expect(_enabled(tester, '보내기'), isTrue);
+  });
+
+  testWidgets('교육 줄이 없으면 교육 부분도 없다', (tester) async {
+    await _open(tester, _Server(media: [], careNote: _note));
+
+    expect(find.text('오늘의 교육'), findsNothing);
+    expect(find.byKey(const ValueKey('report-section-training')), findsNothing);
+  });
+
+  testWidgets('교육 부분이 있는 미리보기 골든', (tester) async {
+    final server = _Server(media: _five(), careNote: _note)
+      ..extras = [
+        {'label': '샴푸', 'value': '순한 것'},
+      ]
+      ..training = {
+        'program': '기초 복종 3주차',
+        'goal': {'label': '오늘의 목표', 'text': '앉아 기다리기'},
+        'activities': {
+          'label': '한 것',
+          'items': ['매트', '욕조'],
+        },
+        'tension': {'label': '긴장 정도', 'level': 2, 'name': '긴장'},
+        'homework': {'label': '집에서 해 볼 것', 'text': '하루 두 번\n짧게 연습하기'},
+        'extras': [
+          {'label': '간식', 'value': '3개'},
+        ],
+      };
+    final (app, _) = await _open(tester, server, height: 1800);
+    await tester.runAsync(
+      () => precacheImage(
+        app.images.image,
+        tester.element(find.byKey(ScreenKeys.reportPreview)),
+      ),
+    );
+    tester.view.physicalSize = const Size(390, 1100);
+    await tester.pumpAndSettle();
+
+    await expectLater(
+      find.byKey(ScreenKeys.reportPreview),
+      matchesGoldenFile('goldens/report_preview_training.png'),
+    );
   });
 
   testWidgets('미리보기 골든', (tester) async {
