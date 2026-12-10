@@ -7,7 +7,7 @@ import 'pressable.dart';
 
 /// 화면 머리에 두는 공통 뒤로 가기 버튼.
 ///
-/// 기본 동작은 쌓인 화면이 있으면 뒤로 가고, 없으면 홈으로 간다.
+/// 기본 동작은 쌓인 화면이 있으면 뒤로 가고(막은 화면이면 그 화면이 정한 일을 한다), 없으면 홈으로 간다.
 /// [onTap]을 주면 그 동작으로 바꿀 수 있다.
 class AppBackButton extends StatelessWidget {
   const AppBackButton({super.key, this.onTap});
@@ -25,7 +25,8 @@ class AppBackButton extends StatelessWidget {
 
   void _defaultBack(BuildContext context) {
     if (context.canPop()) {
-      context.pop();
+      // `pop()` 이 아니라 `maybePop()` — 뒤로 가기를 막은 화면(`PopScope`·`LeaveGuard`)을 거친다.
+      Navigator.of(context).maybePop();
     } else {
       context.go('/home');
     }

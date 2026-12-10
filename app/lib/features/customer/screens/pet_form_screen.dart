@@ -8,6 +8,7 @@ import '../../../core/router/screen_keys.dart';
 import '../../../design/app_theme.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
+import '../../../design/widgets/leave_guard.dart';
 import '../../../design/widgets/app_back_button.dart';
 import '../../../l10n/app_strings.dart';
 import '../../auth/state/shop_selection.dart';
@@ -65,7 +66,10 @@ class _PetFormScreenState extends ConsumerState<PetFormScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      LeaveGuard(child: _screen(context));
+
+  Widget _screen(BuildContext context) {
     final shopId = _shopId;
     final petId = widget.petId;
     final types = shopId == null

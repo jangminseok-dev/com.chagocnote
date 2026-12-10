@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../design/widgets/leave_guard.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
 import '../../../design/widgets/app_button.dart';
@@ -93,8 +94,22 @@ class _CustomerFormState extends State<CustomerForm> {
     );
   }
 
+  late final _edits = Listenable.merge([_name, _phone, _phoneAlt, _memo]);
+
+  /// 나갈 때 묻기([LeaveGuard])가 견주는 값 — 처음 값과 같으면 고친 것이 없다.
+  Object? _values() => [
+    _name.text,
+    _phone.text,
+    _phoneAlt.text,
+    _memo.text,
+    _consent,
+  ];
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      EditTracker(watch: _edits, values: _values, child: _body(context));
+
+  Widget _body(BuildContext context) {
     final phoneFormatters = [
       FilteringTextInputFormatter.allow(RegExp(r'[0-9\- ]')),
       LengthLimitingTextInputFormatter(20),

@@ -7,6 +7,7 @@ import '../../../core/error/api_exception.dart';
 import '../../../core/error/async_body.dart';
 import '../../../core/error/error_messages.dart';
 import '../../../core/router/screen_keys.dart';
+import '../../../core/router/screen_page.dart';
 import '../../../core/time/shop_time.dart';
 import '../../../design/app_theme.dart';
 import '../../../design/tokens/app_colors.dart';
@@ -298,7 +299,8 @@ class _ConsentSignScreenState extends ConsumerState<ConsentSignScreen> {
         const SizedBox(height: AppSpacing.lg),
         const Text(AppStrings.consentSignatureLabel, style: AppTypography.caption),
         const SizedBox(height: AppSpacing.xs),
-        SignaturePad(controller: _signature),
+        // 서명 칸 안에서 시작한 획은 뒤로 가기(끝 밀기)로 치지 않는다.
+        BackSwipeExempt(child: SignaturePad(controller: _signature)),
         Pressable(
           key: ConsentSignScreen.agreeKey,
           semanticLabel: AppStrings.consentAgree,

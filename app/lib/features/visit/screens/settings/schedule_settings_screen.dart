@@ -9,6 +9,7 @@ import '../../../../design/app_theme.dart';
 import '../../../../design/tokens/app_colors.dart';
 import '../../../../design/tokens/app_spacing.dart';
 import '../../../../design/tokens/app_typography.dart';
+import '../../../../design/widgets/leave_guard.dart';
 import '../../../../design/widgets/app_back_button.dart';
 import '../../../../design/widgets/app_button.dart';
 import '../../../../design/widgets/app_card.dart';
@@ -44,6 +45,7 @@ class _ScheduleSettingsScreenState
   final _note = TextEditingController();
 
   bool _initialized = false;
+  int _savedCount = 0;
   late String _opensAt;
   late String _closesAt;
   late int _duration;
@@ -121,6 +123,7 @@ class _ScheduleSettingsScreenState
       if (!mounted) return;
       setState(() {
         _busy = false;
+        _savedCount++;
         _successText = AppStrings.saved;
       });
     } catch (e) {
@@ -183,7 +186,10 @@ class _ScheduleSettingsScreenState
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      LeaveGuard(child: _screen(context));
+
+  Widget _screen(BuildContext context) {
     final shopId = _shopId;
     final settings = shopId == null
         ? const AsyncValue<VisitSettings>.loading()
@@ -220,7 +226,17 @@ class _ScheduleSettingsScreenState
                       ref.invalidate(visitSettingsProvider(shopId!)),
                   builder: (data) {
                     _init(data);
-                    return _body(shopId!);
+                    // 저장하면 머물러 있으니 그때의 값을 새 처음 값으로 잡는다.
+                    return EditTracker(
+                      key: ValueKey(_savedCount),
+                      values: () => [
+                        _opensAt,
+                        _closesAt,
+                        _duration,
+                        {..._closedWeekdays},
+                      ],
+                      child: _body(shopId!),
+                    );
                   },
                 ),
               ),

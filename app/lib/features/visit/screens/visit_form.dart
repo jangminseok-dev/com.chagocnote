@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/error/async_body.dart';
 import '../../../core/error/error_messages.dart';
+import '../../../design/widgets/leave_guard.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_radius.dart';
 import '../../../design/tokens/app_spacing.dart';
@@ -213,7 +214,30 @@ class _VisitFormState extends ConsumerState<VisitForm> {
     );
   }
 
-  Widget _buildForm(VisitSettings settings, List<Pet> pets, List<Menu> menus) {
+  /// 나갈 때 묻기([LeaveGuard])가 견주는 값 — 처음 값과 같으면 고친 것이 없다.
+  /// "지난번처럼"이 저절로 채운 메뉴·소요는 손대기 전에는 세지 않는다.
+  Object? _editValues() {
+    final filled = widget.initial.prefilled;
+    return [
+      {..._draft.petIds},
+      _draft.ownerOnly,
+      _draft.date,
+      _draft.at,
+      filled || _draft.menusTouched ? [..._draft.menuIds] : null,
+      filled || _draft.durationTouched ? _draft.duration : null,
+      _memo.text,
+    ];
+  }
+
+  /// 처음 값은 아이를 미리 고르고 소요를 채운 뒤(폼이 처음 그려질 때)에 잡힌다.
+  Widget _buildForm(VisitSettings settings, List<Pet> pets, List<Menu> menus) =>
+      EditTracker(
+        watch: _memo,
+        values: _editValues,
+        child: _formBody(settings, pets, menus),
+      );
+
+  Widget _formBody(VisitSettings settings, List<Pet> pets, List<Menu> menus) {
     _draft.ensureDuration(menus, settings);
     final duration = _draft.effectiveDuration(settings);
     final selection = _draft.at == null

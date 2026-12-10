@@ -7,11 +7,10 @@ import '../../../core/router/screen_keys.dart';
 import '../../../design/app_theme.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
+import '../../../design/widgets/leave_guard.dart';
 import '../../../design/widgets/app_back_button.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_card.dart';
-import '../../../design/widgets/app_sheet.dart';
-import '../../../design/widgets/app_sheet_action.dart';
 import '../../../design/widgets/app_snack_bar.dart';
 import '../../../design/widgets/app_switch.dart';
 import '../../../design/widgets/pressable.dart';
@@ -50,28 +49,6 @@ class _IntakeQuestionsScreenState extends ConsumerState<IntakeQuestionsScreen> {
   bool _busy = false;
   bool _left = false;
   String? _notice;
-
-  /// 고친 것이 있으면 나가기 전에 한 번 묻는다(글 고치기 화면과 같다).
-  Future<void> _askLeave() async {
-    final leave = await AppSheet.show<bool>(
-      context,
-      builder: (context) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            child: Text(AppStrings.formLeaveAsk, style: AppTypography.bodyStrong),
-          ),
-          AppSheetAction(label: AppStrings.formLeave, onTap: () => Navigator.of(context).pop(true)),
-          AppSheetAction(label: AppStrings.formLeaveStay, onTap: () => Navigator.of(context).pop(false)),
-        ],
-      ),
-    );
-    if (leave == true && mounted) {
-      setState(() => _left = true);
-      Navigator.of(context).pop();
-    }
-  }
 
   @override
   void dispose() {
@@ -124,11 +101,9 @@ class _IntakeQuestionsScreenState extends ConsumerState<IntakeQuestionsScreen> {
         ? const AsyncValue<List<IntakeQuestion>>.loading()
         : ref.watch(intakeQuestionsProvider(shopId));
     final canEdit = ref.watch(isOwnerProvider);
-    return PopScope(
-      canPop: _left || !_dirty,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _askLeave();
-      },
+    // 고친 것이 있으면 나가기 전에 한 번 묻는다(글 고치기 화면과 같다).
+    return LeaveGuard(
+      dirty: !_left && _dirty,
       child: _screen(questions, shopId, canEdit: canEdit),
     );
   }

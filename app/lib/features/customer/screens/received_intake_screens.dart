@@ -10,6 +10,7 @@ import '../../../core/time/today_provider.dart';
 import '../../../design/app_theme.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
+import '../../../design/widgets/leave_guard.dart';
 import '../../../design/widgets/app_back_button.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_card.dart';
@@ -613,7 +614,10 @@ class _IntakeRegisterScreenState extends ConsumerState<IntakeRegisterScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      LeaveGuard(child: _screen(context));
+
+  Widget _screen(BuildContext context) {
     final shopId = ref.watch(selectedShopIdProvider);
     final answer = _answer;
     final types = shopId == null ? null : ref.watch(conditionTypesProvider(shopId)).value;

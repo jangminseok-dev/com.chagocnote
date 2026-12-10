@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/proxy/external_link.dart';
 import '../../../../design/tokens/app_spacing.dart';
 import '../../../../design/tokens/app_typography.dart';
+import '../../../../design/widgets/leave_guard.dart';
 import '../../../../design/widgets/app_button.dart';
 import '../../../../design/widgets/app_card.dart';
 import '../../../../design/widgets/app_snack_bar.dart';
@@ -47,6 +48,7 @@ class ReportReviewSection extends ConsumerStatefulWidget {
 class _ReportReviewSectionState extends ConsumerState<ReportReviewSection> {
   late final _url = TextEditingController(text: widget.shown.reviewUrl ?? '');
   late final _text = TextEditingController(text: _textOf(widget.shown));
+  late final _edits = Listenable.merge([_url, _text]);
   String? _urlError;
   String? _textError;
   bool _saving = false;
@@ -138,7 +140,15 @@ class _ReportReviewSectionState extends ConsumerState<ReportReviewSection> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      // 이 구역만 [저장]이 있다 — 적다 만 주소·문구가 있으면 화면을 나갈 때 묻는다.
+      EditTracker(
+        watch: _edits,
+        values: () => _dirty,
+        child: _screen(context),
+      );
+
+  Widget _screen(BuildContext context) {
     final url = cleanReviewUrl(_url.text);
     final text = _text.text.trim().isEmpty
         ? (widget.shown.reviewTextDefault ?? '')

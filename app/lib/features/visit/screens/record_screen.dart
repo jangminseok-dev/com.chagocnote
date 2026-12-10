@@ -15,6 +15,7 @@ import '../../../design/app_theme.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
+import '../../../design/widgets/leave_guard.dart';
 import '../../../design/widgets/app_back_button.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_card.dart';
@@ -92,6 +93,13 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
   List<FormMedia> _media = const [];
   final _removed = <int>{};
   int? _version;
+
+  /// 사진·영상마다 화면이 처음 본 전/후 — 나갈 때 묻기가 "바꾼 것"만 세게 한다(대기열이 새로 붙인
+  /// 사진은 이미 저장된 것이다).
+  final _firstPhase = <int, MediaPhase>{};
+
+  /// 교육 부분을 열지 닫아 둘지 화면이 저절로 정한 횟수 — 그때의 값이 교육 부분의 처음 값이다.
+  int _trainingEpoch = 0;
 
   bool _busy = false;
   String? _errorText;
@@ -217,9 +225,57 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     _care.controller.text = start.careNote;
     _internal.controller.text = start.internalNote;
     _media = start.media;
+    _rememberPhases();
     _version = start.version;
     _started = true;
   }
+
+  void _rememberPhases() {
+    for (final m in _media) {
+      _firstPhase.putIfAbsent(m.mediaId, () => m.phase);
+    }
+  }
+
+  /// 나갈 때 묻기([LeaveGuard])가 견주는 값 — 미용 부분. 처음 값과 같으면 고친 것이 없다.
+  Object? _groomValues() => [
+    _weight.text,
+    [
+      for (final l in _lines) [l.menuId, _amounts[l.menuId]?.text],
+    ],
+    _total.text,
+    _payment,
+    _care.controller.text,
+    _internal.controller.text,
+    {..._removed},
+    {
+      for (final m in _media)
+        if (_firstPhase[m.mediaId] != m.phase) m.mediaId: m.phase,
+    },
+  ];
+
+  /// 교육 부분. 처음 값은 화면이 열지 닫아 둘지 저절로 정한 때의 것이다([_trainingEpoch]).
+  Object? _trainingValues() => [
+    _t.open,
+    _t.edit.programId,
+    [..._t.edit.activityIds],
+    [..._t.edit.reactions],
+    _t.edit.tension,
+    _t.edit.tensionTouched,
+    _t.edit.stopped,
+    _t.goal.controller.text,
+    _t.note.controller.text,
+    _t.nextPlan.controller.text,
+    _t.homework.controller.text,
+  ];
+
+  /// 매장 칸. 처음 값은 양식이 처음 온 때의 것이다.
+  Object? _fieldValues() => [
+    {
+      for (final e in _t.fieldControllers.entries)
+        if (e.value.text.isNotEmpty) e.key: e.value.text,
+    },
+    {..._t.checked},
+  ];
 
   int? _amountOf(int menuId) => int.tryParse(_amounts[menuId]?.text ?? '');
 
@@ -358,6 +414,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     } else if (draft.hasError) {
       _t.decided = true;
     }
+    if (_t.decided) _trainingEpoch++;
   }
 
   /// 초안 — 읽는 중이면 기다리고, 실패해 있으면 한 번 다시 읽는다. 다시 읽기도 실패하면 던진다.
@@ -601,7 +658,10 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     ref.listen(visitDetailProvider(key), (_, next) {
       final fresh = next.value;
       if (!_started || fresh == null) return;
-      setState(() => _media = withNewMedia(_media, _removed, fresh.record));
+      setState(() {
+        _media = withNewMedia(_media, _removed, fresh.record);
+        _rememberPhases();
+      });
     });
     final d = detail.value;
     final m = menus.value;
@@ -617,6 +677,44 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
         : ref.watch(trainingDraftProvider(key));
     final form = formAsync?.value;
     if (_started && form != null) _syncTraining(d!, m!, form, draftAsync);
+    return LeaveGuard(busy: _busy, child: _screen(key, detail, menus, formAsync, draftAsync));
+  }
+
+  /// 나갈 때 묻기가 견줄 값들 — 폼을 감싸지 않고 형제 자리에 둔다(처음 값을 다시 잡아도 폼이 흔들리지 않게).
+  List<Widget> _editTrackers() => [
+    if (_started)
+      EditTracker(
+        watch: Listenable.merge([
+          _weight,
+          _total,
+          _care.controller,
+          _internal.controller,
+          ..._amounts.values,
+        ]),
+        values: _groomValues,
+      ),
+    if (_t.form != null) ...[
+      EditTracker(
+        watch: Listenable.merge(_t.fieldControllers.values),
+        values: _fieldValues,
+      ),
+      EditTracker(
+        key: ValueKey(_trainingEpoch),
+        watch: Listenable.merge([for (final s in _t.slots) s.controller]),
+        values: _trainingValues,
+      ),
+    ],
+  ];
+
+  Widget _screen(
+    VisitKey key,
+    AsyncValue<VisitDetail> detail,
+    AsyncValue<List<Menu>> menus,
+    AsyncValue<TrainingForm>? formAsync,
+    AsyncValue<TrainingDraft>? draftAsync,
+  ) {
+    final d = detail.value;
+    final m = menus.value;
     return Scaffold(
       key: ScreenKeys.visitRecord,
       body: AppBackground(
@@ -672,6 +770,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                   builder: (_) => _form(d!, m!, formAsync, draftAsync),
                 ),
               ),
+              ..._editTrackers(),
             ],
           ),
         ),

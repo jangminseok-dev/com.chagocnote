@@ -7,6 +7,7 @@ import '../../../core/router/screen_keys.dart';
 import '../../../design/app_theme.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
+import '../../../design/widgets/leave_guard.dart';
 import '../../../design/widgets/app_back_button.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../l10n/app_strings.dart';
@@ -28,6 +29,12 @@ class _ShopSettingsScreenState extends ConsumerState<ShopSettingsScreen> {
   final _phoneController = TextEditingController();
   final _addressController = TextEditingController();
   bool _fieldsInitialized = false;
+  int _savedCount = 0;
+  late final _edits = Listenable.merge([
+    _nameController,
+    _phoneController,
+    _addressController,
+  ]);
   bool _busy = false;
   String? _nameError;
   String? _errorText;
@@ -80,6 +87,7 @@ class _ShopSettingsScreenState extends ConsumerState<ShopSettingsScreen> {
       if (!mounted) return;
       setState(() {
         _busy = false;
+        _savedCount++;
         _successText = AppStrings.saved;
       });
     } catch (e) {
@@ -92,7 +100,10 @@ class _ShopSettingsScreenState extends ConsumerState<ShopSettingsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      LeaveGuard(child: _screen(context));
+
+  Widget _screen(BuildContext context) {
     // 매장이 바뀌면 다시 그려야 하므로 build 안에서는 watch 한다(_shopId
     // getter 는 read 라 액션 메서드 전용).
     final shopId = ref.watch(selectedShopIdProvider);
@@ -140,6 +151,16 @@ class _ShopSettingsScreenState extends ConsumerState<ShopSettingsScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // 저장하면 머물러 있으니 그때의 값을 새 처음 값으로 잡는다.
+                          EditTracker(
+                            key: ValueKey(_savedCount),
+                            watch: _edits,
+                            values: () => [
+                              _nameController.text,
+                              _phoneController.text,
+                              _addressController.text,
+                            ],
+                          ),
                           const SizedBox(height: AppSpacing.sm),
                           TextField(
                             controller: _nameController,

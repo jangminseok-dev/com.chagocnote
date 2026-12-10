@@ -10,6 +10,7 @@ import '../../../core/router/screen_keys.dart';
 import '../../../design/app_theme.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
+import '../../../design/widgets/leave_guard.dart';
 import '../../../design/widgets/app_back_button.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_card.dart';
@@ -160,7 +161,8 @@ class _RegisterCustomerScreenState
 
   void _back() {
     if (_step == 0) {
-      context.pop();
+      // 적은 것이 있으면 묻는 창을 거친다.
+      Navigator.of(context).maybePop();
     } else {
       setState(() {
         _step--;
@@ -170,7 +172,18 @@ class _RegisterCustomerScreenState
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      // 뒤 단계에서는 뒤로 가기가 앞 단계다 — 첫 단계에서 나갈 때만 묻는다.
+      LeaveGuard(
+        enabled: _step == 0,
+        child: EditTracker(
+          watch: _phone,
+          values: () => _phone.text,
+          child: _screen(context),
+        ),
+      );
+
+  Widget _screen(BuildContext context) {
     final title = switch (_step) {
       0 => AppStrings.registerStepTitle(AppStrings.registerStepPhone, 1),
       1 => AppStrings.registerStepTitle(AppStrings.registerStepOwner, 2),
