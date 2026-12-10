@@ -319,6 +319,89 @@ class VisitApi {
         as Map<String, dynamic>,
   );
 
+  /// 기본 칸 아홉의 설정을 통째로 바꾼다 — 보내지 않은 칸은 기본값으로 돌아간다.
+  Future<List<TrainingFieldSetting>> updateTrainingFields(
+    int shopId,
+    List<TrainingFieldSetting> fields,
+  ) async {
+    final json =
+        await _client.put(
+              '/v1/shops/$shopId/training-form/fields',
+              data: {'fields': [for (final f in fields) f.toRequestJson()]},
+            )
+            as Map<String, dynamic>;
+    return [
+      for (final e in json['fields'] as List)
+        TrainingFieldSetting.fromJson(e as Map<String, dynamic>),
+    ];
+  }
+
+  Future<TrainingOption> updateTrainingOption(
+    int shopId,
+    int optionId, {
+    required String label,
+    required int position,
+    required bool hidden,
+  }) async => TrainingOption.fromJson(
+    await _client.put(
+          '/v1/shops/$shopId/training-options/$optionId',
+          data: {'label': label, 'position': position, 'hidden': hidden},
+        )
+        as Map<String, dynamic>,
+  );
+
+  Future<void> removeTrainingOption(int shopId, int optionId) async {
+    await _client.delete('/v1/shops/$shopId/training-options/$optionId');
+  }
+
+  /// 매장 칸을 더한다. 응답이 깨졌으면 [FormatException].
+  Future<RecordField> addRecordField(
+    int shopId, {
+    required FieldSection section,
+    required FieldKind kind,
+    required String label,
+    String? unit,
+    bool reportVisible = false,
+  }) async => _recordField(
+    await _client.post(
+      '/v1/shops/$shopId/record-fields',
+      data: {
+        'section': section.name,
+        'kind': kind.name,
+        'label': label,
+        'unit': unit,
+        'report_visible': reportVisible,
+      },
+    ),
+  );
+
+  Future<RecordField> updateRecordField(
+    int shopId,
+    int fieldId, {
+    required String label,
+    required String? unit,
+    required bool reportVisible,
+    required int position,
+  }) async => _recordField(
+    await _client.put(
+      '/v1/shops/$shopId/record-fields/$fieldId',
+      data: {
+        'label': label,
+        'unit': unit,
+        'report_visible': reportVisible,
+        'position': position,
+      },
+    ),
+  );
+
+  Future<void> removeRecordField(int shopId, int fieldId) async {
+    await _client.delete('/v1/shops/$shopId/record-fields/$fieldId');
+  }
+
+  RecordField _recordField(Object? json) =>
+      RecordField.tryParse(json) ??
+      (throw const FormatException('매장 칸 응답이 깨졌어요.'));
+
   /// 한 아이의 교육 프로그램 목록(⑰-3b).
   Future<ProgramList> petPrograms(int shopId, int petId) async =>
       ProgramList.fromJson(

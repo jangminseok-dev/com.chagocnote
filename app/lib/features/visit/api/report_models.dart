@@ -157,6 +157,152 @@ class GuardianSettings {
   final int defaultFamilyMax;
 }
 
+/// 알림장 교육 부분의 글 한 줄(목표·멈춤·집에서 해 볼 것).
+class ReportTrainingLine {
+  const ReportTrainingLine({required this.label, required this.text});
+
+  final String label;
+  final String text;
+
+  static ReportTrainingLine? tryParse(Object? json) {
+    if (json is! Map) return null;
+    final label = json['label'];
+    final text = json['text'];
+    return label is String && text is String
+        ? ReportTrainingLine(label: label, text: text)
+        : null;
+  }
+}
+
+/// 한 것처럼 여러 낱말을 잇는 줄. 빈 목록은 줄이 아니다.
+class ReportTrainingList {
+  const ReportTrainingList({required this.label, required this.items});
+
+  final String label;
+  final List<String> items;
+
+  static ReportTrainingList? tryParse(Object? json) {
+    if (json is! Map) return null;
+    final label = json['label'];
+    final items = json['items'];
+    if (label is! String || items is! List || items.isEmpty) return null;
+    if (items.any((e) => e is! String)) return null;
+    return ReportTrainingList(label: label, items: items.cast<String>());
+  }
+}
+
+/// 긴장 정도 한 줄. 상황별의 한 줄이면 [label] 이 상황 이름이다.
+class ReportTrainingLevel {
+  const ReportTrainingLevel({
+    required this.label,
+    required this.level,
+    required this.name,
+  });
+
+  final String label;
+  final int level;
+  final String name;
+
+  static ReportTrainingLevel? tryParse(Object? json) {
+    if (json is! Map) return null;
+    final label = json['label'];
+    final level = json['level'];
+    final name = json['name'];
+    return label is String && level is int && name is String
+        ? ReportTrainingLevel(label: label, level: level, name: name)
+        : null;
+  }
+}
+
+/// 상황별 긴장 정도. 깨진 상황은 버리고, 남은 것이 없으면 줄이 아니다.
+class ReportTrainingReactions {
+  const ReportTrainingReactions({required this.label, required this.items});
+
+  final String label;
+  final List<ReportTrainingLevel> items;
+
+  static ReportTrainingReactions? tryParse(Object? json) {
+    if (json is! Map) return null;
+    final label = json['label'];
+    final raw = json['items'];
+    if (label is! String || raw is! List) return null;
+    final items = [for (final e in raw) ?ReportTrainingLevel.tryParse(e)];
+    return items.isEmpty
+        ? null
+        : ReportTrainingReactions(label: label, items: items);
+  }
+}
+
+/// 매장 칸 하나의 이름과 값(알림장에 보이는 것).
+class ReportExtra {
+  const ReportExtra({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  static ReportExtra? tryParse(Object? json) {
+    if (json is! Map) return null;
+    final label = json['label'];
+    final value = json['value'];
+    return label is String && value is String
+        ? ReportExtra(label: label, value: value)
+        : null;
+  }
+}
+
+List<ReportExtra> _extras(Object? json) => json is List
+    ? [for (final e in json) ?ReportExtra.tryParse(e)]
+    : const [];
+
+/// 알림장의 교육 부분. 나가지 않는 줄은 null 이다. 글이 로그에 찍히지 않도록 `toString` 을 쓰지 않는다.
+class ReportTraining {
+  const ReportTraining({
+    this.program,
+    this.goal,
+    this.activities,
+    this.tension,
+    this.reactions,
+    this.stopped,
+    this.homework,
+    this.extras = const [],
+  });
+
+  final String? program;
+  final ReportTrainingLine? goal;
+  final ReportTrainingList? activities;
+  final ReportTrainingLevel? tension;
+  final ReportTrainingReactions? reactions;
+  final ReportTrainingLine? stopped;
+  final ReportTrainingLine? homework;
+  final List<ReportExtra> extras;
+
+  /// 모양이 깨진 줄은 그 줄만 null. 남은 줄이 하나도 없으면 null.
+  static ReportTraining? tryParse(Object? json) {
+    if (json is! Map) return null;
+    final program = json['program'];
+    final training = ReportTraining(
+      program: program is String ? program : null,
+      goal: ReportTrainingLine.tryParse(json['goal']),
+      activities: ReportTrainingList.tryParse(json['activities']),
+      tension: ReportTrainingLevel.tryParse(json['tension']),
+      reactions: ReportTrainingReactions.tryParse(json['reactions']),
+      stopped: ReportTrainingLine.tryParse(json['stopped']),
+      homework: ReportTrainingLine.tryParse(json['homework']),
+      extras: _extras(json['extras']),
+    );
+    final empty =
+        training.program == null &&
+        training.goal == null &&
+        training.activities == null &&
+        training.tension == null &&
+        training.reactions == null &&
+        training.stopped == null &&
+        training.homework == null &&
+        training.extras.isEmpty;
+    return empty ? null : training;
+  }
+}
+
 /// 미리보기(GET·PUT 응답 `{report, link, settings}`).
 class VisitReportPreview {
   const VisitReportPreview({
@@ -166,6 +312,8 @@ class VisitReportPreview {
     required this.settings,
     this.reviewUrl,
     this.reviewText,
+    this.training,
+    this.extras = const [],
   });
 
   factory VisitReportPreview.fromJson(Map<String, dynamic> json) {
@@ -182,6 +330,8 @@ class VisitReportPreview {
       ),
       reviewUrl: report['review_url'] as String?,
       reviewText: report['review_text'] as String?,
+      training: ReportTraining.tryParse(report['training']),
+      extras: _extras(report['extras']),
     );
   }
 
@@ -198,4 +348,10 @@ class VisitReportPreview {
 
   /// 리뷰 줄의 문구(서버가 기본 문구를 채워 준다). [reviewUrl] 이 없으면 null.
   final String? reviewText;
+
+  /// 나갈 교육 줄(⑰). 나갈 줄이 없거나 예전 서버면 null.
+  final ReportTraining? training;
+
+  /// 미용 부분의 매장 칸 가운데 보이는 것(⑰).
+  final List<ReportExtra> extras;
 }

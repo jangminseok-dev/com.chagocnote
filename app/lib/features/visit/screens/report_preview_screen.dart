@@ -264,7 +264,7 @@ class _ReportPreviewScreenState extends ConsumerState<ReportPreviewScreen> {
     final note = preview.careNote;
     final settings = preview.settings;
     // 살아 있는 링크의 사진 고르기는 전부 빼도 저장할 수 있다 — 서버는 링크를 새로 만들 때만 막는다(설계 7.4).
-    final empty = !widget.picking && !hasSomethingToShow(media, _changes, note);
+    final empty = !widget.picking && !hasSomethingToShow(preview, _changes);
     final message = empty ? _emptyText : _errorText;
     // 내용만 스크롤되고, 이유·실패 문구와 버튼은 아래에 고정이다.
     return Column(

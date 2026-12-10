@@ -20,6 +20,89 @@ RecordInput _input({TrainingPatch? training, List<FieldValueInput>? fieldValues}
     );
 
 void main() {
+  group('기본 칸 설정(⑰-3c)', () {
+    test('default_label·hideable·reportable 을 읽는다', () {
+      final form = TrainingForm.fromJson(
+        trainingFormJson(
+          fields: [
+            {
+              'code': 'goal',
+              'label': '바꾼 이름',
+              'default_label': '오늘의 목표',
+              'hidden': false,
+              'hideable': true,
+              'report_visible': true,
+              'reportable': true,
+            },
+          ],
+        ),
+      );
+      final goal = form.fields['goal']!;
+
+      expect(goal.defaultLabel, '오늘의 목표');
+      expect(goal.hideable, isTrue);
+      expect(goal.reportable, isTrue);
+    });
+
+    test('예전 서버처럼 키가 없으면 기본값을 둔다', () {
+      TrainingFieldSetting old(String code) => TrainingFieldSetting.fromJson({
+        'code': code,
+        'label': '이름-$code',
+        'hidden': false,
+        'report_visible': false,
+      });
+
+      expect(old('goal').defaultLabel, '이름-goal');
+      expect(old('goal').hideable, isTrue);
+      expect(old('program').hideable, isFalse);
+      expect(old('goal').reportable, isTrue);
+      expect(old('note').reportable, isFalse);
+      expect(old('next_plan').reportable, isFalse);
+    });
+
+    test('toRequestJson 은 기본 이름과 같은 이름을 null 로 보낸다', () {
+      const same = TrainingFieldSetting(
+        code: 'goal',
+        label: '목표',
+        defaultLabel: '목표',
+        hidden: false,
+        hideable: true,
+        reportVisible: true,
+        reportable: true,
+      );
+
+      expect(same.toRequestJson(), {
+        'code': 'goal',
+        'label': null,
+        'hidden': false,
+        'report_visible': true,
+      });
+      expect(same.copyWith(label: '새 이름', hidden: true).toRequestJson(), {
+        'code': 'goal',
+        'label': '새 이름',
+        'hidden': true,
+        'report_visible': true,
+      });
+      expect(same.copyWith(reportVisible: false).reportVisible, isFalse);
+    });
+
+    test('fieldList 는 서버 차례다', () {
+      final form = TrainingForm.fromJson(trainingFormJson());
+
+      expect(form.fieldList.map((f) => f.code).toList(), [
+        'program',
+        'goal',
+        'activities',
+        'reactions',
+        'tension',
+        'stopped',
+        'note',
+        'next_plan',
+        'homework',
+      ]);
+    });
+  });
+
   test('양식을 읽는다 — 단계·칸 설정·두 목록·두 부분의 매장 칸', () {
     final form = TrainingForm.fromJson(trainingFormJson());
 

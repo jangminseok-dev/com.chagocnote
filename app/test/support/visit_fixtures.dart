@@ -553,9 +553,14 @@ Map<String, dynamic> visitReportJson({
   Map<String, dynamic>? settings,
   String? reviewUrl,
   String reviewText = reviewTextDefault,
+  Map<String, dynamic>? training,
+  List<Map<String, dynamic>>? extras,
 }) => {
   'report': {
     'review_url': ?reviewUrl,
+    // 줄 때만 싣는다 — 키가 없는 예전 응답과 같은 모양이다(⑰).
+    'training': ?training,
+    'extras': ?extras,
     if (reviewUrl != null) 'review_text': reviewText,
     'pet_name': '두부',
     'visit_date': '2026-10-02',

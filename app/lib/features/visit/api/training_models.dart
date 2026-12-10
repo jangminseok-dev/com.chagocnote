@@ -39,22 +39,64 @@ class TrainingFieldSetting {
   const TrainingFieldSetting({
     required this.code,
     required this.label,
+    required this.defaultLabel,
     required this.hidden,
+    required this.hideable,
     required this.reportVisible,
+    required this.reportable,
   });
 
-  factory TrainingFieldSetting.fromJson(Map<String, dynamic> json) =>
-      TrainingFieldSetting(
-        code: json['code'] as String,
-        label: json['label'] as String,
-        hidden: json['hidden'] as bool,
-        reportVisible: json['report_visible'] as bool,
-      );
+  /// 예전 서버처럼 `default_label`·`hideable`·`reportable` 이 없으면 칸의 코드로 정한다.
+  factory TrainingFieldSetting.fromJson(Map<String, dynamic> json) {
+    final code = json['code'] as String;
+    final label = json['label'] as String;
+    return TrainingFieldSetting(
+      code: code,
+      label: label,
+      defaultLabel: json['default_label'] as String? ?? label,
+      hidden: json['hidden'] as bool,
+      hideable: json['hideable'] as bool? ?? code != fieldProgram,
+      reportVisible: json['report_visible'] as bool,
+      reportable:
+          json['reportable'] as bool? ?? (code != fieldNote && code != fieldNextPlan),
+    );
+  }
 
   final String code;
   final String label;
+
+  /// 차곡노트의 기본 이름 — 매장이 이름을 바꿨는지 가린다.
+  final String defaultLabel;
   final bool hidden;
+
+  /// 끌 수 있는 칸인가(`program` 은 못 끈다).
+  final bool hideable;
   final bool reportVisible;
+
+  /// 알림장에 켤 수 있는 칸인가(`note`·`next_plan` 은 못 켠다).
+  final bool reportable;
+
+  /// `PUT …/training-form/fields` 의 한 칸. 기본 이름과 같은 이름은 null(기본 이름을 따라간다).
+  Map<String, dynamic> toRequestJson() => {
+    'code': code,
+    'label': label == defaultLabel ? null : label,
+    'hidden': hidden,
+    'report_visible': reportVisible,
+  };
+
+  TrainingFieldSetting copyWith({
+    String? label,
+    bool? hidden,
+    bool? reportVisible,
+  }) => TrainingFieldSetting(
+    code: code,
+    label: label ?? this.label,
+    defaultLabel: defaultLabel,
+    hidden: hidden ?? this.hidden,
+    hideable: hideable,
+    reportVisible: reportVisible ?? this.reportVisible,
+    reportable: reportable,
+  );
 }
 
 /// 항목의 목록 둘. 서버 글자는 [name].
@@ -180,6 +222,9 @@ class TrainingForm {
   final List<TrainingOption> situations;
   final List<RecordField> groomingFields;
   final List<RecordField> trainingFields;
+
+  /// 기본 칸의 설정을 서버 차례로.
+  List<TrainingFieldSetting> get fieldList => fields.values.toList();
 
   /// 매장이 바꾼 이름. 그 코드가 없으면 [fallback].
   String labelOf(String code, String fallback) =>
