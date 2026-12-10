@@ -75,6 +75,9 @@ class RecordTrainingState {
   /// 이 화면에서 더한 항목의 이름 — 양식을 다시 읽는 것을 기다리지 않고 칩이 보이게 한다.
   final addedLabels = <int, String>{};
 
+  /// 이 화면에서 만든 프로그램의 제목 — 초안을 다시 읽는 것을 기다리지 않고 프로그램 줄에 보이게 한다.
+  final createdPrograms = <int, String>{};
+
   /// 닫힌 줄을 눌러 초안을 기다리는 중.
   bool opening = false;
 

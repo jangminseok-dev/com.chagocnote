@@ -33,6 +33,7 @@ import '../state/record_rules.dart';
 import '../state/training_rules.dart';
 import '../state/visit_commands.dart';
 import '../state/visit_providers.dart';
+import 'program_sheets.dart';
 import 'record_field_inputs.dart';
 import 'record_photos.dart';
 import 'record_training_section.dart';
@@ -406,6 +407,23 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     });
   }
 
+  /// 프로그램 만들기 — 만들면 그 프로그램을 골라 두고 머문다. 제목은 화면이 들고 있어 초안을 다시
+  /// 읽기 전에도 보인다. 그만두거나 실패하면 아무것도 바뀌지 않는다(실패의 까닭은 시트가 보인다).
+  Future<void> _createProgram(VisitDetail detail) async {
+    final shopId = _shopId;
+    if (shopId == null || _busy) return;
+    final program = await showProgramCreateSheet(
+      context,
+      shopId: shopId,
+      petId: detail.visit.pet!.petId,
+    );
+    if (program == null || !mounted) return;
+    setState(() {
+      _t.createdPrograms[program.id] = program.title;
+      _t.edit = _t.edit.withProgram(program.id);
+    });
+  }
+
   /// 저장. 버전이 어긋나면 다시 읽어 새 사진만 더하고 한 번 더 보낸다.
   Future<void> _put(int shopId, VisitDetail detail) async {
     final commands = ref.read(visitCommandsProvider);
@@ -621,6 +639,10 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       onRemove: () => unawaited(_removeTraining()),
       onAddOption: (list) => _addOption(list),
       extraLabels: _t.addedLabels,
+      onCreateProgram: _busy ? null : () => unawaited(_createProgram(detail)),
+      // 적던 것은 그대로 두고 쌓아 연다 — 듣던 칸은 고르기 시트가 뜰 때 포커스를 잃어 이미 끝났다.
+      onOpenProgram: (id) => context.push('/training-programs/$id'),
+      createdPrograms: _t.createdPrograms,
       goal: slot(
         form.labelOf(fieldGoal, AppStrings.trainingGoalLabel),
         _t.goal,
