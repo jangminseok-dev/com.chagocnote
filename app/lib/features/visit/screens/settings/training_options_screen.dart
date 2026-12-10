@@ -128,7 +128,7 @@ class _TrainingOptionsScreenState extends ConsumerState<TrainingOptionsScreen> {
     if (_blocked) return;
     final result = await showOptionNameSheet(
       context,
-      title: AppStrings.trainingFieldNameTitle,
+      title: AppStrings.trainingOptionNameTitle,
       initial: option.label,
       removeLabel: option.code == null ? AppStrings.programDelete : null,
     );

@@ -5,6 +5,7 @@ import '../api/record_models.dart';
 import '../api/training_models.dart';
 import '../api/visit_api.dart';
 import 'training_settings_rules.dart';
+import 'report_providers.dart';
 import 'visit_providers.dart';
 
 /// 교육 기록 설정 쓰기(⑰-3c). 낙관적으로 그리지 않는다 — **성공하든 실패하든** 양식을 다시 읽게 해
@@ -21,6 +22,8 @@ class TrainingSettingsCommands {
       return await runShopScoped(_ref, call);
     } finally {
       _ref.invalidate(trainingFormProvider(shopId));
+      // 알림장 미리보기도 설정을 따라간다(앱 CLAUDE.md — 설정 바꾸기 → 설정·미리보기 무효화).
+      _ref.invalidate(visitReportProvider);
     }
   }
 

@@ -215,82 +215,87 @@ class _RecordFieldSheetState extends State<_RecordFieldSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          _editing ? AppStrings.edit : AppStrings.recordFieldAdd,
-          style: AppTypography.titleKo,
-        ),
-        const SizedBox(height: AppSpacing.md),
-        if (_editing)
-          Text(_kindName(_kind), style: AppTypography.bodyStrong)
-        else
-          Wrap(
-            spacing: AppSpacing.sm,
-            children: [
-              for (final k in FieldKind.values)
-                AppChoiceChip(
-                  label: _kindName(k),
-                  selected: _kind == k,
-                  onTap: () => setState(() => _kind = k),
-                ),
-            ],
-          ),
-        const SizedBox(height: AppSpacing.xs),
-        const Text(
-          AppStrings.recordFieldKindFixed,
-          style: AppTypography.caption,
-        ),
-        const SizedBox(height: AppSpacing.md),
-        TextField(
-          controller: _name,
-          inputFormatters: [LengthLimitingTextInputFormatter(settingNameMax)],
-          decoration: InputDecoration(
-            hintText: AppStrings.trainingOptionHint,
-            errorText: _nameProblem,
-          ),
-        ),
-        if (_kind == FieldKind.number) ...[
-          const SizedBox(height: AppSpacing.sm),
-          TextField(
-            controller: _unit,
-            decoration: InputDecoration(
-              labelText: AppStrings.recordFieldUnit,
-              hintText: AppStrings.recordFieldUnitHint,
-              errorText: _unitProblem,
-            ),
-          ),
-        ],
-        const SizedBox(height: AppSpacing.md),
-        Row(
+    // 작은 화면에서 키보드가 올라오면 몸통이 굴러가서 [지우기]까지 닿는다(AppSheet 는 그대로).
+    return Flexible(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Expanded(
-              child: Text(
-                AppStrings.recordFieldReportVisible,
-                style: AppTypography.body,
+            Text(
+              _editing ? AppStrings.recordFieldEdit : AppStrings.recordFieldAdd,
+              style: AppTypography.titleKo,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            if (_editing)
+              Text(_kindName(_kind), style: AppTypography.bodyStrong)
+            else
+              Wrap(
+                spacing: AppSpacing.sm,
+                children: [
+                  for (final k in FieldKind.values)
+                    AppChoiceChip(
+                      label: _kindName(k),
+                      selected: _kind == k,
+                      onTap: () => setState(() => _kind = k),
+                    ),
+                ],
+              ),
+            const SizedBox(height: AppSpacing.xs),
+            const Text(
+              AppStrings.recordFieldKindFixed,
+              style: AppTypography.caption,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            TextField(
+              controller: _name,
+              inputFormatters: [LengthLimitingTextInputFormatter(settingNameMax)],
+              decoration: InputDecoration(
+                hintText: AppStrings.trainingOptionHint,
+                errorText: _nameProblem,
               ),
             ),
-            AppSwitch(
-              value: _reportVisible,
-              semanticLabel: AppStrings.recordFieldReportVisible,
-              onChanged: (on) => setState(() => _reportVisible = on),
+            if (_kind == FieldKind.number) ...[
+              const SizedBox(height: AppSpacing.sm),
+              TextField(
+                controller: _unit,
+                decoration: InputDecoration(
+                  labelText: AppStrings.recordFieldUnit,
+                  hintText: AppStrings.recordFieldUnitHint,
+                  errorText: _unitProblem,
+                ),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    AppStrings.recordFieldReportVisible,
+                    style: AppTypography.body,
+                  ),
+                ),
+                AppSwitch(
+                  value: _reportVisible,
+                  semanticLabel: AppStrings.recordFieldReportVisible,
+                  onChanged: (on) => setState(() => _reportVisible = on),
+                ),
+              ],
             ),
+            const SizedBox(height: AppSpacing.lg),
+            AppButton(label: AppStrings.save, filled: true, onPressed: _submit),
+            if (_editing) ...[
+              const SizedBox(height: AppSpacing.sm),
+              AppButton(
+                label: AppStrings.programDelete,
+                onPressed: () => Navigator.of(
+                  context,
+                ).pop(const RecordFieldSheetResult(remove: true)),
+              ),
+            ],
           ],
         ),
-        const SizedBox(height: AppSpacing.lg),
-        AppButton(label: AppStrings.save, filled: true, onPressed: _submit),
-        if (_editing) ...[
-          const SizedBox(height: AppSpacing.sm),
-          AppButton(
-            label: AppStrings.programDelete,
-            onPressed: () => Navigator.of(
-              context,
-            ).pop(const RecordFieldSheetResult(remove: true)),
-          ),
-        ],
-      ],
+      ),
     );
   }
 }

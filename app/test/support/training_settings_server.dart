@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
-import 'package:chagocnote/core/router/app_router.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'customer_test_app.dart';
@@ -162,11 +161,3 @@ Future<CustomerTestSetup> openTrainingSettings(
   await pushOnHome<Object?>(tester, setup, path);
   return setup;
 }
-
-/// 쌓아 연 맨 위 화면의 경로.
-String topLocation(CustomerTestSetup setup) => setup.container
-    .read(routerProvider)
-    .routerDelegate
-    .currentConfiguration
-    .last
-    .matchedLocation;

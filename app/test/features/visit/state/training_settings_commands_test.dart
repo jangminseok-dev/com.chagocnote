@@ -1,6 +1,7 @@
 import 'package:chagocnote/core/error/api_exception.dart';
 import 'package:chagocnote/features/visit/api/record_models.dart';
 import 'package:chagocnote/features/visit/api/training_models.dart';
+import 'package:chagocnote/features/visit/state/report_providers.dart';
 import 'package:chagocnote/features/visit/state/training_settings_commands.dart';
 import 'package:chagocnote/features/visit/state/visit_providers.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -201,6 +202,47 @@ void main() {
       await spy.settle();
 
       expect(spy.formReads, 2);
+    });
+  });
+
+  group('알림장 미리보기', () {
+    test('설정을 쓰면 성공하든 실패하든 미리보기를 다시 읽게 비운다', () async {
+      var previewReads = 0;
+      final spy = _Spy((key, body) {
+        if (key == 'GET /v1/shops/3/visits/9/report') {
+          previewReads++;
+          return const FakeResponse(
+            statusCode: 409,
+            data: {'code': 'VISIT_NO_RECORD_YET', 'message': 'x'},
+          );
+        }
+        if (key == 'PUT /v1/shops/3/training-form/fields') {
+          return _fieldsEcho(body);
+        }
+        return const FakeResponse(
+          statusCode: 500,
+          data: {'code': 'X', 'message': 'x'},
+        );
+      });
+      addTearDown(spy.setup.container.dispose);
+      final c = spy.setup.container;
+      const key = (shopId: _shop, visitId: 9);
+      Future<void> reload() =>
+          c.read(visitReportProvider(key).future).then((_) {}, onError: (_) {});
+      c.listen(visitReportProvider(key), (_, _) {});
+      await reload();
+      expect(previewReads, 1);
+
+      await spy.commands.setField(_shop, _form(), 'goal', hidden: true);
+      await reload();
+      expect(previewReads, 2);
+
+      await expectLater(
+        spy.commands.removeOption(_shop, 5),
+        throwsA(isA<ApiException>()),
+      );
+      await reload();
+      expect(previewReads, 3);
     });
   });
 

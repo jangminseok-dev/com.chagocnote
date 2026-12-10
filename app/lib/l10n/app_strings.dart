@@ -1274,9 +1274,12 @@ class AppStrings {
   static const trainingSettingsTitle = '교육 기록';
   static const trainingSettingsOwnerOnly = '교육 기록 설정은 사장님만 바꿀 수 있어요.';
   static const trainingFieldsSection = '기록 칸';
-  static const trainingFieldsHint = '끈 칸은 기록 화면과 알림장에서 빠지고, 적어 둔 값은 남아요.';
+  static const trainingFieldsHint =
+      '끈 칸은 기록 화면과 알림장에서 빠지고, 적어 둔 값은 남아요. 이름을 누르면 바꿀 수 있어요.';
   static String trainingFieldDefaultName(String name) => '기본 이름 $name';
   static const trainingFieldNameTitle = '칸 이름';
+  static const trainingOptionNameTitle = '항목 이름';
+  static const recordFieldEdit = '칸 고치기';
   static const trainingFieldNameReset = '기본 이름으로';
   static const trainingLevelsRow = '긴장 정도 단계';
   static const trainingLevelsFixed = '단계의 뜻은 어느 매장에서나 같아서 바꿀 수 없어요. 칸 이름은 바꿀 수 있어요.';
@@ -1289,10 +1292,11 @@ class AppStrings {
   static const recordSectionTraining = '교육 부분';
   static const trainingReportLinkRow = '알림장에 나가는 줄은 알림장 설정에서 정해요';
   static const trainingOptionsHint =
-      '끈 항목은 새 기록에 나오지 않고, 지난 기록에는 그대로 보여요. 기본 항목은 지울 수 없고 끌 수 있어요.';
+      '끈 항목은 새 기록에 나오지 않고, 지난 기록에는 그대로 보여요. 기본 항목은 지울 수 없고 끌 수 있어요. 이름을 누르면 바꾸거나 지울 수 있어요.';
   static const trainingOptionRemoveConfirm =
       '이 항목을 지울까요? 새 기록에 나오지 않고, 지난 기록에는 그대로 보여요.';
   static const trainingOptionLimit = '항목은 60개까지 둘 수 있어요.';
+  static const trainingRecordFieldsHint = '이름을 누르면 고치거나 지울 수 있어요.';
   static const recordFieldAdd = '칸 더하기';
   static const recordFieldKindText = '글';
   static const recordFieldKindNumber = '수';

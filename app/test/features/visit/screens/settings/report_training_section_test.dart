@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:chagocnote/design/widgets/app_button.dart';
 import 'package:chagocnote/design/widgets/app_switch.dart';
 import 'package:chagocnote/features/visit/screens/settings/report_training_section.dart';
+import 'package:chagocnote/features/visit/state/visit_providers.dart';
 import 'package:chagocnote/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -269,5 +270,30 @@ void main() {
 
     expect(find.text('이 작업을 할 권한이 없어요.'), findsOneWidget);
     expect(tester.widget<AppSwitch>(_switch('멈춤')).value, isFalse);
+  });
+
+  testWidgets('다시 읽기가 끝난 직후 다시 그리기 전에 눌러도 보내는 때 읽은 양식으로 보낸다', (tester) async {
+    final server = _Server();
+    final setup = await _open(tester, server);
+    // 그려 둔 스위치의 누름 처리(= build 때 잡은 양식).
+    final staleTap = tester.widget<AppSwitch>(_switch('멈춤')).onChanged!;
+
+    // 서버에서 '오늘의 목표' 가 기록에서 꺼졌고, 양식을 다시 읽어 끝났지만 아직 다시 그리지 않았다.
+    server.form = {
+      ...server.form,
+      'fields': _fields(change: {'goal': {'hidden': true}}),
+    };
+    setup.container.invalidate(trainingFormProvider(3));
+    await tester.runAsync(
+      () => setup.container.read(trainingFormProvider(3).future),
+    );
+
+    staleTap(true);
+    await settle(tester);
+
+    final sent = (server.puts.single['fields'] as List)
+        .cast<Map<String, dynamic>>();
+    expect(sent.firstWhere((f) => f['code'] == 'goal')['hidden'], isTrue);
+    expect(sent.firstWhere((f) => f['code'] == 'stopped')['report_visible'], isTrue);
   });
 }

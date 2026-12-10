@@ -34,6 +34,7 @@ class _Server {
 
   late Map<String, dynamic> form;
   FakeResponse? getError;
+  FakeResponse? putError;
   final puts = <Map<String, dynamic>>[];
 
   late final backend = VisitTestBackend({
@@ -42,6 +43,7 @@ class _Server {
     'PUT $_formPath/fields': (o, body) {
       final sent = bodyOf(body);
       puts.add(sent);
+      if (putError case final e?) return e;
       final old = {
         for (final f in (form['fields'] as List).cast<Map<String, dynamic>>())
           f['code'] as String: f,
@@ -115,6 +117,7 @@ void main() {
 
     expect(find.byKey(ScreenKeys.trainingSettings), findsOneWidget);
     expect(find.text(AppStrings.trainingFieldsSection), findsOneWidget);
+    expect(find.textContaining('이름을 누르면'), findsOneWidget);
     final names = [
       '프로그램',
       '오늘의 목표',
@@ -319,6 +322,32 @@ void main() {
     server.getError = null;
     await _tap(tester, retry);
     expect(find.text(AppStrings.trainingFieldsSection), findsOneWidget);
+  });
+
+  testWidgets('보내지 못한 문구는 굴러가지 않는 머리 아래에 있다', (tester) async {
+    final server = _Server()
+      ..putError = const FakeResponse(
+        statusCode: 403,
+        data: {'code': 'PERMISSION_DENIED', 'message': 'x'},
+      );
+    await _open(tester, server);
+
+    await _tap(tester, _switch('멈춤'));
+
+    final notice = find.text('이 작업을 할 권한이 없어요.');
+    expect(notice, findsOneWidget);
+    expect(find.ancestor(of: notice, matching: find.byType(Scrollable)), findsNothing);
+  });
+
+  testWidgets('기본 칸 줄의 누를 자리는 44 이상이다', (tester) async {
+    await _open(tester, _Server());
+
+    for (final code in ['program', 'stopped']) {
+      expect(
+        tester.getSize(find.byKey(ValueKey('training-field-$code'))).height,
+        greaterThanOrEqualTo(44),
+      );
+    }
   });
 
   testWidgets('골든 — 이름 하나를 바꾸고 칸 하나를 끈 양식', (tester) async {

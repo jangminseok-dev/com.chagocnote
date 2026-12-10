@@ -9,8 +9,9 @@ import '../api/training_models.dart';
 const settingNameMax = 30;
 const fieldUnitMax = 10;
 
-/// 제어 문자·형식 문자·줄·문단 나눔(서버의 `reject_control_chars` 와 같은 범주).
-final _hidden = RegExp(r'[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]', unicode: true);
+/// 제어 문자·줄·문단 나눔. 서버(visit)는 제어 문자(Cc)만 막는다 — 형식 문자(Cf)는 ZWJ 로 이은 이모지에
+/// 들어 있어 막지 않는다.
+final _hidden = RegExp(r'[\p{Cc}\p{Zl}\p{Zp}]', unicode: true);
 
 /// 이름 칸의 글을 보낼 값으로 — 앞뒤 공백을 걷고, 비면 null.
 String? cleanSettingLabel(String input) {

@@ -29,6 +29,11 @@ void main() {
       expect(settingLabelProblem('가' * 30), isNull);
     });
 
+    test('ZWJ 로 이은 이모지 이름은 통과하고, 줄 구분은 막는다', () {
+      expect(settingLabelProblem('👩\u200d👧 산책'), isNull);
+      expect(settingLabelProblem('한\u2028줄'), AppStrings.settingNameOneLine);
+    });
+
     test('글자 수는 코드 포인트로 센다', () {
       expect(settingLabelProblem('🐶' * 30), isNull);
       expect(settingLabelProblem('🐶' * 31), AppStrings.settingNameTooLong);

@@ -50,19 +50,40 @@ class _ReportTrainingSectionState extends ConsumerState<ReportTrainingSection> {
   bool _busy = false;
   String? _error;
 
-  Future<void> _send(Future<void> Function() write) async {
+  /// 기본 칸 하나의 알림장 값을 바꿔 보낸다. 아홉 칸은 **보내는 때** 읽은 양식에서 가져온다.
+  Future<void> _setField(String code, bool on) => _send((form) {
+    if (!form.fields.containsKey(code)) return Future.value();
+    return ref
+        .read(trainingSettingsCommandsProvider)
+        .setField(widget.shopId, form, code, reportVisible: on);
+  });
+
+  /// 매장 칸 하나의 알림장 값을 바꿔 보낸다. 칸은 보내는 때 읽은 양식에서 ID 로 다시 찾고, 없으면 보내지 않는다.
+  Future<void> _setRecordField(int id, bool on) => _send((form) {
+    for (final f in [...form.groomingFields, ...form.trainingFields]) {
+      if (f.id == id) {
+        return ref
+            .read(trainingSettingsCommandsProvider)
+            .setRecordField(widget.shopId, f, reportVisible: on);
+      }
+    }
+    return Future.value();
+  });
+
+  Future<void> _send(Future<void> Function(TrainingForm form) write) async {
     if (_busy) return;
     // 방금 읽은 양식이 아니면(다시 읽는 중, 다시 읽기 실패로 이전 내용) 누르지 않은 것으로 친다 — 낡은 값
-    // 위에 덮어 보내면 방금 바꾼 칸이 되돌아간다.
-    final form = ref.read(trainingFormProvider(widget.shopId));
-    if (form.isLoading || form.hasError) return;
+    // 위에 덮어 보내면 방금 바꾼 칸이 되돌아간다. 값은 build 때 잡은 것이 아니라 지금 읽는다.
+    final async = ref.read(trainingFormProvider(widget.shopId));
+    if (async.isLoading || async.hasError) return;
+    final form = async.requireValue;
     setState(() {
       _busy = true;
       _error = null;
     });
     String? error;
     try {
-      await write();
+      await write(form);
     } catch (e) {
       error = messageFor(e);
     }
@@ -99,8 +120,6 @@ class _ReportTrainingSectionState extends ConsumerState<ReportTrainingSection> {
   }
 
   Widget _body(TrainingForm form) {
-    final commands = ref.read(trainingSettingsCommandsProvider);
-    final shopId = widget.shopId;
     final fields = [
       for (final code in _reportCodes)
         if (form.fields[code] case final f? when f.reportable) f,
@@ -123,14 +142,7 @@ class _ReportTrainingSectionState extends ConsumerState<ReportTrainingSection> {
                   f.label,
                   on: f.reportVisible,
                   disabled: f.hidden,
-                  onChanged: (on) => _send(
-                    () => commands.setField(
-                      shopId,
-                      form,
-                      f.code,
-                      reportVisible: on,
-                    ),
-                  ),
+                  onChanged: (on) => _setField(f.code, on),
                 ),
               for (final (name, list) in [
                 (AppStrings.recordSectionGrooming, form.groomingFields),
@@ -145,13 +157,7 @@ class _ReportTrainingSectionState extends ConsumerState<ReportTrainingSection> {
                     _row(
                       f.label,
                       on: f.reportVisible,
-                      onChanged: (on) => _send(
-                        () => commands.setRecordField(
-                          shopId,
-                          f,
-                          reportVisible: on,
-                        ),
-                      ),
+                      onChanged: (on) => _setRecordField(f.id, on),
                     ),
                 ],
             ],

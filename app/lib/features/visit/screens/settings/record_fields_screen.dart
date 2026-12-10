@@ -217,6 +217,11 @@ class _RecordFieldsScreenState extends ConsumerState<RecordFieldsScreen> {
         AppSpacing.xxl,
       ),
       children: [
+        const Text(
+          AppStrings.trainingRecordFieldsHint,
+          style: AppTypography.caption,
+        ),
+        const SizedBox(height: AppSpacing.md),
         if (items.isNotEmpty)
           AppCard(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),

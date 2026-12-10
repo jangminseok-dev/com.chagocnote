@@ -117,6 +117,7 @@ class _TrainingSettingsScreenState
         ? const AsyncValue<TrainingForm>.loading()
         : ref.watch(trainingFormProvider(shopId));
     final canEdit = ref.watch(isOwnerProvider);
+    final notice = canEdit ? _errorText : AppStrings.trainingSettingsOwnerOnly;
     return Scaffold(
       key: ScreenKeys.trainingSettings,
       body: AppBackground(
@@ -142,6 +143,18 @@ class _TrainingSettingsScreenState
                   ],
                 ),
               ),
+              // 맨 위 한 줄 — 직원에게는 읽기 전용 안내, 사장에게는 마지막 실패 문구. 굴러가지 않는 머리
+              // 아래에 두어 긴 목록 아래에서 눌러도 까닭이 화면 안에 보인다. 읽은 뒤에만 보인다.
+              if (form.hasValue && notice != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    0,
+                    AppSpacing.lg,
+                    AppSpacing.md,
+                  ),
+                  child: Text(notice, style: AppTypography.caption),
+                ),
               Expanded(
                 child: AsyncBody<TrainingForm>(
                   value: form,
@@ -158,8 +171,6 @@ class _TrainingSettingsScreenState
   }
 
   Widget _body(TrainingForm form, {required bool canEdit}) {
-    // 맨 위 한 줄 — 직원에게는 읽기 전용 안내, 사장에게는 마지막 실패 문구. 자리는 늘 둔다.
-    final notice = canEdit ? _errorText : AppStrings.trainingSettingsOwnerOnly;
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -168,13 +179,6 @@ class _TrainingSettingsScreenState
         AppSpacing.xxl,
       ),
       children: [
-        if (notice != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: Text(notice, style: AppTypography.caption),
-          )
-        else
-          const SizedBox.shrink(),
         const Text(
           AppStrings.trainingFieldsSection,
           style: AppTypography.caption,
@@ -187,7 +191,7 @@ class _TrainingSettingsScreenState
           ),
           child: Column(
             children: [
-              for (final f in form.fieldList) _fieldRow(form, f, canEdit),
+              for (final f in form.fieldList) _fieldRow(f, canEdit),
             ],
           ),
         ),
@@ -275,14 +279,18 @@ class _TrainingSettingsScreenState
 
   /// 이름(누르면 이름 시트)과 스위치 한 줄. `program` 은 끌 수 없어 스위치가 없다. 바꾼 이름이면 그 아래에
   /// 기본 이름을 적는다.
-  Widget _fieldRow(TrainingForm form, TrainingFieldSetting f, bool canEdit) {
+  Widget _fieldRow(TrainingFieldSetting f, bool canEdit) {
     return Row(
       children: [
         Expanded(
           child: Pressable(
             onTap: canEdit ? () => _rename(f) : null,
             semanticLabel: f.label,
-            child: Padding(
+            child: Container(
+              key: ValueKey('training-field-${f.code}'),
+              width: double.infinity,
+              constraints: const BoxConstraints(minHeight: 44),
+              alignment: Alignment.centerLeft,
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

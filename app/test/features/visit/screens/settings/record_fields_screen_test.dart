@@ -140,7 +140,9 @@ void main() {
     final server = _server();
     await openTrainingSettings(tester, server, _path);
 
+    expect(find.text(AppStrings.trainingRecordFieldsHint), findsOneWidget);
     await _tap(tester, _name(7, '털 길이'));
+    expect(find.text(AppStrings.recordFieldEdit), findsOneWidget);
     expect(find.byType(AppChoiceChip), findsNothing);
     expect(find.text(AppStrings.recordFieldKindNumber), findsOneWidget);
     expect(find.text(AppStrings.recordFieldKindFixed), findsOneWidget);
@@ -152,6 +154,27 @@ void main() {
     expect(server.putsOf('/record-fields/7'), [
       {'label': '털 길이(전)', 'unit': null, 'report_visible': true, 'position': 1},
     ]);
+  });
+
+  testWidgets('아이폰 SE 에서 키보드가 올라와도 고치기 시트가 넘치지 않고 지우기에 굴려 닿는다', (tester) async {
+    final server = _server();
+    await openTrainingSettings(tester, server, _path);
+
+    await _tap(tester, _name(7, '털 길이'));
+    tester.view.physicalSize = const Size(375, 667);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.viewInsets = const FakeViewPadding(bottom: 291);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    final remove = find.widgetWithText(AppButton, AppStrings.programDelete);
+    await tester.ensureVisible(remove);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(remove).bottom, lessThanOrEqualTo(667 - 291));
+    await tester.tap(remove);
+    await settle(tester);
+    expect(find.text(AppStrings.recordFieldRemoveConfirm), findsOneWidget);
   });
 
   testWidgets('글 칸을 고치면 unit 은 null 로 간다', (tester) async {

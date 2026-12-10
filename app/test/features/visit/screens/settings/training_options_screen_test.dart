@@ -85,6 +85,8 @@ void main() {
     await openTrainingSettings(tester, server, _path);
 
     await _tap(tester, find.descendant(of: _row(3), matching: find.text('놀이')));
+    expect(find.text(AppStrings.trainingOptionNameTitle), findsOneWidget);
+    expect(find.text(AppStrings.trainingFieldNameTitle), findsNothing);
     expect(find.text(AppStrings.programDelete), findsNothing);
     await tester.enterText(find.byType(TextField), ' 새 놀이 ');
     await _tap(tester, find.widgetWithText(AppButton, AppStrings.save));
