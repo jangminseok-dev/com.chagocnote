@@ -109,7 +109,19 @@ class _Server {
       },
       'GET /v1/shops/3/training-programs/31': (o, b) {
         programReads++;
-        return FakeResponse(statusCode: 200, data: programJson());
+        return programRead ??
+            FakeResponse(statusCode: 200, data: programJson());
+      },
+      'PUT /v1/shops/3/training-programs/31': (o, body) {
+        final sent = bodyOf(body);
+        programPuts.add(sent);
+        return FakeResponse(
+          statusCode: 200,
+          data: programJson(
+            endedOn: sent['ended'] == true ? '2026-10-02' : null,
+            version: 2,
+          ),
+        );
       },
       'DELETE /v1/shops/3/training-programs/40': (o, b) {
         programDeletes++;
@@ -161,6 +173,10 @@ class _Server {
   FakeResponse? programResponse;
   int programReads = 0;
   int programDeletes = 0;
+
+  /// 정하면 프로그램 31 읽기가 이것으로 답한다. 끝내기(PUT)는 받은 본문을 모은다.
+  FakeResponse? programRead;
+  final programPuts = <Map<String, dynamic>>[];
 
   /// 정하면 기록 PUT 의 답이 이것이 끝날 때까지 늦는다.
   Completer<void>? putGate;
@@ -1064,6 +1080,7 @@ void main() {
 
     Map<String, dynamic> formWith({
       bool hideNote = false,
+      Set<String> hide = const {},
       List<Map<String, dynamic>> grooming = const [],
       List<Map<String, dynamic>> training = const [],
     }) {
@@ -1076,6 +1093,10 @@ void main() {
         final note = fields.firstWhere((f) => (f as Map)['code'] == 'note');
         (note as Map<String, dynamic>)['hidden'] = true;
       }
+      for (final f in form['fields'] as List) {
+        final m = f as Map<String, dynamic>;
+        if (hide.contains(m['code'])) m['hidden'] = true;
+      }
       return form;
     }
 
@@ -1086,12 +1107,14 @@ void main() {
       List<Map<String, dynamic>>? reactions,
       int? tension,
       int? programId,
+      String? programTitle,
       List<Map<String, dynamic>>? fieldValues,
     }) => recordJson(
       careNote: '발바닥 각질',
       version: 3,
       training: trainingJson(
         programId: programId,
+        programTitle: programTitle,
         goal: goal,
         note: note,
         activities: activities ?? [],
@@ -1542,6 +1565,92 @@ void main() {
       expect(server.puts, isEmpty);
     });
 
+    group('틀린 수 칸으로 굴린다', () {
+      const height = 640.0;
+      // 글 칸 열둘 — 첫 수 칸과 [저장] 사이를 화면 높이보다 멀리 벌린다.
+      final fillers = [
+        for (var i = 0; i < 12; i++)
+          recordFieldJson(
+            id: 20 + i,
+            label: '칸 $i',
+            kind: 'text',
+            position: 2 + i,
+          ),
+      ];
+
+      // 폼의 세로 목록(사진 줄은 가로 목록이다).
+      final form = find.byWidgetPredicate(
+        (w) => w is ListView && w.scrollDirection == Axis.vertical,
+      );
+      Rect formRect(WidgetTester tester) => tester.getRect(form);
+
+      // 목록이 게으르게 그려 화면에서 먼 것은 아직 없다 — 굴려 가며 찾는다.
+      Future<void> scrollTo(WidgetTester tester, Finder finder) async {
+        await tester.scrollUntilVisible(
+          finder,
+          200,
+          scrollable: find
+              .descendant(of: form, matching: find.byType(Scrollable))
+              .first,
+        );
+        await tester.pumpAndSettle();
+      }
+
+      void expectShown(WidgetTester tester, Finder finder) {
+        final shown = formRect(tester);
+        final rect = tester.getRect(finder);
+        expect(rect.top, greaterThanOrEqualTo(shown.top));
+        expect(rect.bottom, lessThanOrEqualTo(shown.bottom));
+      }
+
+      testWidgets('화면 아래쪽 수 칸이 틀리면 [저장] 뒤 그 칸과 문구가 보이게 굴린다', (tester) async {
+        final server = _Server()
+          ..trainingForm = formWith(
+            grooming: [
+              recordFieldJson(id: 7, label: '털 길이', kind: 'number', unit: 'cm'),
+              ...fillers,
+            ],
+          );
+        await _open(tester, server, height: height);
+
+        await scrollTo(tester, _field('field-7'));
+        await tester.enterText(_field('field-7'), '1.25');
+        await scrollTo(tester, _button(AppStrings.save));
+        expect(
+          tester.getRect(_field('field-7')).bottom,
+          lessThan(formRect(tester).top),
+          reason: '[저장]을 누를 때 그 칸은 화면 위로 벗어나 있다',
+        );
+        await _tap(tester, _button(AppStrings.save));
+
+        expect(server.puts, isEmpty);
+        expectShown(tester, _field('field-7'));
+        expectShown(tester, find.text(AppStrings.fieldNumberInvalid));
+      });
+
+      testWidgets('멀리 있어 아직 그리지 않은 교육 부분의 수 칸으로도 굴린다', (tester) async {
+        final server = _Server()
+          ..trainingForm = formWith(
+            grooming: fillers,
+            training: [recordFieldJson(id: 8, label: '간식 수', kind: 'number')],
+          );
+        await _open(tester, server, height: height);
+        await _tap(tester, closedRow());
+
+        await scrollTo(tester, _field('field-8'));
+        await tester.enterText(_field('field-8'), '1.25');
+        // 다른 곳을 눌러 칸을 떠났다 — 화면에서 멀어지면 그 칸은 그려 두지 않는다.
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pumpAndSettle();
+        await scrollTo(tester, _button(AppStrings.save));
+        await _tap(tester, _button(AppStrings.save));
+
+        expect(server.puts, isEmpty);
+        expectShown(tester, _field('field-8'));
+        expectShown(tester, find.text(AppStrings.fieldNumberInvalid));
+      });
+    });
+
     testWidgets('지운 칸의 저장된 값은 화면에 없지만 그대로 실린다', (tester) async {
       final server = _Server(
         record: recordJson(
@@ -1602,15 +1711,103 @@ void main() {
       expect(closed.closed, isFalse);
     });
 
-    testWidgets('보호자만의 방문에는 교육 줄이 없고 양식을 읽지 않는다', (tester) async {
+    testWidgets('보호자만의 방문에는 교육 줄이 없고 초안을 읽지 않는다 — 매장 칸이 없으면 요청은 예전과 같다', (
+      tester,
+    ) async {
       final server = _Server(ownerOnly: true);
       await _open(tester, server, height: tall);
 
       expect(closedRow(), findsNothing);
-      expect(server.formReads, 0);
+      expect(server.formReads, 1, reason: '미용 부분의 매장 칸을 보려고 양식은 읽는다');
       expect(server.draftReads, 0);
       await _tap(tester, _button(AppStrings.save));
       expect(server.puts.single.containsKey('training'), isFalse);
+      expect(server.puts.single.containsKey('field_values'), isFalse);
+    });
+
+    testWidgets('보호자만의 방문에도 미용 부분의 매장 칸을 적고 저장에는 field_values 만 실린다', (
+      tester,
+    ) async {
+      final server = _Server(ownerOnly: true)
+        ..trainingForm = formWith(
+          grooming: [recordFieldJson(id: 7, label: '쓴 샴푸', kind: 'text')],
+        );
+      await _open(tester, server, height: tall);
+
+      expect(closedRow(), findsNothing);
+      expect(find.byType(RecordTrainingSection), findsNothing);
+      expect(_field('field-7'), findsOneWidget);
+      await tester.enterText(_field('field-7'), '순한 샴푸');
+      await _tap(tester, _button(AppStrings.save));
+
+      expect(server.puts.single['field_values'], [
+        {'field_id': 7, 'text': '순한 샴푸'},
+      ]);
+      expect(server.puts.single.containsKey('training'), isFalse);
+      expect(server.draftReads, 0);
+    });
+
+    testWidgets('오늘의 목표를 끈 매장은 초안의 목표를 넣지 않는다 — 칸이 없고 저장의 goal 이 null 이다', (
+      tester,
+    ) async {
+      final server = _Server()
+        ..trainingForm = formWith(hide: {'goal'})
+        ..trainingDraft = trainingDraftJson(goal: '앉아 기다리기');
+      await _open(tester, server, height: tall);
+
+      await _tap(tester, closedRow());
+      expect(_field('training-goal'), findsNothing);
+      await _tap(tester, chip('매트'));
+      await _tap(tester, _button(AppStrings.save));
+
+      expect(trainingOf(server)['goal'], isNull);
+      expect(trainingOf(server)['activity_ids'], [1]);
+    });
+
+    testWidgets('교육 메뉴로 열린 채 시작해도 끈 목표에는 초안의 목표를 넣지 않는다', (tester) async {
+      final server = _Server(trainingMenu: true)
+        ..trainingForm = formWith(hide: {'goal'})
+        ..trainingDraft = trainingDraftJson(goal: '앉아 기다리기');
+      await _open(tester, server, height: tall);
+
+      expect(closedRow(), findsNothing);
+      await _tap(tester, chip('매트'));
+      await _tap(tester, _button(AppStrings.save));
+
+      expect(trainingOf(server)['goal'], isNull);
+    });
+
+    testWidgets('긴장 정도를 끈 매장은 상황의 가장 큰 수를 그날 전체로 보내지 않는다', (tester) async {
+      final server = _Server()..trainingForm = formWith(hide: {'tension'});
+      await _open(tester, server, height: tall);
+
+      await _tap(tester, closedRow());
+      expect(level('tension', 4), findsNothing);
+      await _tap(tester, chip('드라이'));
+      await _tap(tester, level('12', 4));
+      await _tap(tester, _button(AppStrings.save));
+
+      expect(trainingOf(server)['tension'], isNull);
+      expect(trainingOf(server)['reactions'], [
+        {'option_id': 12, 'level': 4},
+      ]);
+    });
+
+    testWidgets('긴장 정도를 꺼도 저장된 그날 전체의 수는 그대로 다시 싣는다', (tester) async {
+      final server = _Server(
+        record: savedWithTraining(
+          reactions: [
+            {'option_id': 12, 'label': '드라이', 'level': 3},
+          ],
+          tension: 5,
+        ),
+      )..trainingForm = formWith(hide: {'tension'});
+      await _open(tester, server, height: tall);
+
+      await tester.enterText(_field('careNote'), '고친 메모');
+      await _tap(tester, _button(AppStrings.save));
+
+      expect(trainingOf(server)['tension'], 5);
     });
 
     testWidgets('교육 글 칸의 마이크를 누르면 듣던 케어 메모가 끝난다', (tester) async {
@@ -1774,6 +1971,158 @@ void main() {
       expect(find.text('산책 교정'), findsNothing);
       await _tap(tester, _button(AppStrings.save));
       expect(trainingOf(server)['program_id'], isNull);
+    });
+
+    group('프로그램 보기에서 돌아오면 초안을 다시 읽는다', () {
+      final programBack = find.descendant(
+        of: find.byType(ProgramScreen),
+        matching: find.byType(AppBackButton),
+      );
+      Finder sectionText(String text) => find.descendant(
+        of: find.byType(RecordTrainingSection),
+        matching: find.text(text),
+      );
+
+      /// 초안이 31 에 이어 둔 채 교육 부분을 열고, 고르기 시트의 프로그램 보기로 31 의 화면을 연다.
+      Future<void> openLinked(WidgetTester tester, _Server server) async {
+        await _open(tester, server, height: tall);
+        if (closedRow().evaluate().isNotEmpty) await _tap(tester, closedRow());
+        await _tap(tester, programLine());
+        await _tap(tester, find.text(AppStrings.programView));
+        expect(find.byType(ProgramScreen), findsOneWidget);
+      }
+
+      testWidgets('이어 둔 프로그램을 끝내고 돌아오면 이음이 풀리고 저장에 program_id 가 없다', (
+        tester,
+      ) async {
+        final server = _Server()
+          ..trainingDraft = trainingDraftJson(
+            programs: [draftProgramJson()],
+            programId: 31,
+          );
+        await openLinked(tester, server);
+        final reads = server.draftReads;
+
+        // 끝내면 초안의 진행 중 목록에서 빠진다(다른 진행 중 프로그램 32 는 남는다).
+        server.trainingDraft = trainingDraftJson(
+          programs: [
+            draftProgramJson(id: 32, title: '산책 교육', nextSessionNo: 2),
+          ],
+        );
+        await _tap(tester, _button(AppStrings.programEnd));
+        await _tap(tester, _button(AppStrings.programEnd).last);
+        expect(server.programPuts.single['ended'], isTrue);
+        await _tap(tester, programBack);
+
+        expect(find.byType(ProgramScreen), findsNothing);
+        expect(server.draftReads, greaterThan(reads));
+        expect(sectionText('입질 없는 미용 · 5회차'), findsNothing);
+        expect(sectionText(AppStrings.trainingProgramNone), findsOneWidget);
+        await _tap(tester, _button(AppStrings.save));
+        expect(trainingOf(server)['program_id'], isNull);
+      });
+
+      testWidgets('저장된 기록의 프로그램은 끝냈어도 풀지 않는다', (tester) async {
+        final server = _Server(
+          record: savedWithTraining(programId: 31, programTitle: '입질 없는 미용'),
+        )..trainingDraft = trainingDraftJson(programs: [draftProgramJson()]);
+        await openLinked(tester, server);
+
+        server.trainingDraft = trainingDraftJson();
+        await _tap(tester, _button(AppStrings.programEnd));
+        await _tap(tester, _button(AppStrings.programEnd).last);
+        await _tap(tester, programBack);
+
+        expect(sectionText(AppStrings.trainingProgramNone), findsNothing);
+        await _tap(tester, _button(AppStrings.save));
+        expect(trainingOf(server)['program_id'], 31);
+      });
+
+      testWidgets('없는 프로그램이라 [돌아가기]로 닫혀도 초안에 없으면 이음을 푼다', (tester) async {
+        final server = _Server()
+          ..trainingDraft = trainingDraftJson(
+            programs: [
+              draftProgramJson(),
+              draftProgramJson(id: 32, title: '산책 교육', nextSessionNo: 2),
+            ],
+            programId: 31,
+          )
+          ..programRead = const FakeResponse(
+            statusCode: 404,
+            data: {'code': 'PROGRAM_NOT_FOUND', 'message': 'x'},
+          );
+        await openLinked(tester, server);
+
+        // 다른 기기에서 지웠다.
+        server.trainingDraft = trainingDraftJson(
+          programs: [
+            draftProgramJson(id: 32, title: '산책 교육', nextSessionNo: 2),
+          ],
+        );
+        await _tap(tester, _button(AppStrings.goBack));
+
+        expect(find.byType(ProgramScreen), findsNothing);
+        expect(sectionText(AppStrings.trainingProgramNone), findsOneWidget);
+        await _tap(tester, _button(AppStrings.save));
+        expect(trainingOf(server)['program_id'], isNull);
+      });
+
+      testWidgets('돌아온 뒤 초안을 다시 읽지 못하면 이음은 그대로다', (tester) async {
+        final server = _Server()
+          ..trainingDraft = trainingDraftJson(
+            programs: [draftProgramJson()],
+            programId: 31,
+          );
+        await openLinked(tester, server);
+
+        server.draftResponse = const FakeResponse(statusCode: 500, data: 'x');
+        await _tap(tester, programBack);
+
+        expect(find.byType(ProgramScreen), findsNothing);
+        expect(sectionText('입질 없는 미용 · 5회차'), findsOneWidget);
+        await _tap(tester, _button(AppStrings.save));
+        expect(trainingOf(server)['program_id'], 31);
+      });
+    });
+
+    group('초안을 모르면 이어진 것이 있어도 먼저 초안을 읽는다', () {
+      Map<String, dynamic> linkedRecord() =>
+          savedWithTraining(programId: 31, programTitle: '입질 없는 미용');
+
+      testWidgets('다시 읽기가 되면 다른 진행 중 프로그램까지 있는 고르기 시트가 뜬다', (tester) async {
+        final server = _Server(record: linkedRecord())
+          ..draftResponse = const FakeResponse(statusCode: 500, data: 'x');
+        await _open(tester, server, height: tall);
+        expect(server.draftReads, 1);
+        server
+          ..draftResponse = null
+          ..trainingDraft = trainingDraftJson(
+            programs: [
+              draftProgramJson(),
+              draftProgramJson(id: 32, title: '산책 교육', nextSessionNo: 2),
+            ],
+          );
+
+        await _tap(tester, programLine());
+
+        expect(server.draftReads, 2, reason: '시트를 열기 전에 초안을 다시 읽었다');
+        expect(find.text('산책 교육 · 2회차'), findsOneWidget);
+        await _tap(tester, find.text('산책 교육 · 2회차'));
+        await _tap(tester, _button(AppStrings.save));
+        expect(trainingOf(server)['program_id'], 32);
+      });
+
+      testWidgets('다시 읽기도 실패하면 시트 없이 스낵바만 보인다', (tester) async {
+        final server = _Server(record: linkedRecord())
+          ..draftResponse = const FakeResponse(statusCode: 500, data: 'x');
+        await _open(tester, server, height: tall);
+
+        await _tap(tester, programLine());
+
+        expect(find.byType(AppSheetAction), findsNothing);
+        expect(find.textContaining('서버에 잠시 문제가 있어요'), findsOneWidget);
+        expect(server.draftReads, 2, reason: '한 번 다시 읽어 본다');
+      });
     });
 
     testWidgets('초안을 읽지 못한 채 열린 교육 부분 — 프로그램 줄을 눌러도 만들기 시트가 뜨지 않고 알린다', (

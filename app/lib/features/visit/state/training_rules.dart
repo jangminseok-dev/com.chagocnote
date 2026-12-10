@@ -134,21 +134,26 @@ typedef TrainingTexts = ({
 });
 
 /// 저장 요청에 싣는 교육 부분. 빈 글은 null, 수를 고르지 않은 상황 줄은 뺀다.
-TrainingInput trainingInputOf(TrainingEdit edit, TrainingTexts texts) =>
-    TrainingInput(
-      programId: edit.programId,
-      goal: noteOrNull(texts.goal),
-      note: noteOrNull(texts.note),
-      nextPlan: noteOrNull(texts.nextPlan),
-      homework: noteOrNull(texts.homework),
-      activityIds: [...edit.activityIds],
-      reactions: [
-        for (final r in edit.reactions)
-          if (r.level != null) (optionId: r.optionId, level: r.level!),
-      ],
-      tension: edit.shownTension,
-      stopped: edit.stopped,
-    );
+/// [tensionHidden](매장이 그날 전체 긴장 정도를 껐다)이면 손대지 않은 그날 전체는 상황의 가장 큰 수를
+/// 따라 보내지 않고 null 이다 — 손댄 것과 저장된 값으로 연 것은 그대로 싣는다.
+TrainingInput trainingInputOf(
+  TrainingEdit edit,
+  TrainingTexts texts, {
+  bool tensionHidden = false,
+}) => TrainingInput(
+  programId: edit.programId,
+  goal: noteOrNull(texts.goal),
+  note: noteOrNull(texts.note),
+  nextPlan: noteOrNull(texts.nextPlan),
+  homework: noteOrNull(texts.homework),
+  activityIds: [...edit.activityIds],
+  reactions: [
+    for (final r in edit.reactions)
+      if (r.level != null) (optionId: r.optionId, level: r.level!),
+  ],
+  tension: tensionHidden && !edit.tensionTouched ? null : edit.shownTension,
+  stopped: edit.stopped,
+);
 
 /// 고른 것·수·멈춤·글 가운데 하나라도 있으면 참 — 프로그램을 잇기만 한 것은 내용이 아니다.
 bool hasTrainingContent(TrainingEdit edit, TrainingTexts texts) =>

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -40,6 +41,9 @@ import 'record_training_section.dart';
 import 'record_training_sheets.dart';
 import 'record_training_state.dart';
 import 'visit_labels.dart';
+
+/// 폼의 목록이 화면 밖에도 미리 그려 두는 길이 — 폼 전체보다 길다.
+const _wholeForm = 100000.0;
 
 /// 미용 기록 — 완료 흐름과 [기록 수정]이 같은 폼이다(설계 10.1 ④).
 ///
@@ -279,8 +283,9 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     if ((total ?? 0) > maxAmount || amounts.any((a) => a > maxAmount)) {
       errors['amount'] = AppStrings.amountTooLarge;
     }
-    // 양식을 읽지 못했으면(읽는 중·실패·아이 없음) 교육 부분·매장 칸을 보내지 않는다 — 서버가 지금 값을 둔다.
+    // 양식을 읽지 못했으면(읽는 중·실패) 교육 부분·매장 칸을 보내지 않는다 — 서버가 지금 값을 둔다.
     // 프로바이더의 지금 값이 아니라 화면이 동기화를 마친 양식만 쓴다(그 사이 build 가 없었을 수 있다).
+    // 보호자만의 방문(아이 없음)은 매장 칸만 싣고 교육 부분의 키는 싣지 않는다.
     final form = _t.form;
     final bad = form == null
         ? const <int>{}
@@ -291,10 +296,16 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     });
     if (errors.isNotEmpty || bad.isNotEmpty) return null;
     final TrainingPatch? training;
-    if (form == null) {
+    if (form == null || detail.visit.pet == null) {
       training = null;
     } else if (_t.open) {
-      training = TrainingPatch.set(trainingInputOf(_t.edit, _t.texts));
+      training = TrainingPatch.set(
+        trainingInputOf(
+          _t.edit,
+          _t.texts,
+          tensionHidden: form.isHidden(fieldTension),
+        ),
+      );
     } else if (_t.decided && _t.hadSaved) {
       training = const TrainingPatch.remove();
     } else {
@@ -324,23 +335,26 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
 
   /// 양식이 왔으면 매장 칸의 컨트롤러를 맞추고, 처음 한 번 교육 부분을 열지 정한다(적던 것은 덮지 않는다).
   /// 메뉴로 여는 경우는 초안이 온 뒤에 정한다 — 초안을 읽지 못하면 닫힌 채다.
+  /// 보호자만의 방문은 초안을 읽지 않아([draft] 가 null) 교육 부분 없이 매장 칸만 맞춘다.
   void _syncTraining(
     VisitDetail detail,
     List<Menu> menus,
     TrainingForm form,
-    AsyncValue<TrainingDraft> draft,
+    AsyncValue<TrainingDraft>? draft,
   ) {
     if (_t.form == null) _t.hadSaved = detail.record?.training != null;
     _t.form = form;
     _t.syncFields(form, detail.record);
     if (_t.decided) return;
     final saved = detail.record?.training;
-    if (saved != null) {
+    if (draft == null) {
+      _t.decided = true;
+    } else if (saved != null) {
       _t.openSaved(saved);
     } else if (!opensByMenu(detail, menus)) {
       _t.decided = true;
     } else if (draft.value != null) {
-      _t.openDraft(draft.value!);
+      _t.openDraft(draft.value!, goalHidden: form.isHidden(fieldGoal));
     } else if (draft.hasError) {
       _t.decided = true;
     }
@@ -371,7 +385,9 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     if (!mounted) return;
     setState(() {
       _t.opening = false;
-      if (draft != null && !_t.open) _t.openDraft(draft);
+      if (draft != null && !_t.open) {
+        _t.openDraft(draft, goalHidden: _t.form?.isHidden(fieldGoal) ?? false);
+      }
     });
     if (failure != null) AppSnackBar.show(context, loadMessageFor(failure));
   }
@@ -392,15 +408,41 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
   }
 
   /// 프로그램 보기 — 그 프로그램을 지우고 돌아오면(`true`) 이음을 풀고 화면이 든 제목도 버린다
-  /// (지운 프로그램을 가리킨 채 저장하지 않게).
+  /// (지운 프로그램을 가리킨 채 저장하지 않게). 어떻게 돌아오든 초안을 다시 읽어, 이어 둔 프로그램이
+  /// 진행 중 목록에도 없고 저장된 기록의 프로그램도 아니면(끝냈다·다른 기기에서 지웠다·404 로 닫혔다)
+  /// 이음을 푼다. 초안을 읽지 못하면 그대로 둔다.
   Future<void> _openProgram(int id) async {
+    final shopId = _shopId;
     final deleted = await context.push<bool>('/training-programs/$id');
-    if (deleted != true || !mounted) return;
-    setState(() {
-      _t.createdPrograms.remove(id);
-      if (_t.edit.programId == id) _t.edit = _t.edit.withProgram(null);
-    });
+    if (!mounted || shopId == null) return;
+    if (deleted == true) _unlink(id);
+    final linked = _t.edit.programId;
+    if (linked == null) return;
+    final key = (shopId: shopId, visitId: widget.visitId);
+    final TrainingDraft draft;
+    try {
+      ref.invalidate(trainingDraftProvider(key));
+      draft = await _readDraft(key);
+    } catch (_) {
+      return;
+    }
+    // 기다리는 사이 화면이 닫혔거나 다른 프로그램을 골랐으면 그 결정을 둔다.
+    if (!mounted || _t.edit.programId != linked) return;
+    final saved = ref
+        .read(visitDetailProvider(key))
+        .value
+        ?.record
+        ?.training
+        ?.programId;
+    if (linked == saved || draft.programs.any((p) => p.id == linked)) return;
+    _unlink(linked);
   }
+
+  /// 이음을 풀고(그 프로그램을 이어 두었을 때만) 화면이 든 제목도 버린다.
+  void _unlink(int id) => setState(() {
+    _t.createdPrograms.remove(id);
+    if (_t.edit.programId == id) _t.edit = _t.edit.withProgram(null);
+  });
 
   /// [빼기] — 적은 것이 있으면 한 번 묻는다.
   Future<void> _removeTraining() async {
@@ -477,6 +519,26 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     _version = saved.version;
   }
 
+  /// 틀린 수 칸이 있으면 화면에서 첫 칸(교육 부분의 칸이 미용 부분의 칸보다 위다)이 보이게 굴린다.
+  /// 문구가 그려진 다음 프레임에 굴린다. [저장]이 맨 아래라 칸은 화면 위쪽으로 벗어나 있다.
+  void _revealBadNumber() {
+    final form = _t.form;
+    final bad = _t.badNumbers;
+    if (form == null || bad.isEmpty) return;
+    final first = [
+      ...form.trainingFields,
+      ...form.groomingFields,
+    ].map((f) => f.id).firstWhere(bad.contains);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _t.fieldKeys[first]?.currentContext;
+      if (!mounted || target == null) return;
+      Scrollable.ensureVisible(
+        target,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      );
+    });
+  }
+
   /// 같은 묶음에서 이 방문과 상태가 같은 방문들 — 가족은 함께 끝낸다. 기록은 이 방문에만 쓴다.
   List<int> _sameStatusIds(VisitDetail detail) => [
     detail.visit.visitId,
@@ -512,7 +574,10 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       await complete();
       if (mounted) context.pop(widget.completing);
     } on _Invalid {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+        _revealBadNumber();
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -541,16 +606,17 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     final d = detail.value;
     final m = menus.value;
     if (!_started && d != null && m != null) _start(d, m);
-    // 교육 양식·초안은 폼을 기다리게 하지 않는다 — 아이가 있는 방문만 읽는다.
+    // 교육 양식·초안은 폼을 기다리게 하지 않는다. 양식(매장 칸)은 모든 방문이, 초안은 아이가 있는
+    // 방문만 읽는다 — 보호자만의 방문에도 미용 부분의 매장 칸을 적는다.
     final hasPet = d != null && d.visit.pet != null;
-    final formAsync = shopId == null || !hasPet
+    final formAsync = shopId == null || d == null
         ? null
         : ref.watch(trainingFormProvider(shopId));
     final draftAsync = shopId == null || !hasPet
         ? null
         : ref.watch(trainingDraftProvider(key));
     final form = formAsync?.value;
-    if (_started && form != null) _syncTraining(d!, m!, form, draftAsync!);
+    if (_started && form != null) _syncTraining(d!, m!, form, draftAsync);
     return Scaffold(
       key: ScreenKeys.visitRecord,
       body: AppBackground(
@@ -705,6 +771,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
           setState(() => on ? _t.checked.add(id) : _t.checked.remove(id)),
       badNumbers: _t.badNumbers,
       enabled: !_busy,
+      fieldKeys: _t.fieldKeys,
     ),
   );
 
@@ -733,6 +800,9 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     ];
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
+      // 폼 전체를 늘 그려 둔다 — 게으르게 그리면 화면에서 먼 칸은 아직 없어, 틀린 수 칸으로 굴릴 곳을
+      // 모른다(_revealBadNumber).
+      scrollCacheExtent: const ScrollCacheExtent.pixels(_wholeForm),
       children: [
         Text(visitsTitle([visit]), style: AppTypography.caption),
         const SizedBox(height: AppSpacing.md),

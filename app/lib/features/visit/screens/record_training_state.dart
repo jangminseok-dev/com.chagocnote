@@ -86,6 +86,9 @@ class RecordTrainingState {
   final checked = <int>{};
   Set<int> badNumbers = const {};
 
+  /// 매장 칸마다의 자리 — 틀린 수 칸으로 굴릴 때 쓴다.
+  final fieldKeys = <int, GlobalKey>{};
+
   TrainingTexts get texts => (
     goal: goal.controller.text,
     note: note.controller.text,
@@ -110,8 +113,12 @@ class RecordTrainingState {
     homework.controller.text = saved.homework ?? '';
   }
 
-  void openDraft(TrainingDraft draft) =>
-      openWith(editOfDraft(draft), goalText: draft.goal ?? '');
+  /// 초안으로 연다. 매장이 끈 목표([goalHidden])에는 초안의 목표를 넣지 않는다 — 보이지 않는 칸에
+  /// 지난 회차의 글이 들어가 그대로 저장되지 않게.
+  void openDraft(TrainingDraft draft, {bool goalHidden = false}) => openWith(
+    editOfDraft(draft),
+    goalText: goalHidden ? '' : draft.goal ?? '',
+  );
 
   /// 닫고 글 칸 넷을 비운다. 듣던 칸은 cancel(회색 글은 굳혀 두고 비운다).
   void close() {
@@ -138,6 +145,7 @@ class RecordTrainingState {
             () => TextEditingController(text: initial.texts[f.id] ?? ''),
           );
       }
+      fieldKeys.putIfAbsent(f.id, GlobalKey.new);
       _known.add(f.id);
     }
   }

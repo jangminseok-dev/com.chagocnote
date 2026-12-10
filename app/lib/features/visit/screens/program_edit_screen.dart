@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -29,6 +30,9 @@ import 'level_picker.dart';
 /// 처음 긴장 정도의 가장 많은 줄(서버와 같다).
 const _maxBaseline = 20;
 
+/// 폼의 목록이 화면 밖에도 미리 그려 두는 길이 — 폼 전체보다 길다.
+const _wholeForm = 100000.0;
+
 /// 교육 프로그램 고치기(⑰-3b) — 이름·목표·시작할 때의 상태·시작한 날·처음 긴장 정도.
 ///
 /// 프로그램을 읽은 뒤 한 번만 칸을 채운다. [저장]은 처음 값과 다른 칸만 읽은 프로그램 위에 얹어 보낸다
@@ -48,6 +52,9 @@ class _ProgramEditScreenState extends ConsumerState<ProgramEditScreen> {
   final _goal = TextEditingController();
   final _background = TextEditingController();
   final _startedOn = TextEditingController();
+
+  /// 시작한 날 칸의 자리 — 틀리면 그 칸으로 굴린다.
+  final _startedOnKey = GlobalKey();
 
   /// 칸을 채운 프로그램. 저장은 이 위에 바꾼 칸만 얹는다.
   TrainingProgram? _base;
@@ -131,6 +138,7 @@ class _ProgramEditScreenState extends ConsumerState<ProgramEditScreen> {
     final startedOn = parseStartedOn(_startedOn.text, ref.read(todayProvider));
     if (startedOn == null) {
       setState(() => _badStartedOn = true);
+      _revealStartedOn();
       return;
     }
     final patch = _patch(base, startedOn);
@@ -152,6 +160,19 @@ class _ProgramEditScreenState extends ConsumerState<ProgramEditScreen> {
         _error = messageFor(e);
       });
     }
+  }
+
+  /// 문구가 그려진 다음 프레임에 시작한 날 칸이 보이게 굴린다 — 처음 긴장 정도 줄이 많으면 [저장]을
+  /// 누를 때 그 칸은 화면 위쪽으로 벗어나 있다.
+  void _revealStartedOn() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _startedOnKey.currentContext;
+      if (!mounted || target == null) return;
+      Scrollable.ensureVisible(
+        target,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      );
+    });
   }
 
   void _leave() {
@@ -256,6 +277,8 @@ class _ProgramEditScreenState extends ConsumerState<ProgramEditScreen> {
           AppSpacing.lg,
           AppSpacing.xxl,
         ),
+        // 폼 전체를 늘 그려 둔다 — 게으르게 그리면 화면에서 먼 시작한 날 칸은 아직 없어 굴릴 곳을 모른다.
+        scrollCacheExtent: const ScrollCacheExtent.pixels(_wholeForm),
         children: [
           _Field(
             label: AppStrings.programNameHint,
@@ -301,6 +324,7 @@ class _ProgramEditScreenState extends ConsumerState<ProgramEditScreen> {
             ),
           ),
           _Field(
+            key: _startedOnKey,
             label: AppStrings.programStartedOnLabel,
             child: TextField(
               key: const ValueKey('program-started-on'),
@@ -416,7 +440,7 @@ class _ProgramEditScreenState extends ConsumerState<ProgramEditScreen> {
 
 /// 칸 하나 — 흰 카드에 이름표와 입력.
 class _Field extends StatelessWidget {
-  const _Field({required this.label, required this.child});
+  const _Field({super.key, required this.label, required this.child});
 
   final String label;
   final Widget child;

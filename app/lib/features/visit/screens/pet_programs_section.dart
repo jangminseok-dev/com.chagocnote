@@ -45,15 +45,23 @@ class PetProgramsSection extends ConsumerWidget {
   ) async {
     final id = await AppSheet.show<int>(
       context,
-      builder: (sheet) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final p in ended)
-            AppSheetAction(
-              label: programLine(p),
-              onTap: () => Navigator.of(sheet).pop(p.id),
-            ),
-        ],
+      // 끝난 프로그램이 많으면 줄 목록을 굴린다.
+      builder: (sheet) => ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(sheet).height * 0.6,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final p in ended)
+                AppSheetAction(
+                  label: programLine(p),
+                  onTap: () => Navigator.of(sheet).pop(p.id),
+                ),
+            ],
+          ),
+        ),
       ),
     );
     if (id != null && context.mounted) context.push('/training-programs/$id');
