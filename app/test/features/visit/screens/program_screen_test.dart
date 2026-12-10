@@ -590,7 +590,7 @@ void main() {
       expect(server.puts, hasLength(2));
       expect(closed.closed, isFalse);
       expect(
-        find.text('다른 기기에서 프로그램이 먼저 바뀌었어요. 다시 불러와 주세요.'),
+        find.text('다른 기기에서 프로그램이 먼저 바뀌었어요. 한 번 더 해 주세요.'),
         findsOneWidget,
       );
       // 적던 이름은 그대로다.
