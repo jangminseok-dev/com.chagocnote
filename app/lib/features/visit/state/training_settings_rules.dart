@@ -2,6 +2,9 @@
 library;
 
 import '../../../l10n/app_strings.dart';
+import '../api/record_models.dart';
+import '../api/report_models.dart';
+import '../api/training_models.dart';
 
 const settingNameMax = 30;
 const fieldUnitMax = 10;
@@ -51,4 +54,99 @@ List<(T, int)> renumbered<T>(
     for (var i = 0; i < next.length; i++)
       if (positionOf(next[i]) != i) (next[i], i),
   ];
+}
+
+/// 알림장 설정의 "보호자가 받는 모습" — 지금 켠 줄만 본보기 글로 채운다. 끈 칸·알림장에 켤 수 없는 칸·
+/// 알림장에 켜지 않은 칸은 없다. 이름은 양식의 지금 이름이다.
+/// [extras] 는 미용 부분의 매장 칸, 교육 부분의 매장 칸은 `training.extras` 다.
+({ReportTraining? training, List<ReportExtra> extras}) sampleTrainingOf(
+  TrainingForm form,
+) {
+  bool on(String code) {
+    final f = form.fields[code];
+    return f != null && f.reportable && !f.hidden && f.reportVisible;
+  }
+
+  String label(String code) => form.fields[code]!.label;
+
+  final activities = [
+    for (final o in form.activities)
+      if (!o.hidden) o.label,
+  ].take(2).toList();
+  final situations = form.situations.where((o) => !o.hidden).take(2).toList();
+  const reactionLevels = [3, 1];
+  final reactions = [
+    for (var i = 0; i < situations.length; i++)
+      if (form.levelName(reactionLevels[i]) case final name?)
+        ReportTrainingLevel(
+          label: situations[i].label,
+          level: reactionLevels[i],
+          name: name,
+        ),
+  ];
+  final tensionName = form.levelName(2);
+
+  ReportExtra sample(RecordField f) => ReportExtra(
+    label: f.label,
+    value: switch (f.kind) {
+      FieldKind.text => AppStrings.reportTrainingSampleText,
+      FieldKind.number => '${AppStrings.reportTrainingSampleNumber}${f.unit ?? ''}',
+      FieldKind.check => AppStrings.reportTrainingSampleCheck,
+    },
+  );
+
+  final grooming = [
+    for (final f in form.groomingFields)
+      if (f.reportVisible) sample(f),
+  ];
+  final trainingExtras = [
+    for (final f in form.trainingFields)
+      if (f.reportVisible) sample(f),
+  ];
+
+  final training = ReportTraining(
+    program: on(fieldProgram) ? AppStrings.reportTrainingSampleProgram : null,
+    goal: on(fieldGoal)
+        ? ReportTrainingLine(
+            label: label(fieldGoal),
+            text: AppStrings.reportTrainingSampleGoal,
+          )
+        : null,
+    activities: on(fieldActivities) && activities.isNotEmpty
+        ? ReportTrainingList(label: label(fieldActivities), items: activities)
+        : null,
+    tension: on(fieldTension) && tensionName != null
+        ? ReportTrainingLevel(
+            label: label(fieldTension),
+            level: 2,
+            name: tensionName,
+          )
+        : null,
+    reactions: on(fieldReactions) && reactions.isNotEmpty
+        ? ReportTrainingReactions(label: label(fieldReactions), items: reactions)
+        : null,
+    stopped: on(fieldStopped)
+        ? ReportTrainingLine(
+            label: label(fieldStopped),
+            text: AppStrings.reportTrainingSampleStopped,
+          )
+        : null,
+    homework: on(fieldHomework)
+        ? ReportTrainingLine(
+            label: label(fieldHomework),
+            text: AppStrings.reportTrainingSampleHomework,
+          )
+        : null,
+    extras: trainingExtras,
+  );
+  final empty =
+      training.program == null &&
+      training.goal == null &&
+      training.activities == null &&
+      training.tension == null &&
+      training.reactions == null &&
+      training.stopped == null &&
+      training.homework == null &&
+      trainingExtras.isEmpty;
+  return (training: empty ? null : training, extras: grooming);
 }

@@ -1333,4 +1333,11 @@ class AppStrings {
   static const reportTrainingInternalNote = '교육 메모·다음에 할 것은 매장만 봐요.';
   static const reportTrainingPreviewOff = '꺼져 있어요 — 교육 부분이 알림장에 나가지 않아요.';
   static const reportTrainingTitle = '오늘의 교육';
+  static const reportTrainingSampleProgram = '입질 없는 미용 · 4회차';
+  static const reportTrainingSampleGoal = '드라이 30초 버티기';
+  static const reportTrainingSampleStopped = '아이가 싫어해서 멈췄어요';
+  static const reportTrainingSampleHomework = '하루 두 번 발 만지기 놀이';
+  static const reportTrainingSampleText = '적은 글';
+  static const reportTrainingSampleNumber = '3';
+  static const reportTrainingSampleCheck = '예';
 }

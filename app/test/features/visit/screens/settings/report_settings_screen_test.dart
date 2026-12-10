@@ -618,8 +618,34 @@ void main() {
     );
   });
 
-  testWidgets('알림장 설정 골든', (tester) async {
-    await _open(tester, _Server());
+  testWidgets('알림장 설정 골든 — 교육 구역(켠 줄과 보호자가 받는 모습)', (tester) async {
+    final server = _Server();
+    // 교육 구역이 보이게 알림장에 켠 줄 몇 개와 켠 매장 칸이 있는 양식을 꽂는다.
+    server.backend.routes['GET /v1/shops/3/training-form'] = (o, b) {
+      final base = trainingFormJson();
+      return FakeResponse(
+        statusCode: 200,
+        data: trainingFormJson(
+          fields: [
+            for (final f in (base['fields'] as List).cast<Map<String, dynamic>>())
+              {
+                ...f,
+                'report_visible': const [
+                  'program',
+                  'goal',
+                  'tension',
+                  'homework',
+                ].contains(f['code']),
+                'hidden': f['code'] == 'stopped',
+              },
+          ],
+          groomingFields: [
+            recordFieldJson(label: '털 길이', unit: 'mm', reportVisible: true),
+          ],
+        ),
+      );
+    };
+    await _open(tester, server, height: 1900);
 
     await expectLater(
       find.byKey(ScreenKeys.reportSettings),

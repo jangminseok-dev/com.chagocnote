@@ -19,6 +19,7 @@ import '../../state/report_providers.dart';
 import 'report_family_section.dart';
 import 'report_guardian_previews.dart';
 import 'report_review_section.dart';
+import 'report_training_section.dart';
 
 /// 켜고 끄는 항목 넷(목업 ⑤의 순서) — 서버의 칸 이름, 이름, 설명.
 const _items = [
@@ -238,6 +239,12 @@ class _ReportSettingsScreenState extends ConsumerState<ReportSettingsScreen> {
           onSave: _save,
         ),
         if (_shopId case final shopId?) ...[
+          const SizedBox(height: AppSpacing.xl),
+          ReportTrainingSection(
+            key: const ValueKey('report-training-section'),
+            shopId: shopId,
+            canEdit: canEdit,
+          ),
           const SizedBox(height: AppSpacing.xl),
           ReportFamilySection(
             key: const ValueKey('report-family-section'),
