@@ -36,6 +36,7 @@ import '../state/visit_providers.dart';
 import 'record_field_inputs.dart';
 import 'record_photos.dart';
 import 'record_training_section.dart';
+import 'record_training_sheets.dart';
 import 'record_training_state.dart';
 import 'visit_labels.dart';
 
@@ -372,37 +373,8 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
   /// [빼기] — 적은 것이 있으면 한 번 묻는다.
   Future<void> _removeTraining() async {
     if (hasTrainingContent(_t.edit, _t.texts)) {
-      final ok = await AppSheet.show<bool>(
-        context,
-        builder: (sheet) => Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              AppStrings.trainingRemoveAsk,
-              style: AppTypography.bodyStrong,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            const Text(
-              AppStrings.trainingRemoveNote,
-              style: AppTypography.caption,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            AppButton(
-              label: AppStrings.trainingRemoveConfirm,
-              filled: true,
-              onPressed: () => Navigator.of(sheet).pop(true),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            AppButton(
-              label: AppStrings.cancel,
-              onPressed: () => Navigator.of(sheet).pop(false),
-            ),
-          ],
-        ),
-      );
-      if (ok != true || !mounted) return;
+      final ok = await confirmRemoveTraining(context);
+      if (!ok || !mounted) return;
     }
     setState(_t.close);
   }
@@ -414,7 +386,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     final commands = ref.read(visitCommandsProvider);
     final option = await AppSheet.show<TrainingOption>(
       context,
-      builder: (_) => _OptionSheet(
+      builder: (_) => TrainingOptionSheet(
         submit: (label) =>
             commands.addTrainingOption(shopId, list: list, label: label),
       ),
@@ -896,79 +868,6 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       ],
     );
   }
-}
-
-/// 항목 더하기 시트 — 이름 한 칸(30자)과 [더하기]. 보내는 중·오류 글은 시트가 든다.
-class _OptionSheet extends StatefulWidget {
-  const _OptionSheet({required this.submit});
-
-  final Future<TrainingOption> Function(String label) submit;
-
-  @override
-  State<_OptionSheet> createState() => _OptionSheetState();
-}
-
-class _OptionSheetState extends State<_OptionSheet> {
-  final _name = TextEditingController();
-  bool _busy = false;
-  String? _error;
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    final label = _name.text.trim();
-    if (label.isEmpty || _busy) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      final option = await widget.submit(label);
-      if (mounted) Navigator.of(context).pop(option);
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _error = messageFor(e);
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const Text(AppStrings.trainingOptionAdd, style: AppTypography.titleKo),
-      const SizedBox(height: AppSpacing.md),
-      TextField(
-        key: const ValueKey('option-name'),
-        controller: _name,
-        autofocus: true,
-        enabled: !_busy,
-        inputFormatters: [LengthLimitingTextInputFormatter(30)],
-        decoration: const InputDecoration(
-          hintText: AppStrings.trainingOptionHint,
-        ),
-      ),
-      if (_error != null)
-        Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.sm),
-          child: Text(_error!, style: AppTypography.caption),
-        ),
-      const SizedBox(height: AppSpacing.md),
-      AppButton(
-        label: AppStrings.trainingOptionSubmit,
-        filled: true,
-        busy: _busy,
-        onPressed: _busy ? null : _submit,
-      ),
-    ],
-  );
 }
 
 /// 칸이 틀려 보내지 않았다 — 문구는 칸 아래에 이미 달았다.
