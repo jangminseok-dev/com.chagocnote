@@ -39,6 +39,7 @@ import '../../features/visit/screens/report_preview_screen.dart';
 import '../../features/visit/screens/settings/menu_settings_screen.dart';
 import '../../features/visit/screens/settings/notification_settings_screen.dart';
 import '../../features/visit/screens/settings/report_settings_screen.dart';
+import '../../features/visit/screens/settings/training_settings_screen.dart';
 import '../../features/visit/api/revisit_models.dart';
 import '../../features/visit/api/wrap_up_models.dart';
 import '../../features/visit/screens/revisits_screen.dart';
@@ -141,6 +142,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/settings/report',
         builder: (context, state) => const ReportSettingsScreen(),
+      ),
+      // 교육 기록 설정(⑰-3c) — 첫 화면과 그 아래 둘(목록·매장 칸). 아래 둘은 다음 과제가 화면을 바꾼다.
+      GoRoute(
+        path: '/settings/training',
+        builder: (context, state) => const TrainingSettingsScreen(),
+      ),
+      GoRoute(
+        path: '/settings/training/options/:list',
+        builder: (context, state) => const TrainingSettingsScreen(),
+      ),
+      GoRoute(
+        path: '/settings/training/fields/:section',
+        builder: (context, state) => const TrainingSettingsScreen(),
       ),
       GoRoute(path: '/settings/forms', builder: (context, state) => const FormSettingsScreen()),
       GoRoute(path: '/settings/forms/questions', builder: (context, state) => const IntakeQuestionsScreen()),
