@@ -114,6 +114,7 @@ class RecordTrainingSection extends StatelessWidget {
     this.fields,
     this.extraLabels = const {},
     this.onCreateProgram,
+    this.onLoadDraft,
     this.onOpenProgram,
     this.createdPrograms = const {},
   });
@@ -138,6 +139,10 @@ class RecordTrainingSection extends StatelessWidget {
 
   /// 프로그램 만들기 — 기록 화면이 만들기 시트를 띄운다.
   final VoidCallback? onCreateProgram;
+
+  /// 초안을 모를 때(읽는 중·실패) 프로그램 줄을 누르면 기록 화면이 초안을 기다리거나 다시 읽어 준다.
+  /// 읽지 못했거나 이미 기다리는 중이면 null 이다.
+  final Future<TrainingDraft?> Function()? onLoadDraft;
 
   /// 프로그램 보기 — 이어진 프로그램의 화면으로 간다.
   final ValueChanged<int>? onOpenProgram;
@@ -435,15 +440,21 @@ class RecordTrainingSection extends StatelessWidget {
         ),
       for (final c in createdPrograms.entries)
         if (!listed.contains(c.key)) (id: c.key, label: c.value),
-      if (endedId != null && endedTitle != null && !listed.contains(endedId))
+      if (endedId != null &&
+          endedTitle != null &&
+          !listed.contains(endedId) &&
+          !createdPrograms.containsKey(endedId))
         (id: endedId, label: endedTitle),
     ];
   }
 
-  /// 고를 것도 이어진 것도 없으면 줄이 `프로그램 만들기` 이고 누르면 곧바로 만든다.
+  /// 고를 것도 이어진 것도 없으면 줄이 `프로그램 만들기` 이고 누르면 곧바로 만든다. 다만 초안을 모르면
+  /// (읽는 중·실패) 고를 것이 없는지도 모른다 — 줄은 `잇지 않음` 이고, 누르면 초안을 받아 본 뒤 정한다
+  /// (모르는 채 만들면 진행 중인 프로그램을 또 만든다).
   Widget _programLine(BuildContext context, List<DraftProgram> programs) {
     final choices = _choices(programs);
-    final create = choices.isEmpty && edit.programId == null;
+    final none = choices.isEmpty && edit.programId == null;
+    final create = none && draft != null;
     final text = create
         ? AppStrings.programCreateShort
         : _programText(programs);
@@ -452,6 +463,8 @@ class RecordTrainingSection extends StatelessWidget {
           ? null
           : create
           ? onCreateProgram
+          : none
+          ? () => _loadThenChoose(context)
           : () => _pickProgram(context, choices),
       semanticLabel: text,
       child: SizedBox(
@@ -474,6 +487,24 @@ class RecordTrainingSection extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// 초안을 모르는 채 줄을 눌렀다 — 기록 화면이 받아 준 초안으로 정한다. 고를 것이 생기면 고르기 시트,
+  /// 정말 없으면 만들기다. 받지 못했으면(실패는 기록 화면이 알린다) 아무것도 열지 않는다.
+  Future<void> _loadThenChoose(BuildContext context) async {
+    final load = onLoadDraft;
+    if (load == null) return;
+    final loaded = await load();
+    if (loaded == null || !context.mounted) return;
+    // 기다리는 사이 바뀐 것(고른 항목·저장 중)은 이 요소에 지금 걸린 설정으로 본다.
+    final now = context.widget as RecordTrainingSection;
+    if (!now._enabled) return;
+    final choices = now._choices(loaded.programs);
+    if (choices.isEmpty && now.edit.programId == null) {
+      now.onCreateProgram?.call();
+    } else {
+      await now._pickProgram(context, choices);
+    }
   }
 
   /// 고르기 시트 — 프로그램 줄들 → `잇지 않음` → `프로그램 보기`(이어져 있을 때) → `프로그램 만들기`.

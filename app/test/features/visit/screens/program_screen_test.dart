@@ -393,6 +393,7 @@ void main() {
 
       expect(server.deletes, 1);
       expect(closed.closed, isTrue);
+      expect(closed.value, isTrue, reason: '지웠다고 알리며 닫는다 — 연 화면이 이음을 푼다');
       expect(find.byType(ProgramScreen), findsNothing);
     });
 

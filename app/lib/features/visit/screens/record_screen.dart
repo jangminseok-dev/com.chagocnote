@@ -346,22 +346,27 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     }
   }
 
+  /// 초안 — 읽는 중이면 기다리고, 실패해 있으면 한 번 다시 읽는다. 다시 읽기도 실패하면 던진다.
+  Future<TrainingDraft> _readDraft(VisitKey key) async {
+    final provider = trainingDraftProvider(key);
+    try {
+      return await ref.read(provider.future);
+    } catch (_) {
+      ref.invalidate(provider);
+      return ref.read(provider.future);
+    }
+  }
+
   /// 닫힌 줄을 눌렀다 — 초안이 오면(읽는 중이면 기다리고, 실패해 있으면 한 번 다시 읽어) 연다.
   Future<void> _openTraining(VisitKey key) async {
     if (_busy || _t.opening || _t.open) return;
-    final provider = trainingDraftProvider(key);
     setState(() => _t.opening = true);
     TrainingDraft? draft;
     Object? failure;
     try {
-      draft = await ref.read(provider.future);
-    } catch (_) {
-      ref.invalidate(provider);
-      try {
-        draft = await ref.read(provider.future);
-      } catch (e) {
-        failure = e;
-      }
+      draft = await _readDraft(key);
+    } catch (e) {
+      failure = e;
     }
     if (!mounted) return;
     setState(() {
@@ -369,6 +374,32 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       if (draft != null && !_t.open) _t.openDraft(draft);
     });
     if (failure != null) AppSnackBar.show(context, loadMessageFor(failure));
+  }
+
+  /// 열린 교육 부분에서 초안을 모르는 채(읽는 중·실패) 프로그램 줄을 눌렀다 — 초안을 기다리거나 다시 읽어
+  /// 돌려준다. 다시 읽기도 실패하면 알리고 null 이다. 기다리는 동안 다시 누른 것은 받지 않는다(null).
+  Future<TrainingDraft?> _loadDraftForPrograms(VisitKey key) async {
+    if (_busy || _t.opening) return null;
+    setState(() => _t.opening = true);
+    try {
+      return await _readDraft(key);
+    } catch (e) {
+      if (mounted) AppSnackBar.show(context, loadMessageFor(e));
+      return null;
+    } finally {
+      if (mounted) setState(() => _t.opening = false);
+    }
+  }
+
+  /// 프로그램 보기 — 그 프로그램을 지우고 돌아오면(`true`) 이음을 풀고 화면이 든 제목도 버린다
+  /// (지운 프로그램을 가리킨 채 저장하지 않게).
+  Future<void> _openProgram(int id) async {
+    final deleted = await context.push<bool>('/training-programs/$id');
+    if (deleted != true || !mounted) return;
+    setState(() {
+      _t.createdPrograms.remove(id);
+      if (_t.edit.programId == id) _t.edit = _t.edit.withProgram(null);
+    });
   }
 
   /// [빼기] — 적은 것이 있으면 한 번 묻는다.
@@ -640,8 +671,9 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       onAddOption: (list) => _addOption(list),
       extraLabels: _t.addedLabels,
       onCreateProgram: _busy ? null : () => unawaited(_createProgram(detail)),
+      onLoadDraft: () => _loadDraftForPrograms(key),
       // 적던 것은 그대로 두고 쌓아 연다 — 듣던 칸은 고르기 시트가 뜰 때 포커스를 잃어 이미 끝났다.
-      onOpenProgram: (id) => context.push('/training-programs/$id'),
+      onOpenProgram: (id) => unawaited(_openProgram(id)),
       createdPrograms: _t.createdPrograms,
       goal: slot(
         form.labelOf(fieldGoal, AppStrings.trainingGoalLabel),

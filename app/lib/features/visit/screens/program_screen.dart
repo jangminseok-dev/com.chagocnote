@@ -76,7 +76,7 @@ class _ProgramScreenState extends ConsumerState<ProgramScreen> {
     }
   }
 
-  /// 한 번 묻고 지운다. 지우면 이 화면을 닫는다.
+  /// 한 번 묻고 지운다. 지우면 `true` 로 이 화면을 닫는다 — 기록 화면이 지운 프로그램의 이음을 푼다.
   Future<void> _delete() async {
     final shopId = ref.read(selectedShopIdProvider);
     if (shopId == null || _busy) return;
@@ -126,7 +126,7 @@ class _ProgramScreenState extends ConsumerState<ProgramScreen> {
           .deleteProgram(shopId, widget.programId);
       if (!mounted) return;
       setState(() => _deleted = shown);
-      Navigator.of(context).pop();
+      Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
