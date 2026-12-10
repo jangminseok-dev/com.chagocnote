@@ -10,9 +10,12 @@ import 'package:chagocnote/design/tokens/app_colors.dart';
 import 'package:chagocnote/design/widgets/app_button.dart';
 import 'package:chagocnote/design/widgets/app_choice_chip.dart';
 import 'package:chagocnote/design/widgets/app_mic_button.dart';
+import 'package:chagocnote/design/widgets/app_sheet_action.dart';
 import 'package:chagocnote/design/widgets/dictation_text_editing_controller.dart';
 import 'package:chagocnote/design/widgets/pressable.dart';
 import 'package:chagocnote/features/visit/api/record_models.dart';
+import 'package:chagocnote/features/visit/screens/program_screen.dart';
+import 'package:chagocnote/features/visit/screens/program_sheets.dart';
 import 'package:chagocnote/features/visit/screens/record_training_section.dart';
 import 'package:chagocnote/features/visit/state/upload_job.dart';
 import 'package:chagocnote/features/visit/state/upload_queue.dart';
@@ -96,9 +99,31 @@ class _Server {
           ],
         },
       ),
+      'POST /v1/shops/3/pets/11/training-programs': (o, body) {
+        programPosts.add(bodyOf(body));
+        return programResponse ??
+            FakeResponse(
+              statusCode: 201,
+              data: programJson(id: 40, title: '산책 교정', name: '산책 교정'),
+            );
+      },
+      'GET /v1/shops/3/training-programs/31': (o, b) {
+        programReads++;
+        return FakeResponse(statusCode: 200, data: programJson());
+      },
+      'DELETE /v1/shops/3/training-programs/40': (o, b) {
+        programDeletes++;
+        return const FakeResponse(statusCode: 204);
+      },
       'PUT /v1/shops/3/visits/101/record': (o, body) {
         final sent = bodyOf(body);
         puts.add(sent);
+        final gate = putGate;
+        if (gate != null) {
+          return gate.future.then(
+            (_) => FakeResponse(statusCode: 200, data: recordJson(version: 9)),
+          );
+        }
         if (putResponses.isNotEmpty) return putResponses.removeAt(0);
         return FakeResponse(statusCode: 200, data: recordJson(version: 9));
       },
@@ -130,6 +155,15 @@ class _Server {
   int formReads = 0;
   int draftReads = 0;
   final optionPosts = <Map<String, dynamic>>[];
+
+  /// 교육 프로그램 만들기(⑰-3b) — 받은 본문과, 정하면 그 답.
+  final programPosts = <Map<String, dynamic>>[];
+  FakeResponse? programResponse;
+  int programReads = 0;
+  int programDeletes = 0;
+
+  /// 정하면 기록 PUT 의 답이 이것이 끝날 때까지 늦는다.
+  Completer<void>? putGate;
   final bool withBori;
   final bool ownerOnly;
   int detailReads = 0;
@@ -995,6 +1029,11 @@ void main() {
 
     Finder chip(String label) => find.widgetWithText(AppChoiceChip, label);
     Finder closedRow() => find.byType(TrainingClosedRow);
+    // 열린 교육 부분의 프로그램 줄 — 줄 글자에 기대지 않고 끝의 화살표로 찾는다.
+    Finder programLine() => find.descendant(
+      of: find.byType(RecordTrainingSection),
+      matching: find.byIcon(Icons.chevron_right),
+    );
     Finder level(String who, int value) =>
         find.byKey(ValueKey('level-$who-$value'));
 
@@ -1607,6 +1646,219 @@ void main() {
 
       expect(closedRow(), findsOneWidget);
       expect(app.setup.speech.cancels, greaterThan(before));
+      await settle(tester);
+    });
+
+    testWidgets('기록 화면에서 만든 프로그램이 곧바로 이어지고 저장에 실린다', (tester) async {
+      final server = _Server();
+      await _open(tester, server, height: tall);
+      await _tap(tester, closedRow());
+      final draftReads = server.draftReads;
+
+      await _tap(tester, find.text(AppStrings.programCreateShort));
+      await tester.enterText(_field('program-create-name'), '산책 교정');
+      // 다시 읽는 초안은 붙잡아 둔다 — 초안이 오기 전에도 이름이 보여야 한다.
+      server.draftGate = Completer<FakeResponse>();
+      await _tap(tester, _button(AppStrings.programCreateSubmit));
+
+      expect(server.programPosts.single, {
+        'name': '산책 교정',
+        'attach_past': true,
+      });
+      expect(find.text(AppStrings.programCreate), findsNothing);
+      expect(find.text('산책 교정'), findsOneWidget);
+      expect(server.draftReads, draftReads + 1, reason: '만들면 초안을 한 번 더 읽는다');
+
+      server.draftGate!.complete(
+        FakeResponse(
+          statusCode: 200,
+          data: trainingDraftJson(
+            programs: [
+              draftProgramJson(id: 40, title: '산책 교정', nextSessionNo: 1),
+            ],
+          ),
+        ),
+      );
+      await settle(tester);
+      expect(find.text('산책 교정 · 1회차'), findsOneWidget);
+
+      await _tap(tester, _button(AppStrings.save));
+      expect(trainingOf(server)['program_id'], 40);
+    });
+
+    testWidgets('만들기가 실패하면 시트에 까닭이 보이고 적던 것은 그대로다', (tester) async {
+      final server = _Server()
+        ..programResponse = const FakeResponse(
+          statusCode: 422,
+          data: {'code': 'PET_PASSED_AWAY', 'message': 'x'},
+        );
+      await _open(tester, server, height: tall);
+      await _tap(tester, closedRow());
+      await _tap(tester, chip('매트'));
+      await tester.enterText(_field('training-goal'), '적던 목표');
+
+      await _tap(tester, find.text(AppStrings.programCreateShort));
+      await _tap(tester, _button(AppStrings.programCreateSubmit));
+
+      expect(server.programPosts, hasLength(1));
+      expect(find.text('쉬는 아이예요. 되돌린 뒤에 할 수 있어요.'), findsOneWidget);
+      expect(
+        find.text(AppStrings.programCreate),
+        findsOneWidget,
+        reason: '시트가 남는다',
+      );
+
+      // 시트 밖을 눌러 내린다.
+      await tester.tapAt(const Offset(195, 20));
+      await settle(tester);
+
+      expect(find.text(AppStrings.programCreate), findsNothing);
+      expect(chipPicked(tester, '매트'), isTrue);
+      expect(_text(tester, 'training-goal'), '적던 목표');
+      expect(find.text(AppStrings.programCreateShort), findsOneWidget);
+      await _tap(tester, _button(AppStrings.save));
+      expect(trainingOf(server)['program_id'], isNull);
+      expect(trainingOf(server)['activity_ids'], [1]);
+      expect(trainingOf(server)['goal'], '적던 목표');
+    });
+
+    testWidgets('이어진 프로그램은 프로그램 보기로 프로그램 화면에 간다', (tester) async {
+      final server = _Server()
+        ..trainingDraft = trainingDraftJson(
+          programs: [draftProgramJson()],
+          programId: 31,
+        );
+      final (_, closed) = await _open(tester, server, height: tall);
+      await _tap(tester, closedRow());
+      await tester.enterText(_field('training-goal'), '적던 목표');
+
+      await _tap(tester, find.text('입질 없는 미용 · 5회차'));
+      await _tap(tester, find.text(AppStrings.programView));
+
+      expect(find.byType(ProgramScreen), findsOneWidget);
+      expect(server.programReads, 1);
+
+      await _tap(
+        tester,
+        find.descendant(
+          of: find.byType(ProgramScreen),
+          matching: find.byType(AppBackButton),
+        ),
+      );
+      expect(find.byType(ProgramScreen), findsNothing);
+      expect(closed.closed, isFalse);
+      expect(_text(tester, 'training-goal'), '적던 목표');
+      expect(find.text('입질 없는 미용 · 5회차'), findsOneWidget);
+    });
+
+    testWidgets('프로그램 보기로 연 프로그램을 지우고 돌아오면 이음이 풀리고 저장에 program_id 가 없다', (
+      tester,
+    ) async {
+      final server = _Server();
+      await _open(tester, server, height: tall);
+      await _tap(tester, closedRow());
+      await _tap(tester, find.text(AppStrings.programCreateShort));
+      await tester.enterText(_field('program-create-name'), '산책 교정');
+      await _tap(tester, _button(AppStrings.programCreateSubmit));
+      expect(find.text('산책 교정'), findsOneWidget);
+
+      await _tap(tester, find.text('산책 교정'));
+      await _tap(tester, find.text(AppStrings.programView));
+      expect(find.byType(ProgramScreen), findsOneWidget);
+      await _tap(tester, find.bySemanticsLabel(AppStrings.more));
+      await _tap(tester, find.text(AppStrings.programDelete));
+      await _tap(tester, _button(AppStrings.programDelete));
+
+      expect(server.programDeletes, 1);
+      expect(find.byType(ProgramScreen), findsNothing);
+      expect(find.text('산책 교정'), findsNothing);
+      await _tap(tester, _button(AppStrings.save));
+      expect(trainingOf(server)['program_id'], isNull);
+    });
+
+    testWidgets('초안을 읽지 못한 채 열린 교육 부분 — 프로그램 줄을 눌러도 만들기 시트가 뜨지 않고 알린다', (
+      tester,
+    ) async {
+      final server = _Server(record: savedWithTraining())
+        ..draftResponse = const FakeResponse(statusCode: 500, data: 'x');
+      await _open(tester, server, height: tall);
+      expect(_text(tester, 'training-goal'), '목줄 당기지 않기');
+
+      await _tap(tester, programLine());
+
+      expect(find.byType(ProgramCreateSheet), findsNothing);
+      expect(server.programPosts, isEmpty);
+      expect(find.textContaining('서버에 잠시 문제가 있어요'), findsOneWidget);
+      expect(server.draftReads, 2, reason: '한 번 다시 읽어 본다');
+    });
+
+    testWidgets('처음 초안 읽기가 실패했어도 프로그램 줄을 누르면 다시 읽어 진행 중 프로그램을 고르게 한다', (
+      tester,
+    ) async {
+      final server = _Server(record: savedWithTraining())
+        ..draftResponse = const FakeResponse(statusCode: 500, data: 'x');
+      await _open(tester, server, height: tall);
+      server
+        ..draftResponse = null
+        ..trainingDraft = trainingDraftJson(programs: [draftProgramJson()]);
+
+      await _tap(tester, programLine());
+
+      expect(find.byType(ProgramCreateSheet), findsNothing);
+      await _tap(tester, find.text('입질 없는 미용 · 5회차'));
+      await _tap(tester, _button(AppStrings.save));
+      expect(trainingOf(server)['program_id'], 31);
+    });
+
+    testWidgets('초안을 읽는 중에 프로그램 줄을 누르면 초안을 기다려 정하고, 기다리는 동안 다시 누른 것은 받지 않는다', (
+      tester,
+    ) async {
+      final server = _Server(record: savedWithTraining())
+        ..draftGate = Completer<FakeResponse>();
+      await _open(tester, server, height: tall);
+
+      await _tap(tester, programLine());
+      await _tap(tester, programLine());
+      expect(find.byType(AppSheetAction), findsNothing);
+
+      server.draftGate!.complete(
+        FakeResponse(
+          statusCode: 200,
+          data: trainingDraftJson(programs: [draftProgramJson()]),
+        ),
+      );
+      await settle(tester);
+
+      expect(find.byType(ProgramCreateSheet), findsNothing);
+      expect(
+        find.text('입질 없는 미용 · 5회차'),
+        findsOneWidget,
+        reason: '고르기 시트가 한 번만 떴다',
+      );
+      expect(server.draftReads, 1, reason: '읽는 중인 것을 기다렸다');
+    });
+
+    testWidgets('저장 중에는 프로그램 줄이 눌리지 않는다', (tester) async {
+      final server = _Server()..putGate = Completer<void>();
+      await _open(tester, server, height: tall);
+      await _tap(tester, closedRow());
+
+      // 저장 버튼이 도는 동안은 settle 할 수 없다 — 요청이 닿도록 1ms 만 흘린다.
+      await tester.tap(_button(AppStrings.save));
+      await tester.pump(const Duration(milliseconds: 1));
+      await tester.pump();
+      expect(server.puts, hasLength(1));
+      expect(find.text(AppStrings.programCreateShort), findsOneWidget);
+      await tester.tap(
+        find.text(AppStrings.programCreateShort),
+        warnIfMissed: false,
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+
+      expect(find.text(AppStrings.programCreate), findsNothing);
+      expect(server.programPosts, isEmpty);
+      server.putGate!.complete();
       await settle(tester);
     });
 

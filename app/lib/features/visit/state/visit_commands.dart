@@ -8,12 +8,15 @@ import '../../customer/state/customer_commands.dart';
 import '../../customer/state/customer_list_controller.dart';
 import '../../customer/state/customer_providers.dart';
 import '../../auth/state/shop_scoped.dart';
+import '../api/program_models.dart';
 import '../api/record_models.dart';
 import '../api/revisit_models.dart';
 import '../api/training_models.dart';
 import '../api/visit_api.dart';
 import '../api/visit_models.dart';
+import '../../../core/error/api_exception.dart';
 import 'feed_controller.dart';
+import 'program_rules.dart';
 import 'visit_providers.dart';
 
 /// 방문·일정·메뉴 쓰기. 모든 호출은 매장 범위 공통 처리(`NOT_A_MEMBER` →
@@ -138,6 +141,50 @@ class VisitCommands {
     }
   }
 
+  Future<TrainingProgram> createProgram(
+    int shopId,
+    int petId,
+    ProgramCreate input,
+  ) => _programWrite(() => _api.createProgram(shopId, petId, input));
+
+  /// 바꾼 칸만 [base] 위에 얹어 보낸다. 409 면 다시 읽어 같은 [patch] 를 새 값 위에 한 번 더 보낸다.
+  Future<TrainingProgram> updateProgram(
+    int shopId,
+    TrainingProgram base,
+    ProgramPatch patch,
+  ) => _programWrite(() async {
+    try {
+      return await _api.updateProgram(
+        shopId,
+        base.id,
+        programUpdateOf(base, patch),
+      );
+    } on ApiException catch (e) {
+      if (e.code != 'PROGRAM_VERSION_CONFLICT') rethrow;
+      final fresh = await _api.program(shopId, base.id);
+      return _api.updateProgram(
+        shopId,
+        base.id,
+        programUpdateOf(fresh, patch),
+      );
+    }
+  });
+
+  Future<void> deleteProgram(int shopId, int programId) =>
+      _programWrite(() => _api.deleteProgram(shopId, programId));
+
+  /// 프로그램 쓰기는 성공하든 실패하든 목록·프로그램·초안·방문 상세를 다시 읽게 한다.
+  Future<T> _programWrite<T>(Future<T> Function() action) async {
+    try {
+      return await runShopScoped(_ref, action);
+    } finally {
+      _ref.invalidate(petProgramsProvider);
+      _ref.invalidate(trainingProgramProvider);
+      _ref.invalidate(trainingDraftProvider);
+      _ref.invalidate(visitDetailProvider);
+    }
+  }
+
   Future<Menu> archiveMenu(int shopId, int menuId) =>
       _menuWrite(() => _api.archiveMenu(shopId, menuId));
 
@@ -233,6 +280,9 @@ class VisitCommands {
       // reload() 한다(무효화하면 [더 보기]로 이어 읽은 줄이 첫 쪽으로 준다).
       _ref.invalidate(revisitCountsProvider);
       _ref.invalidate(visitDetailProvider);
+      // 기록 쓰기는 프로그램의 회차·처음과 지금도 바꾼다(⑰-3b).
+      _ref.invalidate(petProgramsProvider);
+      _ref.invalidate(trainingProgramProvider);
       _ref.invalidate(visitSlotsProvider);
       _ref.invalidate(feedControllerProvider);
       _ref.invalidate(customerListControllerProvider);

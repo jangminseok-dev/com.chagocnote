@@ -1,6 +1,7 @@
 import 'package:chagocnote/design/app_theme.dart';
 import 'package:chagocnote/design/tokens/app_colors.dart';
 import 'package:chagocnote/design/widgets/app_choice_chip.dart';
+import 'package:chagocnote/design/widgets/app_sheet_action.dart';
 import 'package:chagocnote/design/widgets/app_switch.dart';
 import 'package:chagocnote/design/widgets/pressable.dart';
 import 'package:chagocnote/features/visit/api/record_models.dart';
@@ -50,6 +51,10 @@ Future<void> _pump(
   List<TrainingList>? added,
   Widget? fields,
   double width = 390,
+  VoidCallback? onCreateProgram,
+  Future<TrainingDraft?> Function()? onLoadDraft,
+  ValueChanged<int>? onOpenProgram,
+  Map<int, String> createdPrograms = const {},
 }) async {
   _view(tester, width: width);
   final slots = _Slots();
@@ -82,6 +87,10 @@ Future<void> _pump(
               nextPlan: slots.slot(slots.nextPlan, 2, 'nextPlan'),
               homework: slots.slot(slots.homework, 3, 'homework'),
               fields: fields,
+              onCreateProgram: enabled ? (onCreateProgram ?? () {}) : null,
+              onLoadDraft: enabled ? onLoadDraft : null,
+              onOpenProgram: enabled ? (onOpenProgram ?? (_) {}) : null,
+              createdPrograms: createdPrograms,
             ),
           ),
         ),
@@ -135,6 +144,14 @@ bool _chipPicked(WidgetTester tester, String label) {
 }
 
 double _top(WidgetTester tester, Finder f) => tester.getTopLeft(f).dy;
+
+/// 떠 있는 시트의 줄 글자 — 위에서부터.
+List<String> _sheetRows(WidgetTester tester) => [
+  for (final a in tester.widgetList<AppSheetAction>(
+    find.byType(AppSheetAction),
+  ))
+    a.label,
+];
 
 TrainingForm _formWith({
   List<Map<String, dynamic>>? fields,
@@ -287,11 +304,229 @@ void main() {
     expect(_level('tension', 0), findsOneWidget);
   });
 
-  testWidgets('프로그램이 없으면 프로그램 줄이 없다', (tester) async {
-    await _pump(tester, draft: _draft());
+  testWidgets('프로그램이 없으면 프로그램 줄이 프로그램 만들기이고 누르면 만들기를 부른다', (tester) async {
+    var created = 0;
+    await _pump(tester, draft: _draft(), onCreateProgram: () => created++);
 
-    expect(find.text(AppStrings.trainingProgramLabel), findsNothing);
+    expect(find.text(AppStrings.trainingProgramLabel), findsOneWidget);
+    expect(find.text(AppStrings.programCreateShort), findsOneWidget);
     expect(find.text(AppStrings.trainingProgramNone), findsNothing);
+
+    await tester.tap(find.text(AppStrings.programCreateShort));
+    await tester.pumpAndSettle();
+
+    expect(created, 1);
+    expect(
+      find.byType(AppSheetAction),
+      findsNothing,
+      reason: '고르기 시트를 거치지 않는다',
+    );
+  });
+
+  testWidgets('고르기 시트의 차례 — 진행 중, 잇지 않음, 프로그램 보기, 프로그램 만들기', (tester) async {
+    var created = 0;
+    final opened = <int>[];
+    await _pump(
+      tester,
+      draft: _draft(
+        programs: [
+          draftProgramJson(),
+          draftProgramJson(id: 32, title: '산책 교육', nextSessionNo: 2),
+        ],
+        programId: 31,
+      ),
+      edit: const TrainingEdit(programId: 31),
+      onCreateProgram: () => created++,
+      onOpenProgram: opened.add,
+    );
+
+    await tester.tap(find.text('입질 없는 미용 · 5회차'));
+    await tester.pumpAndSettle();
+    expect(_sheetRows(tester), [
+      '입질 없는 미용 · 5회차',
+      '산책 교육 · 2회차',
+      AppStrings.trainingProgramNone,
+      AppStrings.programView,
+      AppStrings.programCreateShort,
+    ]);
+    await tester.tap(find.text(AppStrings.programView));
+    await tester.pumpAndSettle();
+    expect(opened, [31]);
+    expect(find.byType(AppSheetAction), findsNothing);
+
+    await tester.tap(find.text('입질 없는 미용 · 5회차'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.programCreateShort));
+    await tester.pumpAndSettle();
+    expect(created, 1);
+    expect(find.byType(AppSheetAction), findsNothing);
+
+    // 이어져 있지 않으면 프로그램 보기가 없다.
+    await tester.tap(find.text('입질 없는 미용 · 5회차'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.trainingProgramNone));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.trainingProgramNone));
+    await tester.pumpAndSettle();
+    expect(_sheetRows(tester), [
+      '입질 없는 미용 · 5회차',
+      '산책 교육 · 2회차',
+      AppStrings.trainingProgramNone,
+      AppStrings.programCreateShort,
+    ]);
+  });
+
+  testWidgets('끝낸 프로그램에 이어진 기록 — 잇지 않음을 골랐다가 그 프로그램으로 되돌릴 수 있다', (
+    tester,
+  ) async {
+    final changes = <TrainingEdit>[];
+    // 32 는 끝낸 프로그램이라 초안의 진행 중 목록에 없다.
+    final saved = RecordTraining.fromJson(
+      trainingJson(programId: 32, programTitle: '산책 교육', sessionNo: 3),
+    );
+    await _pump(
+      tester,
+      draft: _draft(programs: [draftProgramJson()]),
+      saved: saved,
+      edit: editOfSaved(saved),
+      changes: changes,
+    );
+    expect(find.text('산책 교육 · 3회차'), findsOneWidget);
+
+    await tester.tap(find.text('산책 교육 · 3회차'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.trainingProgramNone));
+    await tester.pumpAndSettle();
+    expect(changes.last.programId, isNull);
+
+    await tester.tap(find.text(AppStrings.trainingProgramNone));
+    await tester.pumpAndSettle();
+    expect(_sheetRows(tester), [
+      '입질 없는 미용 · 5회차',
+      '산책 교육',
+      AppStrings.trainingProgramNone,
+      AppStrings.programCreateShort,
+    ]);
+    await tester.tap(find.text('산책 교육'));
+    await tester.pumpAndSettle();
+
+    expect(changes.last.programId, 32);
+    expect(find.text('산책 교육 · 3회차'), findsOneWidget);
+  });
+
+  testWidgets('만든 프로그램은 초안에 없어도 제목이 보인다', (tester) async {
+    await _pump(
+      tester,
+      draft: _draft(),
+      edit: const TrainingEdit(programId: 40),
+      createdPrograms: const {40: '산책 교정'},
+    );
+
+    expect(find.text('산책 교정'), findsOneWidget);
+    // 제목을 모를 때 쓰는 '프로그램'이 아니다 — 그 글자는 칸 이름표 하나뿐이다.
+    expect(find.text(AppStrings.trainingProgramLabel), findsOneWidget);
+
+    // 고르기 시트에도 그 줄이 있어 잇지 않음을 골랐다가 되돌릴 수 있다.
+    await tester.tap(find.text('산책 교정'));
+    await tester.pumpAndSettle();
+    expect(_sheetRows(tester), [
+      '산책 교정',
+      AppStrings.trainingProgramNone,
+      AppStrings.programView,
+      AppStrings.programCreateShort,
+    ]);
+  });
+
+  testWidgets('만들며 지난 기록을 이어 저장된 기록이 그 프로그램을 가리켜도 고르기 시트에 한 줄이다', (
+    tester,
+  ) async {
+    // 초안이 아직 40 을 모른다 — 만든 제목과 저장된 기록의 제목이 둘 다 있다.
+    final saved = RecordTraining.fromJson(
+      trainingJson(programId: 40, programTitle: '산책 교정', sessionNo: 1),
+    );
+    await _pump(
+      tester,
+      draft: _draft(),
+      saved: saved,
+      edit: editOfSaved(saved),
+      createdPrograms: const {40: '산책 교정'},
+    );
+
+    await tester.tap(find.text('산책 교정 · 1회차'));
+    await tester.pumpAndSettle();
+    expect(_sheetRows(tester), [
+      '산책 교정',
+      AppStrings.trainingProgramNone,
+      AppStrings.programView,
+      AppStrings.programCreateShort,
+    ]);
+  });
+
+  testWidgets('초안을 모르면 이어지지 않은 저장값이어도 줄이 프로그램 만들기가 아니고 곧바로 만들지 않는다', (
+    tester,
+  ) async {
+    var created = 0;
+    final saved = RecordTraining.fromJson(trainingJson(goal: '목줄'));
+    await _pump(
+      tester,
+      saved: saved,
+      edit: editOfSaved(saved),
+      onCreateProgram: () => created++,
+    );
+
+    expect(find.text(AppStrings.programCreateShort), findsNothing);
+    expect(find.text(AppStrings.trainingProgramNone), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.trainingProgramNone));
+    await tester.pumpAndSettle();
+    expect(created, 0);
+  });
+
+  testWidgets('초안을 모를 때 줄을 누르면 받아 온 초안으로 정한다 — 고를 것이 있으면 고르기, 없으면 만들기, 못 받으면 아무것도', (
+    tester,
+  ) async {
+    var created = 0;
+    var loads = 0;
+    TrainingDraft? loaded;
+    final saved = RecordTraining.fromJson(trainingJson(goal: '목줄'));
+    await _pump(
+      tester,
+      saved: saved,
+      edit: editOfSaved(saved),
+      onCreateProgram: () => created++,
+      onLoadDraft: () async {
+        loads++;
+        return loaded;
+      },
+    );
+
+    // 받지 못했다(실패는 기록 화면이 알린다) — 아무것도 열지 않는다.
+    await tester.tap(find.text(AppStrings.trainingProgramNone));
+    await tester.pumpAndSettle();
+    expect(loads, 1);
+    expect(created, 0);
+    expect(find.byType(AppSheetAction), findsNothing);
+
+    // 받은 초안에 진행 중 프로그램이 있다 — 고르기 시트.
+    loaded = _draft(programs: [draftProgramJson()]);
+    await tester.tap(find.text(AppStrings.trainingProgramNone));
+    await tester.pumpAndSettle();
+    expect(_sheetRows(tester), [
+      '입질 없는 미용 · 5회차',
+      AppStrings.trainingProgramNone,
+      AppStrings.programCreateShort,
+    ]);
+    expect(created, 0);
+    await tester.tap(find.text(AppStrings.trainingProgramNone).last);
+    await tester.pumpAndSettle();
+
+    // 정말 없다 — 곧바로 만들기.
+    loaded = _draft();
+    await tester.tap(find.text(AppStrings.trainingProgramNone));
+    await tester.pumpAndSettle();
+    expect(loads, 3);
+    expect(created, 1);
+    expect(find.byType(AppSheetAction), findsNothing);
   });
 
   testWidgets('프로그램 줄을 눌러 잇지 않음을 고른다', (tester) async {

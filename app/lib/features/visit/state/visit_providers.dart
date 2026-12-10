@@ -5,6 +5,7 @@ import '../../auth/state/shop_scoped.dart';
 import '../api/check_models.dart';
 import '../api/media_api.dart';
 import '../api/revisit_models.dart';
+import '../api/program_models.dart';
 import '../api/training_models.dart';
 import '../api/visit_api.dart';
 import '../api/visit_models.dart';
@@ -21,6 +22,8 @@ typedef DayKey = ({int shopId, DateTime date});
 typedef MonthKey = ({int shopId, DateTime month});
 typedef VisitKey = ({int shopId, int visitId});
 typedef MenusKey = ({int shopId, bool includeArchived});
+typedef PetProgramsKey = ({int shopId, int petId});
+typedef ProgramKey = ({int shopId, int programId});
 
 /// 시간 칸 조회 조건. [exclude]는 옮길 방문 ID 를 쉼표로 이은 문자열이다 —
 /// 목록은 값으로 비교되지 않아 family 키가 매번 달라진다.
@@ -111,6 +114,24 @@ final trainingDraftProvider = FutureProvider.autoDispose
       (ref, key) => runShopScoped(
         ref,
         () => ref.read(visitApiProvider).trainingDraft(key.shopId, key.visitId),
+      ),
+    );
+
+/// 한 아이의 교육 프로그램 목록(⑰-3b).
+final petProgramsProvider = FutureProvider.autoDispose
+    .family<ProgramList, PetProgramsKey>(
+      (ref, key) => runShopScoped(
+        ref,
+        () => ref.read(visitApiProvider).petPrograms(key.shopId, key.petId),
+      ),
+    );
+
+/// 교육 프로그램 한 개(⑰-3b).
+final trainingProgramProvider = FutureProvider.autoDispose
+    .family<TrainingProgram, ProgramKey>(
+      (ref, key) => runShopScoped(
+        ref,
+        () => ref.read(visitApiProvider).program(key.shopId, key.programId),
       ),
     );
 

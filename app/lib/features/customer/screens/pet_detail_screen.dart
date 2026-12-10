@@ -49,6 +49,9 @@ class PetDetailScreen extends ConsumerStatefulWidget {
   /// [보호자] 탭의 자리.
   static const ownerTab = 2;
 
+  /// [기록] 탭의 자리.
+  static const recordsTab = 3;
+
   @override
   ConsumerState<PetDetailScreen> createState() => _PetDetailScreenState();
 }
@@ -331,6 +334,11 @@ class _DetailBody extends ConsumerWidget {
           _ => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // 교육 프로그램(⑰-3b) — visit 가 그린다. 읽는 중·실패면 비어 있다.
+              ref.watch(petProgramsPlugProvider)(
+                pet.petId,
+                passedAway: pet.passedAway,
+              ),
               // 이 아이의 기록에서 찾기(⑨) — 검색 화면은 다른 기능이라 경로로만 간다.
               Pressable(
                 semanticLabel: AppStrings.petRecordsSearch,

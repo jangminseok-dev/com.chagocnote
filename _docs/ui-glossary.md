@@ -47,6 +47,7 @@
 | 카드 (Card) | 목록의 줄, 묶음. 불투명 흰 면 | `AppCard` |
 | 유리 카드 (Glass card) | 떠 있는 조작 계층에만 | `AppGlassCard`, `GlassSurface` |
 | 더 보기 (Load more) | 긴 목록은 [더 보기] 단추로 이어 본다 | `sales_paged_list.dart`의 뼈대 |
+| 접은 글 (Read more) | 긴 글 하나를 세 줄로 접고 [더 보기]/[접기]로 편다(프로그램의 시작할 때의 상태). 목록을 잇는 더 보기와 다르다 | `program_screen.dart`의 `_FoldedText` |
 | 당겨서 새로고침 (Pull to refresh) | 서버에서 읽는 목록 | `AsyncBody`의 `onRefresh` |
 
 ### 고르기와 입력

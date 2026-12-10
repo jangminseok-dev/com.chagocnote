@@ -33,9 +33,11 @@ import '../state/record_rules.dart';
 import '../state/training_rules.dart';
 import '../state/visit_commands.dart';
 import '../state/visit_providers.dart';
+import 'program_sheets.dart';
 import 'record_field_inputs.dart';
 import 'record_photos.dart';
 import 'record_training_section.dart';
+import 'record_training_sheets.dart';
 import 'record_training_state.dart';
 import 'visit_labels.dart';
 
@@ -344,22 +346,27 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     }
   }
 
+  /// 초안 — 읽는 중이면 기다리고, 실패해 있으면 한 번 다시 읽는다. 다시 읽기도 실패하면 던진다.
+  Future<TrainingDraft> _readDraft(VisitKey key) async {
+    final provider = trainingDraftProvider(key);
+    try {
+      return await ref.read(provider.future);
+    } catch (_) {
+      ref.invalidate(provider);
+      return ref.read(provider.future);
+    }
+  }
+
   /// 닫힌 줄을 눌렀다 — 초안이 오면(읽는 중이면 기다리고, 실패해 있으면 한 번 다시 읽어) 연다.
   Future<void> _openTraining(VisitKey key) async {
     if (_busy || _t.opening || _t.open) return;
-    final provider = trainingDraftProvider(key);
     setState(() => _t.opening = true);
     TrainingDraft? draft;
     Object? failure;
     try {
-      draft = await ref.read(provider.future);
-    } catch (_) {
-      ref.invalidate(provider);
-      try {
-        draft = await ref.read(provider.future);
-      } catch (e) {
-        failure = e;
-      }
+      draft = await _readDraft(key);
+    } catch (e) {
+      failure = e;
     }
     if (!mounted) return;
     setState(() {
@@ -369,40 +376,37 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     if (failure != null) AppSnackBar.show(context, loadMessageFor(failure));
   }
 
+  /// 열린 교육 부분에서 초안을 모르는 채(읽는 중·실패) 프로그램 줄을 눌렀다 — 초안을 기다리거나 다시 읽어
+  /// 돌려준다. 다시 읽기도 실패하면 알리고 null 이다. 기다리는 동안 다시 누른 것은 받지 않는다(null).
+  Future<TrainingDraft?> _loadDraftForPrograms(VisitKey key) async {
+    if (_busy || _t.opening) return null;
+    setState(() => _t.opening = true);
+    try {
+      return await _readDraft(key);
+    } catch (e) {
+      if (mounted) AppSnackBar.show(context, loadMessageFor(e));
+      return null;
+    } finally {
+      if (mounted) setState(() => _t.opening = false);
+    }
+  }
+
+  /// 프로그램 보기 — 그 프로그램을 지우고 돌아오면(`true`) 이음을 풀고 화면이 든 제목도 버린다
+  /// (지운 프로그램을 가리킨 채 저장하지 않게).
+  Future<void> _openProgram(int id) async {
+    final deleted = await context.push<bool>('/training-programs/$id');
+    if (deleted != true || !mounted) return;
+    setState(() {
+      _t.createdPrograms.remove(id);
+      if (_t.edit.programId == id) _t.edit = _t.edit.withProgram(null);
+    });
+  }
+
   /// [빼기] — 적은 것이 있으면 한 번 묻는다.
   Future<void> _removeTraining() async {
     if (hasTrainingContent(_t.edit, _t.texts)) {
-      final ok = await AppSheet.show<bool>(
-        context,
-        builder: (sheet) => Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              AppStrings.trainingRemoveAsk,
-              style: AppTypography.bodyStrong,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            const Text(
-              AppStrings.trainingRemoveNote,
-              style: AppTypography.caption,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            AppButton(
-              label: AppStrings.trainingRemoveConfirm,
-              filled: true,
-              onPressed: () => Navigator.of(sheet).pop(true),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            AppButton(
-              label: AppStrings.cancel,
-              onPressed: () => Navigator.of(sheet).pop(false),
-            ),
-          ],
-        ),
-      );
-      if (ok != true || !mounted) return;
+      final ok = await confirmRemoveTraining(context);
+      if (!ok || !mounted) return;
     }
     setState(_t.close);
   }
@@ -414,7 +418,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     final commands = ref.read(visitCommandsProvider);
     final option = await AppSheet.show<TrainingOption>(
       context,
-      builder: (_) => _OptionSheet(
+      builder: (_) => TrainingOptionSheet(
         submit: (label) =>
             commands.addTrainingOption(shopId, list: list, label: label),
       ),
@@ -431,6 +435,23 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
         TrainingList.situation =>
           edit.reactions.length >= 20 ? edit : edit.toggleSituation(option.id),
       };
+    });
+  }
+
+  /// 프로그램 만들기 — 만들면 그 프로그램을 골라 두고 머문다. 제목은 화면이 들고 있어 초안을 다시
+  /// 읽기 전에도 보인다. 그만두거나 실패하면 아무것도 바뀌지 않는다(실패의 까닭은 시트가 보인다).
+  Future<void> _createProgram(VisitDetail detail) async {
+    final shopId = _shopId;
+    if (shopId == null || _busy) return;
+    final program = await showProgramCreateSheet(
+      context,
+      shopId: shopId,
+      petId: detail.visit.pet!.petId,
+    );
+    if (program == null || !mounted) return;
+    setState(() {
+      _t.createdPrograms[program.id] = program.title;
+      _t.edit = _t.edit.withProgram(program.id);
     });
   }
 
@@ -649,6 +670,11 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       onRemove: () => unawaited(_removeTraining()),
       onAddOption: (list) => _addOption(list),
       extraLabels: _t.addedLabels,
+      onCreateProgram: _busy ? null : () => unawaited(_createProgram(detail)),
+      onLoadDraft: () => _loadDraftForPrograms(key),
+      // 적던 것은 그대로 두고 쌓아 연다 — 듣던 칸은 고르기 시트가 뜰 때 포커스를 잃어 이미 끝났다.
+      onOpenProgram: (id) => unawaited(_openProgram(id)),
+      createdPrograms: _t.createdPrograms,
       goal: slot(
         form.labelOf(fieldGoal, AppStrings.trainingGoalLabel),
         _t.goal,
@@ -896,79 +922,6 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       ],
     );
   }
-}
-
-/// 항목 더하기 시트 — 이름 한 칸(30자)과 [더하기]. 보내는 중·오류 글은 시트가 든다.
-class _OptionSheet extends StatefulWidget {
-  const _OptionSheet({required this.submit});
-
-  final Future<TrainingOption> Function(String label) submit;
-
-  @override
-  State<_OptionSheet> createState() => _OptionSheetState();
-}
-
-class _OptionSheetState extends State<_OptionSheet> {
-  final _name = TextEditingController();
-  bool _busy = false;
-  String? _error;
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    final label = _name.text.trim();
-    if (label.isEmpty || _busy) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      final option = await widget.submit(label);
-      if (mounted) Navigator.of(context).pop(option);
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _error = messageFor(e);
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const Text(AppStrings.trainingOptionAdd, style: AppTypography.titleKo),
-      const SizedBox(height: AppSpacing.md),
-      TextField(
-        key: const ValueKey('option-name'),
-        controller: _name,
-        autofocus: true,
-        enabled: !_busy,
-        inputFormatters: [LengthLimitingTextInputFormatter(30)],
-        decoration: const InputDecoration(
-          hintText: AppStrings.trainingOptionHint,
-        ),
-      ),
-      if (_error != null)
-        Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.sm),
-          child: Text(_error!, style: AppTypography.caption),
-        ),
-      const SizedBox(height: AppSpacing.md),
-      AppButton(
-        label: AppStrings.trainingOptionSubmit,
-        filled: true,
-        busy: _busy,
-        onPressed: _busy ? null : _submit,
-      ),
-    ],
-  );
 }
 
 /// 칸이 틀려 보내지 않았다 — 문구는 칸 아래에 이미 달았다.

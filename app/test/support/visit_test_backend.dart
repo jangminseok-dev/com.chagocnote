@@ -16,6 +16,8 @@ import 'visit_fixtures.dart';
 /// 단위로 바꿔 끼운다. 모르는 요청은 실패시킨다.
 final _notificationsPath = RegExp(r'^/v1/shops/3/visits/\d+/notifications$');
 final _trainingDraftPath = RegExp(r'^/v1/shops/3/visits/\d+/training-draft$');
+final _petProgramsPath = RegExp(r'^/v1/shops/3/pets/\d+/training-programs$');
+final _programPath = RegExp(r'^/v1/shops/3/training-programs/(\d+)$');
 
 class VisitTestBackend {
   VisitTestBackend([Map<String, FakeHandler> overrides = const {}]) {
@@ -100,6 +102,18 @@ class VisitTestBackend {
         options.method == 'GET' &&
         _trainingDraftPath.hasMatch(options.path)) {
       return FakeResponse(statusCode: 200, data: trainingDraftJson());
+    }
+    if (handler == null &&
+        options.method == 'GET' &&
+        _petProgramsPath.hasMatch(options.path)) {
+      return FakeResponse(statusCode: 200, data: programListJson());
+    }
+    final programMatch = _programPath.firstMatch(options.path);
+    if (handler == null && options.method == 'GET' && programMatch != null) {
+      return FakeResponse(
+        statusCode: 200,
+        data: programJson(id: int.parse(programMatch.group(1)!)),
+      );
     }
     if (handler == null) {
       fail('예상하지 못한 요청: ${options.method} ${options.path}');

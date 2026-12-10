@@ -113,6 +113,10 @@ class RecordTrainingSection extends StatelessWidget {
     required this.homework,
     this.fields,
     this.extraLabels = const {},
+    this.onCreateProgram,
+    this.onLoadDraft,
+    this.onOpenProgram,
+    this.createdPrograms = const {},
   });
 
   final TrainingForm form;
@@ -132,6 +136,19 @@ class RecordTrainingSection extends StatelessWidget {
 
   /// 이 화면에서 더한 항목의 이름 — 양식을 다시 읽기 전에도 보인다.
   final Map<int, String> extraLabels;
+
+  /// 프로그램 만들기 — 기록 화면이 만들기 시트를 띄운다.
+  final VoidCallback? onCreateProgram;
+
+  /// 초안을 모를 때(읽는 중·실패) 프로그램 줄을 누르면 기록 화면이 초안을 기다리거나 다시 읽어 준다.
+  /// 읽지 못했거나 이미 기다리는 중이면 null 이다.
+  final Future<TrainingDraft?> Function()? onLoadDraft;
+
+  /// 프로그램 보기 — 이어진 프로그램의 화면으로 간다.
+  final ValueChanged<int>? onOpenProgram;
+
+  /// 이 화면에서 만든 프로그램의 제목 — 초안을 다시 읽기 전에도 보인다.
+  final Map<int, String> createdPrograms;
 
   bool get _enabled => onChanged != null;
 
@@ -155,10 +172,9 @@ class RecordTrainingSection extends StatelessWidget {
               )
               .text;
     final programs = draft?.programs ?? const <DraftProgram>[];
-    final programShown = programs.isNotEmpty || edit.programId != null;
     // 묶음 사이는 같은 간격이다. 마이크 줄(높이 44)은 이름표가 줄 가운데라 그만큼 덜 띄우고,
-    // 프로그램 줄 바로 아래는 그 줄의 아래 여백만큼 덜 띄운다.
-    var after = programShown ? AppSpacing.sm : 0.0;
+    // 프로그램 줄(늘 있다) 바로 아래는 그 줄의 아래 여백만큼 덜 띄운다.
+    var after = AppSpacing.sm;
     double lead({required bool mic}) {
       final v = (mic ? _micLead : _plainLead) - after;
       after = 0;
@@ -201,13 +217,12 @@ class RecordTrainingSection extends StatelessWidget {
                   ),
                 ],
               ),
-              if (programShown)
-                _block(
-                  _label(fieldProgram, AppStrings.trainingProgramLabel),
-                  _programLine(context, programs),
-                  code: fieldProgram,
-                  lead: _plainLead,
-                ),
+              _block(
+                _label(fieldProgram, AppStrings.trainingProgramLabel),
+                _programLine(context, programs),
+                code: fieldProgram,
+                lead: _plainLead,
+              ),
               if (!form.isHidden(fieldGoal))
                 _text(
                   fieldGoal,
@@ -387,7 +402,8 @@ class RecordTrainingSection extends StatelessWidget {
     lead: lead,
   );
 
-  /// 프로그램 줄의 글자. 이어져 있지 않으면 `잇지 않음`.
+  /// 프로그램 줄의 글자. 이어져 있지 않으면 `잇지 않음`. 제목은 초안 → 이 화면에서 만든 것 →
+  /// 저장된 것 차례로 찾는다(초안이 먼저라 다른 화면에서 고친 이름이 보인다).
   String _programText(List<DraftProgram> programs) {
     final id = edit.programId;
     if (id == null) return AppStrings.trainingProgramNone;
@@ -399,6 +415,7 @@ class RecordTrainingSection extends StatelessWidget {
     }
     final title =
         program?.title ??
+        createdPrograms[id] ??
         (fromSaved ? s.programTitle : null) ??
         AppStrings.trainingProgramLabel;
     final no = fromSaved && s.sessionNo != null
@@ -407,51 +424,95 @@ class RecordTrainingSection extends StatelessWidget {
     return no == null ? title : '$title · ${AppStrings.trainingSession(no)}';
   }
 
-  Widget _programLine(BuildContext context, List<DraftProgram> programs) =>
-      Pressable(
-        onTap: _enabled ? () => _pickProgram(context, programs) : null,
-        semanticLabel: _programText(programs),
-        child: SizedBox(
-          width: double.infinity,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            child: ExcludeSemantics(
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      _programText(programs),
-                      style: AppTypography.body,
-                    ),
+  /// 고르기 시트의 프로그램 줄 — 초안의 진행 중 프로그램, 이 화면에서 만들었는데 초안에 아직 없는 것,
+  /// 저장된 기록이 이어진 끝낸 프로그램 차례다. 끝낸 프로그램은 지금 고른 것과 상관없이 남는다
+  /// (`잇지 않음` 을 골랐다가 되돌릴 수 있게).
+  List<({int id, String label})> _choices(List<DraftProgram> programs) {
+    final listed = {for (final p in programs) p.id};
+    final s = saved;
+    final endedId = s?.programId;
+    final endedTitle = s?.programTitle;
+    return [
+      for (final p in programs)
+        (
+          id: p.id,
+          label: '${p.title} · ${AppStrings.trainingSession(p.nextSessionNo)}',
+        ),
+      for (final c in createdPrograms.entries)
+        if (!listed.contains(c.key)) (id: c.key, label: c.value),
+      if (endedId != null &&
+          endedTitle != null &&
+          !listed.contains(endedId) &&
+          !createdPrograms.containsKey(endedId))
+        (id: endedId, label: endedTitle),
+    ];
+  }
+
+  /// 고를 것도 이어진 것도 없으면 줄이 `프로그램 만들기` 이고 누르면 곧바로 만든다. 다만 초안을 모르면
+  /// (읽는 중·실패) 고를 것이 없는지도 모른다 — 줄은 `잇지 않음` 이고, 누르면 초안을 받아 본 뒤 정한다
+  /// (모르는 채 만들면 진행 중인 프로그램을 또 만든다).
+  Widget _programLine(BuildContext context, List<DraftProgram> programs) {
+    final choices = _choices(programs);
+    final none = choices.isEmpty && edit.programId == null;
+    final create = none && draft != null;
+    final text = create
+        ? AppStrings.programCreateShort
+        : _programText(programs);
+    return Pressable(
+      onTap: !_enabled
+          ? null
+          : create
+          ? onCreateProgram
+          : none
+          ? () => _loadThenChoose(context)
+          : () => _pickProgram(context, choices),
+      semanticLabel: text,
+      child: SizedBox(
+        width: double.infinity,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          child: ExcludeSemantics(
+            child: Row(
+              children: [
+                Expanded(child: Text(text, style: AppTypography.body)),
+                if (_enabled)
+                  const Icon(
+                    Icons.chevron_right,
+                    size: 18,
+                    color: AppColors.secondary,
                   ),
-                  if (_enabled)
-                    const Icon(
-                      Icons.chevron_right,
-                      size: 18,
-                      color: AppColors.secondary,
-                    ),
-                ],
-              ),
+              ],
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
 
+  /// 초안을 모르는 채 줄을 눌렀다 — 기록 화면이 받아 준 초안으로 정한다. 고를 것이 생기면 고르기 시트,
+  /// 정말 없으면 만들기다. 받지 못했으면(실패는 기록 화면이 알린다) 아무것도 열지 않는다.
+  Future<void> _loadThenChoose(BuildContext context) async {
+    final load = onLoadDraft;
+    if (load == null) return;
+    final loaded = await load();
+    if (loaded == null || !context.mounted) return;
+    // 기다리는 사이 바뀐 것(고른 항목·저장 중)은 이 요소에 지금 걸린 설정으로 본다.
+    final now = context.widget as RecordTrainingSection;
+    if (!now._enabled) return;
+    final choices = now._choices(loaded.programs);
+    if (choices.isEmpty && now.edit.programId == null) {
+      now.onCreateProgram?.call();
+    } else {
+      await now._pickProgram(context, choices);
+    }
+  }
+
+  /// 고르기 시트 — 프로그램 줄들 → `잇지 않음` → `프로그램 보기`(이어져 있을 때) → `프로그램 만들기`.
   Future<void> _pickProgram(
     BuildContext context,
-    List<DraftProgram> programs,
+    List<({int id, String label})> choices,
   ) {
     final id = edit.programId;
-    final s = saved;
-    // 이어진 프로그램이 목록에 없으면(끝낸 프로그램) 저장된 제목으로 한 줄 더 둔다.
-    final ended =
-        id != null &&
-            s != null &&
-            s.programId == id &&
-            s.programTitle != null &&
-            !programs.any((p) => p.id == id)
-        ? s.programTitle
-        : null;
     return AppSheet.show<void>(
       context,
       builder: (sheet) {
@@ -460,20 +521,32 @@ class RecordTrainingSection extends StatelessWidget {
           _change(edit.withProgram(programId));
         }
 
+        void closeThen(VoidCallback action) {
+          Navigator.of(sheet).pop();
+          action();
+        }
+
+        final open = onOpenProgram;
+        final create = onCreateProgram;
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final p in programs)
-              AppSheetAction(
-                label:
-                    '${p.title} · ${AppStrings.trainingSession(p.nextSessionNo)}',
-                onTap: () => choose(p.id),
-              ),
-            if (ended != null) AppSheetAction(label: ended, onTap: () => choose(id)),
+            for (final c in choices)
+              AppSheetAction(label: c.label, onTap: () => choose(c.id)),
             AppSheetAction(
               label: AppStrings.trainingProgramNone,
               onTap: () => choose(null),
             ),
+            if (id != null && open != null)
+              AppSheetAction(
+                label: AppStrings.programView,
+                onTap: () => closeThen(() => open(id)),
+              ),
+            if (create != null)
+              AppSheetAction(
+                label: AppStrings.programCreateShort,
+                onTap: () => closeThen(create),
+              ),
           ],
         );
       },
