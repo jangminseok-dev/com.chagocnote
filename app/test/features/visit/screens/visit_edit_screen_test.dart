@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/customer_fixtures.dart';
 import '../../../support/customer_test_app.dart';
 import '../../../support/fake_http_client_adapter.dart';
+import '../../../support/leave_guard_checks.dart';
 import '../../../support/visit_fixtures.dart';
 import '../../../support/visit_test_backend.dart';
 
@@ -66,6 +67,31 @@ Future<void> _save(WidgetTester tester) async {
 }
 
 void main() {
+  leaveGuardTests(
+    '예약 고치기',
+    open: (tester) async {
+      final setup = CustomerTestSetup(_backend().call, overrides: _today);
+      addTearDown(setup.container.dispose);
+      await _open(tester, setup);
+    },
+    edit: (tester) => tester.enterText(find.byType(TextField), '적던 메모'),
+    screen: find.byKey(ScreenKeys.visitEdit),
+    kept: find.text('적던 메모'),
+  );
+
+  testWidgets('예약 고치기 — 메모가 아닌 것(시각)만 바꿔도 나갈 때 묻는다', (tester) async {
+    final setup = CustomerTestSetup(_backend().call, overrides: _today);
+    addTearDown(setup.container.dispose);
+    await _open(tester, setup);
+
+    await _tapLabel(tester, '16:00');
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+
+    expect(find.text(AppStrings.formLeaveAsk), findsOneWidget);
+    expect(find.byKey(ScreenKeys.visitEdit), findsOneWidget);
+  });
+
   testWidgets('예약됨이면 지금 값으로 채워 열고, 고친 값을 PUT 으로 모두 보낸 뒤 닫는다', (tester) async {
     final backend = _backend(group: false);
     Map<String, dynamic>? sent;

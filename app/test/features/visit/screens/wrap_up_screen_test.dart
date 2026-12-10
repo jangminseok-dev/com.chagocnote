@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/customer_test_app.dart';
 import '../../../support/fake_http_client_adapter.dart';
+import '../../../support/leave_guard_checks.dart';
 import '../../../support/visit_fixtures.dart';
 import '../../../support/visit_test_backend.dart';
 
@@ -116,6 +117,25 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
+  leaveGuardTests(
+    '하루 마무리의 결제 적기',
+    open: (tester) => _open(tester, _Server([_unpaid()])),
+    edit: (tester) =>
+        tester.enterText(find.byKey(const ValueKey('wrap-up-total')), '45000'),
+    screen: find.byKey(ScreenKeys.wrapUp),
+    kept: find.text('45000'),
+  );
+
+  testWidgets('하루 마무리의 결제 적기 — 금액은 그대로 두고 결제 수단만 골라도 나갈 때 묻는다', (tester) async {
+    await _open(tester, _Server([_unpaid()]));
+
+    await _tap(tester, find.text(AppStrings.paymentCard));
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+
+    expect(find.text(AppStrings.formLeaveAsk), findsOneWidget);
+  });
+
   testWidgets('위에 "N개 중 M번째", 장 위에 이름·시각·메뉴 — 정리 안 된 예약은 [노쇼]를 묻고 보내 다음 장으로 간다', (tester) async {
     final server = _Server([_unresolved(), _unpaid()]);
     await _open(tester, server);

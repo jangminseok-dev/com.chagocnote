@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/customer_fixtures.dart';
 import '../../../support/customer_test_app.dart';
 import '../../../support/fake_http_client_adapter.dart';
+import '../../../support/leave_guard_checks.dart';
 
 /// 폼이 길어 한 화면에 다 들어오게 세로로 긴 화면을 쓴다.
 void _tallView(WidgetTester tester) {
@@ -78,7 +79,70 @@ FakeHandler _routes({FutureOr<FakeResponse> Function()? write}) =>
       fail('예상하지 못한 요청: ${options.method} ${options.path}');
     };
 
+/// 나가기 확인용 — 끝 밀기(300)가 화면 폭의 반을 넘도록 폭을 좁힌다.
+void _narrowView(WidgetTester tester) {
+  tester.view.physicalSize = const Size(390, 2400);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
 void main() {
+  leaveGuardTests(
+    '반려동물 고치기',
+    open: (tester) async {
+      _narrowView(tester);
+      final setup = CustomerTestSetup(_routes(), overrides: _today);
+      addTearDown(setup.container.dispose);
+      await _open(tester, setup, '/pets/11');
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is AppButton && w.label == AppStrings.edit,
+        ),
+      );
+      await tester.pumpAndSettle();
+    },
+    edit: (tester) async =>
+        tester.enterText(find.widgetWithText(TextField, '콩이'), '고친 이름'),
+    screen: find.byKey(ScreenKeys.petForm),
+    kept: find.text('고친 이름'),
+  );
+
+  leaveGuardTests(
+    '반려동물 추가',
+    open: (tester) async {
+      _narrowView(tester);
+      final setup = CustomerTestSetup(_routes(), overrides: _today);
+      addTearDown(setup.container.dispose);
+      await _open(tester, setup, '/customers/7/pets/new');
+    },
+    edit: (tester) async =>
+        tester.enterText(_field(AppStrings.petNameLabel), '적던 이름'),
+    screen: find.byKey(ScreenKeys.petForm),
+    kept: find.text('적던 이름'),
+  );
+
+  testWidgets('반려동물 고치기 — 칩(성별)만 바꿔도 나갈 때 묻는다', (tester) async {
+    _narrowView(tester);
+    final setup = CustomerTestSetup(_routes(), overrides: _today);
+    addTearDown(setup.container.dispose);
+    await _open(tester, setup, '/pets/11');
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) => w is AppButton && w.label == AppStrings.edit,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // 처음 값은 여아(수정 폼의 본보기)라 남아를 고른다.
+    await tester.tap(find.bySemanticsLabel(AppStrings.sexMale));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.formLeaveAsk), findsOneWidget);
+  });
+
   testWidgets('수정은 지금 값을 채워 두고, 바꾼 값을 통째로 보낸 뒤 상세로 돌아간다', (tester) async {
     _tallView(tester);
     final setup = CustomerTestSetup(_routes(), overrides: _today);

@@ -26,6 +26,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/customer_test_app.dart';
 import '../../../support/fake_http_client_adapter.dart';
+import '../../../support/leave_guard_checks.dart';
 import '../../../support/upload_fakes.dart';
 import '../../../support/visit_fixtures.dart';
 import '../../../support/visit_test_backend.dart';
@@ -314,6 +315,35 @@ Map<String, dynamic> _videoRecord(int n, {int? durationSeconds}) => recordJson(
 );
 
 void main() {
+  leaveGuardTests(
+    '기록 화면',
+    open: (tester) async => _open(tester, _Server()),
+    edit: (tester) => tester.enterText(_field('careNote'), '적던 메모'),
+    screen: find.byKey(ScreenKeys.visitRecord),
+    kept: find.text('적던 메모'),
+  );
+
+  testWidgets('기록 화면 — 고쳤다가 처음 값으로 되돌리면 묻지 않고, 결제 수단만 골라도 묻는다', (tester) async {
+    await _open(tester, _Server());
+    final first = _text(tester, 'careNote');
+    await tester.enterText(_field('careNote'), '적던 메모');
+    await tester.enterText(_field('careNote'), first);
+    await settle(tester);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.text(AppStrings.formLeaveAsk), findsNothing);
+    expect(find.byKey(ScreenKeys.visitRecord), findsNothing);
+  });
+
+  testWidgets('기록 화면 — 글이 아닌 것(결제 수단)만 골라도 묻는다', (tester) async {
+    await _open(tester, _Server());
+    await _tap(tester, find.bySemanticsLabel(AppStrings.paymentCard));
+    await settle(tester);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.text(AppStrings.formLeaveAsk), findsOneWidget);
+  });
+
   testWidgets(
     '완료 흐름: 비어 있으면 몸무게·예약 메뉴와 정가·총액을 채우고, 완료하기는 기록을 저장한 뒤 같은 묶음을 완료하고 닫힌다',
     (tester) async {

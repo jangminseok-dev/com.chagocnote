@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/customer_test_app.dart';
 import '../../../../support/fake_http_client_adapter.dart';
+import '../../../../support/leave_guard_checks.dart';
 import '../../../../support/visit_fixtures.dart';
 import '../../../../support/visit_test_backend.dart';
 
@@ -134,6 +135,79 @@ Map<String, dynamic> _sent(Map<String, dynamic> json) =>
     {...json}..remove('review_text_default');
 
 void main() {
+  leaveGuardTests(
+    '알림장 설정(리뷰 주소)',
+    open: (tester) async => _open(tester, _Server()),
+    edit: (tester) =>
+        tester.enterText(_key('report-review-url'), 'https://naver.me/typed'),
+    screen: find.byKey(ScreenKeys.reportSettings),
+    kept: find.text('https://naver.me/typed'),
+  );
+
+  Future<void> popRoute(WidgetTester tester) async {
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+  }
+
+  testWidgets('알림장 설정 — 주소를 적다가 지워 처음 값이 되면 묻지 않는다', (tester) async {
+    await _open(tester, _Server());
+    await tester.enterText(_key('report-review-url'), 'https://naver.me/typed');
+    await tester.enterText(_key('report-review-url'), '');
+    await settle(tester);
+
+    await popRoute(tester);
+
+    expect(find.text(AppStrings.formLeaveAsk), findsNothing);
+    expect(find.byKey(ScreenKeys.reportSettings), findsNothing);
+  });
+
+  testWidgets('알림장 설정 — 문구 칸만 고쳐도 묻는다', (tester) async {
+    await _open(tester, _Server());
+    await tester.enterText(_key('report-review-text'), '다음에도 만나요');
+    await settle(tester);
+
+    await popRoute(tester);
+
+    expect(find.text(AppStrings.formLeaveAsk), findsOneWidget);
+  });
+
+  testWidgets('알림장 설정 — 저장에 성공한 뒤에는 묻지 않는다', (tester) async {
+    await _open(tester, _Server());
+    await tester.enterText(_key('report-review-url'), _reviewUrl);
+    await settle(tester);
+    await _tap(tester, _button(AppStrings.save));
+
+    await popRoute(tester);
+    expect(find.text(AppStrings.formLeaveAsk), findsNothing);
+    expect(find.byKey(ScreenKeys.reportSettings), findsNothing);
+  });
+
+  testWidgets('알림장 설정 — 저장한 뒤 주소를 다시 고치면 묻는다', (tester) async {
+    await _open(tester, _Server());
+    await tester.enterText(_key('report-review-url'), _reviewUrl);
+    await settle(tester);
+    await _tap(tester, _button(AppStrings.save));
+    await tester.enterText(_key('report-review-url'), 'https://naver.me/again');
+    await settle(tester);
+
+    await popRoute(tester);
+
+    expect(find.text(AppStrings.formLeaveAsk), findsOneWidget);
+  });
+
+  testWidgets('알림장 설정 — 스위치·기간 칩(누르면 바로 저장)만 바꾸면 묻지 않는다', (tester) async {
+    final server = _Server();
+    await _open(tester, server);
+    await _tap(tester, find.byType(AppSwitch).first);
+    await _tap(tester, _chip(AppStrings.reportLinkDays(7)));
+    expect(server.puts, isNotEmpty);
+
+    await popRoute(tester);
+
+    expect(find.text(AppStrings.formLeaveAsk), findsNothing);
+    expect(find.byKey(ScreenKeys.reportSettings), findsNothing);
+  });
+
   testWidgets('서버의 설정대로 기간과 스위치 넷을 보인다', (tester) async {
     final server = _Server();
     final setup = await _open(tester, server);

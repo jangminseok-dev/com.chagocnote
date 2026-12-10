@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/customer_fixtures.dart';
 import '../../../support/customer_test_app.dart';
 import '../../../support/fake_http_client_adapter.dart';
+import '../../../support/leave_guard_checks.dart';
 
 final _today = [todayProvider.overrideWithValue(DateTime(2026, 9, 22))];
 
@@ -104,7 +105,76 @@ Future<void> _fillPet(WidgetTester tester) async {
   await _tapChip(tester, '슬개골 탈구');
 }
 
+/// 나가기 확인용 — 끝 밀기(300)가 화면 폭의 반을 넘도록 폭을 좁힌다.
+void _narrowView(WidgetTester tester) {
+  tester.view.physicalSize = const Size(390, 2400);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
 void main() {
+  leaveGuardTests(
+    '고객 등록',
+    open: (tester) async {
+      _narrowView(tester);
+      final setup = CustomerTestSetup(_routes(), overrides: _today);
+      addTearDown(setup.container.dispose);
+      await _openFromFab(tester, setup);
+    },
+    edit: (tester) async =>
+        tester.enterText(_onStage(find.byType(TextField)), '010-1234-5678'),
+    screen: find.byKey(ScreenKeys.registerCustomer),
+    kept: find.text('010-1234-5678'),
+  );
+
+  testWidgets('고객 등록 — 2단계에서 뒤로 가면 묻지 않고 1단계로, 1단계에서 뒤로 가면 묻고, 머물면 적은 이름이 남는다', (
+    tester,
+  ) async {
+    _narrowView(tester);
+    final setup = CustomerTestSetup(_routes(), overrides: _today);
+    addTearDown(setup.container.dispose);
+    await _openFromFab(tester, setup);
+    final ask = find.text(AppStrings.formLeaveAsk);
+    final step1 = find.text(
+      AppStrings.registerStepTitle(AppStrings.registerStepPhone, 1),
+    );
+    final step2 = find.text(
+      AppStrings.registerStepTitle(AppStrings.registerStepOwner, 2),
+    );
+
+    await tester.enterText(_onStage(find.byType(TextField)), '010-1234-5678');
+    await _settle(tester);
+    await tester.tap(_onStage(_button(AppStrings.next)));
+    await tester.pumpAndSettle();
+    expect(step2, findsOneWidget);
+    await tester.enterText(
+      _onStage(find.widgetWithText(TextField, AppStrings.ownerNameLabel)),
+      '적던 이름',
+    );
+    await _settle(tester);
+
+    await tester.tap(find.bySemanticsLabel(AppStrings.back).first);
+    await _settle(tester);
+    expect(ask, findsNothing);
+    expect(step1, findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel(AppStrings.back).first);
+    await _settle(tester);
+    expect(ask, findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.formLeaveStay));
+    await _settle(tester);
+    expect(ask, findsNothing);
+    expect(find.byKey(ScreenKeys.registerCustomer), findsOneWidget);
+    expect(step1, findsOneWidget);
+
+    await tester.tap(_onStage(_button(AppStrings.next)));
+    await tester.pumpAndSettle();
+    expect(step2, findsOneWidget);
+    expect(find.text('적던 이름'), findsOneWidget);
+  });
+
   testWidgets('새 번호 — 번호 확인, 보호자, 반려동물을 거쳐 한 번에 등록하고 새 아이의 상세로 간다', (
     tester,
   ) async {

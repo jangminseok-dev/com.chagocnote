@@ -12,6 +12,7 @@ import '../../../support/customer_fixtures.dart';
 import '../../../support/customer_test_app.dart';
 import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/intake_fixtures.dart';
+import '../../../support/leave_guard_checks.dart';
 import '../../../support/visit_test_backend.dart';
 
 const _taken = FakeResponse(statusCode: 409, data: {'code': 'CUSTOMER_PHONE_TAKEN', 'message': 'x'});
@@ -81,6 +82,16 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 AppButton _button(WidgetTester tester, Key key) => tester.widget<AppButton>(find.byKey(key));
 
 void main() {
+  // 답으로 미리 채워 열린 폼 — 그대로 두면 묻지 않고, 칸을 고치면 묻는다.
+  leaveGuardTests(
+    '받은 문진표로 등록',
+    open: (tester) => _World().open(tester, '/intake-answers/51/register'),
+    edit: (tester) async =>
+        tester.enterText(find.widgetWithText(TextField, '모카'), '고친 이름'),
+    screen: find.byKey(ScreenKeys.intakeRegister),
+    kept: find.text('고친 이름'),
+  );
+
   testWidgets('고객 탭에는 받은 문진표가 있을 때만 줄이 있고 누르면 목록으로 간다', (tester) async {
     final world = _World(answers: [intakeAnswerJson(), intakeAnswerJson(answerId: 52, petName: '라떼')]);
     await world.open(tester, '/home');

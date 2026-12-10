@@ -13,6 +13,7 @@ import '../../../support/customer_test_app.dart';
 import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/form_settings_fixtures.dart';
 import '../../../support/intake_fixtures.dart';
+import '../../../support/leave_guard_checks.dart';
 import '../../../support/visit_test_backend.dart';
 
 const _settings = '/v1/shops/3/form-settings';
@@ -93,6 +94,37 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 AppButton _saveButton(WidgetTester tester) => tester.widget<AppButton>(find.byKey(FormTextEdit.saveKey));
 
 void main() {
+  leaveGuardTests(
+    '서류 글 고치기(동의서 토막)',
+    open: (tester) => _open(tester, _Server(), path: '/settings/forms/text/basic'),
+    edit: (tester) async {
+      await tester.enterText(find.byKey(FormTextEdit.inputKey), '적던 글');
+    },
+    screen: find.byKey(ScreenKeys.formTextEdit),
+    kept: find.descendant(of: find.byKey(FormTextEdit.inputKey), matching: find.text('적던 글')),
+  );
+
+  leaveGuardTests(
+    '서류 글 고치기(보내는 글)',
+    open: (tester) => _open(tester, _Server(), path: '/settings/forms/message/reservation'),
+    edit: (tester) async {
+      await tester.enterText(find.byKey(FormTextEdit.inputKey), '적던 글');
+    },
+    screen: find.byKey(ScreenKeys.formTextEdit),
+    kept: find.descendant(of: find.byKey(FormTextEdit.inputKey), matching: find.text('적던 글')),
+  );
+
+  leaveGuardTests(
+    '문진표 질문',
+    open: (tester) => _open(tester, _Server(), path: '/settings/forms/questions'),
+    edit: (tester) async {
+      await _tap(tester, find.byKey(IntakeQuestionsScreen.addKey));
+      await tester.enterText(find.byKey(const ValueKey('intake-question-0')), '적던 질문');
+    },
+    screen: find.byKey(ScreenKeys.intakeQuestions),
+    kept: find.text('적던 질문'),
+  );
+
   testWidgets('설정을 건드리지 않은 매장은 기본값이 골라져 있고 줄마다 무슨 일이 생기는지 적혀 있다', (tester) async {
     await _open(tester, _Server());
 

@@ -156,7 +156,8 @@ class _RegisterVisitScreenState extends ConsumerState<RegisterVisitScreen> {
     return PopScope(
       canPop: !backToSearch,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _backToSearch();
+        // 막은 것이 이 화면일 때만 — 나갈 때 묻기(LeaveGuard)가 막았을 때도 여기가 불린다.
+        if (!didPop && backToSearch) _backToSearch();
       },
       child: Scaffold(
         key: ScreenKeys.registerVisit,

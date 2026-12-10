@@ -17,6 +17,7 @@ import '../../../support/customer_fixtures.dart';
 import '../../../support/form_settings_fixtures.dart';
 import '../../../support/customer_test_app.dart';
 import '../../../support/fake_http_client_adapter.dart';
+import '../../../support/leave_guard_checks.dart';
 import '../../../support/visit_fixtures.dart';
 import '../../../support/visit_test_backend.dart';
 
@@ -53,6 +54,83 @@ List<String> _slotQueries(CustomerTestSetup setup) => [
 ];
 
 void main() {
+  // ②가 첫 화면일 때(①을 건너뛴 열기)만 나갈 때 묻는다.
+  leaveGuardTests(
+    '예약 등록(다음 예약 초안으로 열기)',
+    open: (tester) async {
+      final setup = CustomerTestSetup(
+        VisitTestBackend().call,
+        overrides: _today,
+      );
+      addTearDown(setup.container.dispose);
+      await _open(
+        tester,
+        setup,
+        path: '/visits/new',
+        extra: NextVisitDraft.fromJson(nextDraftJson()),
+      );
+    },
+    edit: (tester) => tester.enterText(find.byType(TextField), '적던 메모'),
+    screen: find.byKey(ScreenKeys.registerVisit),
+    kept: find.text('적던 메모'),
+  );
+
+  leaveGuardTests(
+    '예약 등록(카톡 초안으로 열기)',
+    open: (tester) async {
+      final setup = CustomerTestSetup(
+        VisitTestBackend().call,
+        overrides: _today,
+      );
+      addTearDown(setup.container.dispose);
+      await _open(
+        tester,
+        setup,
+        path: '/visits/new',
+        extra: VisitPrefill(
+          customerId: 7,
+          date: DateTime(2026, 10, 2),
+          at: '14:30',
+          petIds: const {11},
+          menus: const [MenuBrief(menuId: 3, name: '부분 미용')],
+        ),
+      );
+    },
+    edit: (tester) => tester.enterText(find.byType(TextField), '적던 메모'),
+    screen: find.byKey(ScreenKeys.registerVisit),
+    kept: find.text('적던 메모'),
+  );
+
+  testWidgets('예약 등록 — ①에서 ②로 간 뒤 메모를 적고 뒤로 가면 묻지 않고 ①로 돌아간다', (tester) async {
+    final setup = CustomerTestSetup(VisitTestBackend().call, overrides: _today);
+    addTearDown(setup.container.dispose);
+    await _open(tester, setup);
+    await _pickCustomer(tester);
+    expect(find.text(AppStrings.reserveWhenTitle), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '적던 메모');
+    await settle(tester);
+    await tester.tap(find.bySemanticsLabel(AppStrings.back));
+    await settle(tester);
+
+    expect(find.text(AppStrings.formLeaveAsk), findsNothing);
+    expect(find.text(AppStrings.reserveWhoTitle), findsOneWidget);
+    expect(find.byKey(ScreenKeys.registerVisit), findsOneWidget);
+  });
+
+  testWidgets('예약 등록 — ①에서 아무것도 안 하고 뒤로 가면 묻지 않고 닫힌다', (tester) async {
+    final setup = CustomerTestSetup(VisitTestBackend().call, overrides: _today);
+    addTearDown(setup.container.dispose);
+    await _open(tester, setup);
+    expect(find.text(AppStrings.reserveWhoTitle), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel(AppStrings.back));
+    await settle(tester);
+
+    expect(find.text(AppStrings.formLeaveAsk), findsNothing);
+    expect(find.byKey(ScreenKeys.registerVisit), findsNothing);
+  });
+
   testWidgets('고객을 고르면 ②로 가고, 한 마리면 미리 골라 지난번 메뉴·소요로 채운다', (tester) async {
     final backend = VisitTestBackend();
     final setup = CustomerTestSetup(backend.call, overrides: _today);

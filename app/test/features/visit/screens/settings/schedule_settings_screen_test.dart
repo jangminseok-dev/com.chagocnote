@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/customer_test_app.dart';
 import '../../../../support/fake_http_client_adapter.dart';
+import '../../../../support/leave_guard_checks.dart';
 import '../../../../support/visit_fixtures.dart';
 import '../../../../support/visit_test_backend.dart';
 
@@ -57,6 +58,87 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
+  leaveGuardTests(
+    '영업 시간',
+    open: (tester) async => _open(tester),
+    edit: (tester) => tester.tap(find.bySemanticsLabel(AppStrings.longer)),
+    screen: find.byKey(ScreenKeys.settingsSchedule),
+    kept: find.text(AppStrings.durationText(130)),
+  );
+
+  leaveGuardTests(
+    '영업 시간(쉬는 요일)',
+    open: (tester) async => _open(tester),
+    edit: (tester) => tester.tap(find.bySemanticsLabel('일')),
+    screen: find.byKey(ScreenKeys.settingsSchedule),
+    kept: find.byWidgetPredicate(
+      (w) => w is AppChoiceChip && w.label == '일' && w.selected,
+    ),
+  );
+
+  Future<void> popRoute(WidgetTester tester) async {
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+  }
+
+  testWidgets('영업 시간 — 바꿨다가 처음 값으로 되돌리면 묻지 않는다', (tester) async {
+    await _open(tester);
+    await _tap(tester, find.bySemanticsLabel(AppStrings.longer));
+    await _tap(tester, find.bySemanticsLabel(AppStrings.shorter));
+    await _tap(tester, find.bySemanticsLabel('일'));
+    await _tap(tester, find.bySemanticsLabel('일'));
+    expect(find.text(AppStrings.durationText(120)), findsOneWidget);
+
+    await popRoute(tester);
+
+    expect(find.text(AppStrings.formLeaveAsk), findsNothing);
+    expect(find.byKey(ScreenKeys.settingsSchedule), findsNothing);
+  });
+
+  testWidgets('영업 시간 — 저장에 성공한 뒤에는 묻지 않고, 저장 뒤 다시 바꾸면 묻는다', (tester) async {
+    await _open(tester);
+    await _tap(tester, find.bySemanticsLabel(AppStrings.longer));
+    await _tap(tester, _button(AppStrings.save));
+    expect(find.text(AppStrings.saved), findsOneWidget);
+
+    await _tap(tester, find.bySemanticsLabel(AppStrings.longer));
+    await popRoute(tester);
+    expect(find.text(AppStrings.formLeaveAsk), findsOneWidget);
+    await _tap(tester, find.text(AppStrings.formLeaveStay));
+
+    await _tap(tester, find.bySemanticsLabel(AppStrings.shorter));
+    await popRoute(tester);
+    expect(find.text(AppStrings.formLeaveAsk), findsNothing);
+    expect(find.byKey(ScreenKeys.settingsSchedule), findsNothing);
+  });
+
+  testWidgets('영업 시간 — 저장하지 못했으면 고친 채로 남아 나갈 때 묻는다', (tester) async {
+    final backend = _backend();
+    backend.routes['PUT /v1/shops/3/visit-settings'] = (o, b) =>
+        const FakeResponse(
+          statusCode: 403,
+          data: {'code': 'PERMISSION_DENIED', 'message': 'x'},
+        );
+    await _open(tester, backend: backend);
+    await _tap(tester, find.bySemanticsLabel(AppStrings.longer));
+    await _tap(tester, _button(AppStrings.save));
+    await popRoute(tester);
+    expect(find.text(AppStrings.formLeaveAsk), findsOneWidget);
+  });
+
+  testWidgets('영업 시간 — 쉬는 날짜만 더하면(바로 저장) 묻지 않는다', (tester) async {
+    final setup = await _open(tester);
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), '2026.12.25');
+    await _tap(tester, _button(AppStrings.addClosedDate));
+    expect(setup.calls, contains('POST /v1/shops/3/closed-dates'));
+
+    await popRoute(tester);
+
+    expect(find.text(AppStrings.formLeaveAsk), findsNothing);
+    expect(find.byKey(ScreenKeys.settingsSchedule), findsNothing);
+  });
+
   testWidgets('영업시간·기본 소요·쉬는 요일·임시 휴무를 서버 값으로 보인다', (tester) async {
     await _open(tester);
 

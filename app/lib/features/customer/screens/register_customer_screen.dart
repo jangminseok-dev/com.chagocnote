@@ -194,7 +194,8 @@ class _RegisterCustomerScreenState
       // 시스템 뒤로 가기도 앞 단계로 돌아간다.
       canPop: _step == 0,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _back();
+        // 막은 것이 이 화면일 때만(뒤 단계) — 첫 단계에서 나갈 때 묻기(LeaveGuard)가 막았을 때도 여기가 불린다.
+        if (!didPop && _step > 0) _back();
       },
       child: Scaffold(
         key: ScreenKeys.registerCustomer,

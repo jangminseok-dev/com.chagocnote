@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/customer_fixtures.dart';
 import '../../../support/customer_test_app.dart';
 import '../../../support/fake_http_client_adapter.dart';
+import '../../../support/leave_guard_checks.dart';
 
 void _tallView(WidgetTester tester) {
   tester.view.physicalSize = const Size(800, 1600);
@@ -54,6 +55,54 @@ FakeHandler _routes({FakeResponse? put, FakeResponse? delete}) =>
     };
 
 void main() {
+  leaveGuardTests(
+    '보호자 고치기',
+    open: (tester) async {
+      // 끝 밀기(300)가 화면 폭의 반을 넘도록 폭을 좁힌다.
+      tester.view.physicalSize = const Size(390, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final setup = CustomerTestSetup(_routes());
+      addTearDown(setup.container.dispose);
+      await _open(tester, setup);
+    },
+    edit: (tester) async =>
+        tester.enterText(find.widgetWithText(TextField, '김민지'), '고친 이름'),
+    screen: find.byKey(ScreenKeys.customerEdit),
+    kept: find.text('고친 이름'),
+  );
+
+  testWidgets('보호자 고치기 — 글이 아닌 것(마케팅 수신 동의)만 바꿔도 나갈 때 묻는다', (tester) async {
+    _tallView(tester);
+    final setup = CustomerTestSetup(_routes());
+    addTearDown(setup.container.dispose);
+    await _open(tester, setup);
+
+    await tester.tap(find.bySemanticsLabel(AppStrings.marketingDeclined));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.formLeaveAsk), findsOneWidget);
+  });
+
+  testWidgets('보호자 고치기 — 고쳤다가 처음 글로 되돌리면 묻지 않고 닫힌다', (tester) async {
+    _tallView(tester);
+    final setup = CustomerTestSetup(_routes());
+    addTearDown(setup.container.dispose);
+    await _open(tester, setup);
+
+    await tester.enterText(find.widgetWithText(TextField, '김민지'), '고친 이름');
+    await tester.enterText(find.widgetWithText(TextField, '고친 이름'), '김민지');
+    await tester.pump();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.formLeaveAsk), findsNothing);
+    expect(find.byKey(ScreenKeys.customerEdit), findsNothing);
+  });
+
   testWidgets('지금 값을 채워 두고, 번호는 숫자만 보낸 뒤 상세로 돌아간다', (tester) async {
     _tallView(tester);
     final setup = CustomerTestSetup(_routes());

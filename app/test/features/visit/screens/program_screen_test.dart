@@ -18,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/customer_test_app.dart';
 import '../../../support/fake_http_client_adapter.dart';
+import '../../../support/leave_guard_checks.dart';
 import '../../../support/visit_fixtures.dart';
 import '../../../support/visit_test_backend.dart';
 
@@ -502,6 +503,17 @@ void main() {
       WidgetTester tester,
       _Server server,
     ) => _open(tester, server, path: '/training-programs/31/edit');
+
+    leaveGuardTests(
+      '프로그램 고치기',
+      open: (tester) async {
+        await openEdit(tester, _Server());
+      },
+      edit: (tester) =>
+          tester.enterText(find.byKey(const ValueKey('program-goal')), '적던 목표'),
+      screen: find.byType(ProgramEditScreen),
+      kept: find.text('적던 목표'),
+    );
 
     testWidgets('고치기 — 이름과 처음 긴장 정도를 바꿔 저장하면 그 값이 실리고 닫힌다', (tester) async {
       final server = _Server(
