@@ -2,6 +2,7 @@ import 'package:chagocnote/core/router/app_router.dart';
 import 'package:chagocnote/core/router/screen_keys.dart';
 import 'package:chagocnote/design/widgets/app_button.dart';
 import 'package:chagocnote/design/widgets/app_switch.dart';
+import 'package:chagocnote/features/visit/state/visit_providers.dart';
 import 'package:chagocnote/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -188,6 +189,30 @@ void main() {
       if (f['code'] != 'goal') expect(f['label'], isNull);
     }
     expect(find.text('오늘 할 것'), findsOneWidget);
+  });
+
+  testWidgets('시트를 연 사이 양식이 다시 읽혔으면 저장은 그때의 양식으로 보낸다', (tester) async {
+    final server = _Server();
+    final setup = await _open(tester, server);
+
+    await _tap(tester, find.text('오늘의 목표'));
+    // 시트가 열려 있는 동안 다른 기기가 다른 칸을 끄고, 양식이 다시 읽힌다.
+    server.form = {
+      ...server.form,
+      'fields': [
+        for (final f in (server.form['fields'] as List).cast<Map<String, dynamic>>())
+          {...f, 'hidden': f['code'] == 'activities'},
+      ],
+    };
+    setup.container.invalidate(trainingFormProvider(3));
+    await settle(tester);
+
+    await tester.enterText(find.byType(TextField), '새 목표');
+    await _tap(tester, find.widgetWithText(AppButton, AppStrings.save));
+
+    expect(server.puts, hasLength(1));
+    expect(_sentField(server, 'goal')['label'], '새 목표');
+    expect(_sentField(server, 'activities')['hidden'], isTrue);
   });
 
   testWidgets('기본 이름과 같은 이름은 null 로 보낸다', (tester) async {

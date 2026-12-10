@@ -47,16 +47,40 @@ class _TrainingSettingsScreenState
     return !form.isLoading && !form.hasError;
   }
 
-  Future<void> _send(Future<void> Function(int shopId) write) async {
+  /// 기본 칸 하나를 바꿔 보낸다. 아홉 칸은 **보내는 때** 읽은 양식에서 가져온다 — 시트를 연 사이 양식이
+  /// 다시 읽혔어도 옛 값으로 다른 칸을 덮지 않는다.
+  Future<void> _setField(
+    String code, {
+    String? label,
+    bool resetLabel = false,
+    bool? hidden,
+  }) => _send((id, form) {
+    if (!form.fields.containsKey(code)) return Future.value();
+    return ref
+        .read(trainingSettingsCommandsProvider)
+        .setField(
+          id,
+          form,
+          code,
+          label: label,
+          resetLabel: resetLabel,
+          hidden: hidden,
+        );
+  });
+
+  Future<void> _send(
+    Future<void> Function(int shopId, TrainingForm form) write,
+  ) async {
     final shopId = _shopId;
     if (shopId == null || _busy || !_fresh(shopId)) return;
+    final form = ref.read(trainingFormProvider(shopId)).requireValue;
     setState(() {
       _busy = true;
       _errorText = null;
     });
     String? error;
     try {
-      await write(shopId);
+      await write(shopId, form);
     } catch (e) {
       error = messageFor(e);
     }
@@ -67,7 +91,7 @@ class _TrainingSettingsScreenState
     });
   }
 
-  Future<void> _rename(TrainingForm form, TrainingFieldSetting f) async {
+  Future<void> _rename(TrainingFieldSetting f) async {
     final shopId = _shopId;
     if (shopId == null || _busy || !_fresh(shopId)) return;
     final renamed = f.label != f.defaultLabel;
@@ -79,16 +103,10 @@ class _TrainingSettingsScreenState
       resetLabel: renamed ? AppStrings.trainingFieldNameReset : null,
     );
     if (result == null || !mounted) return;
-    await _send(
-      (id) => ref
-          .read(trainingSettingsCommandsProvider)
-          .setField(
-            id,
-            form,
-            f.code,
-            label: result.isEmpty ? null : result,
-            resetLabel: result.isEmpty,
-          ),
+    await _setField(
+      f.code,
+      label: result.isEmpty ? null : result,
+      resetLabel: result.isEmpty,
     );
   }
 
@@ -262,7 +280,7 @@ class _TrainingSettingsScreenState
       children: [
         Expanded(
           child: Pressable(
-            onTap: canEdit ? () => _rename(form, f) : null,
+            onTap: canEdit ? () => _rename(f) : null,
             semanticLabel: f.label,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
@@ -285,11 +303,7 @@ class _TrainingSettingsScreenState
             value: !f.hidden,
             semanticLabel: f.label,
             onChanged: canEdit
-                ? (on) => _send(
-                    (id) => ref
-                        .read(trainingSettingsCommandsProvider)
-                        .setField(id, form, f.code, hidden: !on),
-                  )
+                ? (on) => _setField(f.code, hidden: !on)
                 : null,
           ),
       ],
