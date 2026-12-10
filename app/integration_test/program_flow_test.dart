@@ -438,6 +438,7 @@ void main() {
       // 시트 밖(화면 위쪽)을 눌러 내린다.
       await t.tapAt(const Offset(20, 80));
       await pumpFor(const Duration(milliseconds: 800));
+      soft(sheetAction(AppStrings.programEdit).evaluate().isEmpty, '직원의 ··· 시트가 닫히지 않았다');
       await logout();
       await login(ownerName);
       await openProgram(second);
@@ -447,7 +448,9 @@ void main() {
       soft(find.text(AppStrings.programDeleteAsk).evaluate().isNotEmpty, '묻는 글이 없다');
       await shot('08b-delete-ask');
       // 닫힐 때까지 화면을 프레임마다 본다 — 지운 프로그램을 다시 읽은 오류(띠·전면)가 보이면 안 된다.
-      // (iOS 시뮬레이터 + 개발 스택에서는 누른 뒤 첫 프레임에 화면이 이미 빠져 있었다 — 남아 있던 프레임 수를 적어 둔다.)
+      // 한계: 지금의 go_router 길은 전환이 없어 화면이 누른 뒤 첫 프레임에 빠진다(iOS 시뮬레이터에서 남은
+      // 프레임 1). 그래서 이 반복은 닫히는 동안을 거의 보지 못한다 — 닫히는 동안의 띠는 위젯 테스트
+      // (program_screen_test.dart 의 '지운 뒤 닫히는 동안 …', 전환이 있는 길)가 확인한다. 남은 프레임 수만 적어 둔다.
       await t.tap(btn(AppStrings.programDelete).first);
       var sawError = false;
       var frames = 0;
