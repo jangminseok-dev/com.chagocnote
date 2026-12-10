@@ -775,6 +775,54 @@ void main() {
     expect(find.text('콩이의 기록에서'), findsOneWidget);
   });
 
+  testWidgets('[기록] 탭 맨 위에 교육 프로그램 자리가 기록에서 찾기 위에 있다', (tester) async {
+    final passed = <bool>[];
+    final setup = CustomerTestSetup(
+      (options, body) => FakeResponse(
+        statusCode: 200,
+        data: petDetailJson(pet: petJson(passedAwayAt: '2026-12-01T00:00:00+09:00')),
+      ),
+      overrides: [
+        petRecordsPlugProvider.overrideWithValue((petId) => Text('기록 자리 $petId')),
+        petProgramsPlugProvider.overrideWithValue((petId, {required passedAway}) {
+          passed.add(passedAway);
+          return Text('프로그램 자리 $petId');
+        }),
+      ],
+    );
+    addTearDown(setup.container.dispose);
+    await _openPet(tester, setup, 11);
+    expect(find.text('프로그램 자리 11'), findsNothing); // 다른 탭에는 없다
+
+    await tester.tap(find.text(AppStrings.petTabRecords));
+    await tester.pumpAndSettle();
+
+    final programs = tester.getTopLeft(find.text('프로그램 자리 11')).dy;
+    final search = tester.getTopLeft(find.text(AppStrings.petRecordsSearch)).dy;
+    final records = tester.getTopLeft(find.text('기록 자리 11')).dy;
+    expect(programs, lessThan(search));
+    expect(search, lessThan(records));
+    expect(passed.last, isTrue);
+  });
+
+  testWidgets('recordsTab 으로 열면 [기록] 탭이다', (tester) async {
+    final setup = CustomerTestSetup(
+      (options, body) => FakeResponse(statusCode: 200, data: petDetailJson()),
+      overrides: [
+        petRecordsPlugProvider.overrideWithValue((petId) => Text('기록 자리 $petId')),
+      ],
+    );
+    addTearDown(setup.container.dispose);
+    await tester.pumpWidget(customerRouterApp(setup.container));
+    await tester.pumpAndSettle();
+    setup.container.read(routerProvider).push('/pets/11?tab=records');
+    await tester.pumpAndSettle();
+
+    expect(PetDetailScreen.recordsTab, 3);
+    expect(tester.widget<AppSegment>(find.byType(AppSegment)).currentIndex, PetDetailScreen.recordsTab);
+    expect(find.text('기록 자리 11'), findsOneWidget);
+  });
+
   testWidgets('tab=owner 로 열면 [보호자] 탭이 먼저 보인다', (tester) async {
     final setup = CustomerTestSetup(
       (options, body) => FakeResponse(statusCode: 200, data: petDetailJson()),

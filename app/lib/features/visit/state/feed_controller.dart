@@ -126,5 +126,6 @@ PetRecordsRefresher petRecordsRefresher(Ref ref) => (petId) {
   final shopId = ref.read(selectedShopIdProvider);
   if (shopId != null) {
     ref.invalidate(feedControllerProvider((shopId: shopId, petId: petId)));
+    ref.invalidate(petProgramsProvider((shopId: shopId, petId: petId)));
   }
 };

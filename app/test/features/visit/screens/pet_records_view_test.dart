@@ -4,6 +4,7 @@ import 'package:chagocnote/core/router/screen_keys.dart';
 import 'package:chagocnote/design/widgets/app_button.dart';
 import 'package:chagocnote/features/visit/screens/feed_view.dart';
 import 'package:chagocnote/features/visit/state/feed_controller.dart';
+import 'package:chagocnote/features/visit/state/visit_providers.dart';
 import 'package:chagocnote/l10n/app_strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -125,5 +126,25 @@ void main() {
       ],
       [null, null],
     );
+  });
+
+  testWidgets('반려동물 상세를 당기면 프로그램 목록도 다시 읽는다', (tester) async {
+    var reads = 0;
+    final backend = _backend();
+    backend.routes['GET /v1/shops/3/pets/11/training-programs'] = (o, b) {
+      reads++;
+      return FakeResponse(statusCode: 200, data: programListJson());
+    };
+    final setup = await _open(tester, backend);
+    const key = (shopId: 3, petId: 11);
+    final sub = setup.container.listen(petProgramsProvider(key), (_, _) {});
+    addTearDown(sub.close);
+    await settle(tester);
+    expect(reads, 1);
+
+    setup.container.read(petRecordsRefreshPlugProvider)(11);
+    await settle(tester);
+
+    expect(reads, 2);
   });
 }

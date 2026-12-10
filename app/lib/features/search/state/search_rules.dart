@@ -20,6 +20,8 @@ String kindLabel(SearchKind kind) => switch (kind) {
   SearchKind.petMemo => AppStrings.searchKindPetMemo,
   SearchKind.conditionNote => AppStrings.searchKindConditionNote,
   SearchKind.customerMemo => AppStrings.searchKindCustomerMemo,
+  SearchKind.trainingNote => AppStrings.searchKindTrainingNote,
+  SearchKind.programNote => AppStrings.searchKindProgramNote,
 };
 
 /// 줄의 제목 — 아이 이름, 아이가 없는 줄(보호자 메모·보호자만의 방문)은 보호자 이름.
@@ -34,6 +36,10 @@ String metaLine(SearchItem item) {
 /// 줄을 눌렀을 때 갈 곳. 방문이 있으면 방문 상세, 없으면 열 아이의 상세(보호자 메모는 [보호자] 탭으로),
 /// 둘 다 없으면 갈 곳이 없다(null — 아이가 없는 보호자의 메모).
 String? destinationOf(SearchItem item) {
+  // 프로그램 글은 서버가 프로그램 ID 를 주지 않는다 — 그 아이의 [기록] 탭 맨 위에 프로그램 줄이 있다.
+  if (item.kind == SearchKind.programNote && item.openPetId != null) {
+    return '/pets/${item.openPetId}?tab=records';
+  }
   if (item.visitId != null) return '/visits/${item.visitId}';
   if (item.openPetId == null) return null;
   final tab = item.kind == SearchKind.customerMemo ? '?tab=owner' : '';

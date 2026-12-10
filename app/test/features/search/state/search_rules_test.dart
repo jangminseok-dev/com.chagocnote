@@ -27,8 +27,10 @@ void main() {
   });
 
   group('줄의 문구', () {
-    test('종류의 이름 여섯', () {
-      expect(SearchKind.values.map(kindLabel), ['케어 노트', '내부 메모', '예약 메모', '특이사항', '지병', '보호자 메모']);
+    test('새 종류의 이름 — 교육 기록·교육 프로그램', () {
+      expect(SearchKind.values.map(kindLabel), [
+        '케어 노트', '내부 메모', '예약 메모', '특이사항', '지병', '보호자 메모', '교육 기록', '교육 프로그램',
+      ]);
     });
 
     test('제목은 아이 이름이고, 아이가 없으면 보호자 이름이다', () {
@@ -56,6 +58,16 @@ void main() {
 
     test('보호자 메모는 열 아이의 [보호자] 탭', () {
       expect(destinationOf(_item(searchOwnerItemJson(openPetId: 101))), '/pets/101?tab=owner');
+    });
+
+    test('교육 기록은 방문 상세로, 교육 프로그램은 그 아이의 기록 탭으로 간다', () {
+      expect(destinationOf(_item(searchItemJson(kind: 'training_note', visitId: 5))), '/visits/5');
+      expect(
+        destinationOf(
+          _item(searchItemJson(kind: 'program_note', petId: 11, visitId: null, openPetId: 11, date: null)),
+        ),
+        '/pets/11?tab=records',
+      );
     });
 
     test('방문도 열 아이도 없으면 갈 곳이 없다', () {

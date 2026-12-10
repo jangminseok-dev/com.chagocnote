@@ -48,13 +48,19 @@ void main() {
     expect((item.visitId, item.openPetId, item.date), (7, null, DateTime(2026, 11, 3)));
   });
 
-  test('여섯 종류를 읽는다', () {
+  test('여덟 종류를 읽는다', () {
     for (final kind in SearchKind.values) {
       expect(SearchItem.tryParse(searchItemJson(kind: kind.wire))!.kind, kind);
     }
     expect(SearchKind.values.map((k) => k.wire), [
       'care_note', 'internal_note', 'visit_memo', 'pet_memo', 'condition_note', 'customer_memo',
+      'training_note', 'program_note',
     ]);
+  });
+
+  test('교육 기록·교육 프로그램 줄을 읽는다(전에는 버렸다)', () {
+    expect(SearchItem.tryParse(searchItemJson(kind: 'training_note'))!.kind, SearchKind.trainingNote);
+    expect(SearchItem.tryParse(searchItemJson(kind: 'program_note'))!.kind, SearchKind.programNote);
   });
 
   test('아이가 없는 줄은 보호자만 있다', () {

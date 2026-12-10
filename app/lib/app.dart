@@ -12,6 +12,7 @@ import 'design/bridge/glass_setup.dart';
 import 'features/auth/state/session.dart';
 import 'features/auth/state/session_controller.dart';
 import 'features/visit/screens/feed_view.dart';
+import 'features/visit/screens/pet_programs_section.dart';
 import 'features/visit/state/feed_controller.dart';
 import 'features/visit/state/visit_commands.dart';
 
@@ -101,6 +102,10 @@ Widget buildRoot({List<Override> overrides = const []}) {
     overrides: [
       petRecordsPlugProvider.overrideWithValue(
         (petId) => PetRecordsView(petId: petId),
+      ),
+      petProgramsPlugProvider.overrideWithValue(
+        (petId, {required passedAway}) =>
+            PetProgramsSection(petId: petId, passedAway: passedAway),
       ),
       petRecordsRefreshPlugProvider.overrideWith(petRecordsRefresher),
       careMarksChangedPlugProvider.overrideWith(careMarksChanged),

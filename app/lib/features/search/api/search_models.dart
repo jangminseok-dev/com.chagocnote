@@ -7,7 +7,9 @@ enum SearchKind {
   visitMemo('visit_memo'),
   petMemo('pet_memo'),
   conditionNote('condition_note'),
-  customerMemo('customer_memo');
+  customerMemo('customer_memo'),
+  trainingNote('training_note'),
+  programNote('program_note');
 
   const SearchKind(this.wire);
 

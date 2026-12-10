@@ -166,12 +166,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/pets/:petId',
-        // tab=owner 면 [보호자] 탭으로 연다(기록 찾기의 보호자 메모에서 왔다).
+        // tab=owner 면 [보호자] 탭, tab=records 면 [기록] 탭으로 연다(기록 찾기에서 왔다).
         builder: (context, state) => PetDetailScreen(
           petId: int.parse(state.pathParameters['petId']!),
-          initialTab: state.uri.queryParameters['tab'] == 'owner'
-              ? PetDetailScreen.ownerTab
-              : 0,
+          initialTab: switch (state.uri.queryParameters['tab']) {
+            'owner' => PetDetailScreen.ownerTab,
+            'records' => PetDetailScreen.recordsTab,
+            _ => 0,
+          },
         ),
       ),
       GoRoute(
