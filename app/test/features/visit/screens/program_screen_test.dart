@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:chagocnote/core/router/app_router.dart';
 import 'package:chagocnote/core/router/screen_keys.dart';
 import 'package:chagocnote/core/time/today_provider.dart';
 import 'package:chagocnote/design/widgets/app_button.dart';
+import 'package:chagocnote/design/widgets/app_error_banner.dart';
+import 'package:chagocnote/design/widgets/app_error_retry.dart';
 import 'package:chagocnote/design/widgets/app_switch.dart';
 import 'package:chagocnote/features/visit/api/program_models.dart';
 import 'package:chagocnote/features/visit/screens/program_edit_screen.dart';
@@ -27,8 +30,10 @@ class _Server {
   _Server({Map<String, dynamic>? program})
     : program = program ?? programJson() {
     backend = VisitTestBackend({
-      'GET $_programPath': (o, b) =>
-          programRead ?? FakeResponse(statusCode: 200, data: this.program),
+      'GET $_programPath': (o, b) {
+        reads++;
+        return programRead ?? FakeResponse(statusCode: 200, data: this.program);
+      },
       'PUT $_programPath': (o, body) async {
         final sent = bodyOf(body);
         puts.add(sent);
@@ -38,8 +43,9 @@ class _Server {
         this.program = _applied(sent);
         return FakeResponse(statusCode: 200, data: this.program);
       },
-      'DELETE $_programPath': (o, b) {
+      'DELETE $_programPath': (o, b) async {
         deletes++;
+        await deleteGate?.future;
         programRead = const FakeResponse(
           statusCode: 404,
           data: {'code': 'PROGRAM_NOT_FOUND', 'message': 'x'},
@@ -77,9 +83,13 @@ class _Server {
 
   /// 정하면 고치기의 답이 이것이 끝날 때까지 늦는다.
   Completer<void>? putGate;
+
+  /// 정하면 지우기의 답이 이것이 끝날 때까지 늦는다.
+  Completer<void>? deleteGate;
   final puts = <Map<String, dynamic>>[];
   final posts = <Map<String, dynamic>>[];
   int deletes = 0;
+  int reads = 0;
   late final VisitTestBackend backend;
 
   /// 서버처럼 받은 값으로 바꾼다 — 버전을 올리고, 끝내면 오늘 끝난 것이다.
@@ -383,6 +393,74 @@ void main() {
 
       expect(server.deletes, 1);
       expect(closed.closed, isTrue);
+      expect(find.byType(ProgramScreen), findsNothing);
+    });
+
+    testWidgets('지운 뒤 닫히는 동안 다시 읽은 404 가 오류 띠·오류 화면으로 보이지 않는다', (tester) async {
+      // 지금의 go_router 길은 전환 시간이 0 이라(18.0.1 이 찾는 MaterialApp 이 material_ui 의 것이라
+      // 앱의 MaterialApp 을 못 알아보고 전환 없는 쪽을 쓴다) 닫히는 동안이 없다 — 닫히는 동안을 보려고
+      // 전환이 있는 MaterialPageRoute 로 쌓는다. 지우기의 답은 붙잡아 묻는 시트가 다 닫힌 뒤에 오게 한다.
+      final server = _Server()..deleteGate = Completer<void>();
+      useTallView(tester);
+      final setup = CustomerTestSetup(server.backend.call, overrides: _today);
+      addTearDown(setup.container.dispose);
+      await tester.pumpWidget(customerRouterApp(setup.container));
+      await tester.pumpAndSettle();
+      setup.container
+          .read(routerProvider)
+          .routerDelegate
+          .navigatorKey
+          .currentState!
+          .push(
+            MaterialPageRoute<void>(
+              builder: (_) => const ProgramScreen(programId: 31),
+            ),
+          );
+      await settle(tester);
+      await _more(tester);
+      await _tap(tester, find.text(AppStrings.programDelete));
+      await tester.tap(_button(AppStrings.programDelete));
+      await tester.pump(const Duration(milliseconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        find.text(AppStrings.programDeleteAsk),
+        findsNothing,
+        reason: '묻는 시트가 닫혔다',
+      );
+      expect(find.byType(ProgramScreen), findsOneWidget);
+      final before = server.reads;
+
+      server.deleteGate!.complete();
+      // 닫히는 애니메이션을 짧게 나눠 프레임마다 본다.
+      var closing = 0;
+      var readWhileClosing = false;
+      for (var i = 0; i < 100; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        final screen = find.byType(ProgramScreen);
+        if (screen.evaluate().isEmpty) break;
+        if (ModalRoute.of(tester.element(screen))?.isCurrent == false) {
+          closing++;
+          if (server.reads > before) readWhileClosing = true;
+        }
+        expect(
+          find.descendant(of: screen, matching: find.byType(AppErrorBanner)),
+          findsNothing,
+          reason: '프레임 $i 에 오류 띠',
+        );
+        expect(
+          find.descendant(of: screen, matching: find.byType(AppErrorRetry)),
+          findsNothing,
+          reason: '프레임 $i 에 오류 화면',
+        );
+      }
+
+      expect(server.deletes, 1);
+      expect(closing, greaterThan(3), reason: '닫히는 동안의 프레임을 여러 개 봐야 한다');
+      expect(
+        readWhileClosing,
+        isTrue,
+        reason: '닫히는 동안 다시 읽기(404)가 있어야 이 테스트가 뜻이 있다',
+      );
       expect(find.byType(ProgramScreen), findsNothing);
     });
 

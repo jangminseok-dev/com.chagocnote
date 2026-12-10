@@ -41,6 +41,10 @@ class ProgramScreen extends ConsumerStatefulWidget {
 class _ProgramScreenState extends ConsumerState<ProgramScreen> {
   bool _busy = false;
 
+  /// 지운 프로그램 — 지운 뒤 화면이 닫히는 동안 이것을 그린다. 지우기가 프로그램을 다시 읽게 해
+  /// 404 가 오므로, 지운 뒤에는 프로바이더를 보지 않는다(닫히는 화면에 오류 띠가 뜨지 않게).
+  TrainingProgram? _deleted;
+
   void _openEdit() =>
       context.push('/training-programs/${widget.programId}/edit');
 
@@ -107,12 +111,22 @@ class _ProgramScreenState extends ConsumerState<ProgramScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
+    final shown = ref
+        .read(
+          trainingProgramProvider((
+            shopId: shopId,
+            programId: widget.programId,
+          )),
+        )
+        .value;
     setState(() => _busy = true);
     try {
       await ref
           .read(visitCommandsProvider)
           .deleteProgram(shopId, widget.programId);
-      if (mounted) Navigator.of(context).pop();
+      if (!mounted) return;
+      setState(() => _deleted = shown);
+      Navigator.of(context).pop();
     } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
@@ -145,7 +159,10 @@ class _ProgramScreenState extends ConsumerState<ProgramScreen> {
   Widget build(BuildContext context) {
     final shopId = ref.watch(selectedShopIdProvider);
     final key = (shopId: shopId ?? 0, programId: widget.programId);
-    final program = shopId == null
+    final deleted = _deleted;
+    final program = deleted != null
+        ? AsyncValue<TrainingProgram>.data(deleted)
+        : shopId == null
         ? const AsyncValue<TrainingProgram>.loading()
         : ref.watch(trainingProgramProvider(key));
     // 양식은 칸 이름만 빌린다 — 읽기 전·실패면 기본 이름이다.
