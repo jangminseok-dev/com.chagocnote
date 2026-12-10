@@ -30,6 +30,8 @@ class ScreenKeys {
   static const reportPreview = Key('screen_report_preview');
   static const reportSettings = Key('screen_report_settings');
   static const trainingSettings = Key('screen_training_settings');
+  static const trainingOptions = Key('screen_training_options');
+  static const recordFields = Key('screen_record_fields');
   static const formSettings = Key('screen_form_settings');
   static const receivedIntake = Key('screen_received_intake');
   static const intakeAnswer = Key('screen_intake_answer');
