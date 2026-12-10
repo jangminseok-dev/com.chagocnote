@@ -481,9 +481,10 @@ void main() {
     });
 
     for (final fails in [false, true]) {
-      test('프로그램 지우기는(${fails ? '실패해도' : '성공하면'}) 목록·프로그램을 다시 읽게 한다', () async {
+      test('프로그램 지우기는(${fails ? '실패해도' : '성공하면'}) 목록·프로그램·방문 상세를 다시 읽게 한다', () async {
         var lists = 0;
         var reads = 0;
+        var details = 0;
         final setup = CustomerTestSetup((options, body) {
           if (options.method == 'DELETE') {
             return fails
@@ -497,6 +498,11 @@ void main() {
             lists++;
             return FakeResponse(statusCode: 200, data: programListJson());
           }
+          // 이음이 풀리면 방문 상세의 교육 카드 머리가 바뀐다.
+          if (options.path == '/v1/shops/3/visits/101') {
+            details++;
+            return FakeResponse(statusCode: 200, data: visitDetailJson());
+          }
           reads++;
           return FakeResponse(statusCode: 200, data: programJson());
         });
@@ -504,8 +510,10 @@ void main() {
         addTearDown(c.dispose);
         c.listen(petProgramsProvider(_programsKey), (_, _) {});
         c.listen(trainingProgramProvider(_programKey), (_, _) {});
+        c.listen(visitDetailProvider(_visitKey), (_, _) {});
         await c.read(petProgramsProvider(_programsKey).future);
         await c.read(trainingProgramProvider(_programKey).future);
+        await c.read(visitDetailProvider(_visitKey).future);
 
         try {
           await c.read(visitCommandsProvider).deleteProgram(_shop, 31);
@@ -514,9 +522,11 @@ void main() {
         }
         await c.read(petProgramsProvider(_programsKey).future);
         await c.read(trainingProgramProvider(_programKey).future);
+        await c.read(visitDetailProvider(_visitKey).future);
 
         expect(lists, 2);
         expect(reads, 2);
+        expect(details, 2);
       });
     }
 
