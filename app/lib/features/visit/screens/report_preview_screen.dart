@@ -29,6 +29,7 @@ import '../state/report_commands.dart';
 import '../state/report_providers.dart';
 import '../state/report_rules.dart';
 import '../state/visit_providers.dart';
+import 'report_training_part.dart';
 import 'visit_labels.dart';
 
 /// 보일 것이 없어 보낼 수 없을 때의 안내 — 서버가 같은 이유로 거절할 때(422 `REPORT_EMPTY`)와 같은 문구다.
@@ -307,6 +308,10 @@ class _ReportPreviewScreenState extends ConsumerState<ReportPreviewScreen> {
                         )
                       : Text(note, style: AppTypography.body),
                 ),
+              ),
+              ReportTrainingPart(
+                training: preview.training,
+                extras: preview.extras,
               ),
               const SizedBox(height: AppSpacing.lg),
               const _Label(
