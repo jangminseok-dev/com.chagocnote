@@ -159,7 +159,7 @@ void main() {
 
     await step('C6', '예약 등록 — 묶음에 주의 줄이 뜨고, 그래도 저장된다', () async {
       router.go('/home');
-      await pumpFor(const Duration(milliseconds: 300));
+      await waitForTransition();
       router.push('/visits/new?date=$nextDate');
       await waitFor(find.byKey(ScreenKeys.registerVisit));
       // 아래에 깔린 홈의 고객 목록에도 같은 이름이 있다 — 등록 화면 안의 줄을 누른다.
