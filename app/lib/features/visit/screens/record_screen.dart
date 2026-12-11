@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -19,7 +18,6 @@ import '../../../design/widgets/leave_guard.dart';
 import '../../../design/widgets/app_back_button.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_card.dart';
-import '../../../design/widgets/app_choice_chip.dart';
 import '../../../design/widgets/app_error_retry.dart';
 import '../../../design/widgets/app_mic_button.dart';
 import '../../../design/widgets/app_sheet.dart';
@@ -37,10 +35,15 @@ import '../state/visit_commands.dart';
 import '../state/visit_providers.dart';
 import 'program_sheets.dart';
 import 'record_field_inputs.dart';
+import 'record_menus_section.dart';
+import 'record_note_section.dart';
+import 'record_payment_section.dart';
 import 'record_photos.dart';
+import 'record_total_section.dart';
 import 'record_training_section.dart';
 import 'record_training_sheets.dart';
 import 'record_training_state.dart';
+import 'record_weight_section.dart';
 import 'visit_labels.dart';
 
 /// 폼의 목록이 화면 밖에도 미리 그려 두는 길이 — 폼 전체보다 길다.
@@ -881,7 +884,6 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     AsyncValue<TrainingDraft>? draftAsync,
   ) {
     final visit = detail.visit;
-    final selected = {for (final l in _lines) l.menuId};
     final active = {for (final menu in menus) menu.menuId};
     // 보관된 메뉴가 기록에 있으면 이름만 보이고 뺄 수 있게 한다.
     final chips = [
@@ -924,138 +926,45 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
         ),
         const SizedBox(height: AppSpacing.lg),
         if (visit.pet != null)
-          _Section(
-            label: AppStrings.weightLabel,
-            child: TextField(
-              controller: _weight,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                LengthLimitingTextInputFormatter(5),
-              ],
-              decoration: InputDecoration(
-                hintText: AppStrings.weightHint,
-                suffixText: AppStrings.weightUnit,
-                errorText: _fieldErrors['weight'],
-              ),
-            ),
+          RecordWeightSection(
+            controller: _weight,
+            errorText: _fieldErrors['weight'],
           ),
         if (visit.pet != null) _training(detail, formAsync, draftAsync),
-        _Section(
-          label: AppStrings.recordMenusLabel,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                children: [
-                  for (final menu in chips)
-                    AppChoiceChip(
-                      label: menu.name,
-                      selected: selected.contains(menu.menuId),
-                      onTap: _busy ? null : () => _toggleMenu(menu),
-                    ),
-                ],
-              ),
-              for (final l in _lines)
-                Row(
-                  children: [
-                    Expanded(child: Text(l.name, style: AppTypography.body)),
-                    SizedBox(
-                      width: 140,
-                      child: TextField(
-                        key: ValueKey('amount-${l.menuId}'),
-                        controller: _amounts[l.menuId],
-                        keyboardType: TextInputType.number,
-                        textAlign: TextAlign.end,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(9),
-                        ],
-                        decoration: const InputDecoration(
-                          hintText: AppStrings.amountHint,
-                          suffixText: AppStrings.wonUnit,
-                        ),
-                        onChanged: (_) => setState(_followSum),
-                      ),
-                    ),
-                  ],
-                ),
-            ],
-          ),
+        RecordMenusSection(
+          chips: chips,
+          lines: _lines,
+          amounts: _amounts,
+          onToggle: _busy ? null : _toggleMenu,
+          onAmountChanged: () => setState(_followSum),
         ),
-        _Section(
-          label: AppStrings.totalLabel,
-          child: TextField(
-            key: const ValueKey('total'),
-            controller: _total,
-            keyboardType: TextInputType.number,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(9),
-            ],
-            decoration: InputDecoration(
-              suffixText: AppStrings.wonUnit,
-              errorText: _fieldErrors['amount'],
-            ),
-            onChanged: (_) => _totalTouched = true,
-          ),
+        RecordTotalSection(
+          controller: _total,
+          errorText: _fieldErrors['amount'],
+          onChanged: () => _totalTouched = true,
         ),
-        _Section(
-          label: AppStrings.paymentLabel,
-          child: Wrap(
-            spacing: AppSpacing.sm,
-            children: [
-              for (final method in PaymentMethod.values)
-                AppChoiceChip(
-                  label: paymentLabel(method),
-                  selected: _payment == method,
-                  onTap: _busy
-                      ? null
-                      : () => setState(
-                          () => _payment = _payment == method ? null : method,
-                        ),
-                ),
-            ],
-          ),
+        RecordPaymentSection(
+          payment: _payment,
+          onChanged: _busy ? null : (next) => setState(() => _payment = next),
         ),
-        _Section(
+        RecordNoteSection(
           label: AppStrings.careNoteLabel,
-          trailing: _mic(
-            AppStrings.careNoteLabel,
-            _care.dictation,
-            _care.focus,
-          ),
-          child: TextField(
-            key: const ValueKey('careNote'),
-            controller: _care.controller,
-            focusNode: _care.focus,
-            maxLines: null,
-            inputFormatters: [LengthLimitingTextInputFormatter(maxNoteLength)],
-            decoration: const InputDecoration(
-              hintText: AppStrings.careNoteHint,
-            ),
-          ),
+          hint: AppStrings.careNoteHint,
+          fieldKey: const ValueKey('careNote'),
+          controller: _care.controller,
+          focusNode: _care.focus,
+          mic: _mic(AppStrings.careNoteLabel, _care.dictation, _care.focus),
         ),
-        _Section(
+        RecordNoteSection(
           label: AppStrings.internalNoteLabel,
-          trailing: _mic(
+          hint: AppStrings.internalNoteHint,
+          fieldKey: const ValueKey('internalNote'),
+          controller: _internal.controller,
+          focusNode: _internal.focus,
+          mic: _mic(
             AppStrings.internalNoteLabel,
             _internal.dictation,
             _internal.focus,
-          ),
-          child: TextField(
-            key: const ValueKey('internalNote'),
-            controller: _internal.controller,
-            focusNode: _internal.focus,
-            maxLines: null,
-            inputFormatters: [LengthLimitingTextInputFormatter(maxNoteLength)],
-            decoration: const InputDecoration(
-              hintText: AppStrings.internalNoteHint,
-            ),
           ),
         ),
         if ((formAsync?.value?.groomingFields ?? const []).isNotEmpty)
@@ -1096,40 +1005,4 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
 /// 칸이 틀려 보내지 않았다 — 문구는 칸 아래에 이미 달았다.
 class _Invalid implements Exception {
   const _Invalid();
-}
-
-class _Section extends StatelessWidget {
-  const _Section({required this.label, required this.child, this.trailing});
-
-  final String label;
-  final Widget child;
-
-  /// 제목 줄 오른쪽(마이크).
-  final Widget? trailing;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-    child: SizedBox(
-      width: double.infinity,
-      child: AppCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (trailing == null)
-              Text(label, style: AppTypography.caption)
-            else
-              Row(
-                children: [
-                  Expanded(child: Text(label, style: AppTypography.caption)),
-                  trailing!,
-                ],
-              ),
-            const SizedBox(height: AppSpacing.xs),
-            child,
-          ],
-        ),
-      ),
-    ),
-  );
 }
