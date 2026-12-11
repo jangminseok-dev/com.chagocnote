@@ -25,6 +25,7 @@ import '../../../support/upload_fakes.dart';
 import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/visit_fixtures.dart';
 import '../../../support/visit_test_backend.dart';
+import '../../../support/scale_shots.dart';
 
 final _today = [todayProvider.overrideWithValue(DateTime(2026, 10, 2))];
 
@@ -1796,5 +1797,13 @@ void main() {
       expect(find.text('3mm'), findsOneWidget);
       expect(find.text(AppStrings.trainingTitle), findsNothing);
     });
+  });
+
+  // 큰 글자 그림(tool/shoot_text_scales.sh) — 보통의 flutter test 에서는 등록되지 않는다.
+  scaleShots('2-visit-detail', ScreenKeys.visitDetail, (tester) async {
+    final server = _Server(withBori: true);
+    final setup = CustomerTestSetup(server.backend.call, overrides: _today);
+    addTearDown(setup.container.dispose);
+    await _open(tester, setup);
   });
 }
