@@ -226,16 +226,21 @@ class _ScheduleSettingsScreenState
                       ref.invalidate(visitSettingsProvider(shopId!)),
                   builder: (data) {
                     _init(data);
-                    // 저장하면 머물러 있으니 그때의 값을 새 처음 값으로 잡는다.
-                    return EditTracker(
-                      key: ValueKey(_savedCount),
-                      values: () => [
-                        _opensAt,
-                        _closesAt,
-                        _duration,
-                        {..._closedWeekdays},
+                    // 저장하면 머물러 있으니 그때의 값을 새 처음 값으로 잡는다. 본문을 감싸지 않고
+                    // 형제 자리에 둔다 — 키가 바뀌어도 본문(굴린 자리)이 다시 만들어지지 않게.
+                    return Column(
+                      children: [
+                        EditTracker(
+                          key: ValueKey(_savedCount),
+                          values: () => [
+                            _opensAt,
+                            _closesAt,
+                            _duration,
+                            {..._closedWeekdays},
+                          ],
+                        ),
+                        Expanded(child: _body(shopId!)),
                       ],
-                      child: _body(shopId!),
                     );
                   },
                 ),
