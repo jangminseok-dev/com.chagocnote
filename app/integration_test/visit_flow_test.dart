@@ -2,10 +2,11 @@
 // 12개를 확인한다. 확인마다 스크린샷을 찍고, 단언이 실패해도 다음 확인으로
 // 넘어가며, 마지막에 결과를 모아 찍는다.
 //
+// 준비(infra/ 에서): bash ../app/tool/prepare_visit_flow.sh → 마지막 줄의 --dart-define 들(실행마다 새로).
 // 실행(app/ 에서):
 //   flutter drive --driver=test_driver/integration_test.dart \
 //     --target=integration_test/visit_flow_test.dart -d <기기> \
-//     --dart-define=APP_ENV=dev --dart-define=API_BASE_URL=http://127.0.0.1:8080
+//     --dart-define=APP_ENV=dev --dart-define=API_BASE_URL=http://127.0.0.1:8080 <준비의 --dart-define 들>
 // 선택: --dart-define=ONLY=1,2 (그 확인만), --dart-define=RUN=1 (다시 돌릴 때 날짜·시각을 옮긴다)
 
 import 'package:chagocnote/app.dart';
@@ -36,9 +37,13 @@ import 'package:integration_test/integration_test.dart';
 
 const run = int.fromEnvironment('RUN');
 const only = String.fromEnvironment('ONLY');
-const shopId = 18;
-const ownerName = 'vflow-owner-1790178513';
-const staffName = 'vflow-staff-1790178513';
+// 준비 스크립트(tool/prepare_visit_flow.sh)가 만든 매장과 계정.
+const shopId = int.fromEnvironment('SHOP_ID');
+const ownerName = String.fromEnvironment('OWNER');
+const staffName = String.fromEnvironment('STAFF');
+
+/// 김민지의 전화번호 뒷자리 네 글자(준비 스크립트가 실행마다 새 번호를 만든다) — 뒷자리로 찾기를 본다.
+const phoneTail = String.fromEnvironment('TAIL');
 
 late IntegrationTestWidgetsFlutterBinding binding;
 late WidgetTester t;
@@ -55,6 +60,34 @@ DateTime get today {
 }
 
 DateTime plusDays(int days) => DateTime(today.year, today.month, today.day + days);
+DateTime dayAfter(DateTime d, [int days = 1]) => DateTime(d.year, d.month, d.day + days);
+
+// 이 매장은 월요일에 쉰다(준비 스크립트). 흐름은 어느 요일에 돌려도 같은 것을 보도록 날짜를 요일로 고른다 —
+// 처음 쓴 날(목요일)의 셈(+5 가 화요일)을 그대로 두면 다른 요일에는 쉬는 날이나 엉뚱한 요일을 집는다.
+/// [from] 부터 앞으로 가며 [ok] 인 첫 날.
+DateTime firstDay(DateTime from, bool Function(DateTime) ok) {
+  var d = from;
+  while (!ok(d)) {
+    d = dayAfter(d);
+  }
+  return d;
+}
+
+/// [from] 부터 앞으로 가며 쉬는 날(월요일)이 아닌 첫 날.
+DateTime openDayFrom(DateTime from) => firstDay(from, (d) => d.weekday != DateTime.monday);
+
+/// [before] 의 앞 날 가운데 쉬는 날(월요일)이 아닌 가장 가까운 날.
+DateTime openDayBefore(DateTime before) {
+  var d = dayAfter(before, -1);
+  while (d.weekday == DateTime.monday) {
+    d = dayAfter(d, -1);
+  }
+  return d;
+}
+
+/// 달력의 날짜 칸 — 남은 일이 있는 칸은 이름표 끝에 `, 남은 일 N` 이 붙는다(⑬).
+Finder dayCell(DateTime date) =>
+    pWhere((l) => l == dayLabel(date) || l.startsWith('${dayLabel(date)}, '));
 String hh(int hour) => '${hour.toString().padLeft(2, '0')}:00';
 
 ProviderContainer get container =>
@@ -146,6 +179,8 @@ Future<void> waitGone(
 }
 
 Future<void> waitEnabled(Finder f) async {
+  // 폼이 길어져(확인할 것 묶음) 저장 버튼이 화면 아래에 있으면 아직 그려지지 않았다 — 내려서 찾는다.
+  if (f.evaluate().isEmpty) await reveal(f);
   final end = DateTime.now().add(const Duration(seconds: 20));
   while (true) {
     await t.pump(const Duration(milliseconds: 50));
@@ -302,6 +337,10 @@ Future<void> goCalendarTab() async {
   if (p(AppStrings.tabCalendar).evaluate().isNotEmpty) {
     await tap(p(AppStrings.tabCalendar));
   }
+  // ④-2b: 캘린더 탭은 피드로 열린다 — 이 흐름은 달력을 본다.
+  if (p(AppStrings.viewAsCalendar).evaluate().isNotEmpty) {
+    await tap(p(AppStrings.viewAsCalendar));
+  }
 }
 
 /// 캘린더 탭에서 [date]로 달을 옮기고 그 칸을 누른다.
@@ -313,7 +352,7 @@ Future<void> selectDate(DateTime date) async {
     if (diff == 0) break;
     await tap(p(diff > 0 ? AppStrings.nextMonth : AppStrings.prevMonth));
   }
-  await tap(p(dayLabel(date)), after: const Duration(milliseconds: 900));
+  await tap(dayCell(date), after: const Duration(milliseconds: 900));
 }
 
 Future<void> openPreviewDay(DateTime date) async {
@@ -436,7 +475,11 @@ void main() {
     await login(ownerName);
     await shot('00-home-owner');
 
-    final d1 = plusDays(5 + run * 7); // 두 마리 예약을 잡는 앞날(처음은 9/29 화)
+    // 두 마리 예약을 잡는 앞날 — 화~금(그 주의 월요일이 아직 오지 않은 날이어야 확인 6 이 쉬는 날 칸을 누른다).
+    final d1 = firstDay(
+      plusDays(5 + run * 7),
+      (d) => d.weekday >= DateTime.tuesday && d.weekday <= DateTime.friday,
+    );
     var nextOf3 = plusDays(28); // 3 이 서버 초안의 날짜로 바꾼다
     final h3 = const [16, 17, 15, 14, 12][run];
 
@@ -446,14 +489,14 @@ void main() {
       await tap(p(AppStrings.addReservation));
       await waitFor(find.text(AppStrings.reserveWhoTitle));
       final field = find.byType(TextField).first;
-      await t.enterText(field, '8513');
+      await t.enterText(field, phoneTail);
       await pumpFor(const Duration(milliseconds: 1500));
       await waitFor(pWhere(isKim));
       final tailCount = find.byType(Pressable).evaluate().where((e) {
         final l = (e.widget as Pressable).semanticLabel ?? '';
         return l.contains(' ') && !l.startsWith('뒤로');
       }).length;
-      note('뒷자리 8513 검색 결과에 김민지가 보인다(보이는 이름표 수 $tailCount)');
+      note('뒷자리 검색 결과에 김민지가 보인다(보이는 이름표 수 $tailCount)');
       await shot('01a-search-tail');
       await t.enterText(field, 'ㄱㅁㅈ');
       await pumpFor(const Duration(milliseconds: 1500));
@@ -472,7 +515,7 @@ void main() {
       await waitGone(find.byKey(ScreenKeys.registerVisit));
       await pumpFor(const Duration(milliseconds: 1500));
       final dashed = find.descendant(
-        of: p(dayLabel(d1)),
+        of: dayCell(d1),
         matching: find.byType(AppDashedTile),
       );
       await waitFor(dashed);
@@ -529,7 +572,7 @@ void main() {
     await step('3', '시작 → 기록 화면에서 완료 → 다음 예약 시트 → 다음 예약', () async {
       await reserve(
         date: today,
-        query: '8513',
+        query: phoneTail,
         family: isKim,
         pets: ['콩이', '두부'],
         at: hh(h3),
@@ -550,14 +593,26 @@ void main() {
       await tap(btn(AppStrings.completeWithoutRecord));
       await waitFor(find.text(AppStrings.completeTitle));
       await pumpFor(const Duration(milliseconds: 800));
-      final arrow = find.textContaining('→ ').evaluate().map((e) => (e.widget as Text).data!).toList();
-      final weeks = find.textContaining('주 뒤').evaluate().map((e) => (e.widget as Text).data).toList();
-      note('완료 시트 미리보기 = $arrow, 안내 = $weeks');
+      // ⑬ 설계 3.4: 다음 예약은 한 줄이다 — `N주 뒤 {날짜·시각} · {간격의 출처}`(예전의 `→ …` 줄과 `N주 뒤` 안내가 합쳐졌다).
+      final weeks = find.textContaining('주 뒤').evaluate().map((e) => (e.widget as Text).data!).toList();
+      note('완료 시트의 다음 예약 줄 = $weeks');
       await shot(run >= 3 ? '03b-rerun$run' : '03b-complete-sheet');
-      soft(arrow.isNotEmpty, '완료 시트에 다음 예약 미리보기("→ …")가 없다');
-      soft(weeks.isNotEmpty, '완료 시트에 "N주 뒤 …" 안내가 없다');
+      soft(
+        weeks.any((w) => RegExp(r'^\d+주 뒤 \d+월 \d+일 . \d\d:\d\d · .+$').hasMatch(w)),
+        '완료 시트에 다음 예약 줄("N주 뒤 … · 출처")이 없다',
+      );
       await tap(btn(AppStrings.actionNextReservation));
       await waitFor(find.byKey(ScreenKeys.registerVisit));
+      // 아이·메뉴·소요는 폼의 위쪽이다 — 저장 버튼을 찾아 내려가기 전에 읽는다(내려가면 그려져 있지 않다).
+      await waitFor(p('콩이'));
+      await pumpFor(const Duration(milliseconds: 800));
+      final kong = t.widget<Pressable>(p('콩이').first).selected;
+      final dubu = t.widget<Pressable>(p('두부').first).selected;
+      final menusSel = find.byType(Pressable).evaluate().where((e) {
+        final w = e.widget as Pressable;
+        return w.selected == true && !['콩이', '두부'].contains(w.semanticLabel) && !(w.semanticLabel ?? '').contains('월 ');
+      }).map((e) => (e.widget as Pressable).semanticLabel).toList();
+      note('다음 예약 ② — 콩이 선택=$kong, 두부 선택=$dubu, 골라진 칸·메뉴=$menusSel, 소요=${durationNow()}분');
       final save = saveReservationBtn();
       await waitEnabled(save);
       final label = t.widget<AppButton>(save).label;
@@ -567,14 +622,7 @@ void main() {
       note('다음 예약 ② 저장 버튼 = "$label" (시각 ${m.group(3)} — 완료한 시각 ${hh(h3)})');
       soft(m.group(3) == hh(h3), '다음 예약 시각이 같은 시각이 아니다');
       final formWhen = label.replaceFirst('예약 저장 · ', '');
-      soft(arrow.isNotEmpty && arrow.first == '→ $formWhen', '② 날짜·시각("$formWhen")이 시트 미리보기($arrow)와 다르다');
-      final kong = t.widget<Pressable>(p('콩이').first).selected;
-      final dubu = t.widget<Pressable>(p('두부').first).selected;
-      final menusSel = find.byType(Pressable).evaluate().where((e) {
-        final w = e.widget as Pressable;
-        return w.selected == true && !['콩이', '두부'].contains(w.semanticLabel) && !(w.semanticLabel ?? '').contains('월 ');
-      }).map((e) => (e.widget as Pressable).semanticLabel).toList();
-      note('다음 예약 ② — 콩이 선택=$kong, 두부 선택=$dubu, 골라진 칸·메뉴=$menusSel, 소요=${durationNow()}분');
+      soft(weeks.any((w) => w.contains('주 뒤 $formWhen · ')), '② 날짜·시각("$formWhen")이 시트의 다음 예약 줄($weeks)과 다르다');
       await shot(run >= 3 ? '03c-rerun$run' : '03c-next-draft-form');
       soft(kong == true, '다음 예약 ②에 콩이가 골라져 있지 않다');
       soft(dubu == true, '다음 예약 ②에 두부가 골라져 있지 않다');
@@ -638,9 +686,9 @@ void main() {
 
     // ── 5 ──
     await step('5', '노쇼 — 지난 방문은 되고, 시각 전은 막힌다', () async {
-      final y = plusDays(-1);
+      final y = openDayBefore(today); // 어제(월요일이면 그 앞 날)
       final h5 = 15 + run;
-      await reserve(date: y, query: '8513', family: isKim, pets: ['콩이'], at: hh(h5));
+      await reserve(date: y, query: phoneTail, family: isKim, pets: ['콩이'], at: hh(h5));
       await selectDate(y);
       await openPreviewDay(y);
       await tap(cardAt(hh(h5), '콩이'));
@@ -667,7 +715,7 @@ void main() {
 
     // ── 7 (6 이 7 의 새 고객을 쓴다) ──
     await step('7', '다른 날에서 [지금 시작], ①에서 [새 고객 등록] → ②', () async {
-      final other = plusDays(6 + run * 7);
+      final other = openDayFrom(dayAfter(d1));
       await selectDate(other);
       await tap(p(AppStrings.addReservation));
       await waitFor(find.text(AppStrings.reserveWhoTitle));
@@ -832,8 +880,9 @@ void main() {
       await tap(p('콩이'));
       await waitFor(find.byKey(ScreenKeys.petDetail));
       await tap(p(AppStrings.petTabOwner), after: const Duration(seconds: 1));
-      await reveal(find.textContaining('노쇼 '));
-      final ns = find.textContaining(RegExp(r'^노쇼 \d+회$')).evaluate().map((e) => (e.widget as Text).data).toList();
+      // ③-A3: 보호자 탭의 노쇼는 `노쇼 횟수` 줄의 값 `N회` 다.
+      await reveal(find.text(AppStrings.noShowCountLabel));
+      final ns = find.textContaining(RegExp(r'^\d+회$')).evaluate().map((e) => (e.widget as Text).data).toList();
       note('보호자 탭 노쇼 값 = $ns, 라벨 "${AppStrings.actionNoShow}" 보임=${find.text(AppStrings.actionNoShow).evaluate().isNotEmpty}');
       await shot('09b-owner-tab-noshow');
       await reveal(find.text(AppStrings.upcomingVisitsLabel));
@@ -889,7 +938,7 @@ void main() {
       await waitFor(find.text(AppStrings.saved));
       await shot('10b-schedule-saved');
       // 임시 휴무
-      final temp = plusDays(21);
+      final temp = plusDays(24);
       final field = find.byType(TextField).first;
       await reveal(field);
       final kb = t.widget<TextField>(field).keyboardType;
@@ -907,16 +956,16 @@ void main() {
       soft(kb == TextInputType.datetime, '임시 휴무 날짜 칸이 datetime 키보드가 아니다($kb)');
 
       // 달력 휴무(화요일) 와 ② 시간 칸(09~19시)
-      final tue = plusDays(19); // 10/13 화
+      final tue = firstDay(plusDays(15), (d) => d.weekday == DateTime.tuesday);
       await selectDate(tue);
       await pumpFor(const Duration(seconds: 1));
-      final tueClosed = find.descendant(of: p(dayLabel(tue)), matching: find.text(AppStrings.closedShort)).evaluate().isNotEmpty;
+      final tueClosed = find.descendant(of: dayCell(tue), matching: find.text(AppStrings.closedShort)).evaluate().isNotEmpty;
       final prevTue = DateTime(tue.year, tue.month, tue.day - 7);
-      final tueClosed2 = find.descendant(of: p(dayLabel(prevTue)), matching: find.text(AppStrings.closedShort)).evaluate().isNotEmpty;
+      final tueClosed2 = find.descendant(of: dayCell(prevTue), matching: find.text(AppStrings.closedShort)).evaluate().isNotEmpty;
       note('화요일 칸 휴무 — ${dayLabel(tue)}=$tueClosed, ${dayLabel(prevTue)}=$tueClosed2');
       await shot('10f-calendar-tuesday-closed');
       await tap(p(AppStrings.addReservation));
-      await pickCustomer('8513', isKim);
+      await pickCustomer(phoneTail, isKim);
       await waitFor(p('09:00'));
       final slots = find.byType(Pressable).evaluate().map((e) => (e.widget as Pressable).semanticLabel ?? '').where((l) => RegExp(r'^\d\d:\d\d$').hasMatch(l)).toList();
       note('영업 09–20 · 화 휴무 뒤 ② 시간 칸 = $slots');
@@ -926,7 +975,11 @@ void main() {
       soft(tueClosed, '달력 화요일 칸에 휴무가 없다');
 
       // 하루 화면 ··· → 이 날 휴무
-      final off = plusDays(14 + run * 7); // 10/8 목
+      // 월(쉬는 날)·화(이 확인이 잠깐 쉬는 날로 둔다)가 아닌 날.
+      final off = firstDay(
+        plusDays(14 + run * 7),
+        (d) => d.weekday != DateTime.monday && d.weekday != DateTime.tuesday,
+      );
       await selectDate(off);
       await openPreviewDay(off);
       await tap(p(AppStrings.more));
@@ -937,7 +990,7 @@ void main() {
       await tap(p(AppStrings.back));
       await waitFor(find.byKey(ScreenKeys.home));
       await pumpFor(const Duration(seconds: 1));
-      final marked = find.descendant(of: p(dayLabel(off)), matching: find.text(AppStrings.closedShort));
+      final marked = find.descendant(of: dayCell(off), matching: find.text(AppStrings.closedShort));
       await waitFor(marked);
       await shot('10i-calendar-day-closed');
       await openPreviewDay(off);
@@ -961,7 +1014,13 @@ void main() {
       for (final name in [a, b]) {
         await tap(btn(AppStrings.addMenu));
         await waitFor(find.text(AppStrings.menuNameHint));
-        await t.enterText(find.byType(TextField).last, name);
+        // 시트에 칸이 늘었다(가격 등) — 이름 칸은 안내 글로 찾는다.
+        await t.enterText(
+          find.byWidgetPredicate(
+            (w) => w is TextField && w.decoration?.hintText == AppStrings.menuNameHint,
+          ),
+          name,
+        );
         await pumpFor(const Duration(milliseconds: 300));
         await tap(btn(AppStrings.save).last);
         await waitFor(find.text(name));
@@ -978,7 +1037,7 @@ void main() {
       await shot('10l-menus-reordered-archived');
       await goHome();
       await tap(p(AppStrings.addReservation));
-      await pickCustomer('8513', isKim);
+      await pickCustomer(phoneTail, isKim);
       await reveal(p(b));
       final chipOrder = find.byType(Pressable).evaluate().map((e) => (e.widget as Pressable).semanticLabel ?? '').where((s) => ['목욕', '위생', '부분 미용', '전체 미용', '스포팅', '발톱', a, b].contains(s)).toList();
       note('② 메뉴 칩 순서 = $chipOrder');
@@ -1006,11 +1065,11 @@ void main() {
 
     // ── 12 ──
     await step('12', '정리 안 된 예약', () async {
-      final past = plusDays(-2);
+      final past = openDayBefore(openDayBefore(today)); // 그제(확인 5 가 쓴 날의 앞 날)
       final h12 = 11 + run;
       await selectDate(past);
       await tap(p(AppStrings.addReservation));
-      await pickCustomer('8513', isKim);
+      await pickCustomer(phoneTail, isKim);
       await tap(p('두부'));
       await tap(p(hh(h12)));
       await waitEnabled(saveReservationBtn());
@@ -1038,11 +1097,11 @@ void main() {
 
     // ── 추가 소견: 5묶음 이상인 날, 30분 블록 ──
     await step('X', '추가 — 5묶음 미리보기, 30분 블록', () async {
-      final busy = plusDays(7 + run * 7); // 10/1 목
+      final busy = openDayFrom(dayAfter(openDayFrom(dayAfter(d1)))); // 확인 7 이 쓴 날의 다음 날
       for (final (i, h) in [10, 12, 14, 16, 18].indexed) {
         await reserve(
           date: busy,
-          query: '8513',
+          query: phoneTail,
           family: isKim,
           pets: ['콩이'],
           at: hh(h),
@@ -1090,7 +1149,7 @@ void main() {
       expect(hasSchedule, isFalse);
       expect(hasMenus, isFalse);
       final h11 = 11 + run;
-      await reserve(date: today, query: '8513', family: isKim, pets: ['콩이'], at: hh(h11));
+      await reserve(date: today, query: phoneTail, family: isKim, pets: ['콩이'], at: hh(h11));
       await openPreviewDay(today);
       final hasMore = p(AppStrings.more).evaluate().isNotEmpty;
       note('직원 하루 화면 ··· = $hasMore');
@@ -1118,5 +1177,7 @@ void main() {
     }
     // takeScreenshot 이 reportData['screenshots'] 에 모아 두므로 덮어쓰지 않는다.
     (binding.reportData ??= <String, dynamic>{})['results'] = results;
+    // 단계가 하나라도 실패했으면 테스트도 실패로 끝난다(flutter drive 가 0 이 아닌 값으로 끝난다).
+    expect(results.where((r) => r.startsWith('FAIL')), isEmpty);
   });
 }

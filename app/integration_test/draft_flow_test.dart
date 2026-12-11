@@ -3,7 +3,7 @@
 // 본떴다: 확인마다 스크린샷을 찍고, 단언이 실패해도 다음 확인으로 넘어가며,
 // 마지막에 결과를 모아 찍는다. 클립보드는 앱 안에서 `Clipboard.setData`로 채운다.
 //
-// 준비: infra/ 에서 `bash ../backend/scripts/check_visit_flow.sh`가 만든 매장(김민지
+// 준비: infra/ 에서 `bash ../app/tool/prepare_visit_flow.sh`(백엔드의 check_visit_flow.sh 를 부른다)가 만든 매장(김민지
 // — 콩이·두부, 오늘 13:00 두 마리 완료, 어제 두부 노쇼, 월요일 휴무, 10–19시)을 쓴다.
 // 확인 0 이 그 매장에 박서준(보리)과 확인 8 에 필요한 예약을 API 로 더하고, 확인 7 은
 // 화면을 열기 바로 전에 다음 예약 시각에 콩이만 잡아 둔다.
@@ -12,7 +12,7 @@
 //   SHOTS_DIR=<스크린샷 폴더> flutter drive --driver=test_driver/integration_test.dart \
 //     --target=integration_test/draft_flow_test.dart -d <기기> \
 //     --dart-define=APP_ENV=dev --dart-define=API_BASE_URL=http://127.0.0.1:8080 \
-//     --dart-define=SHOP_ID=<매장> --dart-define=OWNER=vflow-owner-<stamp>
+//     <준비의 --dart-define 들>
 // 선택: --dart-define=ONLY=1,2 (그 확인만 — 0 은 늘 돈다)
 
 import 'package:chagocnote/app.dart';
@@ -156,6 +156,8 @@ Future<void> waitGone(
 }
 
 Future<void> waitEnabled(Finder f) async {
+  // 폼이 길어져(확인할 것 묶음) 저장 버튼이 화면 아래에 있으면 아직 그려지지 않았다 — 내려서 찾는다.
+  if (f.evaluate().isEmpty) await reveal(f);
   final end = DateTime.now().add(const Duration(seconds: 20));
   while (true) {
     await t.pump(const Duration(milliseconds: 50));
@@ -607,7 +609,7 @@ void main() {
 
       // 다시 돌릴 때 — 확인 1 이 내일 잡은 예약을 비운다.
       for (final v in await dayItems(plusDays(1))) {
-        if (v['status'] == VisitStatus.reserved &&
+        if (v['status'] == VisitStatus.reserved.code &&
             v['customer']['customer_id'] == kimId) {
           await api.post(
             '$s/visits/transitions',
@@ -680,11 +682,16 @@ void main() {
       soft(m.value == '목욕', '메뉴가 목욕이 아니다');
       await tap(btn(AppStrings.draftContinue));
       await waitFor(find.text(AppStrings.reserveWhenTitle));
+      // 아이 칩은 폼의 맨 위다 — 저장 버튼을 찾아 내려가기 전에 읽는다(내려가면 그려져 있지 않다).
+      await waitFor(p('콩이'));
+      await pumpFor(const Duration(milliseconds: 800));
+      final kongPicked = selected('콩이');
+      final dubuPicked = selected('두부');
       await waitEnabled(saveReservationBtn());
       await pumpFor(const Duration(milliseconds: 800));
       final label = saveLabel();
       note(
-        '② — 저장 버튼="$label", 콩이=${selected('콩이')}, 두부=${selected('두부')}, '
+        '② — 저장 버튼="$label", 콩이=$kongPicked, 두부=$dubuPicked, '
         '목욕=${selected('목욕')}, 14:00=${selected('14:00')}, 소요=${durationNow()}분',
       );
       await shot('01b-form');
@@ -692,7 +699,7 @@ void main() {
         label == AppStrings.saveReservation('${dayLabel(tomorrow)} 14:00'),
         '② 저장 버튼이 내일 14:00 이 아니다',
       );
-      soft(selected('콩이') && !selected('두부'), '②에 콩이만 골라져 있지 않다');
+      soft(kongPicked && !dubuPicked, '②에 콩이만 골라져 있지 않다');
       soft(selected('목욕'), '②에 목욕이 골라져 있지 않다');
       soft(durationNow() == 60, '② 소요가 60분이 아니다');
       await tap(saveReservationBtn());
@@ -706,7 +713,7 @@ void main() {
       soft(sel == tomorrow, '홈이 내일을 고르지 않았다');
       final saved = (await dayItems(tomorrow)).where(
         (v) =>
-            v['status'] == VisitStatus.reserved &&
+            v['status'] == VisitStatus.reserved.code &&
             (v['starts_at'] as String).substring(11, 16) == '14:00',
       );
       note('서버의 내일 14:00 예약 = ${saved.map((v) => v['pet']?['name']).toList()}');
@@ -822,14 +829,14 @@ void main() {
       final done = (await dayItems(today)).firstWhere(
         (v) =>
             (v['starts_at'] as String).substring(11, 16) == '13:00' &&
-            v['status'] == VisitStatus.completed,
+            v['status'] == VisitStatus.completed.code,
       );
       final draft = await api.get('$s/visits/${done['visit_id']}/next-draft');
       nextDraftAt = draft['starts_at'] as String;
       final day = DateTime.parse(nextDraftAt.substring(0, 10));
       for (final v in await dayItems(day)) {
         if (v['starts_at'] == nextDraftAt &&
-            v['status'] == VisitStatus.reserved) {
+            v['status'] == VisitStatus.reserved.code) {
           await api.post(
             '$s/visits/transitions',
             data: {
@@ -872,7 +879,7 @@ void main() {
           .where(
             (v) =>
                 v['starts_at'] == nextDraftAt &&
-                v['status'] != VisitStatus.canceled,
+                v['status'] != VisitStatus.canceled.code,
           )
           .map((v) => v['pet']?['name'])
           .toList();
@@ -1029,5 +1036,7 @@ void main() {
     }
     // takeScreenshot 이 reportData['screenshots'] 에 모아 두므로 덮어쓰지 않는다.
     (binding.reportData ??= <String, dynamic>{})['results'] = results;
+    // 단계가 하나라도 실패했으면 테스트도 실패로 끝난다(flutter drive 가 0 이 아닌 값으로 끝난다).
+    expect(results.where((r) => r.startsWith('FAIL')), isEmpty);
   });
 }
