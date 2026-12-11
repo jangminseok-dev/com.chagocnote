@@ -5,6 +5,8 @@
 #   tool/run_flows.sh                 # 저절로 도는 흐름 전부
 #   tool/run_flows.sh record forms    # 이름을 준 것만(이름은 파일 이름에서 _flow_test.dart 를 뗀 것)
 #   DEVICE=<시뮬레이터 UDID> tool/run_flows.sh   # 기기를 고른다(기본은 켜져 있는 첫 시뮬레이터)
+#   FLOW_DEFINES='--dart-define=ONLY=1,2' tool/run_flows.sh visit   # 흐름에 인자를 더 준다(고칠 때 — 결과 표에는
+#                                                                 # 그 실행도 적히니 끝나면 인자 없이 한 번 더 돌린다)
 #
 # 미리 있어야 하는 것: 개발 스택(infra/ 에서 docker compose up -d — 게이트웨이 8080, 보호자 웹 3010),
 # 켜져 있는 iOS 시뮬레이터. 흐름마다 준비 스크립트(tool/prepare_*.sh)가 개발 DB 에 새 매장을 만든다
@@ -42,7 +44,7 @@ FLOWS="
 archive|archive|auto|
 consent|consent|auto|
 dictation|record|manual|음성 인식 권한을 시뮬레이터의 권한 DB(TCC.db)에 직접 넣어야 한다
-draft|-|pending|매장·계정을 밖에서 받아야 하고 준비 스크립트가 없다
+draft|visit|auto|
 error|record|auto|
 forms|forms|auto|
 guardian_link|guardian|auto|
@@ -60,7 +62,7 @@ training|training|auto|
 training_settings|training_settings|auto|
 video|record|video|
 visit_checks|visit_checks|auto|
-visit|-|pending|매장 번호와 계정이 파일에 박혀 있다
+visit|visit|auto|
 "
 
 DEVICE="${DEVICE:-$(xcrun simctl list devices booted | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}' | head -1)}"
@@ -97,7 +99,7 @@ run_one() { # 이름 준비 종류
   (cd "$APP" && SHOTS_DIR="$dir/shots" flutter drive --no-pub --driver=test_driver/integration_test.dart \
     --target="integration_test/${name}_flow_test.dart" -d "$DEVICE" \
     --dart-define=APP_ENV=dev --dart-define=API_BASE_URL=http://127.0.0.1:8080 \
-    $defines $extra >"$dir/drive.log" 2>&1) &
+    $defines $extra ${FLOW_DEFINES:-} >"$dir/drive.log" 2>&1) &
   local pid=$! code
   while kill -0 "$pid" 2>/dev/null; do
     if [ $((SECONDS - started)) -gt "$LIMIT_SECONDS" ]; then
@@ -108,15 +110,19 @@ run_one() { # 이름 준비 종류
   done
   wait "$pid"; code=$?
   local took=$((SECONDS - started)) pass fail
-  pass="$(grep -cE 'flutter: PASS ' "$dir/drive.log")"
-  fail="$(grep -cE 'flutter: (FAIL |STEP [^ ]+ 실패:)' "$dir/drive.log")"
+  pass="$(grep -cE 'flutter: (RESULT )?PASS ' "$dir/drive.log")"
+  fail="$(grep -cE 'flutter: ((RESULT )?FAIL |STEP [^ ]+ 실패:)' "$dir/drive.log")"
   if [ "$code" -eq 0 ] && [ "$fail" -eq 0 ] && [ "$pass" -gt 0 ]; then
     record "$name" "통과" "$pass" "$took" ""; return 0
   fi
   # 실패한 단계의 번호만 적는다(문구에는 화면의 글이 들 수 있다).
   local steps
-  steps="$(grep -oE 'flutter: FAIL [^ ]+' "$dir/drive.log" | awk '{print $3}' | tr -d '\r' | sort -u | tr '\n' ' ')"
-  record "$name" "실패" "$pass" "$took" "${steps:+실패한 확인: $steps}${steps:-끝까지 돌지 못했다(로그 build/flow-run/$name/drive.log)}"
+  steps="$(grep -oE 'flutter: (RESULT )?FAIL [^ ]+' "$dir/drive.log" | awk '{print $NF}' | tr -d '\r' | sort -u | tr '\n' ' ')"
+  if [ -n "$steps" ]; then
+    record "$name" "실패" "$pass" "$took" "실패한 확인: $steps"
+  else
+    record "$name" "실패" "$pass" "$took" "끝까지 돌지 못했다(로그 build/flow-run/$name/drive.log)"
+  fi
   return 1
 }
 
