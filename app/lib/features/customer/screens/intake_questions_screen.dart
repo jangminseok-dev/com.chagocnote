@@ -45,7 +45,7 @@ class IntakeQuestionsScreen extends ConsumerStatefulWidget {
 
 class _IntakeQuestionsScreenState extends ConsumerState<IntakeQuestionsScreen> {
   List<_Row>? _rows; // 읽은 뒤 한 번 채운다
-  bool _dirty = false;
+  List<Object?>? _first; // 읽었을 때의 값 — 이것과 같아지면 고친 것이 없다
   bool _busy = false;
   bool _left = false;
   String? _notice;
@@ -60,9 +60,18 @@ class _IntakeQuestionsScreenState extends ConsumerState<IntakeQuestionsScreen> {
 
   void _change(VoidCallback change) => setState(() {
     change();
-    _dirty = true;
     _notice = null;
   });
+
+  List<Object?> _values(List<_Row> rows) => [
+    for (final row in rows) [row.questionId, row.label.text, row.required],
+  ];
+
+  // 처음 값과 견준다(나갈 때 묻기의 규칙 — 고쳤다가 되돌리면 고친 것이 없다).
+  bool get _dirty {
+    final rows = _rows, first = _first;
+    return rows != null && first != null && !sameValue(_values(rows), first);
+  }
 
   Future<void> _save() async {
     final shopId = ref.read(selectedShopIdProvider);
@@ -135,6 +144,7 @@ class _IntakeQuestionsScreenState extends ConsumerState<IntakeQuestionsScreen> {
                     final rows = _rows ??= [
                       for (final q in loaded) _Row(questionId: q.questionId, label: q.label, required: q.required),
                     ];
+                    _first ??= _values(rows);
                     return _body(rows, canEdit: canEdit);
                   },
                 ),

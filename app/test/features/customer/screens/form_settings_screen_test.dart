@@ -407,6 +407,20 @@ void main() {
     expect(server.questionPuts, isEmpty);
   });
 
+  testWidgets('질문을 더했다가 도로 지우면 처음과 같으니 묻지 않고 닫힌다', (tester) async {
+    await _open(tester, _Server(), path: '/settings/forms/questions');
+    final before = find.byIcon(Icons.close).evaluate().length;
+    await _tap(tester, find.byKey(IntakeQuestionsScreen.addKey));
+    await tester.enterText(find.byKey(ValueKey('intake-question-$before')), '적다 만 질문');
+    await tester.pump();
+    await _tap(tester, find.byIcon(Icons.close).last);
+    expect(find.byIcon(Icons.close).evaluate().length, before);
+
+    await _tap(tester, find.bySemanticsLabel(AppStrings.back).last);
+    expect(find.text(AppStrings.formLeaveAsk), findsNothing);
+    expect(find.byKey(ScreenKeys.intakeQuestions), findsNothing);
+  });
+
   testWidgets('보관 기간을 줄이면 오래된 문진표가 지워진다고 한 번 묻고, 늘릴 때는 묻지 않는다', (tester) async {
     final server = _Server();
     await _open(tester, server);

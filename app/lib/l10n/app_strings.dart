@@ -494,7 +494,7 @@ class AppStrings {
   static const formTextReset = '기본 글로 되돌리기';
   static const formTextEmpty = '글을 비워 둘 수 없어요. 기본 글로 되돌릴 수 있어요.';
   static const formPreviewLabel = '보호자가 받는 모습';
-  static const formLeaveAsk = '고친 글을 저장하지 않고 나갈까요?';
+  static const formLeaveAsk = '저장하지 않고 나갈까요?';
   static const formLeave = '나가기';
   static const formLeaveStay = '계속 고치기';
   static const formTextSaved = '저장했어요. 다음 서명부터 이 글이 보여요.';
