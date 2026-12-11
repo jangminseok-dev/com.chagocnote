@@ -93,7 +93,8 @@ run_one() { # 이름 준비 종류
     sales) [ "$(date +%d)" = "01" ] && extra="--dart-define=BACK=1" ;;
   esac
   # shellcheck disable=SC2086 — 준비의 --dart-define 들은 낱말로 갈라 넘긴다.
-  (cd "$APP" && SHOTS_DIR="$dir/shots" flutter drive --driver=test_driver/integration_test.dart \
+  # --no-pub: 흐름은 로컬 서버만 쓴다. 패키지 확인(pub.dev)은 인터넷이 끊기면 실패해 흐름을 돌리지도 못한다.
+  (cd "$APP" && SHOTS_DIR="$dir/shots" flutter drive --no-pub --driver=test_driver/integration_test.dart \
     --target="integration_test/${name}_flow_test.dart" -d "$DEVICE" \
     --dart-define=APP_ENV=dev --dart-define=API_BASE_URL=http://127.0.0.1:8080 \
     $defines $extra >"$dir/drive.log" 2>&1) &
