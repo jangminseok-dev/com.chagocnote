@@ -20,6 +20,7 @@ import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/leave_guard_checks.dart';
 import '../../../support/visit_fixtures.dart';
 import '../../../support/visit_test_backend.dart';
+import '../../../support/scale_shots.dart';
 
 final _today = [todayProvider.overrideWithValue(DateTime(2026, 9, 23))];
 
@@ -972,5 +973,40 @@ void main() {
       find.byKey(ScreenKeys.registerVisit),
       matchesGoldenFile('goldens/register_visit_form.png'),
     );
+  });
+
+  // 큰 글자 그림(tool/shoot_text_scales.sh) — 보통의 flutter test 에서는 등록되지 않는다.
+  scaleShots('4-register-visit', ScreenKeys.registerVisit, (tester) async {
+    final backend = VisitTestBackend();
+    backend.routes['GET /v1/shops/3/customers/7'] = (o, b) => FakeResponse(
+      statusCode: 200,
+      data: customerDetailJson(
+        customer: customerJson(name: '이수진'),
+        pets: [
+          petJson(petId: 11, name: '두부'),
+          petJson(petId: 12, name: '보리'),
+        ],
+      ),
+    );
+    backend.routes['GET /v1/shops/3/visits/slots'] = (o, b) {
+      final at = o.queryParameters['at'] as String?;
+      return FakeResponse(
+        statusCode: 200,
+        data: at == null
+            ? slotsJson(
+                warnings: {
+                  15: ['overlap'],
+                  16: ['overlap'],
+                },
+              )
+            : slotAtJson(at: at),
+      );
+    };
+    final setup = CustomerTestSetup(backend.call, overrides: _today);
+    addTearDown(setup.container.dispose);
+    await _open(tester, setup);
+    await _pickCustomer(tester);
+    await _tapLabel(tester, '두부');
+    await _tapLabel(tester, '14:00');
   });
 }

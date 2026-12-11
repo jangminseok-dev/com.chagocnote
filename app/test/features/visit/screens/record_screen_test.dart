@@ -30,6 +30,7 @@ import '../../../support/leave_guard_checks.dart';
 import '../../../support/upload_fakes.dart';
 import '../../../support/visit_fixtures.dart';
 import '../../../support/visit_test_backend.dart';
+import '../../../support/scale_shots.dart';
 
 /// 두부(101, 미용 중, 예약 메뉴 목욕)의 기록 화면 서버. [withBori]면 보리(102)가 같은 묶음·같은 상태다.
 /// 기록 PUT 은 [putResponses]를 앞에서부터 쓰고, 다 쓰면 받은 대로 저장했다고 답한다.
@@ -2271,5 +2272,22 @@ void main() {
         matchesGoldenFile('goldens/record_screen_training.png'),
       );
     });
+  });
+
+  // 큰 글자 그림(tool/shoot_text_scales.sh) — 보통의 flutter test 에서는 등록되지 않는다.
+  scaleShots('3-record', ScreenKeys.visitRecord, (tester) async {
+    final server = _Server(record: _savedRecord());
+    final (app, _) = await _open(
+      tester,
+      server,
+      completing: true,
+      uploads: [_job('j1', running: true)],
+    );
+    await tester.runAsync(
+      () => precacheImage(
+        app.images.image,
+        tester.element(find.byKey(ScreenKeys.visitRecord)),
+      ),
+    );
   });
 }

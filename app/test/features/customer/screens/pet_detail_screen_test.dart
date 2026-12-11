@@ -20,6 +20,7 @@ import '../../../support/customer_test_app.dart';
 import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/upload_fakes.dart';
 import '../../../support/visit_fixtures.dart';
+import '../../../support/scale_shots.dart';
 
 /// 홈에서 반려동물 상세를 쌓아 연다(뒤로 가면 홈).
 Future<void> _openPet(
@@ -901,5 +902,17 @@ void main() {
     await tester.tap(_button(AppStrings.retry));
     await tester.pumpAndSettle();
     expect(find.text('010-1234-5678'), findsOneWidget);
+  });
+
+  // 큰 글자 그림(tool/shoot_text_scales.sh) — 보통의 flutter test 에서는 등록되지 않는다.
+  scaleShots('5-pet-detail', ScreenKeys.petDetail, (tester) async {
+    final setup = CustomerTestSetup((options, body) {
+      return FakeResponse(
+        statusCode: 200,
+        data: petDetailJson(siblings: [siblingJson(petId: 12, name: '두부')]),
+      );
+    });
+    addTearDown(setup.container.dispose);
+    await _openPet(tester, setup, 11);
   });
 }

@@ -16,6 +16,7 @@ import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/upload_fakes.dart';
 import '../../../support/visit_fixtures.dart';
 import '../../../support/visit_test_backend.dart';
+import '../../../support/scale_shots.dart';
 
 final _today = [todayProvider.overrideWithValue(DateTime(2026, 9, 23))];
 
@@ -850,5 +851,15 @@ void main() {
       find.byKey(ScreenKeys.day),
       matchesGoldenFile('goldens/day_timeline.png'),
     );
+  });
+
+  // 큰 글자 그림(tool/shoot_text_scales.sh) — 보통의 flutter test 에서는 등록되지 않는다.
+  scaleShots('1-day', ScreenKeys.day, (tester) async {
+    final setup = CustomerTestSetup(
+      _backend(_mockupItems(sent: true)).call,
+      overrides: _today,
+    );
+    addTearDown(setup.container.dispose);
+    await _open(tester, setup);
   });
 }
