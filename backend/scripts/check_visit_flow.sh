@@ -4,7 +4,7 @@
 # infra/ 에서 실행해야 한다 (운영자 지정을 docker compose 로 한다). 개발 DB 에 확인용 매장·유저·고객·방문이 남는다.
 set -euo pipefail
 BASE="${BASE:-http://127.0.0.1:8080}"
-STAMP="$(date +%s)"
+STAMP="${STAMP:-$(date +%s)}"   # 밖에서 정해 줄 수 있다 — 앱의 시뮬레이터 흐름이 이 매장의 계정 이름(vflow-owner-$STAMP)을 알아야 한다
 PHONE="010$(printf '%08d' $((STAMP % 100000000)))"   # 실행마다 다른 번호
 TODAY="$(TZ=Asia/Seoul date +%Y-%m-%d)"
 at() { TZ=Asia/Seoul python3 -c "import datetime as d,sys; t=d.date.today()+d.timedelta(days=int(sys.argv[1])); print(f'{t}T{int(sys.argv[2]):02d}:00:00+09:00')" "$1" "$2"; }

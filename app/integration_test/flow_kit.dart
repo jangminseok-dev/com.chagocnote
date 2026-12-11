@@ -115,6 +115,50 @@ Future<void> reveal(Finder f) async {
   }
 }
 
+/// [f] 가 사라질 때까지 기다린다(다시 읽은 뒤에 빠지는 줄처럼, 언제 사라질지 모르는 것).
+Future<void> waitGone(
+  Finder f, {
+  Duration timeout = const Duration(seconds: 20),
+}) async {
+  final end = DateTime.now().add(timeout);
+  while (true) {
+    await t.pump(const Duration(milliseconds: 50));
+    drain();
+    if (f.evaluate().isEmpty) return;
+    if (DateTime.now().isAfter(end)) {
+      throw TestFailure('사라지지 않는다: ${f.describeMatch(Plurality.one)}');
+    }
+  }
+}
+
+/// 화면 전환(밀려 들어오기·밀려 나가기)이 끝날 때까지 기다린다. 나가는 화면은 전환이 끝나야 트리에서
+/// 빠지므로, "닫혔는가"를 보기 전에 부른다 — 정해진 시간만큼 기다리지 않는다.
+Future<void> waitForTransition({
+  Duration timeout = const Duration(seconds: 5),
+}) async {
+  final navigator = router.routerDelegate.navigatorKey.currentState!;
+  final end = DateTime.now().add(timeout);
+  while (true) {
+    await t.pump(const Duration(milliseconds: 50));
+    drain();
+    // 맨 위 화면: 들어오는 중이면 animation 이, 위의 화면이 나가는 중이면 secondaryAnimation 이 움직인다.
+    Route<dynamic>? top;
+    navigator.popUntil((route) {
+      top = route;
+      return true;
+    });
+    final route = top;
+    final moving =
+        route is ModalRoute &&
+        ((route.animation?.status.isAnimating ?? false) ||
+            (route.secondaryAnimation?.status.isAnimating ?? false));
+    if (!moving) return;
+    if (DateTime.now().isAfter(end)) {
+      throw TestFailure('화면 전환이 끝나지 않는다');
+    }
+  }
+}
+
 /// 찾아서 보이게 옮긴 뒤 누른다.
 Future<void> tap(Finder f) async {
   await reveal(f);

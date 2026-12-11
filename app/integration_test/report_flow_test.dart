@@ -65,8 +65,9 @@ Future<void> bring(Finder f) async {
   await pumpFor(const Duration(milliseconds: 300));
 }
 
+// ⑬: 상태 칩은 낱말을 정한 차례로 잇는다(결제 완료 → 알림장 보냄). 준비한 방문은 결제를 적어 둔 방문이다.
 final sentChip = find.text(
-  '${AppStrings.statusCompleted} · ${AppStrings.reportSentMark}',
+  '${AppStrings.statusCompleted} · ${AppStrings.paidMark} · ${AppStrings.reportSentMark}',
 );
 
 final amountSwitch = find.byWidgetPredicate(

@@ -146,6 +146,8 @@ void main() {
       await shot('F4-edit');
       await tap(find.byKey(FormTextEdit.saveKey));
       await waitFor(find.text(AppStrings.formEdited));
+      // 화면이 밀려 나가는 동안은 아직 트리에 있다 — 전환이 끝난 뒤에 본다.
+      await waitForTransition();
       soft(find.byKey(ScreenKeys.formTextEdit).evaluate().isEmpty, '저장 뒤 고치는 화면이 남아 있다');
     });
 
@@ -174,9 +176,10 @@ void main() {
       soft(t.widget<AppChoiceChip>(chip('20살')).selected, '바꾼 값이 골라져 있지 않다');
       await shot('F6-age');
       router.pop();
-      await pumpFor(const Duration(seconds: 1));
+      await waitForTransition();
       await waitFor(find.byKey(ScreenKeys.visitDetail));
-      await pumpFor(const Duration(seconds: 1));
+      // 상세가 확인할 것을 다시 읽은 뒤에 줄이 빠진다 — 정해진 시간이 아니라 빠질 때까지 기다린다(안 빠지면 실패).
+      await waitGone(consentLine());
       soft(consentLine().evaluate().isEmpty, '노령이 아닌데 동의 줄이 남아 있다');
       await shot('F6-visit');
     });
