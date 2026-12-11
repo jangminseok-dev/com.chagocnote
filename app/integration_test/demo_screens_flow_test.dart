@@ -33,13 +33,22 @@ Future<void> snap(String name) async {
   await shot(name);
 }
 
-/// 맨 위 화면의 세로 목록을 [dy] 만큼 내린다.
+/// 보이는 세로 목록 가운데 가장 큰 것(화면의 본문)을 [dy] 만큼 내린다. 글 칸도 세로로 굴러가는 것이라 크기로 고른다.
 Future<void> scrollDown(double dy) async {
-  final lists = find.byWidgetPredicate(
-    (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-  );
-  if (lists.evaluate().isEmpty) return;
-  await t.drag(lists.last, Offset(0, -dy), warnIfMissed: false);
+  ScrollableState? body;
+  var tallest = 0.0;
+  for (final e in find.byType(Scrollable).hitTestable().evaluate()) {
+    final state = (e as StatefulElement).state as ScrollableState;
+    if (state.widget.axisDirection != AxisDirection.down) continue;
+    final height = e.size?.height ?? 0;
+    if (height > tallest) {
+      tallest = height;
+      body = state;
+    }
+  }
+  if (body == null) return;
+  final position = body.position;
+  position.jumpTo((position.pixels + dy).clamp(0, position.maxScrollExtent));
   await pumpFor(const Duration(milliseconds: 600));
 }
 
@@ -112,51 +121,49 @@ void main() {
       router.push('/visits/$visitUnsent/report');
       await waitFor(find.byKey(ScreenKeys.reportPreview));
       await snap('11-report-preview');
-      await scrollDown(700);
-      await snap('12-report-preview-more');
     });
 
     await step('D6', '고객 목록', () async {
       await home();
       await tap(find.text(AppStrings.tabCustomers));
-      await snap('13-customers');
+      await snap('12-customers');
     });
 
     await step('D7', '반려동물 상세 — 기본·보호자·기록', () async {
       await home();
       router.push('/pets/$petId');
       await waitFor(find.byKey(ScreenKeys.petDetail));
-      await snap('14-pet-basic');
+      await snap('13-pet-basic');
       await tap(find.text(AppStrings.petTabOwner));
-      await snap('15-pet-owner');
+      await snap('14-pet-owner');
       await tap(find.text(AppStrings.petTabRecords));
-      await snap('16-pet-records');
+      await snap('15-pet-records');
       await home();
       router.push('/pets/$trainingPetId?tab=records');
       await waitFor(find.byKey(ScreenKeys.petDetail));
-      await snap('17-pet-records-training');
+      await snap('16-pet-records-training');
     });
 
     await step('D8', '교육 프로그램', () async {
       await home();
       router.push('/training-programs/$programId');
       await pumpFor(const Duration(seconds: 1));
-      await snap('18-program');
+      await snap('17-program');
     });
 
     await step('D9', '매출 탭', () async {
       await home();
       await tap(find.text(AppStrings.tabSales));
-      await snap('19-sales');
+      await snap('18-sales');
       await scrollDown(700);
-      await snap('20-sales-more');
+      await snap('19-sales-more');
     });
 
     await step('D10', '다시 올 때가 된 아이', () async {
       await home();
       router.push('/revisits?bucket=due');
       await pumpFor(const Duration(seconds: 1));
-      await snap('21-revisits');
+      await snap('20-revisits');
     });
 
     for (final r in results) {
