@@ -146,6 +146,8 @@ void main() {
       await shot('F4-edit');
       await tap(find.byKey(FormTextEdit.saveKey));
       await waitFor(find.text(AppStrings.formEdited));
+      // 화면이 밀려 나가는 동안(전환 0.5초쯤)은 아직 트리에 있다 — 전환이 끝난 뒤에 본다.
+      await pumpFor(const Duration(seconds: 1));
       soft(find.byKey(ScreenKeys.formTextEdit).evaluate().isEmpty, '저장 뒤 고치는 화면이 남아 있다');
     });
 
