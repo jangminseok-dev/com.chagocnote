@@ -761,7 +761,7 @@ void main() {
       await waitFor(find.text('$name · ··$tail'));
       newCustomerName = name;
       newCustomerTail = tail;
-      note('새 고객 $name(뒷자리 $tail) 등록 뒤 그 고객의 ②로 왔다');
+      note('새 고객 등록 뒤 그 고객의 ②로 왔다');
       await shot('07b-new-customer-form');
       await reveal(btn(AppStrings.startNow));
       await shot('07c-walkin-button-other-day');

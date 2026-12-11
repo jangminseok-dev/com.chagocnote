@@ -413,7 +413,7 @@ List<String> candidates() => find
     .map((w) => '${w.semanticLabel}${w.selected == true ? ' [고름]' : ''}')
     .toList();
 
-/// 후보 줄에 보이는 "이름 · 뒷자리" 글자.
+/// 후보 줄에 보이는 "이름 · 뒷자리" 글자. 메모에는 개수만 적는다 — 가짜 번호라도 번호를 로그에 남기지 않는다.
 List<String> candidateTexts() => find
     .descendant(
       of: find.byKey(ScreenKeys.visitDraft),
@@ -445,7 +445,7 @@ void noteDraft() {
   final tm = line(AppStrings.visitTimeLabel);
   final m = line(AppStrings.menuLabel);
   note(
-    '초안 — 후보=${candidates()} ${candidateTexts()}(보호자 짐작 칩=${ownerGuessedChip()}), '
+    '초안 — 후보=${candidates()} 번호 줄 ${candidateTexts().length}개(보호자 짐작 칩=${ownerGuessedChip()}), '
     '날짜=${d.value}${d.guessed ? '(짐작)' : ''}, 시작=${tm.value}${tm.guessed ? '(짐작)' : ''}, '
     '메뉴=${m.value}${m.guessed ? '(짐작)' : ''}',
   );
