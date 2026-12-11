@@ -197,7 +197,8 @@ void main() {
       await tap(btn(AppStrings.completeWithRecord));
       await waitFor(find.text(AppStrings.completeTitle));
       await shot('02c-next-sheet');
-      soft(find.textContaining('→ ').evaluate().isNotEmpty, '다음 예약 미리보기가 없다');
+      // ⑬: 다음 예약 줄은 `N주 뒤 … · 출처` 다.
+      soft(find.textContaining('주 뒤').evaluate().isNotEmpty, '다음 예약 미리보기가 없다');
       await tap(btn(AppStrings.close));
       await waitFor(find.text('목욕 · 30,000원'));
       await shot('02d-detail-care');
@@ -211,7 +212,8 @@ void main() {
         '총액·결제 줄이 없다',
       );
       soft(
-        find.text(AppStrings.statusCompleted).evaluate().isNotEmpty,
+        // ⑬: 상태 칩은 낱말을 잇는다(`완료 · 결제 완료`).
+        find.textContaining(AppStrings.statusCompleted).evaluate().isNotEmpty,
         '완료로 보이지 않는다',
       );
     });

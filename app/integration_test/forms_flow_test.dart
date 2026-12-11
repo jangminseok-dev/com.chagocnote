@@ -130,6 +130,11 @@ void main() {
         soft(t.widget<AppChoiceChip>(chip(label)).selected, '기본값이 골라져 있지 않다: $label');
       }
       await shot('F4-settings-bottom');
+      // 글 줄은 목록의 위쪽이다 — 아래로 내린 뒤에는 그려져 있지 않으니 다시 올린다(reveal 은 아래로만 굴린다).
+      for (var i = 0; i < 6 && find.text(AppStrings.consentPartTitleSenior).evaluate().isEmpty; i++) {
+        await t.drag(find.byType(ListView).last, const Offset(0, 400), warnIfMissed: false);
+        await pumpFor(const Duration(milliseconds: 300));
+      }
       await tap(find.text(AppStrings.consentPartTitleSenior));
       await waitFor(find.byKey(ScreenKeys.formTextEdit));
       await t.enterText(find.byKey(FormTextEdit.inputKey), newSeniorText);
