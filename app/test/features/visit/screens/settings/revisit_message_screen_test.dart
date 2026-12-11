@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/customer_test_app.dart';
 import '../../../../support/fake_http_client_adapter.dart';
+import '../../../../support/leave_guard_checks.dart';
 import '../../../../support/visit_fixtures.dart';
 import '../../../../support/visit_test_backend.dart';
 
@@ -42,6 +43,17 @@ String _input(WidgetTester tester) =>
     tester.widget<TextField>(find.byKey(FormTextEdit.inputKey)).controller!.text;
 
 void main() {
+  leaveGuardTests(
+    '다시 올 때 안내 글',
+    open: (tester) async {
+      await _open(tester, _Server());
+    },
+    edit: (tester) async =>
+        tester.enterText(find.byKey(FormTextEdit.inputKey), '적던 글'),
+    screen: find.byKey(ScreenKeys.revisitMessage),
+    kept: find.descendant(of: find.byKey(FormTextEdit.inputKey), matching: find.text('적던 글')),
+  );
+
   testWidgets('처음 글로 열리고, 칩은 이름표로 보이며 누르면 커서 자리에 그 자리를 넣는다', (tester) async {
     await _open(tester, _Server());
 

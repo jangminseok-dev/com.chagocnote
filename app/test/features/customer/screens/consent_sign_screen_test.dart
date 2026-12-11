@@ -1,12 +1,12 @@
 // 매장에서 바로 받는 동의서 서명(⑪-A3) — 문서, 빠진 것, 보내기, 내용이 바뀜, 뒤로 가기.
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:chagocnote/core/router/app_router.dart';
 import 'package:chagocnote/core/router/screen_keys.dart';
 import 'package:chagocnote/features/customer/screens/consent_sign_screen.dart';
 import 'package:chagocnote/features/customer/screens/signature_pad.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -287,5 +287,27 @@ void main() {
     await tester.tap(find.text('그만두기'));
     await settle(tester);
     expect(find.byKey(ScreenKeys.consentSign), findsNothing);
+  });
+  testWidgets('iOS — 서명 칸 안에서 시작한 획은 뒤로 가기로 치지 않고, 칸 밖의 왼쪽 끝을 밀면 그만둘지 묻는다', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    try {
+      final world = _World();
+      await world.open(tester);
+      final box = tester.getRect(find.byKey(SignaturePad.canvasKey));
+      // 서명 칸의 왼쪽 가장자리는 끝 밀기가 듣는 폭(20) 안에 있다 — 여기서 긋는 획이 뒤로 가기와 겹치는 자리다.
+      expect(box.left, lessThan(20));
+
+      await tester.dragFrom(Offset(box.left + 1, box.center.dy), const Offset(200, 0));
+      await settle(tester);
+      expect(find.text('서명을 그만둘까요?'), findsNothing);
+      expect(find.byKey(ScreenKeys.consentSign), findsOneWidget);
+
+      // 머리 줄 높이의 왼쪽 끝은 서명 칸이 아니다.
+      await tester.dragFrom(const Offset(5, 40), const Offset(200, 0));
+      await settle(tester);
+      expect(find.text('서명을 그만둘까요?'), findsOneWidget);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
   });
 }

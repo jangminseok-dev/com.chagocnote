@@ -7,12 +7,11 @@ import '../../../core/router/screen_keys.dart';
 import '../../../design/app_theme.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
+import '../../../design/widgets/leave_guard.dart';
 import '../../../design/widgets/app_back_button.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_card.dart';
 import '../../../design/widgets/app_choice_chip.dart';
-import '../../../design/widgets/app_sheet.dart';
-import '../../../design/widgets/app_sheet_action.dart';
 import '../../../design/widgets/app_snack_bar.dart';
 import '../../../l10n/app_strings.dart';
 import '../../auth/state/shop_selection.dart';
@@ -268,37 +267,13 @@ class _FormTextEditState extends State<FormTextEdit> {
     setState(() => _errorText = null);
   }
 
-  Future<void> _askLeave() async {
-    final leave = await AppSheet.show<bool>(
-      context,
-      builder: (context) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            child: Text(AppStrings.formLeaveAsk, style: AppTypography.bodyStrong),
-          ),
-          AppSheetAction(label: AppStrings.formLeave, onTap: () => Navigator.of(context).pop(true)),
-          AppSheetAction(label: AppStrings.formLeaveStay, onTap: () => Navigator.of(context).pop(false)),
-        ],
-      ),
-    );
-    if (leave == true && mounted) {
-      setState(() => _left = true);
-      Navigator.of(context).pop();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final text = _input.text;
     final blocked = widget.notice(text);
     final notice = _errorText ?? (_dirty ? blocked : null);
-    return PopScope(
-      canPop: _left || !_dirty,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _askLeave();
-      },
+    return LeaveGuard(
+      dirty: !_left && _dirty,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.xxl),
         children: [

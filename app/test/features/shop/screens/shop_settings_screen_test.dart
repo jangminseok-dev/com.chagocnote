@@ -23,6 +23,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/fake_session_gateway.dart';
+import '../../../support/leave_guard_checks.dart';
+import '../../../support/visit_test_backend.dart';
 
 const _hissHausOwner = ShopMembership(shopId: 3, shopName: 'Hiss Haus', role: 'owner');
 const _hissHausStaff = ShopMembership(shopId: 3, shopName: 'Hiss Haus', role: 'staff');
@@ -83,7 +85,86 @@ Widget _appWith(ProviderContainer container) {
   );
 }
 
+/// 홈 위에 매장 정보를 쌓아 연다(뒤로 가기가 홈이 아니라 pop 이 되게).
+Future<ProviderContainer> _openShop(
+  WidgetTester tester, {
+  ShopMembership shop = _hissHausOwner,
+}) async {
+  final me = Me(
+    id: 1,
+    displayName: '민석',
+    profileImageUrl: null,
+    identities: const ['apple'],
+    shops: [shop],
+  );
+  final gateway = FakeSessionGateway()
+    ..meOnRestore = me
+    ..meOnRefresh = me;
+  final setup = _setUp(gateway, (options, body) {
+    if (options.path == '/v1/shops/3/settings' && options.method == 'GET') {
+      return const FakeResponse(statusCode: 200, data: _settingsJson);
+    }
+    if (options.path == '/v1/shops/3/settings' && options.method == 'PUT') {
+      return FakeResponse(
+        statusCode: 200,
+        data: {..._settingsJson, 'name': '새 이름'},
+      );
+    }
+    fail('예상하지 못한 경로: ${options.method} ${options.path}');
+  });
+  addTearDown(setup.container.dispose);
+  // 폭 390 — 끝 밀기가 화면의 절반을 넘어야 닫힌다.
+  useTallView(tester);
+  await tester.pumpWidget(_appWith(setup.container));
+  await tester.pumpAndSettle();
+  setup.container.read(routerProvider).push('/settings/shop');
+  await settle(tester);
+  return setup.container;
+}
+
 void main() {
+  leaveGuardTests(
+    '매장 정보',
+    open: (tester) async => _openShop(tester),
+    edit: (tester) => tester.enterText(find.byType(TextField).at(0), '적던 이름'),
+    screen: find.byKey(ScreenKeys.settingsShop),
+    kept: find.text('적던 이름'),
+  );
+
+  testWidgets('매장 정보 — 이름을 고쳐 저장하면 뒤로 가도 묻지 않고, 저장 뒤 다시 고치면 묻는다', (tester) async {
+    await _openShop(tester);
+    await tester.enterText(find.byType(TextField).at(0), '새 이름');
+    await tester.tap(find.text(AppStrings.save));
+    await settle(tester);
+    expect(find.text(AppStrings.saved), findsOneWidget);
+
+    // 저장한 값이 새 처음 값이라 묻지 않는다.
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.text(AppStrings.formLeaveAsk), findsNothing);
+    expect(find.byKey(ScreenKeys.settingsShop), findsNothing);
+  });
+
+  testWidgets('매장 정보 — 저장한 뒤 다시 고치면 묻는다', (tester) async {
+    await _openShop(tester);
+    await tester.enterText(find.byType(TextField).at(0), '새 이름');
+    await tester.tap(find.text(AppStrings.save));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField).at(0), '또 고친 이름');
+    await settle(tester);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.text(AppStrings.formLeaveAsk), findsOneWidget);
+  });
+
+  testWidgets('매장 정보 — 직원은 고칠 수 없으니 나갈 때 묻지 않는다', (tester) async {
+    await _openShop(tester, shop: _hissHausStaff);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.text(AppStrings.formLeaveAsk), findsNothing);
+    expect(find.byKey(ScreenKeys.settingsShop), findsNothing);
+  });
+
   testWidgets('직원은 읽기 전용으로 보고 저장 버튼이 없다', (tester) async {
     final gateway = FakeSessionGateway()
       ..meOnRestore = const Me(

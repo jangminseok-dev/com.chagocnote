@@ -14,6 +14,7 @@ import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_radius.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
+import '../../../design/widgets/leave_guard.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_card.dart';
 import '../../../design/widgets/app_pick_tile.dart';
@@ -195,7 +196,15 @@ class _ReportPreviewScreenState extends ConsumerState<ReportPreviewScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      // 보낼 사진 고르기는 [저장]이 있는 화면이다 — 누른 것이 있으면 나갈 때 묻는다. 보내기 전 미리 보기는 아니다.
+      LeaveGuard(
+        dirty: widget.picking && (_changes.isNotEmpty || _showReview != null),
+        busy: _busy && !_awaiting,
+        child: _screen(context),
+      );
+
+  Widget _screen(BuildContext context) {
     final preview = _shopId == null
         ? const AsyncValue<VisitReportPreview>.loading()
         : ref.watch(visitReportProvider(_key));

@@ -7,11 +7,10 @@ import '../../../core/router/screen_keys.dart';
 import '../../../design/app_theme.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
+import '../../../design/widgets/leave_guard.dart';
 import '../../../design/widgets/app_back_button.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_card.dart';
-import '../../../design/widgets/app_sheet.dart';
-import '../../../design/widgets/app_sheet_action.dart';
 import '../../../design/widgets/app_snack_bar.dart';
 import '../../../design/widgets/app_switch.dart';
 import '../../../design/widgets/pressable.dart';
@@ -46,32 +45,10 @@ class IntakeQuestionsScreen extends ConsumerStatefulWidget {
 
 class _IntakeQuestionsScreenState extends ConsumerState<IntakeQuestionsScreen> {
   List<_Row>? _rows; // 읽은 뒤 한 번 채운다
-  bool _dirty = false;
+  List<Object?>? _first; // 읽었을 때의 값 — 이것과 같아지면 고친 것이 없다
   bool _busy = false;
   bool _left = false;
   String? _notice;
-
-  /// 고친 것이 있으면 나가기 전에 한 번 묻는다(글 고치기 화면과 같다).
-  Future<void> _askLeave() async {
-    final leave = await AppSheet.show<bool>(
-      context,
-      builder: (context) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            child: Text(AppStrings.formLeaveAsk, style: AppTypography.bodyStrong),
-          ),
-          AppSheetAction(label: AppStrings.formLeave, onTap: () => Navigator.of(context).pop(true)),
-          AppSheetAction(label: AppStrings.formLeaveStay, onTap: () => Navigator.of(context).pop(false)),
-        ],
-      ),
-    );
-    if (leave == true && mounted) {
-      setState(() => _left = true);
-      Navigator.of(context).pop();
-    }
-  }
 
   @override
   void dispose() {
@@ -83,9 +60,18 @@ class _IntakeQuestionsScreenState extends ConsumerState<IntakeQuestionsScreen> {
 
   void _change(VoidCallback change) => setState(() {
     change();
-    _dirty = true;
     _notice = null;
   });
+
+  List<Object?> _values(List<_Row> rows) => [
+    for (final row in rows) [row.questionId, row.label.text, row.required],
+  ];
+
+  // 처음 값과 견준다(나갈 때 묻기의 규칙 — 고쳤다가 되돌리면 고친 것이 없다).
+  bool get _dirty {
+    final rows = _rows, first = _first;
+    return rows != null && first != null && !sameValue(_values(rows), first);
+  }
 
   Future<void> _save() async {
     final shopId = ref.read(selectedShopIdProvider);
@@ -124,11 +110,9 @@ class _IntakeQuestionsScreenState extends ConsumerState<IntakeQuestionsScreen> {
         ? const AsyncValue<List<IntakeQuestion>>.loading()
         : ref.watch(intakeQuestionsProvider(shopId));
     final canEdit = ref.watch(isOwnerProvider);
-    return PopScope(
-      canPop: _left || !_dirty,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _askLeave();
-      },
+    // 고친 것이 있으면 나가기 전에 한 번 묻는다(글 고치기 화면과 같다).
+    return LeaveGuard(
+      dirty: !_left && _dirty,
       child: _screen(questions, shopId, canEdit: canEdit),
     );
   }
@@ -160,6 +144,7 @@ class _IntakeQuestionsScreenState extends ConsumerState<IntakeQuestionsScreen> {
                     final rows = _rows ??= [
                       for (final q in loaded) _Row(questionId: q.questionId, label: q.label, required: q.required),
                     ];
+                    _first ??= _values(rows);
                     return _body(rows, canEdit: canEdit);
                   },
                 ),

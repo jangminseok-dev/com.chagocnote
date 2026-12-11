@@ -10,6 +10,7 @@ import '../../../core/router/screen_keys.dart';
 import '../../../design/app_theme.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
+import '../../../design/widgets/leave_guard.dart';
 import '../../../design/widgets/app_back_button.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_card.dart';
@@ -138,7 +139,14 @@ class _RegisterVisitScreenState extends ConsumerState<RegisterVisitScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      // ②에서 뒤로 가면 ①이다 — ②가 첫 화면일 때(초안으로 열었다)만 나갈 때 묻는다. 저장한 뒤에는 묻지 않는다.
+      LeaveGuard(
+        enabled: (_customerId == null || _skippedSearch) && !_saved,
+        child: _screen(context),
+      );
+
+  Widget _screen(BuildContext context) {
     final shopId = _shopId;
     final customerId = _customerId;
     final onSearch = customerId == null;
@@ -148,7 +156,8 @@ class _RegisterVisitScreenState extends ConsumerState<RegisterVisitScreen> {
     return PopScope(
       canPop: !backToSearch,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _backToSearch();
+        // 막은 것이 이 화면일 때만 — 나갈 때 묻기(LeaveGuard)가 막았을 때도 여기가 불린다.
+        if (!didPop && backToSearch) _backToSearch();
       },
       child: Scaffold(
         key: ScreenKeys.registerVisit,

@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/customer_test_app.dart';
 import '../../../support/fake_http_client_adapter.dart';
+import '../../../support/leave_guard_checks.dart';
 import '../../../support/upload_fakes.dart';
 import '../../../support/visit_fixtures.dart';
 import '../../../support/visit_test_backend.dart';
@@ -146,6 +147,54 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
+  leaveGuardTests(
+    '알림장 미리 보기(보낼 사진 고르기)',
+    open: (tester) async {
+      await _open(
+        tester,
+        _Server(
+          media: [reportMediaJson(mediaId: 51), reportMediaJson(mediaId: 52)],
+        ),
+        picking: true,
+      );
+    },
+    edit: (tester) => _tap(tester, _tile('후 사진 1')),
+    screen: find.byKey(ScreenKeys.reportPreview),
+    kept: find.text('2개 중 1개'),
+    back: () => find.bySemanticsLabel(AppStrings.close),
+  );
+
+  testWidgets('알림장 미리 보기 — 보낼 사진 고르기에서 눌렀다가 되돌리면 나갈 때 묻지 않는다', (tester) async {
+    await _open(
+      tester,
+      _Server(media: [reportMediaJson(mediaId: 51)]),
+      picking: true,
+    );
+
+    await _tap(tester, _tile('후 사진 1'));
+    await _tap(tester, _tile('후 사진 1 뺌'));
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+
+    expect(find.text(AppStrings.formLeaveAsk), findsNothing);
+    expect(find.byKey(ScreenKeys.reportPreview), findsNothing);
+  });
+
+  testWidgets('알림장 미리 보기 — 보내기 전 미리 보기(pick 없음)는 타일을 눌러도 묻지 않고 닫힌다', (tester) async {
+    await _open(
+      tester,
+      _Server(media: [reportMediaJson(mediaId: 51)]),
+    );
+
+    await _tap(tester, _tile('후 사진 1'));
+    expect(_tile('후 사진 1 뺌'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+
+    expect(find.text(AppStrings.formLeaveAsk), findsNothing);
+    expect(find.byKey(ScreenKeys.reportPreview), findsNothing);
+  });
+
   testWidgets('미디어·케어 메모·함께 보이는 항목·기간 안내를 보이고, 머리에 "5개 중 4개"를 센다', (
     tester,
   ) async {

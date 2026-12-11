@@ -12,11 +12,13 @@ import 'package:chagocnote/features/visit/screens/program_edit_screen.dart';
 import 'package:chagocnote/features/visit/screens/program_screen.dart';
 import 'package:chagocnote/features/visit/screens/program_sheets.dart';
 import 'package:chagocnote/l10n/app_strings.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/customer_test_app.dart';
 import '../../../support/fake_http_client_adapter.dart';
+import '../../../support/leave_guard_checks.dart';
 import '../../../support/visit_fixtures.dart';
 import '../../../support/visit_test_backend.dart';
 
@@ -399,9 +401,8 @@ void main() {
     });
 
     testWidgets('지운 뒤 닫히는 동안 다시 읽은 404 가 오류 띠·오류 화면으로 보이지 않는다', (tester) async {
-      // 지금의 go_router 길은 전환 시간이 0 이라(18.0.1 이 찾는 MaterialApp 이 material_ui 의 것이라
-      // 앱의 MaterialApp 을 못 알아보고 전환 없는 쪽을 쓴다) 닫히는 동안이 없다 — 닫히는 동안을 보려고
-      // 전환이 있는 MaterialPageRoute 로 쌓는다. 지우기의 답은 붙잡아 묻는 시트가 다 닫힌 뒤에 오게 한다.
+      // 닫히는 동안을 프레임마다 보려고 전환이 있는 MaterialPageRoute 로 직접 쌓는다(이 테스트를 쓸 때는
+      // 라우터의 길에 전환이 없었다 — 지금은 `screenRoute` 가 같은 전환을 준다). 지우기의 답은 붙잡아 묻는 시트가 다 닫힌 뒤에 오게 한다.
       final server = _Server()..deleteGate = Completer<void>();
       useTallView(tester);
       final setup = CustomerTestSetup(server.backend.call, overrides: _today);
@@ -502,6 +503,17 @@ void main() {
       WidgetTester tester,
       _Server server,
     ) => _open(tester, server, path: '/training-programs/31/edit');
+
+    leaveGuardTests(
+      '프로그램 고치기',
+      open: (tester) async {
+        await openEdit(tester, _Server());
+      },
+      edit: (tester) =>
+          tester.enterText(find.byKey(const ValueKey('program-goal')), '적던 목표'),
+      screen: find.byType(ProgramEditScreen),
+      kept: find.text('적던 목표'),
+    );
 
     testWidgets('고치기 — 이름과 처음 긴장 정도를 바꿔 저장하면 그 값이 실리고 닫힌다', (tester) async {
       final server = _Server(
@@ -691,6 +703,47 @@ void main() {
       await _tap(tester, find.text(AppStrings.formLeave));
       expect(closed.closed, isTrue);
       expect(server.puts, isEmpty);
+    });
+
+    testWidgets('고치기 — iOS 에서 고친 것이 있으면 왼쪽 끝을 밀어도 묻는 창을 거친다', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      try {
+        final server = _Server();
+        final (_, closed) = await openEdit(tester, server);
+
+        await tester.enterText(
+          find.byKey(const ValueKey('program-goal')),
+          '새 목표',
+        );
+        await tester.pump();
+        await tester.dragFrom(const Offset(5, 300), const Offset(300, 0));
+        await tester.pumpAndSettle();
+
+        expect(find.text(AppStrings.formLeaveAsk), findsOneWidget);
+        expect(closed.closed, isFalse);
+        expect(find.byType(ProgramEditScreen), findsOneWidget);
+
+        await _tap(tester, find.text(AppStrings.formLeaveStay));
+        expect(closed.closed, isFalse);
+        expect(server.puts, isEmpty);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    testWidgets('고치기 — iOS 에서 고친 것이 없으면 왼쪽 끝을 밀어 묻지 않고 나간다', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      try {
+        final (_, closed) = await openEdit(tester, _Server());
+
+        await tester.dragFrom(const Offset(5, 300), const Offset(300, 0));
+        await tester.pumpAndSettle();
+
+        expect(find.text(AppStrings.formLeaveAsk), findsNothing);
+        expect(closed.closed, isTrue);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
     });
 
     testWidgets('고치기 — 고친 것이 없으면 묻지 않고 나간다', (tester) async {

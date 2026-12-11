@@ -10,12 +10,11 @@ import '../../../core/time/today_provider.dart';
 import '../../../design/app_theme.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
+import '../../../design/widgets/leave_guard.dart';
 import '../../../design/widgets/app_back_button.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_card.dart';
 import '../../../design/widgets/app_choice_chip.dart';
-import '../../../design/widgets/app_sheet.dart';
-import '../../../design/widgets/app_sheet_action.dart';
 import '../../../l10n/app_strings.dart';
 import '../../auth/state/shop_selection.dart';
 import '../api/program_models.dart';
@@ -181,33 +180,6 @@ class _ProgramEditScreenState extends ConsumerState<ProgramEditScreen> {
   }
 
   /// 고친 것이 있으면 나가기 전에 한 번 묻는다(서류의 글 고치기와 같다).
-  Future<void> _askLeave() async {
-    final leave = await AppSheet.show<bool>(
-      context,
-      builder: (sheet) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            child: Text(
-              AppStrings.formLeaveAsk,
-              style: AppTypography.bodyStrong,
-            ),
-          ),
-          AppSheetAction(
-            label: AppStrings.formLeave,
-            onTap: () => Navigator.of(sheet).pop(true),
-          ),
-          AppSheetAction(
-            label: AppStrings.formLeaveStay,
-            onTap: () => Navigator.of(sheet).pop(false),
-          ),
-        ],
-      ),
-    );
-    if (leave == true && mounted) _leave();
-  }
-
   @override
   Widget build(BuildContext context) {
     final shopId = ref.watch(selectedShopIdProvider);
@@ -219,11 +191,9 @@ class _ProgramEditScreenState extends ConsumerState<ProgramEditScreen> {
         ? const AsyncValue<TrainingForm>.loading()
         : ref.watch(trainingFormProvider(shopId));
     // 저장하는 동안은 묻지도 나가지도 않는다 — 저장이 끝나면 스스로 닫는다.
-    return PopScope(
-      canPop: _left || (!_busy && !_dirty),
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !_busy && !_left) _askLeave();
-      },
+    return LeaveGuard(
+      dirty: !_left && _dirty,
+      busy: !_left && _busy,
       child: Scaffold(
         body: AppBackground(
           child: SafeArea(

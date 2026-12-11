@@ -272,7 +272,8 @@ void main() {
         after.where((o) => o.code != null).length == defaults.length,
         '기본 항목의 수가 바뀌었다',
       );
-      await tap(p(AppStrings.back));
+      // 왼쪽 끝을 밀어 뒤로 간다(iOS) — 화면 전환이 살아 있는지 흐름에서도 본다.
+      await swipeBack();
       await waitFor(find.byKey(ScreenKeys.trainingSettings));
     });
 

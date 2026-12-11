@@ -16,6 +16,7 @@
 | 임베딩 프로세스 (기록 검색의 뜻 검색) | Python · ONNX 런타임(CPU) · multilingual-e5-small | `embed/` |
 | 개발 환경 | Docker Compose (pgvector · redis · minio · backend · auth · embed · gateway · web) | `infra/` |
 | 설계·계획 | 서브 프로젝트별 문서 | `docs/superpowers/` |
+| 방향 | 정한 것과 판단이 갈릴 때의 순서 (세션을 시작할 때 읽는다) | `_docs/direction.md` |
 
 먼저 읽을 문서: `_docs/architecture.md`(계층·슬라이스·폴더 작명 규칙), `_docs/harness.md`(검증 명령). 화면을 만들거나 고칠 때는 `_docs/ui-glossary.md`(화면 요소의 이름과 고르는 기준)의 이름으로 말한다. 앱 폴더에서 작업할 때는 그 앱의 `CLAUDE.md`도 읽는다. 웹 폴더에서 작업할 때는 `web/CLAUDE.md`를 읽는다.
 

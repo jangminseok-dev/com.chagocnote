@@ -124,6 +124,17 @@ Future<void> tap(Finder f) async {
   await pumpFor(const Duration(milliseconds: 500));
 }
 
+/// 뒤로 간다 — iOS 에서는 왼쪽 끝을 밀고, 안드로이드에서는 화면의 뒤로 버튼을 누른다.
+Future<void> swipeBack() async {
+  if (Platform.isIOS) {
+    final size = t.view.physicalSize / t.view.devicePixelRatio;
+    await t.dragFrom(Offset(5, size.height / 2), Offset(size.width * 0.8, 0));
+  } else {
+    await t.tap(find.bySemanticsLabel(AppStrings.back).first);
+  }
+  await pumpFor(const Duration(milliseconds: 800));
+}
+
 Future<void> enter(String key, String text) async {
   final f = find.byKey(ValueKey(key));
   await reveal(f);

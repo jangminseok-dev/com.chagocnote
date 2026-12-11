@@ -9,6 +9,9 @@
 //   SHOTS_DIR=... flutter drive --driver=test_driver/integration_test.dart \
 //     --target=integration_test/record_flow_test.dart -d <기기> \
 //     --dart-define=APP_ENV=dev --dart-define=API_BASE_URL=http://127.0.0.1:8080 <준비의 --dart-define 들>
+// 선택(안드로이드): --dart-define=REAL_BACK=true — 확인 3 의 시스템 뒤로 가기를 흉내 내지 않고 `SYSTEM_BACK_NOW` 를
+//   찍은 뒤 30초를 기다린다. 그 줄을 보고 바깥에서 `adb shell input keyevent 4` 를 한 번 보낸다.
+//   에뮬레이터는 `adb reverse tcp:8080 tcp:8080` 과 `adb reverse tcp:9010 tcp:9010`(사진 저장소)을 먼저 한다.
 
 import 'dart:convert';
 import 'dart:io';
@@ -32,6 +35,9 @@ const visitA = int.fromEnvironment('VISIT_A');
 const visitB = int.fromEnvironment('VISIT_B');
 const ownerName = String.fromEnvironment('OWNER');
 const staffName = String.fromEnvironment('STAFF');
+
+/// 참이면 시스템 뒤로 가기를 흐름이 흉내 내지 않고 바깥의 진짜 키 입력을 기다린다(안드로이드 확인용).
+const realBack = bool.fromEnvironment('REAL_BACK');
 
 /// 앨범 대신 — 4000×3000 PNG 한 장(렌디션이 3000 으로 줄이는지)과 GPS·기기명·방향 6 이 든 JPEG 한 장
 /// (EXIF 를 지우고 방향을 픽셀에 적용하는지)을 준다.
@@ -197,7 +203,8 @@ void main() {
       await tap(btn(AppStrings.completeWithRecord));
       await waitFor(find.text(AppStrings.completeTitle));
       await shot('02c-next-sheet');
-      soft(find.textContaining('→ ').evaluate().isNotEmpty, '다음 예약 미리보기가 없다');
+      // ⑬: 다음 예약 줄은 `N주 뒤 … · 출처` 다.
+      soft(find.textContaining('주 뒤').evaluate().isNotEmpty, '다음 예약 미리보기가 없다');
       await tap(btn(AppStrings.close));
       await waitFor(find.text('목욕 · 30,000원'));
       await shot('02d-detail-care');
@@ -211,18 +218,31 @@ void main() {
         '총액·결제 줄이 없다',
       );
       soft(
-        find.text(AppStrings.statusCompleted).evaluate().isNotEmpty,
+        // ⑬: 상태 칩은 낱말을 잇는다(`완료 · 결제 완료`).
+        find.textContaining(AppStrings.statusCompleted).evaluate().isNotEmpty,
         '완료로 보이지 않는다',
       );
     });
 
-    await step('3', '[기록 수정] → 총액을 고쳐 저장(할인)', () async {
+    await step('3', '[기록 수정] → 총액을 고치다 시스템 뒤로 가기 → 묻고 머문다 → 저장(할인)', () async {
       await openVisit(visitA);
       await tap(btn(AppStrings.editRecord));
       await waitFor(find.byKey(ScreenKeys.visitRecord));
       await pumpFor(const Duration(seconds: 1));
       soft(p('전 사진 2').evaluate().isNotEmpty, '기록 화면에 붙은 사진 둘이 없다');
       await enter('total', '27000');
+      // 고친 것이 있을 때 시스템 뒤로 가기는 묻는 창을 거친다 — 머물면 적던 것이 그대로다.
+      if (realBack) {
+        // 기기의 진짜 뒤로 가기: 이 줄을 본 바깥(실행한 쪽)이 `adb shell input keyevent 4` 를 한 번 보낸다.
+        note('SYSTEM_BACK_NOW');
+      } else {
+        await binding.handlePopRoute();
+      }
+      await waitFor(find.text(AppStrings.formLeaveAsk), timeout: const Duration(seconds: 30));
+      await shot('03a-leave-ask');
+      await tap(find.text(AppStrings.formLeaveStay));
+      soft(find.byKey(ScreenKeys.visitRecord).evaluate().isNotEmpty, '머물렀는데 기록 화면이 닫혔다');
+      soft(fieldText('total') == '27000', '머문 뒤 적던 총액이 남아 있지 않다');
       await tap(btn(AppStrings.save));
       await waitFor(
         find.text(

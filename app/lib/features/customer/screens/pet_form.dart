@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../design/widgets/leave_guard.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
 import '../../../design/widgets/app_button.dart';
@@ -294,8 +295,43 @@ class _PetFormState extends State<PetForm> {
   Widget _chips(List<Widget> chips) =>
       Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: chips);
 
+  /// 나갈 때 묻기([LeaveGuard])가 견주는 값 — 처음 값과 같으면 고친 것이 없다.
+  Object? _values() => [
+    _name.text,
+    _breed.text,
+    _birthDate.text,
+    _birthYear.text,
+    _weight.text,
+    _memo.text,
+    _species,
+    _sex,
+    _neutered,
+    _ageMode,
+    _noKnownConditions,
+    {for (final e in _conditions.entries) e.key: e.value.text},
+    [
+      for (final o in _others) [o.label.text, o.note.text],
+    ],
+  ];
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => EditTracker(
+    // 지병 칸은 늘고 줄어 그릴 때마다 다시 묶는다.
+    watch: Listenable.merge([
+      _name,
+      _breed,
+      _birthDate,
+      _birthYear,
+      _weight,
+      _memo,
+      ..._conditions.values,
+      for (final o in _others) ...[o.label, o.note],
+    ]),
+    values: _values,
+    child: _body(context),
+  );
+
+  Widget _body(BuildContext context) {
     final breeds = switch (_species) {
       'dog' => AppStrings.dogBreeds,
       'cat' => AppStrings.catBreeds,

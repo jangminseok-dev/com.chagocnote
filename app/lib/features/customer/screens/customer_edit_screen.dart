@@ -8,6 +8,7 @@ import '../../../core/router/screen_keys.dart';
 import '../../../design/app_theme.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
+import '../../../design/widgets/leave_guard.dart';
 import '../../../design/widgets/app_back_button.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_sheet.dart';
@@ -102,7 +103,10 @@ class _CustomerEditScreenState extends ConsumerState<CustomerEditScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      LeaveGuard(child: _screen(context));
+
+  Widget _screen(BuildContext context) {
     // 매장이 바뀌면 다시 그려야 하므로 build 안에서는 watch 한다(_shopId
     // getter 는 read 라 액션 메서드 전용).
     final shopId = ref.watch(selectedShopIdProvider);
