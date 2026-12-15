@@ -9,6 +9,7 @@ import 'package:chagocnote/core/storage/prefs_store.dart';
 import 'package:chagocnote/core/storage/token_store.dart';
 import 'package:chagocnote/design/app_theme.dart';
 import 'package:chagocnote/design/bridge/glass_surface.dart';
+import 'package:chagocnote/design/text_scale_limit.dart';
 import 'package:chagocnote/features/auth/state/session.dart';
 import 'package:chagocnote/features/auth/state/session_controller.dart';
 import 'package:dio/dio.dart';
@@ -105,8 +106,11 @@ Widget customerRouterApp(ProviderContainer container) {
         return MaterialApp.router(
           routerConfig: router,
           theme: appTheme(),
-          builder: (context, child) =>
-              GlassBridge(factory: const OpaqueSurfaceFactory(), child: child!),
+          // 글자 배율의 상한은 앱 뿌리(`App`)와 같은 것을 쓴다 — 테스트의 화면도 1.3배까지만 커진다.
+          builder: (context, child) => limitTextScale(
+            context,
+            GlassBridge(factory: const OpaqueSurfaceFactory(), child: child!),
+          ),
         );
       },
     ),
