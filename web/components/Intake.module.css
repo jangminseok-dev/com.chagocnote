@@ -66,6 +66,29 @@
   resize: vertical;
 }
 
+/* 선택 칸과 날짜 칸도 직접 그린다 — 브라우저 기본은 아이폰(WebKit)이 작고 둥근 회색 칸으로, 안드로이드(크롬)가
+   네모 칸으로 그려 글자 칸과 높이·모서리가 달라진다. 높이는 글자 칸(45px)과 같게 둔다. */
+select.input,
+.input[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 45px;
+  margin: 0;
+  line-height: 19px;
+}
+
+select.input {
+  padding-right: 38px;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6' fill='none' stroke='%23161616' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    right 13px center / 14px no-repeat;
+}
+
+/* 아이폰은 날짜 칸의 값을 가운데에 둔다 — 다른 칸처럼 왼쪽에서 시작하게 한다. */
+.input[type='date']::-webkit-date-and-time-value {
+  text-align: left;
+}
+
 .input:focus,
 .area:focus {
   outline: 2px solid var(--ink);

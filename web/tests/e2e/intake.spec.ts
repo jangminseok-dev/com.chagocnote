@@ -43,6 +43,22 @@ async function fillPet(page: Page, name: string) {
 
 test.describe.configure({ mode: 'serial' })
 
+test('날짜 칸과 선택 칸은 브라우저 기본 모양에 맡기지 않는다 — 글자 칸과 높이·모서리가 같다', async ({ page }) => {
+  await page.goto(links.intakeNew)
+  await page.waitForLoadState('networkidle')
+  const look = (label: string) =>
+    page.getByLabel(label, { exact: true }).evaluate((el) => {
+      const style = getComputedStyle(el)
+      return { appearance: style.appearance, radius: style.borderTopLeftRadius, height: Math.round(el.getBoundingClientRect().height) }
+    })
+  const text = await look('아이 이름')
+
+  await chip(page, '생일을 알아요').click()
+  expect(await look('생일')).toEqual({ appearance: 'none', radius: text.radius, height: text.height })
+  await chip(page, '태어난 해만 알아요').click()
+  expect(await look('태어난 해')).toEqual({ appearance: 'none', radius: text.radius, height: text.height })
+})
+
 test('필수로 글자를 치는 칸은 넷 이하이고 폭 320 에서 옆으로 넘치지 않는다', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto(links.intakeNew)
