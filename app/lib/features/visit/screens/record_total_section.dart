@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import '../../../design/widgets/amount_input_formatter.dart';
 import '../../../l10n/app_strings.dart';
 import 'record_section.dart';
 
@@ -26,10 +26,7 @@ class RecordTotalSection extends StatelessWidget {
       key: const ValueKey('total'),
       controller: controller,
       keyboardType: TextInputType.number,
-      inputFormatters: [
-        FilteringTextInputFormatter.digitsOnly,
-        LengthLimitingTextInputFormatter(9),
-      ],
+      inputFormatters: const [AmountInputFormatter()],
       decoration: InputDecoration(
         suffixText: AppStrings.wonUnit,
         errorText: errorText,

@@ -357,7 +357,7 @@ void main() {
       await w.open(tester);
 
       await openSheet(tester);
-      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '5000000');
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '5,000,000');
       await tester.tap(find.text(AppStrings.salesGoalClear));
       await settle(tester);
 
@@ -402,7 +402,7 @@ void main() {
 
       await openSheet(tester);
       await tester.enterText(find.byType(TextField), '12345678901234');
-      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '123456789');
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '123,456,789');
     });
 
     testWidgets('저장을 연타해도 요청은 한 번이다', (tester) async {

@@ -278,7 +278,7 @@ void main() {
     await _open(tester, server);
 
     await _tap(tester, find.bySemanticsLabel('${AppStrings.edit} 목욕'));
-    expect(find.text('30000'), findsOneWidget);
+    expect(find.text('30,000'), findsOneWidget);
     await tester.enterText(find.byType(TextField).last, '32000');
     await _tap(tester, _button(AppStrings.save));
     expect(server.prices[1], 32000);

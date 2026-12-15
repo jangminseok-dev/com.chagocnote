@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
+import '../../../design/widgets/amount_input_formatter.dart';
 import '../../../design/widgets/app_choice_chip.dart';
 import '../../../l10n/app_strings.dart';
 import '../api/visit_models.dart';
@@ -61,10 +61,7 @@ class RecordMenusSection extends StatelessWidget {
                     controller: amounts[l.menuId],
                     keyboardType: TextInputType.number,
                     textAlign: TextAlign.end,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                      LengthLimitingTextInputFormatter(9),
-                    ],
+                    inputFormatters: const [AmountInputFormatter()],
                     decoration: const InputDecoration(
                       hintText: AppStrings.amountHint,
                       suffixText: AppStrings.wonUnit,
