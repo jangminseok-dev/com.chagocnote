@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -43,6 +45,13 @@ class CalendarTab extends ConsumerStatefulWidget {
 }
 
 class _CalendarTabState extends ConsumerState<CalendarTab> {
+  /// 고른 날 카드가 떠 있는 자리 — 바닥에서 이만큼 위다(떠 있는 탭바 몫).
+  static const _previewBottom = 96.0;
+
+  /// 고른 날 카드의 지금 높이. 달력의 끝 여백이 이것을 따라간다 — 끝까지 굴리면 그 달의 마지막 주가
+  /// 카드 위로 올라온다. 카드는 그날의 예약 수·사진·남은 일 줄에 따라 길이가 다르다.
+  double _previewHeight = 0;
+
   /// 보고 있는 달(1일) — 늘 고른 날의 달이다. 다른 화면(예약 저장)이 고른 날을
   /// 다른 달로 옮기면 달력도 따라간다.
   DateTime get _month {
@@ -116,11 +125,11 @@ class _CalendarTabState extends ConsumerState<CalendarTab> {
       children: [
         ListView(
           // 아래 여백은 미리보기 카드와 떠 있는 탭바 몫이다.
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppSpacing.lg,
             0,
             AppSpacing.lg,
-            280,
+            _previewBottom + _previewHeight + AppSpacing.sm,
           ),
           children: [
             _MonthHeader(
@@ -183,17 +192,57 @@ class _CalendarTabState extends ConsumerState<CalendarTab> {
         Positioned(
           left: AppSpacing.md,
           right: 76,
-          bottom: 96,
-          child: _DayPreview(
-            shopId: shopId,
-            date: selected,
-            covers: data?.dayOf(selected)?.covers ?? const [],
-            onOpen: () => _openDay(selected),
-            onWrapUp: () => _openWrapUp(selected),
+          bottom: _previewBottom,
+          child: _HeightReporter(
+            onHeight: (height) {
+              if (mounted) setState(() => _previewHeight = height);
+            },
+            child: _DayPreview(
+              shopId: shopId,
+              date: selected,
+              covers: data?.dayOf(selected)?.covers ?? const [],
+              onOpen: () => _openDay(selected),
+              onWrapUp: () => _openWrapUp(selected),
+            ),
           ),
         ),
       ],
     );
+  }
+}
+
+/// 자식의 높이가 바뀌면 그 프레임이 끝난 뒤에 알린다(배치하는 도중에는 상태를 바꿀 수 없다).
+class _HeightReporter extends SingleChildRenderObjectWidget {
+  const _HeightReporter({required this.onHeight, super.child});
+
+  final ValueChanged<double> onHeight;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderHeightReporter(onHeight);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderHeightReporter renderObject,
+  ) => renderObject.onHeight = onHeight;
+}
+
+class _RenderHeightReporter extends RenderProxyBox {
+  _RenderHeightReporter(this.onHeight);
+
+  ValueChanged<double> onHeight;
+  double? _reported;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final height = size.height;
+    if (height == _reported) return;
+    _reported = height;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (attached) onHeight(height);
+    });
   }
 }
 
