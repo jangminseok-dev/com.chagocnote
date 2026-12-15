@@ -119,6 +119,35 @@ void main() {
     expect(find.text('02 / 02'), findsOneWidget);
   });
 
+  testWidgets('겹친 카드가 길어도 아래가 잘리지 않는다 — 넘기기가 그만큼 길어지고 쪽 글자가 내려간다', (tester) async {
+    const card = Key('overlay');
+    await _pump(
+      tester,
+      _photos(2),
+      overlay: const SizedBox(key: card, width: 190, height: 60),
+    );
+    final shortTop = tester.getTopLeft(find.text('01 / 02')).dy;
+    expect(tester.getBottomLeft(find.byKey(card)).dy, lessThan(shortTop));
+
+    await _pump(
+      tester,
+      _photos(2),
+      overlay: const SizedBox(key: card, width: 190, height: 96),
+    );
+    final cardRect = tester.getRect(find.byKey(card));
+    final clip = tester.getRect(
+      find.ancestor(of: find.byKey(card), matching: find.byType(Stack)).first,
+    );
+    expect(cardRect.bottom, lessThanOrEqualTo(clip.bottom), reason: '카드의 아래 끝이 잘린다');
+    expect(
+      tester.getTopLeft(find.text('01 / 02')).dy,
+      greaterThan(cardRect.bottom),
+      reason: '쪽 글자가 카드에 깔린다',
+    );
+    // 사진 위에서의 자리(위에서 130)는 그대로다.
+    expect(cardRect.top - clip.top, 130);
+  });
+
   testWidgets('AppPhotoPager 골든 — 가운데 크게, 양옆 기울어, 이름 카드와 페이저', (tester) async {
     final target = await pumpGoldenFrame(
       tester,
