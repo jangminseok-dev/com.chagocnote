@@ -37,7 +37,12 @@ Future<void> snap(String name) async {
 Future<void> scrollDown(double dy) async {
   ScrollableState? body;
   var tallest = 0.0;
-  for (final e in find.byType(Scrollable).hitTestable().evaluate()) {
+  final scrollables = {
+    ...find.byType(Scrollable).hitTestable().evaluate(),
+    // 가운데가 떠 있는 카드에 가린 목록(달력)도 잡는다 — 윗부분으로 한 번 더 본다.
+    ...find.byType(Scrollable).hitTestable(at: const Alignment(0, -0.8)).evaluate(),
+  };
+  for (final e in scrollables) {
     final state = (e as StatefulElement).state as ScrollableState;
     if (state.widget.axisDirection != AxisDirection.down) continue;
     final height = e.size?.height ?? 0;
