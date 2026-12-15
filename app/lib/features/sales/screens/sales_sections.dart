@@ -205,7 +205,7 @@ class _SalesMenusState extends State<SalesMenus> {
           if (adjustment)
             const SizedBox(width: 16)
           else
-            const Icon(Icons.chevron_right, size: 16, color: AppColors.secondary),
+            const Icon(Icons.chevron_right, size: 16, color: AppColors.muted),
         ],
       ),
     );
@@ -420,7 +420,7 @@ class _Fact extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(label, style: AppTypography.caption),
-            if (tappable) const Icon(Icons.chevron_right, size: 14, color: AppColors.secondary),
+            if (tappable) const Icon(Icons.chevron_right, size: 14, color: AppColors.muted),
           ],
         ),
       ],

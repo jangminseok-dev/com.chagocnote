@@ -280,7 +280,7 @@ class _SearchRow extends StatelessWidget {
                   child: Icon(
                     Icons.chevron_right,
                     size: 18,
-                    color: AppColors.secondary,
+                    color: AppColors.muted,
                   ),
                 ),
             ],

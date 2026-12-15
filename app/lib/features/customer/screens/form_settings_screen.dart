@@ -423,7 +423,7 @@ class _LinkRow extends StatelessWidget {
               ),
               if (edited) const Text(AppStrings.formEdited, style: AppTypography.caption),
               const SizedBox(width: AppSpacing.sm),
-              const Icon(Icons.chevron_right, color: AppColors.secondary),
+              const Icon(Icons.chevron_right, color: AppColors.muted),
             ],
           ),
         ),

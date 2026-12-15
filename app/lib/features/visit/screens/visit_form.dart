@@ -671,7 +671,7 @@ class _SlotChip extends StatelessWidget {
               color: selectedHere
                   ? AppColors.white
                   : faint
-                  ? AppColors.secondary
+                  ? AppColors.muted
                   : AppColors.ink,
               decoration: overlap ? TextDecoration.lineThrough : null,
             ),

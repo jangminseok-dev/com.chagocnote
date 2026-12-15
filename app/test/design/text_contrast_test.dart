@@ -6,7 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// 작은 글자의 권고 기준(WCAG 2.x AA) — 글자와 바탕의 대비 4.5:1.
 const _minimum = 4.5;
 
-/// 글자에 쓰는 색 토큰.
+/// 글자에 쓰는 색 토큰. 읽는 것이 아닌 회색(`AppColors.muted` — 테두리·점선·화살표·꺼진 상태)은 글자용이 아니라
+/// 여기에 없다. 그 색을 글자 프리셋에 쓰면 아래 둘째 테스트가 잡는다.
 const _textColors = {
   'ink': AppColors.ink,
   'secondary': AppColors.secondary,
@@ -60,6 +61,10 @@ void main() {
         reason: '${preset.key} 의 색이 글자 색 토큰이 아니다',
       );
     }
+  });
+
+  test('읽는 것이 아닌 회색은 글자용 토큰과 다른 색이다 — 글자 기준(4.5:1)을 넘지 않아도 된다', () {
+    expect(_textColors.values, isNot(contains(AppColors.muted)));
   });
 
   test('보조 글자의 회색은 기준을 넘는 가장 밝은 값이다 — 한 단계 밝히면 가장 어두운 바탕에서 못 미친다', () {

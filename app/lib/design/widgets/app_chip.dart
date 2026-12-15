@@ -23,7 +23,7 @@ class AppChip extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppRadius.pill),
-          border: Border.all(color: AppColors.secondary, width: 1),
+          border: Border.all(color: AppColors.muted, width: 1),
         ),
         child: Text(
           label,
