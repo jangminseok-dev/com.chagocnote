@@ -1003,7 +1003,8 @@ void main() {
       );
       await shot('08g-slots-closed-day');
       soft(fBg == AppColors.backgroundTop, '휴무일 칸 바탕이 옅지 않다');
-      soft(f.style?.color == AppColors.secondary, '휴무일 칸 글자가 옅지 않다');
+      // 흐린 시간 칸은 읽는 것이 아닌 회색이다(2026-12-15 — 회색 토큰을 둘로 갈랐다).
+      soft(f.style?.color == AppColors.muted, '휴무일 칸 글자가 옅지 않다');
       soft(f.style?.decoration != TextDecoration.lineThrough, '휴무일 칸에 줄이 있다');
 
       // 보호자 탭 "노쇼 횟수 / N회"

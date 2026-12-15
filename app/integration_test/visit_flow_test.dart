@@ -808,7 +808,7 @@ void main() {
       await tap(p(dayLabel(mon)), after: const Duration(seconds: 1));
       await waitFor(find.text('· ${AppStrings.warningClosedDay}'));
       final f10 = slotText('10:00');
-      note('쉬는 날 칸 10:00 color=${f10.style?.color} (secondary=${AppColors.secondary}), decoration=${f10.style?.decoration}');
+      note('쉬는 날 칸 10:00 color=${f10.style?.color} (muted=${AppColors.muted}), decoration=${f10.style?.decoration}');
       await shot('06c-closed-day-faint');
       // 10분 단위
       await longPress(p('15:00'));
