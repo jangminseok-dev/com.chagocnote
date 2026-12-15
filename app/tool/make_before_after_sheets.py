@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """고치기 전·후의 그림을 항목마다 나란히 놓은 모음 그림을 만든다 — 그림을 보고 병합을 정하기 쉽게.
 
-  사용(app/ 에서): /usr/bin/python3 tool/make_before_after_sheets.py   (Pillow 가 든 python 으로)
+  사용(app/ 에서): /usr/bin/python3 tool/make_before_after_sheets.py [fix2]   (Pillow 가 든 python 으로)
 
 읽는 곳(있는 것만 — 없는 짝은 빼고 만든다):
   app/build/screens/before/…   고치기 전에 찍어 옮겨 둔 그림(demo·scale·web)
@@ -12,6 +12,8 @@
 
 묶음이 바뀌면 아래 FIXES 표만 고친다. 자르기(crop)는 (왼쪽, 위, 오른쪽, 아래) 픽셀이고 음수는 끝에서 센다.
 전과 후의 굴린 자리가 다르면 자르기를 [전의 자르기, 후의 자르기] 로 따로 준다.
+둘보다 많이 나란히 놓으려면(예전 / 전부 진하게 / 갈라서) 전·후 대신 [(이름표, 그림), …] 을 준다 — STEPS 참고.
+둘째 묶음의 그림은 build/screens/r2/{before,after}/… 에 있고 모음 그림의 이름은 fix2-<번호>-<이름> 이다.
 """
 import io
 import os
@@ -43,9 +45,16 @@ def load(source):
     if source.startswith("git:"):
         _, ref, path = source.split(":", 2)
         shown = subprocess.run(["git", "show", f"{ref}:{path}"], cwd=ROOT, capture_output=True)
-        return Image.open(io.BytesIO(shown.stdout)).convert("RGB") if shown.returncode == 0 else None
+        return opaque(Image.open(io.BytesIO(shown.stdout))) if shown.returncode == 0 else None
     path = os.path.join(SCREENS, source)
-    return Image.open(path).convert("RGB") if os.path.exists(path) else None
+    return opaque(Image.open(path)) if os.path.exists(path) else None
+
+
+def opaque(image):
+    """바탕이 비치는 그림(낱개 위젯의 화면 비교 이미지)은 앱의 바탕색 위에 얹는다 — 검게 보이지 않게."""
+    image = image.convert("RGBA")
+    ground = Image.new("RGBA", image.size, (245, 245, 245, 255))
+    return Image.alpha_composite(ground, image).convert("RGB")
 
 
 def tile(image, crop):
@@ -57,26 +66,41 @@ def tile(image, crop):
             if box[i] < 0 or (box[i] == 0 and i >= 2):
                 box[i] += limit
         image = image.crop(tuple(box))
-    return image.resize((TILE, max(1, round(image.height * TILE / image.width))), Image.LANCZOS)
+    # 작은 그림(낱개 위젯)을 키울 때는 픽셀을 그대로 키운다 — 뭉개지면 테두리의 색을 견줄 수 없다.
+    how = Image.NEAREST if image.width * 2 <= TILE else Image.LANCZOS
+    return image.resize((TILE, max(1, round(image.height * TILE / image.width))), how)
+
+
+LABEL_COLORS = [(150, 30, 30), (20, 110, 60), (30, 70, 150)]
 
 
 def sheet(name, title, note, pairs):
-    """pairs: [(설명, 전, 후, 자르기 또는 None 또는 [전의 자르기, 후의 자르기])]."""
-    rows, made = [], []
-    for caption, before, after, crop in pairs:
-        a, b = load(before), load(after)
-        if a is None or b is None:
-            print(f"  빠짐 — {caption} ({'전' if a is None else '후'} 그림이 없다)")
+    """pairs: [(설명, 전, 후, 자르기)] 또는 [(설명, [(이름표, 그림), …], 자르기)].
+
+    자르기는 None, 하나(모든 칸에), 또는 칸마다의 목록이다."""
+    made = []
+    for pair in pairs:
+        if len(pair) == 4:
+            caption, before, after, crop = pair
+            tiles = [("전", before), ("후", after)]
+        else:
+            caption, tiles, crop = pair
+        images = [(label, load(source)) for label, source in tiles]
+        missing = [label for label, image in images if image is None]
+        if missing:
+            print(f"  빠짐 — {caption} ({'·'.join(missing)} 그림이 없다)")
             continue
-        crop_a, crop_b = crop if isinstance(crop, list) else (crop, crop)
-        made.append((caption, tile(a, crop_a), tile(b, crop_b)))
+        crops = crop if isinstance(crop, list) else [crop] * len(images)
+        made.append((caption, [(label, tile(image, c)) for (label, image), c in zip(images, crops)]))
     if not made:
         return None
-    for i in range(0, len(made), PER_ROW):
-        rows.append(made[i:i + PER_ROW])
-    pair_width = TILE * 2 + GAP
-    width = PAD * 2 + pair_width * min(PER_ROW, len(made)) + PAIR_GAP * (min(PER_ROW, len(made)) - 1)
-    heights = [max(max(a.height, b.height) for _, a, b in row) for row in rows]
+    columns = max(len(tiles) for _, tiles in made)
+    per_row = PER_ROW if columns <= 2 else 2
+    rows = [made[i:i + per_row] for i in range(0, len(made), per_row)]
+    group_width = TILE * columns + GAP * (columns - 1)
+    across = min(per_row, len(made))
+    width = PAD * 2 + group_width * across + PAIR_GAP * (across - 1)
+    heights = [max(image.height for _, tiles in row for _, image in tiles) for row in rows]
     height = TITLE + sum(CAPTION + LABEL + h + PAD for h in heights)
     out = Image.new("RGB", (width, height), "white")
     draw = ImageDraw.Draw(out)
@@ -84,12 +108,12 @@ def sheet(name, title, note, pairs):
     draw.text((PAD, 64), note, fill=(90, 90, 90), font=font(20))
     y = TITLE
     for row, row_height in zip(rows, heights):
-        for i, (caption, a, b) in enumerate(row):
-            x = PAD + i * (pair_width + PAIR_GAP)
+        for i, (caption, tiles) in enumerate(row):
+            x = PAD + i * (group_width + PAIR_GAP)
             draw.text((x, y + 6), caption, fill=(20, 20, 20), font=font(22))
-            for j, (label, image) in enumerate((("전", a), ("후", b))):
+            for j, (label, image) in enumerate(tiles):
                 tx = x + j * (TILE + GAP)
-                draw.text((tx, y + CAPTION + 2), label, fill=(150, 30, 30) if j == 0 else (20, 110, 60), font=font(20))
+                draw.text((tx, y + CAPTION + 2), label, fill=LABEL_COLORS[min(j, len(LABEL_COLORS) - 1)], font=font(20))
                 out.paste(image, (tx, y + CAPTION + LABEL))
                 draw.rectangle(
                     [tx - 1, y + CAPTION + LABEL - 1, tx + TILE, y + CAPTION + LABEL + image.height],
@@ -142,7 +166,76 @@ FIXES = [
       ("동의서의 체크 칸 — Pixel 7", "before/web/pixel7/2-form-consent.png", "after/web/pixel7/2-form-consent.png", (0, -820, 0, -180))]),
 ]
 
+# ── 둘째 묶음(2026-12-15) ─────────────────────────────────────────────────────────────
+R2B, R2A = "r2/before", "r2/after"
+TEST = "app/test/"
+
+
+def steps(path):
+    """7번의 셋 — 예전 / 전부 진하게(1번 커밋) / 갈라서(7번 커밋). 화면 비교 이미지는 그 커밋의 것이다."""
+    return [("예전 #8D8D8D", f"git:8b0d84e5^:{TEST}{path}"), ("전부 진하게 #6B6B6B", f"git:9237f423^:{TEST}{path}"),
+            ("갈라서(글자만 진하게)", f"git:9237f423:{TEST}{path}")]
+
+
+def web(key, what, crops):
+    """[(아이폰 자르기), (Pixel 7 자르기)] — 두 기기의 전·후."""
+    return [(f"{what} — {label}", f"{R2B}/web/{device}/{key}.png", f"{R2A}/web/{device}/{key}.png", crop)
+            for (device, label), crop in zip((("iphone", "아이폰"), ("pixel7", "Pixel 7")), crops)]
+
+
+FIXES += [
+    ("fix2-1-calendar-end", "둘째 1. 달력을 끝까지 굴렸을 때의 마지막 주",
+     "끝 여백이 고른 날 카드의 높이를 따라간다. 전: 마지막 주가 카드 밑에 깔린다. 후: 카드 위로 올라온다.",
+     [("달력 — 끝까지 굴림", f"{R2B}/demo/22-end-calendar.png", f"{R2A}/demo/22-end-calendar.png", None),
+      ("달력 — 굴리기 전(달라지지 않는다)", f"{R2B}/demo/03-home-calendar.png", f"{R2A}/demo/03-home-calendar.png", None)]),
+    ("fix2-2-save-all", "둘째 2. 웹의 [모두 저장] — 알림장과 같은 검은 알약",
+     "사진 모아 보기. 누르는 자리의 높이는 54 다. (후 그림에는 3번의 글자 색도 들어 있다.)",
+     web("7-me-photos", "사진 모아 보기", [(0, 620, 0, 1280), (0, 540, 0, 1150)])),
+    ("fix2-3-web-text-color", "둘째 3. 웹의 작은 글자 색 — #8D8D8D → #6B6B6B",
+     "보조 글자(--mute)와 문진표·서명 칸의 안내 글. 큰 장식 영문(Notes 등)과 꺼진 입력 칸은 그대로다. 아이폰 그림.",
+     [("내 기록", f"{R2B}/web/iphone/4-me.png", f"{R2A}/web/iphone/4-me.png", None),
+      ("지난 알림장(오른쪽 아래 칸은 6번)", f"{R2B}/web/iphone/5-me-list.png", f"{R2A}/web/iphone/5-me-list.png", (0, 0, 0, 1700)),
+      ("동의서의 이름·서명 칸", f"{R2B}/web/iphone/2-form-consent.png", f"{R2A}/web/iphone/2-form-consent.png", (0, 2750, 0, 3700)),
+      ("문진표의 칸 이름과 안내 글", f"{R2B}/web/iphone/9-intake.png", f"{R2A}/web/iphone/9-intake.png", (0, 300, 0, 1900)),
+      ("알림장 한 장", f"{R2B}/web/iphone/6-me-report.png", f"{R2A}/web/iphone/6-me-report.png", (0, 0, 0, 1500)),
+      ("로그인", f"{R2B}/web/iphone/3-login.png", f"{R2A}/web/iphone/3-login.png", None)]),
+    ("fix2-5-sales-fab", "둘째 5. 매출 탭에서는 + 버튼을 숨긴다",
+     "오른쪽 끝의 건수·금액 위에 뜨던 + 가 없다. 다른 탭의 + 는 그대로다. (결제 수단의 금액이 다른 것은 시연 자료가 찍을 때마다 새로 만들어져서다.)",
+     [("매출 탭", f"{R2B}/demo/18-sales.png", f"{R2A}/demo/18-sales.png", None),
+      ("매출 탭 — 굴린 자리", f"{R2B}/demo/19-sales-more.png", f"{R2A}/demo/19-sales-more.png", None),
+      ("매출 탭 — 끝까지 굴림", f"{R2B}/demo/24-end-sales.png", f"{R2A}/demo/24-end-sales.png", None),
+      ("화면 비교 이미지", f"git:1ce189b5^:{TEST}features/sales/screens/goldens/sales_month_top.png",
+       f"git:1ce189b5:{TEST}features/sales/screens/goldens/sales_month_top.png", None),
+      ("캘린더 탭(+ 가 그대로 있다)", f"{R2B}/demo/03-home-calendar.png", f"{R2A}/demo/03-home-calendar.png", BOTTOM)]),
+    ("fix2-6-cover-date", "둘째 6. 사진 없는 알림장의 칸 — 알림장 머리와 같은 큰 날짜",
+     "지난 알림장 목록. 빈 회색 네모였던 칸에 세리프의 날짜 숫자와 영문 월·요일이 들어간다.",
+     web("5-me-list", "지난 알림장", [(0, 1500, 0, 0), (0, 1350, 0, 0)])
+     + [("견줄 것 — 알림장 한 장의 머리", f"{R2B}/web/iphone/6-me-report.png", f"{R2A}/web/iphone/6-me-report.png", (0, 0, 0, 1100))]),
+    ("fix2-7a-gray-split-screens", "둘째 7. 회색 토큰을 둘로 가른다 — 다섯 화면",
+     "글자는 진한 채로, 테두리·점선·줄 끝 화살표·꺼진 버튼·흐린 시간 칸은 예전 회색으로. 셋째 칸에는 그 사이 커밋(금액 쉼표 등)도 들어 있다 — 색만은 7b.",
+     [(label, [("예전 #8D8D8D", f"before/scale/{key}-x1.0.png"), ("전부 진하게 #6B6B6B", f"after/1-scale/{key}-x1.0.png"),
+               ("갈라서(글자만 진하게)", f"{R2A}/7-scale/{key}-x1.0.png")], None) for key, label in SCALE]),
+    ("fix2-7b-gray-split-goldens", "둘째 7. 회색 토큰을 둘로 가른다 — 화면 비교 이미지",
+     "그 커밋의 화면 비교 이미지 셋. 가른 커밋에서 색 말고 달라진 것은 없다(23장 모두 밝아진 픽셀뿐, 어두워진 픽셀 0).",
+     [("칩의 테두리", steps("design/goldens/app_chip.png"), None),
+      ("점선 타일", steps("design/goldens/app_dashed_tile.png"), None),
+      ("버튼 — 꺼진 버튼의 글자와 테두리", steps("design/goldens/app_button.png"), None),
+      ("방문 상세", steps("features/visit/screens/goldens/visit_detail.png"), None),
+      ("교육 프로그램 — 줄 끝 화살표", steps("features/visit/screens/goldens/program_screen.png"), None),
+      ("기록 찾기 — 돋보기·화살표", steps("features/search/screens/goldens/search_results.png"), (0, 0, 0, 844)),
+      ("교육 기록 설정 — 화살표와 안내 글", steps("features/visit/screens/settings/goldens/training_settings_screen.png"), (0, 0, 0, 844)),
+      ("고객 목록 — 검색 칸", steps("features/customer/screens/goldens/customer_list_list.png"), None)]),
+    ("fix2-9-intake", "둘째 9. 문진표의 선택 칸·날짜 칸",
+     "아이폰에서 브라우저 기본 모양(둥근 회색 선택 칸, 키가 다른 날짜 칸)으로 새던 것을 글자 칸과 같은 모양·높이(45)로 맞췄다.",
+     web("9b-intake-year", "태어난 해(선택 칸)", [(0, 2200, 0, 2950), (0, 1900, 0, 2700)])
+     + web("9a-intake-date", "생일(날짜 칸)", [(0, 2200, 0, 2950), (0, 1900, 0, 2700)])
+     + [("문진표 전체 — 아이폰", f"{R2B}/web/iphone/9-intake.png", f"{R2A}/web/iphone/9-intake.png", None)]),
+]
+
 if __name__ == "__main__":
+    wanted = sys.argv[1:]  # 이름의 앞머리를 주면 그것만(예: fix2) — 없으면 전부
     for name, title, note, pairs in FIXES:
+        if wanted and not any(name.startswith(prefix) for prefix in wanted):
+            continue
         made = sheet(name, title, note, pairs)
         print(made if made else f"{name}: 그림이 없어 만들지 않았다")
