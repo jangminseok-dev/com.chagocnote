@@ -10,8 +10,6 @@ import 'package:chagocnote/core/time/today_provider.dart';
 import 'package:chagocnote/design/widgets/app_back_button.dart';
 import 'package:chagocnote/design/widgets/pressable.dart';
 import 'package:chagocnote/features/sales/screens/sales_tab.dart';
-import 'package:chagocnote/features/visit/screens/register_visit_screen.dart';
-import 'package:chagocnote/features/visit/state/calendar_selection.dart';
 import 'package:chagocnote/l10n/app_strings.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -551,21 +549,6 @@ void main() {
       await tester.tap(find.bySemanticsLabel(AppStrings.salesPrev));
       await settle(tester);
       expect(find.text('그 전날보다 7만 원 많아요.'), findsOneWidget);
-    });
-
-    testWidgets('매출 탭의 + 는 캘린더에서 고른 날이 아니라 오늘로 예약 등록을 연다', (tester) async {
-      final w = _World();
-      await w.open(tester);
-      w.setup.container.read(selectedDateProvider.notifier).select(DateTime(2026, 11, 20));
-
-      await tester.tap(find.bySemanticsLabel(AppStrings.addReservation));
-      await settle(tester);
-
-      expect(find.byKey(ScreenKeys.registerVisit), findsOneWidget);
-      expect(
-        tester.widget<RegisterVisitScreen>(find.byType(RegisterVisitScreen)).date,
-        DateTime(2026, 11, 14),
-      );
     });
 
     testWidgets('고른 날 카드의 읽기 이름에 금액이 있다', (tester) async {

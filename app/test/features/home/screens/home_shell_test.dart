@@ -83,18 +83,21 @@ void main() {
     expect(find.byKey(ScreenKeys.settings), findsOneWidget);
   });
 
-  testWidgets('매출 탭의 + 도 예약 등록을 연다', (tester) async {
+  testWidgets('매출 탭에는 + 가 없다 — 다른 탭으로 가면 다시 있다', (tester) async {
     final setup = _setup();
     addTearDown(setup.container.dispose);
     useTallView(tester);
     await _pumpHome(tester, setup);
+    expect(find.byType(AppFab), findsOneWidget);
+
     await tester.tap(find.text(AppStrings.tabSales));
     await settle(tester);
+    expect(find.byType(AppFab), findsNothing);
+    expect(find.bySemanticsLabel(AppStrings.addReservation), findsNothing);
 
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.text(AppStrings.tabCalendar));
     await settle(tester);
-
-    expect(find.byKey(ScreenKeys.registerVisit), findsOneWidget);
+    expect(find.bySemanticsLabel(AppStrings.addReservation), findsOneWidget);
   });
 
   testWidgets('캘린더 탭의 + 는 고른 날로 예약 등록을 열고, 저장한 날을 고른다', (tester) async {
