@@ -72,6 +72,18 @@ async function joinAs(browser: Browser, url: string, name: string): Promise<Page
   const page = await context.newPage()
   await page.goto(url)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('가족의 미용 기록을 함께 볼 수 있어요')
+  // 제목이 두 줄로 넘어가도 마지막 줄에 낱말 하나("있어요")만 남지 않는다.
+  const lastLineWords = await page.getByRole('heading', { level: 1 }).evaluate((heading) => {
+    const text = heading.firstChild as Text
+    const tops = [...text.data.matchAll(/\S+/g)].map((word) => {
+      const range = document.createRange()
+      range.setStart(text, word.index)
+      range.setEnd(text, word.index + word[0].length)
+      return Math.round(range.getBoundingClientRect().top)
+    })
+    return tops.filter((top) => top === Math.max(...tops)).length
+  })
+  expect(lastLineWords, '제목의 마지막 줄에 낱말이 하나만 남았다').toBeGreaterThan(1)
   await page.getByRole('button', { name: '로그인하고 함께 보기' }).click()
   await expect(page).toHaveURL('/login')
   const code = url.slice(url.lastIndexOf('/') + 1)
@@ -187,6 +199,12 @@ test('이 쪽 모두 저장은 공유를 못 하는 브라우저에서 이 쪽�
   await withoutShare(page)
   await openPhotos(page)
   await expect(page.locator('[data-section="save-all"]')).toContainText('이 쪽의 3개를 받아요.')
+  // 버튼은 브라우저 기본 모양이 아니다 — 스타일이 걸리지 않으면 아이폰(WebKit)에서 회색 둥근 기본 버튼으로 보인다.
+  const look = await page.locator('[data-section="save-all"]').getByRole('button', { name: SAVE_PAGE }).evaluate((el) => {
+    const style = getComputedStyle(el)
+    return { appearance: style.appearance, border: style.borderTopWidth, radius: style.borderTopLeftRadius }
+  })
+  expect(look).toEqual({ appearance: 'none', border: '1px', radius: '3px' })
   const names: string[] = []
   page.on('download', (download) => names.push(download.suggestedFilename()))
   await page.locator('[data-section="save-all"]').getByRole('button', { name: SAVE_PAGE }).click()
