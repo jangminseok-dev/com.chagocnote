@@ -377,21 +377,25 @@
   font-size: 12px;
 }
 
-/* 사진 모아 보기의 [… 모두 저장]. 알림장의 알약 모양(ReportView 의 `.page .pill`)은 이 화면에 걸리지 않아
-   브라우저 기본 버튼이 그대로 보였다 — 크롬은 가는 테두리의 네모, 아이폰(WebKit)은 회색 둥근 버튼.
-   어느 브라우저에서나 같게, 크롬에서 보이던 모양으로 직접 정한다. */
+/* 사진 모아 보기의 [… 모두 저장] — 알림장과 같은 검은 알약 모양이다(2026-12-15 사용자 결정). 알림장의 규칙
+   (ReportView 의 `.page .pill`)은 이 화면에 걸리지 않아 같은 값을 여기에 적는다. 브라우저 기본 모양에 맡기지
+   않는다 — 크롬은 가는 테두리의 네모, 아이폰(WebKit)은 회색 둥근 버튼으로 그린다. 누르는 자리의 높이는 54 다. */
 .page [data-section='save-all'] button {
   -webkit-appearance: none;
   appearance: none;
-  margin: 0;
-  padding: 1px 6px;
-  border: 1px solid #767676;
-  border-radius: 3px;
-  background: #efefef;
-  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 54px;
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 27px;
+  background: var(--ink);
+  color: #fff;
   font: inherit;
-  font-size: 13px;
-  line-height: normal;
+  font-size: 15px;
   cursor: pointer;
 }
 

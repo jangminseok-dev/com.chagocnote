@@ -199,12 +199,16 @@ test('이 쪽 모두 저장은 공유를 못 하는 브라우저에서 이 쪽�
   await withoutShare(page)
   await openPhotos(page)
   await expect(page.locator('[data-section="save-all"]')).toContainText('이 쪽의 3개를 받아요.')
-  // 버튼은 브라우저 기본 모양이 아니다 — 스타일이 걸리지 않으면 아이폰(WebKit)에서 회색 둥근 기본 버튼으로 보인다.
+  // 버튼은 알림장과 같은 검은 알약이다 — 스타일이 걸리지 않으면 브라우저 기본 버튼(아이폰은 회색 둥근 버튼)으로 보인다.
   const look = await page.locator('[data-section="save-all"]').getByRole('button', { name: SAVE_PAGE }).evaluate((el) => {
     const style = getComputedStyle(el)
-    return { appearance: style.appearance, border: style.borderTopWidth, radius: style.borderTopLeftRadius }
+    return {
+      appearance: style.appearance, background: style.backgroundColor, color: style.color,
+      radius: style.borderTopLeftRadius, height: el.getBoundingClientRect().height,
+    }
   })
-  expect(look).toEqual({ appearance: 'none', border: '1px', radius: '3px' })
+  expect(look).toMatchObject({ appearance: 'none', background: 'rgb(22, 22, 22)', color: 'rgb(255, 255, 255)', radius: '27px' })
+  expect(look.height, '누르는 자리가 44 보다 낮다').toBeGreaterThanOrEqual(44)
   const names: string[] = []
   page.on('download', (download) => names.push(download.suggestedFilename()))
   await page.locator('[data-section="save-all"]').getByRole('button', { name: SAVE_PAGE }).click()

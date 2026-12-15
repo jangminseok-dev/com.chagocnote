@@ -34,7 +34,7 @@
 - 보호자가 쓴 것이 아닌 글(케어 메모·이름·매장 정보)도 React 가 이스케이프하게 둔다. `dangerouslySetInnerHTML` 금지.
 - 화면 문구는 설계 8.2·7.3 의 글자 그대로다. 보호자에게 보이는 글은 한국어, 영문 장식("Grooming Note", "Training", "Care note", "Today's care", "Shop", 영문 월·요일, 오류 화면의 "Not found"·"Closed"·"One moment", 로그인·내 기록의 "Sign in"·"My notes"·"Notes")은 목업을 따른다. 오류 화면의 설명은 닫힌 화면에만 있다.
 - `next.config.ts` 의 `agentRules: false` 를 빼지 않는다(빼면 `next dev` 가 이 파일에 Next 의 에이전트 규칙 묶음을 끼워 넣는다 — `node_modules/next/dist/server/lib/generate-agent-files.js`). `allowedDevOrigins: ['127.0.0.1']` 도 빼지 않는다 — 백엔드가 만드는 링크는 `http://127.0.0.1:3010/r/…` 이고, 빼면 `next dev` 가 브라우저 쪽 코드를 막아 크게 보기·열람 신호·404 화면 글자가 동작하지 않는다.
-- **버튼·체크 칸을 브라우저 기본 모양에 맡기지 않는다** — 아이폰(WebKit)과 안드로이드(크롬)가 다르게 그린다. 사진 모아 보기의 [… 모두 저장]은 `Member.module.css` 의 `[data-section='save-all'] button` 이 정한다(알림장의 알약 모양 `.page .pill` 은 `ReportView` 화면에만 걸린다). 동의서·문진표의 체크 칸(`.agree input`)은 `appearance: none` 으로 직접 그린다. 문진표의 선택 칸(`select.input`)과 날짜 칸(`.input[type='date']`)도 직접 그린다 — 높이는 글자 칸과 같은 45px, 선택 칸의 화살표는 바탕 그림이다(`Intake.module.css`). e2e 가 이 자리들의 `appearance` 를 본다. 모양은 `pnpm screens` 의 아이폰 그림으로 견준다.
+- **버튼·체크 칸을 브라우저 기본 모양에 맡기지 않는다** — 아이폰(WebKit)과 안드로이드(크롬)가 다르게 그린다. 사진 모아 보기의 [… 모두 저장]은 알림장과 같은 검은 알약이고(높이 54) `Member.module.css` 의 `[data-section='save-all'] button` 이 정한다(알림장의 알약 모양 `.page .pill` 은 `ReportView` 화면에만 걸려서 같은 값을 따로 적었다). 동의서·문진표의 체크 칸(`.agree input`)은 `appearance: none` 으로 직접 그린다. 문진표의 선택 칸(`select.input`)과 날짜 칸(`.input[type='date']`)도 직접 그린다 — 높이는 글자 칸과 같은 45px, 선택 칸의 화살표는 바탕 그림이다(`Intake.module.css`). e2e 가 이 자리들의 `appearance` 를 본다. 모양은 `pnpm screens` 의 아이폰 그림으로 견준다.
 - **제목(`h1`~`h3`)은 `text-wrap: balance` 다**(`globals.css`) — 두 줄로 넘어갈 때 마지막 줄에 낱말 하나만 남지 않는다. 지원하지 않는 브라우저(iOS 17.4 이하)는 예전처럼 끊긴다.
 
 ## 기록 모아 보기와 가족 (⑫)
