@@ -36,4 +36,36 @@ void main() {
       ['start', 'complete', 'cancel', 'no_show', 'revert'],
     );
   });
+
+  test('취소 사유도 enum 으로 한 번만 바뀌고, 보내는 값은 서버 값 그대로다', () {
+    expect(CancelReason.fromCode('customer_request'), CancelReason.customerRequest);
+    expect(CancelReason.fromCode('shop_reason'), CancelReason.shopReason);
+    expect(CancelReason.fromCode('weather'), CancelReason.unknown);
+    expect(
+      [for (final r in CancelReason.values) r.code],
+      ['customer_request', 'shop_reason', ''],
+    );
+    expect(
+      Visit.fromJson(visitJson(status: 'canceled', cancelReason: 'shop_reason')).cancelReason,
+      CancelReason.shopReason,
+    );
+    // 취소가 아닌 방문에는 사유가 없다.
+    expect(Visit.fromJson(visitJson()).cancelReason, isNull);
+  });
+
+  test('함께 바꿀 방문은 이 방문과, 같은 묶음에서 상태가 같은 형제다', () {
+    final detail = VisitDetail.fromJson(
+      visitDetailJson(
+        visit: visitJson(visitId: 101, status: 'in_progress'),
+        group: [
+          visitJson(visitId: 102, status: 'in_progress'),
+          visitJson(visitId: 103, status: 'completed'),
+          visitJson(visitId: 104, status: 'in_progress'),
+        ],
+      ),
+    );
+    expect(detail.sameStatusIds, [101, 102, 104]);
+    // 혼자인 방문은 자기뿐이다.
+    expect(VisitDetail.fromJson(visitDetailJson()).sameStatusIds, [101]);
+  });
 }

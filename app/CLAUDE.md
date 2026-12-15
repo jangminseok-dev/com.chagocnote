@@ -36,7 +36,7 @@
 - **+ 버튼이 떠 있는 홈 탭의 목록은 끝 여백을 `AppFab.listEndSpace(context)` 로 둔다** — 끝까지 굴리면 마지막 카드가 + 버튼과 탭 띠 위로 올라온다(굴리는 도중에 겹치는 것은 그대로다). 고정값으로 두면 아래 안전 영역이 있는 기기에서 그만큼 버튼 밑에 깔린다. 지금은 피드와 고객 목록이다(`test/features/home/screens/home_shell_test.dart`). 매출 탭·하루 목록은 끝에서 가리는 것이 없어 고정값 그대로이고, 달력의 고른 날 카드는 오른쪽을 + 버튼 자리만큼 비워 둔다.
 - **앱은 기기의 글자 배율을 1.3배까지만 따라간다**(`design/text_scale_limit.dart` 의 `maxTextScale`·`limitTextScale` — 앱 뿌리 `App` 과 테스트의 앱 틀 `customerRouterApp` 이 `MaterialApp.builder` 에 같은 것을 꽂는다). 1.3배까지는 넘침이 없고 2배에서는 하루 목록·예약 등록 ②가 넘친다 — 2배를 다 받도록 화면을 고치는 일은 아직 하지 않았다. 다섯 화면(하루 목록·방문 상세·기록·예약 등록 ②·반려동물 상세)이 1.3배에서 넘치지 않는다는 것은 보통의 `flutter test` 가 지킨다(`test/support/scale_shots.dart` 의 `scaleShots` — 화면 테스트 파일 끝에서 부른다). 앱 뿌리가 묶는다는 것은 `test/app_test.dart`.
 - 글래스는 떠 있는 조작 계층에만 쓴다(`test/design/glass_boundary_test.dart`). 예외는 피드 카드의 이름 카드 하나(④ 설계 10.1 ②) — 실제 글래스는 비쳐 보이므로 그 위 글자는 잉크색으로 쓴다.
-- 서버의 상태 문자열은 `fromJson`에서 enum(`VisitStatus`·`VisitAction`)으로 한 번만 바꾼다. 화면의 `switch`는 `_ =>` 폴백 없이 완전 열거한다 — 상태·행동을 더하면 컴파일러가 빠진 곳을 찾는다.
+- 서버의 상태 문자열은 `fromJson`에서 enum(`VisitStatus`·`VisitAction`·`CancelReason`)으로 한 번만 바꾼다. 화면의 `switch`는 `_ =>` 폴백 없이 완전 열거한다 — 상태·행동을 더하면 컴파일러가 빠진 곳을 찾는다.
 - 서버 응답의 필드명은 변환하지 않는다. 모델은 평범한 클래스에 `fromJson` 을 직접 쓴다. 코드 생성기를 도입하지 않는다.
 - `liquid_glass_widgets` 는 `lib/design/bridge/` 안에서만 import 한다. 화면은 `lib/design/widgets` 만 쓴다.
 - 토큰을 로그에 남기지 않는다. `print`·`debugPrint`·dio `LogInterceptor` 를 쓰지 않는다(`avoid_print` 는 오류다).

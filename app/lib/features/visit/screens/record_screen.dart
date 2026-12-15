@@ -600,13 +600,6 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     });
   }
 
-  /// 같은 묶음에서 이 방문과 상태가 같은 방문들 — 가족은 함께 끝낸다. 기록은 이 방문에만 쓴다.
-  List<int> _sameStatusIds(VisitDetail detail) => [
-    detail.visit.visitId,
-    for (final v in detail.group)
-      if (v.status == detail.visit.status) v.visitId,
-  ];
-
   Future<void> _submit(VisitDetail detail, {required bool withRecord}) async {
     final shopId = _shopId;
     if (shopId == null || _busy) return;
@@ -620,7 +613,8 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
           .read(visitCommandsProvider)
           .transition(
             shopId,
-            visitIds: _sameStatusIds(detail),
+            // 가족은 함께 끝낸다. 기록은 이 방문에만 쓴다.
+            visitIds: detail.sameStatusIds,
             action: VisitAction.complete,
           );
       _completed = true;

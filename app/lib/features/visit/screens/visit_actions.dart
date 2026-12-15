@@ -23,8 +23,8 @@ import 'visit_labels.dart';
 /// 상태를 바꾸기 전에 묻는 시트들 — 방문 상세와 하루 목록 카드가 함께 쓴다.
 abstract final class VisitSheets {
   /// 취소 사유(필수). 닫으면 null.
-  static Future<String?> cancelReason(BuildContext context) =>
-      AppSheet.show<String>(
+  static Future<CancelReason?> cancelReason(BuildContext context) =>
+      AppSheet.show<CancelReason>(
         context,
         builder: (context) => Column(
           mainAxisSize: MainAxisSize.min,
@@ -33,12 +33,14 @@ abstract final class VisitSheets {
             const SizedBox(height: AppSpacing.lg),
             AppButton(
               label: AppStrings.reasonCustomerRequest,
-              onPressed: () => Navigator.of(context).pop('customer_request'),
+              onPressed: () =>
+                  Navigator.of(context).pop(CancelReason.customerRequest),
             ),
             const SizedBox(height: AppSpacing.sm),
             AppButton(
               label: AppStrings.reasonShopReason,
-              onPressed: () => Navigator.of(context).pop('shop_reason'),
+              onPressed: () =>
+                  Navigator.of(context).pop(CancelReason.shopReason),
             ),
           ],
         ),
@@ -247,7 +249,7 @@ class VisitChoice {
   const VisitChoice(this.action, {this.cancelReason});
 
   final VisitAction action;
-  final String? cancelReason;
+  final CancelReason? cancelReason;
 }
 
 /// 전이에 필요한 것을 시트로 묻는다(취소 사유, 노쇼 확인). 묻지 않는 전이(시작·되돌리기)는 그대로

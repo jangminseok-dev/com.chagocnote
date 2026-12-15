@@ -141,7 +141,7 @@ class VisitApi {
     int shopId, {
     required List<int> visitIds,
     required VisitAction action,
-    String? cancelReason,
+    CancelReason? cancelReason,
   }) async {
     final data =
         await _client.post(
@@ -149,7 +149,7 @@ class VisitApi {
               data: {
                 'visit_ids': visitIds,
                 'action': action.code,
-                'cancel_reason': ?cancelReason,
+                'cancel_reason': ?cancelReason?.code,
               },
             )
             as Map<String, dynamic>;
