@@ -13,8 +13,9 @@ abstract final class AppColors {
   /// 본문 텍스트·아이콘·단일 포인트 색.
   static const ink = Color(0xFF161616);
 
-  /// 보조 텍스트(캡션, 비활성 상태).
-  static const secondary = Color(0xFF8D8D8D);
+  /// 보조 텍스트(캡션, 비활성 상태). 작은 글자(11px)에 쓰여, 바탕 셋([white]·[backgroundTop]·
+  /// [backgroundBottom]) 어디에서나 대비 4.5:1 을 넘는 가장 밝은 회색이다(`text_contrast_test`).
+  static const secondary = Color(0xFF6B6B6B);
 
   /// 구분선.
   static const line = Color(0xFFDCDCDC);
