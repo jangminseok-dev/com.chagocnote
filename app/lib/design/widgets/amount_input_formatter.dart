@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 
+import '../../l10n/app_strings.dart';
+
 /// 금액(원)을 적는 칸의 입력 규칙 — 적는 동안에도 천 단위 쉼표로 보인다(`55000` → `55,000`).
 /// 숫자만 받고 [maxDigits] 자리까지다(가득 찬 칸에 더 치면 받지 않는다).
 ///
@@ -88,15 +90,7 @@ int _offsetAfter(String text, int count) {
 }
 
 /// 숫자 글자를 세 자리마다 쉼표로 끊는다(`3250000` → `3,250,000`). 숫자가 아닌 글자는 버리고, 빈 글은 빈 글이다.
-String groupDigits(String text) {
-  final digits = _digits(text);
-  final out = StringBuffer();
-  for (var i = 0; i < digits.length; i++) {
-    if (i > 0 && (digits.length - i) % 3 == 0) out.write(',');
-    out.write(digits[i]);
-  }
-  return out.toString();
-}
+String groupDigits(String text) => AppStrings.groupThousands(_digits(text));
 
 /// 금액 칸의 글자를 값으로 — 쉼표를 버리고 읽는다. 숫자가 없으면 null.
 int? amountOf(String text) => int.tryParse(_digits(text));
