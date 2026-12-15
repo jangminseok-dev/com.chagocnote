@@ -198,6 +198,27 @@
   object-fit: cover;
 }
 
+/* 사진이 없는 알림장의 칸 — 알림장 머리와 같은 큰 날짜 숫자(세리프)를 왼쪽 아래에 둔다 */
+.coverDate {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+  height: 100%;
+  padding: 14px;
+  font-family: var(--font-serif);
+}
+
+.coverDate > span {
+  font-size: 64px;
+  line-height: 0.86;
+}
+
+.coverDate > i {
+  font-size: 13px;
+  line-height: 1.25;
+}
+
 .reports b {
   display: block;
   font-size: 13px;

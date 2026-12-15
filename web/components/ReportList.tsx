@@ -1,4 +1,4 @@
-import { koreanFullDate } from '../lib/format'
+import { dayNumber, koreanFullDate, monthAndWeekday } from '../lib/format'
 import type { ReportPage } from '../lib/guardian'
 import { RememberList } from './BackToList'
 import styles from './Member.module.css'
@@ -36,8 +36,10 @@ export function ReportList({ linkId, petId, page }: { linkId: number; petId: num
             <li key={item.report_id} id={`r${item.report_id}`} data-section="item">
               <a href={`/me/${linkId}/${item.report_id}`}>
                 <span className={styles.cover}>
-                  {item.cover && (
+                  {item.cover ? (
                     <img src={item.cover.url} width={item.cover.width} height={item.cover.height} alt="" loading="lazy" />
+                  ) : (
+                    <CoverDate visitDate={item.visit_date} />
                   )}
                 </span>
                 <b>{koreanFullDate(item.visit_date)}</b>
@@ -56,5 +58,20 @@ export function ReportList({ linkId, petId, page }: { linkId: number; petId: num
         </nav>
       )}
     </main>
+  )
+}
+
+/** 사진이 없는 알림장의 칸 — 알림장 머리와 같은 큰 날짜. 날짜는 아래 글자에 있어 읽히지 않게 둔다. */
+function CoverDate({ visitDate }: { visitDate: string }) {
+  const [month, weekday] = monthAndWeekday(visitDate)
+  return (
+    <span className={styles.coverDate} data-cover-date aria-hidden="true">
+      <span>{dayNumber(visitDate)}</span>
+      <i>
+        {month}
+        <br />
+        {weekday}
+      </i>
+    </span>
   )
 }
