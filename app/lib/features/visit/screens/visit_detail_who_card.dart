@@ -4,6 +4,7 @@ import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
 import '../../../design/widgets/app_card.dart';
 import '../../../design/widgets/app_chip.dart';
+import '../../../design/widgets/app_words_line.dart';
 import '../../customer/state/customer_input.dart';
 import '../api/visit_marks.dart';
 import '../api/visit_models.dart';
@@ -29,25 +30,26 @@ class VisitWhoCard extends StatelessWidget {
           horizontal: AppSpacing.md,
           vertical: AppSpacing.sm,
         ),
-        child: Row(
+        // 이름·품종과 상태 칩이 한 줄에 들어가면 양 끝에 두고, 칩이 길어 자리가 모자라면 칩이 아랫줄로 간다 —
+        // 품종과 몸무게가 두 줄로 갈리지 않는다.
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.xs,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    visitsTitle([visit]),
-                    style: AppTypography.titleKo.copyWith(fontSize: 17),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (pet != null)
-                    Text(
-                      '${pet.breed} · ${formatWeight(pet.weightKg)}',
-                      style: AppTypography.caption,
-                    ),
-                ],
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  visitsTitle([visit]),
+                  style: AppTypography.titleKo.copyWith(fontSize: 17),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (pet != null)
+                  AppWordsLine([pet.breed, formatWeight(pet.weightKg)]),
+              ],
             ),
             AppChip(
               label: [
