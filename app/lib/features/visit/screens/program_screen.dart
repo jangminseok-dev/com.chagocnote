@@ -405,7 +405,7 @@ class _TextRow extends StatelessWidget {
             const Icon(
               Icons.chevron_right,
               size: 18,
-              color: AppColors.secondary,
+              color: AppColors.muted,
             ),
           ],
         ),
@@ -518,7 +518,7 @@ class _SessionRow extends StatelessWidget {
               const Icon(
                 Icons.chevron_right,
                 size: 18,
-                color: AppColors.secondary,
+                color: AppColors.muted,
               ),
             ],
           ),

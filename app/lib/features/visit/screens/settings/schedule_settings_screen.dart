@@ -462,7 +462,7 @@ class _TimeRow extends StatelessWidget {
               const Icon(
                 Icons.chevron_right,
                 size: 18,
-                color: AppColors.secondary,
+                color: AppColors.muted,
               ),
             ],
           ),

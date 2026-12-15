@@ -354,8 +354,8 @@ void main() {
       expect(find.byKey(ScreenKeys.visitRecord), findsOneWidget);
       expect(find.text(AppStrings.completeRecordTitle), findsOneWidget);
       expect(find.text('4.2'), findsOneWidget);
-      expect(_text(tester, 'amount-1'), '30000');
-      expect(_text(tester, 'total'), '30000');
+      expect(_text(tester, 'amount-1'), '30,000');
+      expect(_text(tester, 'total'), '30,000');
 
       await _tap(tester, find.bySemanticsLabel(AppStrings.paymentCard));
       await tester.enterText(_field('careNote'), '  발바닥 각질  ');
@@ -387,15 +387,17 @@ void main() {
 
     await _tap(tester, find.bySemanticsLabel('위생'));
     expect(_text(tester, 'amount-2'), '');
-    expect(_text(tester, 'total'), '30000');
+    expect(_text(tester, 'total'), '30,000');
     await tester.enterText(_field('amount-2'), '10000');
     await settle(tester);
-    expect(_text(tester, 'total'), '40000');
+    // 적는 동안에도 천 단위 쉼표로 보인다 — 서버에는 숫자로 간다(아래의 저장 본문).
+    expect(_text(tester, 'amount-2'), '10,000');
+    expect(_text(tester, 'total'), '40,000');
 
     await tester.enterText(_field('total'), '35000');
     await tester.enterText(_field('amount-1'), '32000');
     await settle(tester);
-    expect(_text(tester, 'total'), '35000');
+    expect(_text(tester, 'total'), '35,000');
 
     await _tap(tester, find.bySemanticsLabel('목욕'));
     await _tap(tester, _button(AppStrings.save));
@@ -431,8 +433,8 @@ void main() {
     final (app, closed) = await _open(tester, server);
 
     expect(find.text('4'), findsOneWidget);
-    expect(_text(tester, 'amount-4'), '55000');
-    expect(_text(tester, 'total'), '50000');
+    expect(_text(tester, 'amount-4'), '55,000');
+    expect(_text(tester, 'total'), '50,000');
     expect(_text(tester, 'careNote'), '발바닥 각질');
     expect(_text(tester, 'internalNote'), '예민함');
     expect(app.images.urls, contains(contains('thumb/shops/3/53.jpg')));

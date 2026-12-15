@@ -123,7 +123,7 @@ void main() {
     edit: (tester) =>
         tester.enterText(find.byKey(const ValueKey('wrap-up-total')), '45000'),
     screen: find.byKey(ScreenKeys.wrapUp),
-    kept: find.text('45000'),
+    kept: find.text('45,000'),
   );
 
   testWidgets('하루 마무리의 결제 적기 — 금액은 그대로 두고 결제 수단만 골라도 나갈 때 묻는다', (tester) async {
@@ -162,7 +162,7 @@ void main() {
     await _open(tester, server);
 
     final total = find.byKey(const ValueKey('wrap-up-total'));
-    expect(tester.widget<TextField>(total).controller!.text, '30000');
+    expect(tester.widget<TextField>(total).controller!.text, '30,000');
     expect(tester.widget<AppButton>(_button(AppStrings.save)).onPressed, isNull);
 
     await _tap(tester, find.text(AppStrings.paymentCard));

@@ -216,6 +216,8 @@ Future<void> step(String id, String title, Future<void> Function() body) async {
       throw TestFailure('어긋남 ${softFails.length}건: ${softFails.join(' | ')}');
     }
     results.add('PASS $id $title');
+    // 시간 제한에 걸렸을 때 어느 단계에서 멈췄는지 가르는 줄이다(tool/flow_stall.py).
+    debugPrint('STEP $id 통과');
   } catch (e, st) {
     results.add(
       'FAIL $id $title :: ${e.toString().split('\n').take(8).join(' / ')}',

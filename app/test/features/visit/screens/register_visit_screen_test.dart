@@ -356,7 +356,7 @@ void main() {
     expect(tileColor('15:00'), AppColors.white);
     final faint = tester.widget<Text>(find.text('16:00'));
     expect(faint.style!.decoration, isNot(TextDecoration.lineThrough));
-    expect(faint.style!.color, AppColors.secondary);
+    expect(faint.style!.color, AppColors.muted, reason: '흐린 칸은 읽는 것이 아닌 회색이다');
     expect(tileColor('16:00'), AppColors.backgroundTop);
     final both = tester.widget<Text>(find.text('17:00'));
     expect(both.style!.decoration, TextDecoration.lineThrough);

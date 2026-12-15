@@ -98,61 +98,60 @@ class _AppPhotoPagerState extends State<AppPhotoPager> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
-          height: AppPhotoPager._height,
-          child: Stack(
-            children: [
-              if (photos.isEmpty)
-                const Align(
-                  alignment: Alignment.topCenter,
-                  child: _Card(photo: null),
-                )
-              else
-                PageView.builder(
-                  controller: _controller,
-                  itemCount: photos.length,
-                  onPageChanged: (i) => setState(() => _index = i),
-                  itemBuilder: (context, i) => AnimatedBuilder(
-                    animation: _controller,
-                    builder: (context, child) {
-                      final page =
-                          _controller.hasClients &&
-                              _controller.position.haveDimensions
-                          ? _controller.page!
-                          : _index.toDouble();
-                      final delta = (i - page).clamp(-1.0, 1.0);
-                      return Transform.translate(
-                        offset: Offset(0, 22 * delta.abs()),
-                        child: Transform.rotate(
-                          angle: delta * 6 * math.pi / 180,
-                          child: Transform.scale(
-                            scale: 1 - 0.3 * delta.abs(),
-                            alignment: Alignment.topCenter,
-                            child: child,
+        // 높이는 사진 자리(206)가 정하고, 겹친 카드가 길면(상태 칩이 아랫줄로 간 이름 카드) 그만큼 길어진다 —
+        // 카드의 아래 끝이 잘리지 않는다.
+        Stack(
+          children: [
+            SizedBox(
+              height: AppPhotoPager._height,
+              child: photos.isEmpty
+                  ? const Align(
+                      alignment: Alignment.topCenter,
+                      child: _Card(photo: null),
+                    )
+                  : PageView.builder(
+                      controller: _controller,
+                      itemCount: photos.length,
+                      onPageChanged: (i) => setState(() => _index = i),
+                      itemBuilder: (context, i) => AnimatedBuilder(
+                        animation: _controller,
+                        builder: (context, child) {
+                          final page =
+                              _controller.hasClients &&
+                                  _controller.position.haveDimensions
+                              ? _controller.page!
+                              : _index.toDouble();
+                          final delta = (i - page).clamp(-1.0, 1.0);
+                          return Transform.translate(
+                            offset: Offset(0, 22 * delta.abs()),
+                            child: Transform.rotate(
+                              angle: delta * 6 * math.pi / 180,
+                              child: Transform.scale(
+                                scale: 1 - 0.3 * delta.abs(),
+                                alignment: Alignment.topCenter,
+                                child: child,
+                              ),
+                            ),
+                          );
+                        },
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: Pressable(
+                            semanticLabel: photos[i].semanticLabel,
+                            onTap: () => _tap(i),
+                            child: _Card(photo: photos[i]),
                           ),
                         ),
-                      );
-                    },
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: Pressable(
-                        semanticLabel: photos[i].semanticLabel,
-                        onTap: () => _tap(i),
-                        child: _Card(photo: photos[i]),
                       ),
                     ),
-                  ),
-                ),
-              if (widget.overlay != null)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: 130,
-                  // 이름 카드 위에서 시작한 탭·밀기도 넘기기에 닿게 한다.
-                  child: IgnorePointer(child: Center(child: widget.overlay)),
-                ),
-            ],
-          ),
+            ),
+            if (widget.overlay != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 130),
+                // 이름 카드 위에서 시작한 탭·밀기도 넘기기에 닿게 한다.
+                child: IgnorePointer(child: Center(child: widget.overlay)),
+              ),
+          ],
         ),
         if (photos.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.sm),

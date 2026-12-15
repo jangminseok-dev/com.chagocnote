@@ -101,6 +101,8 @@ test('동의서를 열면 문안과 아이·지병이 보이고 글자를 치는
   // 편의 기준 — 글자를 치는 칸 하나(이름), 서명, 체크, 보내기.
   expect(await page.locator('input[type="text"], input:not([type]), textarea').count()).toBe(1)
   expect(await page.locator('input[type="checkbox"]').count()).toBe(1)
+  // 체크 칸은 브라우저 기본 모양이 아니다(아이폰과 안드로이드가 다르게 그린다) — 직접 그린 네모다.
+  expect(await page.locator('input[type="checkbox"]').evaluate((el) => getComputedStyle(el).appearance)).toBe('none')
   expect(await page.locator('button[type="submit"]').count()).toBe(1)
   // 브라우저가 부른 곳은 웹 자신뿐이다 — 백엔드를 직접 부르지 않는다.
   expect([...hosts]).toEqual(['127.0.0.1:3010'])

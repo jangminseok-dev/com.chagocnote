@@ -154,7 +154,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--faint);
+  color: var(--mute);
   font-size: 14px;
   pointer-events: none;
 }
@@ -200,7 +200,25 @@
   width: 22px;
   height: 22px;
   margin: 0;
-  accent-color: var(--ink);
+  /* 체크 칸을 직접 그린다 — 브라우저 기본은 아이폰(WebKit, 둥근 모서리)과 안드로이드(크롬, 네모)가 다르다. */
+  -webkit-appearance: none;
+  appearance: none;
+  border: 1px solid #767676;
+  border-radius: 3px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.agree input:checked {
+  border-color: var(--ink);
+  background: var(--ink)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 16px no-repeat;
+}
+
+.agree input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 /* 글자 줄 전체가 누르는 자리다(44px). */

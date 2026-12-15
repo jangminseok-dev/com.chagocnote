@@ -7,6 +7,7 @@ import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
 import '../../../design/widgets/app_choice_chip.dart';
 import '../../../design/widgets/app_error_retry.dart';
+import '../../../design/widgets/app_fab.dart';
 import '../../../design/widgets/app_icon_toggle.dart';
 import '../../../design/widgets/app_search_field.dart';
 import '../../../design/widgets/app_segment.dart';
@@ -270,11 +271,16 @@ class _CardList extends StatelessWidget {
         ],
       );
     }
-    // 아래 여백은 떠 있는 탭바와 + 버튼 몫이다.
+    // 아래 여백은 떠 있는 탭바와 + 버튼 몫이다 — 끝까지 굴리면 마지막 카드가 + 버튼 위로 올라온다.
     return ListView.builder(
       controller: scroll,
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, 120),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        0,
+        AppSpacing.lg,
+        AppFab.listEndSpace(context),
+      ),
       itemCount: state.items.length + 1,
       itemBuilder: (context, index) {
         if (index == state.items.length) {

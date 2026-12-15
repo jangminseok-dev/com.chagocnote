@@ -14,6 +14,7 @@ import '../../../design/app_theme.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
+import '../../../design/widgets/amount_input_formatter.dart';
 import '../../../design/widgets/leave_guard.dart';
 import '../../../design/widgets/app_back_button.dart';
 import '../../../design/widgets/app_button.dart';
@@ -218,12 +219,12 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     for (final line in start.lines) {
       _lines.add((menuId: line.menuId, name: line.name));
       _amounts[line.menuId] = TextEditingController(
-        text: line.amount?.toString() ?? '',
+        text: amountText(line.amount),
       );
     }
     final total = start.totalAmount;
     _totalTouched = total != null && '$total' != sumText(start.lines);
-    _total.text = total == null ? sumText(start.lines) : '$total';
+    _total.text = groupDigits(total == null ? sumText(start.lines) : '$total');
     _payment = start.payment;
     _care.controller.text = start.careNote;
     _internal.controller.text = start.internalNote;
@@ -280,7 +281,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     {..._t.checked},
   ];
 
-  int? _amountOf(int menuId) => int.tryParse(_amounts[menuId]?.text ?? '');
+  int? _amountOf(int menuId) => amountOf(_amounts[menuId]?.text ?? '');
 
   List<FormLine> get _formLines => [
     for (final l in _lines)
@@ -289,7 +290,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
 
   void _followSum() {
     if (_totalTouched) return;
-    _total.text = sumText(_formLines);
+    _total.text = groupDigits(sumText(_formLines));
   }
 
   void _toggleMenu(Menu menu) {
@@ -301,7 +302,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       } else {
         _lines.add((menuId: menu.menuId, name: menu.name));
         _amounts[menu.menuId] = TextEditingController(
-          text: menu.price?.toString() ?? '',
+          text: amountText(menu.price),
         );
       }
       _followSum();
@@ -337,7 +338,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       weight = parseWeight(_weight.text);
       if (weight == null) errors['weight'] = AppStrings.weightInvalid;
     }
-    final total = int.tryParse(_total.text);
+    final total = amountOf(_total.text);
     final amounts = [for (final l in _lines) _amountOf(l.menuId) ?? 0];
     if ((total ?? 0) > maxAmount || amounts.any((a) => a > maxAmount)) {
       errors['amount'] = AppStrings.amountTooLarge;
@@ -599,13 +600,6 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     });
   }
 
-  /// 같은 묶음에서 이 방문과 상태가 같은 방문들 — 가족은 함께 끝낸다. 기록은 이 방문에만 쓴다.
-  List<int> _sameStatusIds(VisitDetail detail) => [
-    detail.visit.visitId,
-    for (final v in detail.group)
-      if (v.status == detail.visit.status) v.visitId,
-  ];
-
   Future<void> _submit(VisitDetail detail, {required bool withRecord}) async {
     final shopId = _shopId;
     if (shopId == null || _busy) return;
@@ -619,7 +613,8 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
           .read(visitCommandsProvider)
           .transition(
             shopId,
-            visitIds: _sameStatusIds(detail),
+            // 가족은 함께 끝낸다. 기록은 이 방문에만 쓴다.
+            visitIds: detail.sameStatusIds,
             action: VisitAction.complete,
           );
       _completed = true;

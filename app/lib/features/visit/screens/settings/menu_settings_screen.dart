@@ -9,6 +9,7 @@ import '../../../../design/app_theme.dart';
 import '../../../../design/tokens/app_colors.dart';
 import '../../../../design/tokens/app_spacing.dart';
 import '../../../../design/tokens/app_typography.dart';
+import '../../../../design/widgets/amount_input_formatter.dart';
 import '../../../../design/widgets/app_back_button.dart';
 import '../../../../design/widgets/app_button.dart';
 import '../../../../design/widgets/app_card.dart';
@@ -394,7 +395,7 @@ class _MenuSheet extends StatefulWidget {
 class _MenuSheetState extends State<_MenuSheet> {
   late final _name = TextEditingController(text: widget.initial?.name ?? '');
   late final _price = TextEditingController(
-    text: widget.initial?.price?.toString() ?? '',
+    text: amountText(widget.initial?.price),
   );
   late int? _duration = widget.initial?.defaultDurationMinutes;
   late bool _isTraining = widget.initial?.isTraining ?? false;
@@ -411,7 +412,7 @@ class _MenuSheetState extends State<_MenuSheet> {
   void _submit() {
     final name = _name.text.trim();
     // 숫자만 받으니 비었거나 숫자다. 비우면 가격 미정.
-    final price = int.tryParse(_price.text);
+    final price = amountOf(_price.text);
     setState(() {
       _nameError = name.isEmpty ? AppStrings.menuNameRequired : null;
       _priceError = price != null && price > maxAmount
@@ -498,10 +499,7 @@ class _MenuSheetState extends State<_MenuSheet> {
         TextField(
           controller: _price,
           keyboardType: TextInputType.number,
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(9),
-          ],
+          inputFormatters: const [AmountInputFormatter()],
           decoration: InputDecoration(
             labelText: AppStrings.menuPriceLabel,
             hintText: AppStrings.priceUnset,

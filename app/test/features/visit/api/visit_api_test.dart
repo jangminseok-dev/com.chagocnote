@@ -338,7 +338,7 @@ void main() {
       3,
       visitIds: [101],
       action: VisitAction.cancel,
-      cancelReason: 'shop_reason',
+      cancelReason: CancelReason.shopReason,
     );
     expect(_json(s.adapter.lastBodyByPath[path]), {
       'visit_ids': [101],

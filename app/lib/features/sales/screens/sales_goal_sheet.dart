@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/error/error_messages.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
+import '../../../design/widgets/amount_input_formatter.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../l10n/app_strings.dart';
@@ -31,7 +31,7 @@ class _GoalForm extends ConsumerStatefulWidget {
 }
 
 class _GoalFormState extends ConsumerState<_GoalForm> {
-  late final _amount = TextEditingController(text: widget.current == null ? '' : '${widget.current}');
+  late final _amount = TextEditingController(text: amountText(widget.current));
   bool _busy = false;
   String? _errorText;
 
@@ -85,10 +85,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
           autofocus: true,
           enabled: !_busy,
           keyboardType: TextInputType.number,
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(9),
-          ],
+          inputFormatters: const [AmountInputFormatter()],
           decoration: InputDecoration(
             labelText: AppStrings.salesGoalLabel,
             hintText: AppStrings.salesGoalHint,

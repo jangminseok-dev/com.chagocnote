@@ -159,9 +159,12 @@ class VisitDetailBody extends ConsumerWidget {
               if (visit.cancelReason != null)
                 VisitInfoCard(
                   label: AppStrings.cancelReasonLabel,
-                  value: visit.cancelReason == 'shop_reason'
-                      ? AppStrings.reasonShopReason
-                      : AppStrings.reasonCustomerRequest,
+                  // 모르는 사유는 지금까지처럼 고객 요청으로 보인다.
+                  value: switch (visit.cancelReason!) {
+                    CancelReason.shopReason => AppStrings.reasonShopReason,
+                    CancelReason.customerRequest ||
+                    CancelReason.unknown => AppStrings.reasonCustomerRequest,
+                  },
                 ),
               VisitInfoCard(
                 label: AppStrings.previousVisitLabel,

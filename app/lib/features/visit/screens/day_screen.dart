@@ -21,6 +21,7 @@ import '../../../design/widgets/app_fab.dart';
 import '../../../design/widgets/app_icon_toggle.dart';
 import '../../../design/widgets/app_photo_tile.dart';
 import '../../../design/widgets/app_sheet.dart';
+import '../../../design/widgets/app_words_line.dart';
 import '../../../design/widgets/pressable.dart';
 import '../../../l10n/app_strings.dart';
 import '../../auth/state/shop_selection.dart';
@@ -449,7 +450,7 @@ class _GroupCard extends StatelessWidget {
       menusLabel(first.menus),
       ownerLabel(first.customer),
       ...marks,
-    ].join(' · ');
+    ];
     return Opacity(
       opacity: group.occupiesTime ? 1 : 0.5,
       child: Pressable(
@@ -482,7 +483,8 @@ class _GroupCard extends StatelessWidget {
                       visitsTitle(group.visits),
                       style: AppTypography.bodyStrong,
                     ),
-                    Text(caption, style: AppTypography.caption),
+                    // 줄이 넘어가도 "알림장 보냄" 같은 낱말 묶음은 쪼개지지 않는다.
+                    AppWordsLine(caption),
                     if (mixed)
                       Text(
                         statusSummary(group.visits),

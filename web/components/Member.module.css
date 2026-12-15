@@ -198,6 +198,27 @@
   object-fit: cover;
 }
 
+/* 사진이 없는 알림장의 칸 — 알림장 머리와 같은 큰 날짜 숫자(세리프)를 왼쪽 아래에 둔다 */
+.coverDate {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+  height: 100%;
+  padding: 14px;
+  font-family: var(--font-serif);
+}
+
+.coverDate > span {
+  font-size: 64px;
+  line-height: 0.86;
+}
+
+.coverDate > i {
+  font-size: 13px;
+  line-height: 1.25;
+}
+
 .reports b {
   display: block;
   font-size: 13px;
@@ -377,3 +398,29 @@
   font-size: 12px;
 }
 
+/* 사진 모아 보기의 [… 모두 저장] — 알림장과 같은 검은 알약 모양이다(2026-12-15 사용자 결정). 알림장의 규칙
+   (ReportView 의 `.page .pill`)은 이 화면에 걸리지 않아 같은 값을 여기에 적는다. 브라우저 기본 모양에 맡기지
+   않는다 — 크롬은 가는 테두리의 네모, 아이폰(WebKit)은 회색 둥근 버튼으로 그린다. 누르는 자리의 높이는 54 다. */
+.page [data-section='save-all'] button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 54px;
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 27px;
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.page [data-section='save-all'] button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

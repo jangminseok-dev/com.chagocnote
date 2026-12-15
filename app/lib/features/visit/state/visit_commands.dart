@@ -51,7 +51,7 @@ class VisitCommands {
     int shopId, {
     required List<int> visitIds,
     required VisitAction action,
-    String? cancelReason,
+    CancelReason? cancelReason,
   }) => _visitWrite(
     () => _api.transition(
       shopId,

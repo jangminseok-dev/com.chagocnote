@@ -53,7 +53,21 @@ test('이름·대표·사진이 없는 항목은 날짜만 있고 그림이 없�
   expect(within(only).getByRole('link')).toHaveAttribute('href', '/me/11/502')
   expect(only.querySelector('img')).toBeNull()
   expect(only).not.toHaveTextContent('사진·영상')
-  expect(within(only).getByRole('link').textContent).toBe('2026년 8월 15일')
+  expect(within(only).getByRole('link')).toHaveAccessibleName('2026년 8월 15일')
+})
+
+test('대표 그림이 없는 칸에는 알림장 머리와 같은 큰 날짜가 있다 — 꾸밈이라 읽히지 않는다', () => {
+  const { all } = show({ items: [BARE], next_cursor: null })
+
+  const date = all('item')[0].querySelector<HTMLElement>('[data-cover-date]')!
+  expect(date).toHaveAttribute('aria-hidden', 'true')
+  expect([...date.children].map((child) => child.textContent)).toEqual(['15', 'AugustSaturday'])
+})
+
+test('대표 그림이 있는 칸에는 큰 날짜가 없다', () => {
+  const { all } = show({ items: [item({})], next_cursor: null })
+
+  expect(all('item')[0].querySelector('[data-cover-date]')).toBeNull()
 })
 
 test('항목은 받은 순서대로다', () => {

@@ -231,6 +231,115 @@ void main() {
     expect(find.text(AppStrings.moreGroups(2)), findsOneWidget);
   });
 
+  group('끝까지 굴리면 그 달의 마지막 주가 고른 날 카드 위로 올라온다', () {
+    /// 고른 날(22일)에 예약 여섯(네 줄 + "외 2건")과 사진 — 카드가 가장 길 때. 달력 위의 알림 줄 둘
+    /// (정리 안 된 예약·다시 올 때가 된 아이)도 떠서 달력이 가장 아래로 밀린다.
+    VisitTestBackend tallDay() {
+      final backend = _backend();
+      backend.routes['GET /v1/shops/3/revisits/counts'] = (o, b) =>
+          FakeResponse(statusCode: 200, data: {'soon': 1, 'due': 1});
+      backend.routes['GET /v1/shops/3/visits/calendar'] = (o, b) =>
+          FakeResponse(
+            statusCode: 200,
+            data: calendarJson(
+              days: {
+                22: {
+                  'visit_count': 6,
+                  'completed_count': 1,
+                  'open_count': 5,
+                  'cover': thumbUrl(61),
+                  'covers': [thumbUrl(61), thumbUrl(62)],
+                },
+                30: {'visit_count': 1, 'open_count': 1},
+              },
+              unresolvedTotal: 2,
+              oldestUnresolvedDate: '2026-08-30',
+            ),
+          );
+      backend.routes['GET /v1/shops/3/visits'] = (o, b) {
+        final date = o.queryParameters['date'] as String;
+        return FakeResponse(
+          statusCode: 200,
+          data: dayJson(
+            date: date,
+            items: [
+              if (date == '2026-09-22')
+                for (var i = 0; i < 6; i++)
+                  dayItemJson(
+                    visitJson(
+                      visitId: 100 + i,
+                      date: date,
+                      start: '1$i:00',
+                      status: i == 0 ? 'completed' : 'reserved',
+                      pet: visitPetJson(petId: 20 + i, name: '아이$i'),
+                    ),
+                    groupKey: 'g$i',
+                  ),
+            ],
+          ),
+        );
+      };
+      return backend;
+    }
+
+    Future<void> scrollToEnd(WidgetTester tester) async {
+      final position = Scrollable.of(
+        tester.element(find.bySemanticsLabel('9월 30일 수')),
+      ).position;
+      position.jumpTo(position.maxScrollExtent);
+      await settle(tester);
+    }
+
+    testWidgets('카드가 길 때 — 마지막 주의 칸이 카드에 가리지 않는다', (tester) async {
+      final setup = CustomerTestSetup(
+        tallDay().call,
+        overrides: [
+          ..._today,
+          mediaImagesProvider.overrideWithValue(FakeMediaImages()),
+        ],
+      );
+      addTearDown(setup.container.dispose);
+      await _pumpHome(tester, setup);
+      expect(find.text(AppStrings.moreGroups(2)), findsOneWidget);
+      expect(find.byType(AppPhotoFan), findsOneWidget);
+
+      await scrollToEnd(tester);
+
+      final card = tester.getRect(find.byType(AppGlassCard));
+      final lastWeek = tester.getRect(find.bySemanticsLabel('9월 30일 수'));
+      expect(lastWeek.bottom, lessThanOrEqualTo(card.top), reason: '마지막 주가 카드 밑에 있다');
+    });
+
+    testWidgets('다른 날을 골라 카드가 짧아지면 끝 여백도 따라 줄어든다', (tester) async {
+      final setup = CustomerTestSetup(
+        tallDay().call,
+        overrides: [
+          ..._today,
+          mediaImagesProvider.overrideWithValue(FakeMediaImages()),
+        ],
+      );
+      addTearDown(setup.container.dispose);
+      await _pumpHome(tester, setup);
+      await scrollToEnd(tester);
+      final tall = Scrollable.of(
+        tester.element(find.bySemanticsLabel('9월 30일 수')),
+      ).position.maxScrollExtent;
+
+      // 예약이 없는 날 — 카드는 날짜와 한 줄뿐이다.
+      await tester.tap(find.bySemanticsLabel('9월 1일 화'));
+      await settle(tester);
+      await scrollToEnd(tester);
+
+      final position = Scrollable.of(
+        tester.element(find.bySemanticsLabel('9월 30일 수')),
+      ).position;
+      expect(position.maxScrollExtent, lessThan(tall));
+      final card = tester.getRect(find.byType(AppGlassCard));
+      final lastWeek = tester.getRect(find.bySemanticsLabel('9월 30일 수'));
+      expect(lastWeek.bottom, lessThanOrEqualTo(card.top));
+    });
+  });
+
   testWidgets('예약이 없는 날과 휴무일은 미리보기에 그렇게 적는다', (tester) async {
     final setup = CustomerTestSetup(_backend().call, overrides: _today);
     addTearDown(setup.container.dispose);

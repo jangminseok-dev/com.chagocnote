@@ -57,6 +57,25 @@ enum VisitAction {
   final String code;
 }
 
+/// 취소 사유. 서버 문자열은 `fromJson`에서 한 번만 enum 으로 바꾸고, 보낼 때는 [code]를 쓴다.
+///
+/// 모르는 값은 [unknown] — 서버가 앱보다 먼저 새 사유를 알게 됐을 때다. `switch`는 폴백 없이 완전 열거한다.
+enum CancelReason {
+  customerRequest('customer_request'),
+  shopReason('shop_reason'),
+  unknown('');
+
+  const CancelReason(this.code);
+
+  /// 서버 값.
+  final String code;
+
+  static CancelReason fromCode(String code) => values.firstWhere(
+    (reason) => reason.code == code,
+    orElse: () => CancelReason.unknown,
+  );
+}
+
 /// 막지 않는 경고. 서버 값 그대로다.
 abstract final class VisitWarning {
   static const overlap = 'overlap';
@@ -147,7 +166,9 @@ class Visit {
     endsAt: ShopTime.parse(json['ends_at'] as String),
     durationMinutes: json['duration_minutes'] as int,
     status: VisitStatus.fromCode(json['status'] as String),
-    cancelReason: json['cancel_reason'] as String?,
+    cancelReason: json['cancel_reason'] == null
+        ? null
+        : CancelReason.fromCode(json['cancel_reason'] as String),
     memo: json['memo'] as String?,
     menus: _menus(json['menus']),
   );
@@ -162,8 +183,8 @@ class Visit {
   final int durationMinutes;
   final VisitStatus status;
 
-  /// 'customer_request' | 'shop_reason' — 취소일 때만.
-  final String? cancelReason;
+  /// 취소일 때만.
+  final CancelReason? cancelReason;
   final String? memo;
   final List<MenuBrief> menus;
 
@@ -475,7 +496,18 @@ class VisitDetail {
   );
 
   final Visit visit;
+
+  /// 같은 묶음(가족)의 다른 방문들. 서버는 이 방문을 뺀 형제만 준다.
   final List<Visit> group;
+
+  /// 이 방문 + 같은 묶음에서 상태가 같은 형제의 ID — 가족은 함께 시작하고 함께 끝낸다
+  /// (상태 전이를 묶음에 한 번에 보낸다).
+  List<int> get sameStatusIds => [
+    visit.visitId,
+    for (final v in group)
+      if (v.status == visit.status) v.visitId,
+  ];
+
   final PreviousVisit? previousVisit;
   final int noShowCount;
 

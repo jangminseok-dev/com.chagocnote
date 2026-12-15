@@ -9,6 +9,7 @@ import 'core/proxy/shared_text_channel.dart';
 import 'core/router/app_router.dart';
 import 'design/app_theme.dart';
 import 'design/bridge/glass_setup.dart';
+import 'design/text_scale_limit.dart';
 import 'features/auth/state/session.dart';
 import 'features/auth/state/session_controller.dart';
 import 'features/visit/screens/feed_view.dart';
@@ -73,6 +74,8 @@ class _AppState extends ConsumerState<App> {
       routerConfig: _router,
       title: '차곡노트',
       theme: appTheme(),
+      // 기기의 글자 배율은 1.3배까지만 따라간다 — 그보다 크면 화면이 넘친다.
+      builder: limitTextScale,
     );
   }
 }

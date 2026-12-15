@@ -37,7 +37,7 @@ INFRA="$APP/../infra"
 OUT="$APP/build/flow-run"
 RESULTS="$APP/integration_test/flow_results.md"
 BUNDLE="com.chagocnote.app"
-LIMIT_SECONDS="${LIMIT_SECONDS:-900}" # 흐름 하나가 이보다 오래 걸리면 멈춘 것으로 본다
+LIMIT_SECONDS="${LIMIT_SECONDS:-900}" # 흐름 하나가 이보다 오래 걸리면 멈춘 것으로 본다(멈춘 단계를 비고에 남긴다)
 
 # 이름 | 준비 스크립트(tool/prepare_<이것>_flow.sh) | 종류 | manual·pending 의 까닭
 FLOWS="
@@ -104,7 +104,8 @@ run_one() { # 이름 준비 종류
   while kill -0 "$pid" 2>/dev/null; do
     if [ $((SECONDS - started)) -gt "$LIMIT_SECONDS" ]; then
       pkill -P "$pid" 2>/dev/null; kill "$pid" 2>/dev/null
-      record "$name" "실패" "-" $((SECONDS - started)) "${LIMIT_SECONDS}초 안에 끝나지 않았다"; return 1
+      # 어느 단계에서 멈췄는지 남긴다 — 단계의 번호·이름과 NOTE 의 수뿐이다(tool/flow_stall.py).
+      record "$name" "실패" "-" $((SECONDS - started)) "${LIMIT_SECONDS}초 안에 끝나지 않았다 — $(python3 "$APP/tool/flow_stall.py" "$dir/drive.log")"; return 1
     fi
     sleep 2
   done

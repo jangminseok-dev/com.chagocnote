@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -14,6 +13,7 @@ import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
 import '../../../design/widgets/leave_guard.dart';
+import '../../../design/widgets/amount_input_formatter.dart';
 import '../../../design/widgets/app_back_button.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_card.dart';
@@ -323,7 +323,7 @@ class _PaymentForm extends StatefulWidget {
 }
 
 class _PaymentFormState extends State<_PaymentForm> {
-  late final _total = TextEditingController(text: widget.prefill?.totalAmount?.toString() ?? '');
+  late final _total = TextEditingController(text: amountText(widget.prefill?.totalAmount));
   late PaymentMethod? _method = widget.prefill?.paymentMethod;
 
   @override
@@ -334,7 +334,7 @@ class _PaymentFormState extends State<_PaymentForm> {
 
   @override
   Widget build(BuildContext context) {
-    final total = int.tryParse(_total.text);
+    final total = amountOf(_total.text);
     final method = _method;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -345,7 +345,7 @@ class _PaymentFormState extends State<_PaymentForm> {
           key: const ValueKey('wrap-up-total'),
           controller: _total,
           keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(9)],
+          inputFormatters: const [AmountInputFormatter()],
           decoration: const InputDecoration(labelText: AppStrings.totalLabel, suffixText: AppStrings.wonUnit),
           onChanged: (_) => setState(() {}),
         ),

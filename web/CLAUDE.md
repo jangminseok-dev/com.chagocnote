@@ -26,6 +26,7 @@
 - **토큰이 화면에 있는 곳은 잇기 폼의 주소 하나다**(스크립트 없이 폼을 보내려면 필요하다). 숨은 칸·링크·다른 속성에 더 싣지 않는다.
 - **로그인한 보호자의 한 장은 `ReportView` 에 `token` 을 넘기지 않는다** — 열람 신호·잇기 버튼이 없고, 백엔드가 기간을 null 로 줘 기간 문구도 없다. 미리보기(og) 정보를 넣지 않는다.
 - 지난 알림장의 [더 보기]는 다음 쪽으로 넘어가는 링크다(쌓아 붙이지 않는다 — 대표 사진의 서명 주소가 짧게 산다). 다시 로그인해 돌아올 때는 첫 쪽이다.
+- **지난 알림장 목록에서 사진이 없는 알림장의 칸에는 알림장 머리와 같은 큰 날짜가 있다**(2026-12-15 사용자 결정 — `ReportList.tsx` 의 `CoverDate`, 세리프의 날짜 숫자와 영문 월·요일). 꾸밈이라 `aria-hidden` 이다 — 날짜는 아래 글자가 읽힌다.
 - `/me` 아래에 `loading.tsx`·Suspense 경계를 두지 않는다 — 307·404 가 200 으로 바뀐다.
 - `og:url`·canonical 을 넣지 않는다. 토큰이 든 주소를 더 퍼뜨리지 않는다.
 - **`next.config.ts` 의 `htmlLimitedBots` 에 `kakaotalk-scrap` 이 있다** — 빼지 않는다. 카카오 미리보기 로봇이 og 태그를 스트리밍으로 받지 않게 한다(Next 기본 목록에 이 로봇이 없다).
@@ -34,6 +35,9 @@
 - 보호자가 쓴 것이 아닌 글(케어 메모·이름·매장 정보)도 React 가 이스케이프하게 둔다. `dangerouslySetInnerHTML` 금지.
 - 화면 문구는 설계 8.2·7.3 의 글자 그대로다. 보호자에게 보이는 글은 한국어, 영문 장식("Grooming Note", "Training", "Care note", "Today's care", "Shop", 영문 월·요일, 오류 화면의 "Not found"·"Closed"·"One moment", 로그인·내 기록의 "Sign in"·"My notes"·"Notes")은 목업을 따른다. 오류 화면의 설명은 닫힌 화면에만 있다.
 - `next.config.ts` 의 `agentRules: false` 를 빼지 않는다(빼면 `next dev` 가 이 파일에 Next 의 에이전트 규칙 묶음을 끼워 넣는다 — `node_modules/next/dist/server/lib/generate-agent-files.js`). `allowedDevOrigins: ['127.0.0.1']` 도 빼지 않는다 — 백엔드가 만드는 링크는 `http://127.0.0.1:3010/r/…` 이고, 빼면 `next dev` 가 브라우저 쪽 코드를 막아 크게 보기·열람 신호·404 화면 글자가 동작하지 않는다.
+- **버튼·체크 칸을 브라우저 기본 모양에 맡기지 않는다** — 아이폰(WebKit)과 안드로이드(크롬)가 다르게 그린다. 사진 모아 보기의 [… 모두 저장]은 알림장과 같은 검은 알약이고(높이 54) `Member.module.css` 의 `[data-section='save-all'] button` 이 정한다(알림장의 알약 모양 `.page .pill` 은 `ReportView` 화면에만 걸려서 같은 값을 따로 적었다). 동의서·문진표의 체크 칸(`.agree input`)은 `appearance: none` 으로 직접 그린다. 문진표의 선택 칸(`select.input`)과 날짜 칸(`.input[type='date']`)도 직접 그린다 — 높이는 글자 칸과 같은 45px, 선택 칸의 화살표는 바탕 그림이다(`Intake.module.css`). 나이 칩을 고르면 나타나는 날짜 칸·선택 칸은 칩에서 8px 띄운다(2026-12-15 사용자 결정). e2e 가 이 자리들의 `appearance` 를 본다. 모양은 `pnpm screens` 의 아이폰 그림으로 견준다.
+- **읽어야 하는 글자의 색은 넷뿐이다** — `var(--ink)`·`var(--mute)`(#6b6b6b, 앱의 `AppColors.secondary` 와 같은 값)·`#666`·`#555`. 화면 바탕의 회색 셋(#f5f5f5·#efefef·#ececec)과 흰 카드 위에서 모두 4.5:1 을 넘는다. `var(--faint)` 는 화면 머리의 큰 장식 글자(`.mark`)에만, `#999` 는 꺼진 입력 칸에만 쓴다. `tests/text-contrast.test.ts` 가 스타일 파일의 `color:` 선언을 전부 읽어 지킨다 — 새 글자 색을 쓰려면 그 표에 값과 까닭을 적는다.
+- **제목(`h1`~`h3`)은 `text-wrap: balance` 다**(`globals.css`) — 두 줄로 넘어갈 때 마지막 줄에 낱말 하나만 남지 않는다. 지원하지 않는 브라우저(iOS 17.4 이하)는 예전처럼 끊긴다.
 
 ## 기록 모아 보기와 가족 (⑫)
 

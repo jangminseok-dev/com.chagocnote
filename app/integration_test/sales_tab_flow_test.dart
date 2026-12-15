@@ -217,7 +217,7 @@ void main() {
       await waitFor(find.byKey(const Key('sales-goal')));
       await tap(find.byKey(const Key('sales-goal')));
       await waitFor(find.text(AppStrings.salesGoalTitle));
-      soft(fieldText('sales-goal-amount') == '500000', '시트에 지금 목표가 없다');
+      soft(fieldText('sales-goal-amount') == '500,000', '시트에 지금 목표가 없다');
       await enter('sales-goal-amount', '1000000');
       await shot('S9-goal-sheet');
       await tap(find.text(AppStrings.save));

@@ -107,7 +107,7 @@ class SalesHero extends StatelessWidget {
                           const Icon(
                             Icons.chevron_right,
                             size: 14,
-                            color: AppColors.secondary,
+                            color: AppColors.muted,
                           ),
                       ],
                     ),

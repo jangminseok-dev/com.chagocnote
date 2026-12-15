@@ -44,7 +44,7 @@ class _DashedBorderPainter extends CustomPainter {
     ).deflate(0.5);
     canvas.drawRRect(rect, Paint()..color = AppColors.backgroundBottom);
     final border = Paint()
-      ..color = AppColors.secondary
+      ..color = AppColors.muted
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
     final path = Path()..addRRect(rect);

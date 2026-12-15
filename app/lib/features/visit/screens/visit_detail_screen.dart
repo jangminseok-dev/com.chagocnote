@@ -53,14 +53,6 @@ class _VisitDetailScreenState extends ConsumerState<VisitDetailScreen> {
 
   int? get _shopId => ref.read(selectedShopIdProvider);
 
-  /// 앵커(이 방문) + 같은 묶음에서 상태가 같은 형제. 서버의 `group`은 자기를
-  /// 뺀 형제만 주므로 앵커를 먼저 넣는다.
-  List<int> _sameStatusIds(VisitDetail detail) => [
-    detail.visit.visitId,
-    for (final v in detail.group)
-      if (v.status == detail.visit.status) v.visitId,
-  ];
-
   Future<void> _act(VisitDetail detail, VisitAction action) async {
     final shopId = _shopId;
     if (shopId == null || _busy || _asking) return;
@@ -87,7 +79,7 @@ class _VisitDetailScreenState extends ConsumerState<VisitDetailScreen> {
         ref,
         shopId: shopId,
         choice: choice,
-        ids: _sameStatusIds(detail),
+        ids: detail.sameStatusIds,
       );
       if (mounted) setState(() => _busy = false);
     } catch (e) {

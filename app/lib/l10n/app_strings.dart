@@ -1132,16 +1132,19 @@ class AppStrings {
   /// 링크 기간 칩 — '7일'·'30일', 기간이 없으면(null) '계속'.
   static String reportLinkDays(int? days) => days == null ? '계속' : '$days일';
 
-  /// 35000 → '35,000원'.
-  static String wonText(int amount) {
-    final digits = amount.toString();
+  /// 숫자 글자를 세 자리마다 쉼표로 끊는다(`3250000` → `3,250,000`). 금액의 쉼표는 모두 여기서 온다 —
+  /// [wonText], 매출 탭의 `won`(`sales_rules.dart`), 금액 칸의 `groupDigits`(`amount_input_formatter.dart`).
+  static String groupThousands(String digits) {
     final out = StringBuffer();
     for (var i = 0; i < digits.length; i++) {
       if (i > 0 && (digits.length - i) % 3 == 0) out.write(',');
       out.write(digits[i]);
     }
-    return '$out원';
+    return out.toString();
   }
+
+  /// 35000 → '35,000원'.
+  static String wonText(int amount) => '${groupThousands('$amount')}원';
 
   static String stepOf(int step, int total) => '$step / $total';
   static String businessHours(String opens, String closes) =>

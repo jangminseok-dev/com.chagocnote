@@ -153,7 +153,7 @@ void main() {
       await tap(find.text(AppStrings.remainingUnpaid(1)));
       await waitFor(find.byKey(ScreenKeys.wrapUp));
       await waitFor(find.text(AppStrings.wrapUpKindUnpaid));
-      soft(fieldText('wrap-up-total') == '35000', '총액이 메뉴 정가로 채워져 있지 않다');
+      soft(fieldText('wrap-up-total') == '35,000', '총액이 메뉴 정가로 채워져 있지 않다');
       await shot('R5-payment');
       taps = 0;
       await press(find.text(AppStrings.paymentCard));

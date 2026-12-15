@@ -13,8 +13,14 @@ abstract final class AppColors {
   /// 본문 텍스트·아이콘·단일 포인트 색.
   static const ink = Color(0xFF161616);
 
-  /// 보조 텍스트(캡션, 비활성 상태).
-  static const secondary = Color(0xFF8D8D8D);
+  /// 읽어야 하는 회색 — 작은 글자(캡션), 입력 칸의 안내 글, 고르지 않은 탭의 글자와 아이콘. 작은 글자(11px)에
+  /// 쓰여, 바탕 셋([white]·[backgroundTop]·[backgroundBottom]) 어디에서나 대비 4.5:1 을 넘는 가장 밝은
+  /// 회색이다(`text_contrast_test`).
+  static const secondary = Color(0xFF6B6B6B);
+
+  /// 읽는 것이 아닌 회색 — 칩·버튼의 테두리, 점선, 줄 끝 화살표, 잉크색 글자 옆의 꾸밈 아이콘, 꺼진 버튼의
+  /// 글자와 테두리, 흐린 시간 칸. 바탕 위 대비가 3:1 안팎이라 읽어야 하는 글자에는 쓰지 않는다([secondary]).
+  static const muted = Color(0xFF8D8D8D);
 
   /// 구분선.
   static const line = Color(0xFFDCDCDC);

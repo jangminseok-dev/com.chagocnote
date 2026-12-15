@@ -193,8 +193,8 @@ void main() {
       final weight = find.widgetWithText(TextField, '3.2');
       soft(weight.evaluate().isNotEmpty, '몸무게가 3.2 로 채워지지 않았다');
       soft(
-        fieldText('total') == '30000',
-        '총액이 정가 30000 으로 채워지지 않았다(${fieldText('total')})',
+        fieldText('total') == '30,000',
+        '총액이 정가 30,000 으로 채워지지 않았다(${fieldText('total')})',
       );
       await tap(p(AppStrings.paymentCard));
       await enter('careNote', '발바닥 각질이 있어 보습했어요.');
@@ -242,7 +242,7 @@ void main() {
       await shot('03a-leave-ask');
       await tap(find.text(AppStrings.formLeaveStay));
       soft(find.byKey(ScreenKeys.visitRecord).evaluate().isNotEmpty, '머물렀는데 기록 화면이 닫혔다');
-      soft(fieldText('total') == '27000', '머문 뒤 적던 총액이 남아 있지 않다');
+      soft(fieldText('total') == '27,000', '머문 뒤 적던 총액이 남아 있지 않다');
       await tap(btn(AppStrings.save));
       await waitFor(
         find.text(
@@ -279,7 +279,7 @@ void main() {
       await tap(btn(AppStrings.writeRecord));
       await waitFor(find.byKey(ScreenKeys.visitRecord));
       await pumpFor(const Duration(seconds: 1));
-      soft(fieldText('total') == '30000', '직원 화면에 총액이 채워지지 않았다');
+      soft(fieldText('total') == '30,000', '직원 화면에 총액이 채워지지 않았다');
       await tap(p(AppStrings.paymentCash));
       await shot('05b-staff-record');
       await tap(btn(AppStrings.save));

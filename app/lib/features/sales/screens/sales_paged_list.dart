@@ -167,7 +167,7 @@ class SalesListRow extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 Text(trailing!, style: AppTypography.body),
               ],
-              const Icon(Icons.chevron_right, size: 18, color: AppColors.secondary),
+              const Icon(Icons.chevron_right, size: 18, color: AppColors.muted),
             ],
           ),
         ),

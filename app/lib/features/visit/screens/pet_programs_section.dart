@@ -130,7 +130,7 @@ class _Line extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 44),
           child: Row(
             children: [
-              const Icon(Icons.school_outlined, size: 18, color: AppColors.secondary),
+              const Icon(Icons.school_outlined, size: 18, color: AppColors.muted),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(

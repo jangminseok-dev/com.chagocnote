@@ -36,8 +36,8 @@ class AppButton extends StatelessWidget {
         : Colors.transparent;
     final Color foreground = filled
         ? AppColors.white
-        : (_enabled ? AppColors.ink : AppColors.secondary);
-    final Color borderColor = _enabled ? AppColors.ink : AppColors.secondary;
+        : (_enabled ? AppColors.ink : AppColors.muted);
+    final Color borderColor = _enabled ? AppColors.ink : AppColors.muted;
 
     return Pressable(
       onTap: _enabled ? onPressed : null,

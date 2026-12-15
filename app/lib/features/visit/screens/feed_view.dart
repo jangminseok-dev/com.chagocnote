@@ -13,6 +13,7 @@ import '../../../design/tokens/app_typography.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_card.dart';
 import '../../../design/widgets/app_error_retry.dart';
+import '../../../design/widgets/app_fab.dart';
 import '../../../design/widgets/app_glass_card.dart';
 import '../../../design/widgets/pressable.dart';
 import '../../../l10n/app_strings.dart';
@@ -65,15 +66,15 @@ class _FeedListState extends ConsumerState<FeedList> {
       onRefresh: () => ref.refresh(provider.future),
       builder: (state) => state.items.isEmpty
           ? const _Empty()
-          // 아래 여백은 떠 있는 탭바와 + 버튼 몫이다.
+          // 아래 여백은 떠 있는 탭바와 + 버튼 몫이다 — 끝까지 굴리면 마지막 카드가 + 버튼 위로 올라온다.
           : ListView.builder(
               controller: _scroll,
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(
+              padding: EdgeInsets.fromLTRB(
                 AppSpacing.lg,
                 0,
                 AppSpacing.lg,
-                120,
+                AppFab.listEndSpace(context),
               ),
               itemCount: state.items.length + 1,
               itemBuilder: (context, index) {

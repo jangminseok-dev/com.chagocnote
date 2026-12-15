@@ -6,15 +6,8 @@ import '../../../l10n/app_strings.dart';
 import '../api/sales_models.dart';
 
 /// `3250000` → `3,250,000`.
-String won(int amount) {
-  final digits = amount.abs().toString();
-  final out = StringBuffer(amount < 0 ? '-' : '');
-  for (var i = 0; i < digits.length; i++) {
-    if (i > 0 && (digits.length - i) % 3 == 0) out.write(',');
-    out.write(digits[i]);
-  }
-  return out.toString();
-}
+String won(int amount) =>
+    '${amount < 0 ? '-' : ''}${AppStrings.groupThousands('${amount.abs()}')}';
 
 /// 문장 속의 금액 — 만 원으로 나누어떨어지면 `42만 원`, 아니면 `425,000원`.
 String amountPhrase(int amount) => amount != 0 && amount % 10000 == 0
