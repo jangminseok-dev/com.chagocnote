@@ -8,7 +8,10 @@ DEVICE="${1:-AC8420F3-7863-45AD-B110-47730C313850}"
 [ $# -gt 0 ] && shift
 OUT="$PWD/build/screens/demo"
 rm -rf "$OUT"; mkdir -p "$OUT"
-seeded="$(python3 tool/seed_demo_shop.py "$@")"
+# 그림을 그리려면 Pillow 가 든 python 이 있어야 한다 — PATH 의 python3 에 없으면 맥의 기본 것을 쓴다.
+PY=python3
+"$PY" -c 'import PIL' 2>/dev/null || PY=/usr/bin/python3
+seeded="$("$PY" tool/seed_demo_shop.py "$@")"
 echo "$seeded" | sed '$d'
 # shellcheck disable=SC2086
 SHOTS_DIR="$OUT" flutter drive --no-pub --driver=test_driver/integration_test.dart \

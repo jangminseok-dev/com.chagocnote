@@ -52,6 +52,14 @@ Future<void> scrollDown(double dy) async {
   await pumpFor(const Duration(milliseconds: 600));
 }
 
+/// 본문을 끝까지 내린다 — 내리면 다음 쪽을 읽어 더 길어지는 목록이 있어 몇 번 되풀이한다.
+Future<void> scrollToEnd() async {
+  for (var i = 0; i < 6; i++) {
+    await scrollDown(100000);
+    await pumpFor(const Duration(milliseconds: 600));
+  }
+}
+
 Future<void> home() async {
   router.go('/home');
   await waitFor(find.byKey(ScreenKeys.home));
@@ -164,6 +172,41 @@ void main() {
       router.push('/revisits?bucket=due');
       await pumpFor(const Duration(seconds: 1));
       await snap('20-revisits');
+    });
+
+    await step('D11', '끝까지 굴렸을 때 — + 버튼과 아래 탭 띠에 가리는 것이 있는가', () async {
+      await home();
+      await tap(find.text(AppStrings.tabCalendar));
+      if (p(AppStrings.viewAsFeed).evaluate().isNotEmpty) await tap(p(AppStrings.viewAsFeed));
+      await scrollToEnd();
+      await snap('21-end-feed');
+      await tap(p(AppStrings.viewAsCalendar));
+      await scrollToEnd();
+      await snap('22-end-calendar');
+      await tap(find.text(AppStrings.tabCustomers));
+      await scrollToEnd();
+      await snap('23-end-customers');
+      await tap(find.text(AppStrings.tabSales));
+      await scrollToEnd();
+      await snap('24-end-sales');
+      router.push('/visits/day/${isoDay(DateTime.now())}');
+      await waitFor(find.byKey(ScreenKeys.day));
+      await scrollToEnd();
+      await snap('25-end-day');
+    });
+
+    await step('D12', '금액을 적는 칸 — 기록 화면과 하루 마무리', () async {
+      await home();
+      router.push('/visits/$visitDone/record');
+      await waitFor(find.byKey(ScreenKeys.visitRecord));
+      await scrollDown(520);
+      await snap('26-record-amounts');
+      await home();
+      router.push('/days/${isoDay(DateTime.now())}/wrap-up?kind=unpaid');
+      await waitFor(find.byKey(const ValueKey('wrap-up-total')));
+      // 가짜 금액을 적어 본다 — 저장하지 않는다.
+      await t.enterText(find.byKey(const ValueKey('wrap-up-total')), '1234567');
+      await snap('27-wrap-up-total');
     });
 
     for (final r in results) {
