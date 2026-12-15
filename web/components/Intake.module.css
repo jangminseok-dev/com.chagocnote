@@ -37,13 +37,13 @@
 }
 
 .label small {
-  color: #999;
+  color: var(--mute);
   font-size: 12px;
 }
 
 .hint {
   margin: 0;
-  color: #999;
+  color: var(--mute);
   font-size: 13px;
 }
 

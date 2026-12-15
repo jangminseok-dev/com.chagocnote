@@ -1,6 +1,8 @@
 :root {
   --ink: #161616;
-  --mute: #8d8d8d;
+  /* 읽어야 하는 회색 글자 — 바탕(화면의 회색 셋과 흰색) 어디에서나 대비 4.5:1 을 넘는 가장 밝은 값이다(앱의
+     AppColors.secondary 와 같다, tests/text-contrast.test.ts). */
+  --mute: #6b6b6b;
   --faint: #b9b9b9;
   /* 세리프·명조는 파일을 싣지 않는다 — 기기에 있는 글꼴을 쓴다. */
   --font-serif: 'Didot', 'Bodoni 72', 'Noto Serif KR', serif;
