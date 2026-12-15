@@ -59,6 +59,21 @@ test('날짜 칸과 선택 칸은 브라우저 기본 모양에 맡기지 않는
   expect(await look('태어난 해')).toEqual({ appearance: 'none', radius: text.radius, height: text.height })
 })
 
+test('나이 칩과 그 아래의 날짜 칸·선택 칸 사이는 8px 떨어져 있다', async ({ page }) => {
+  await page.goto(links.intakeNew)
+  await page.waitForLoadState('networkidle')
+  const gap = (label: string) =>
+    page.getByLabel(label, { exact: true }).evaluate((el) => {
+      const chips = el.parentElement!.querySelector('[data-field="birth-kind"]')!
+      return Math.round(el.getBoundingClientRect().top - chips.getBoundingClientRect().bottom)
+    })
+
+  await chip(page, '생일을 알아요').click()
+  expect(await gap('생일')).toBe(8)
+  await chip(page, '태어난 해만 알아요').click()
+  expect(await gap('태어난 해')).toBe(8)
+})
+
 test('필수로 글자를 치는 칸은 넷 이하이고 폭 320 에서 옆으로 넘치지 않는다', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto(links.intakeNew)

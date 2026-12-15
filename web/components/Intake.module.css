@@ -84,6 +84,11 @@ select.input {
     right 13px center / 14px no-repeat;
 }
 
+/* 나이 칩을 고르면 그 아래에 나타나는 날짜 칸·선택 칸 — 칩에 붙지 않게 칩 사이 간격(8px)만큼 띄운다. */
+[data-field='birth'] > .input {
+  margin-top: 8px;
+}
+
 /* 아이폰은 날짜 칸의 값을 가운데에 둔다 — 다른 칸처럼 왼쪽에서 시작하게 한다. */
 .input[type='date']::-webkit-date-and-time-value {
   text-align: left;

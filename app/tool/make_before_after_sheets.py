@@ -14,6 +14,7 @@
 전과 후의 굴린 자리가 다르면 자르기를 [전의 자르기, 후의 자르기] 로 따로 준다.
 둘보다 많이 나란히 놓으려면(예전 / 전부 진하게 / 갈라서) 전·후 대신 [(이름표, 그림), …] 을 준다 — STEPS 참고.
 둘째 묶음의 그림은 build/screens/r2/{before,after}/… 에 있고 모음 그림의 이름은 fix2-<번호>-<이름> 이다.
+병합 전에 더한 하나(문진표의 칩 간격)는 r3/after/… 와 fix3-1-… 이다.
 """
 import io
 import os
@@ -230,6 +231,17 @@ FIXES += [
      web("9b-intake-year", "태어난 해(선택 칸)", [(0, 2200, 0, 2950), (0, 1900, 0, 2700)])
      + web("9a-intake-date", "생일(날짜 칸)", [(0, 2200, 0, 2950), (0, 1900, 0, 2700)])
      + [("문진표 전체 — 아이폰", f"{R2B}/web/iphone/9-intake.png", f"{R2A}/web/iphone/9-intake.png", None)]),
+]
+
+# ── 병합 전에 더한 하나(2026-12-15) — 전은 둘째 묶음의 후, 후는 r3/after ─────────────────────
+R3A = "r3/after"
+FIXES += [
+    ("fix3-1-intake-chip-gap", "문진표의 나이 칩과 그 아래 칸 사이 — 8px",
+     "나이 칩을 고르면 나타나는 날짜 칸·선택 칸이 칩에 붙어 있었다. 칩 사이 간격만큼 띄운다.",
+     [(f"{what} — {label}", f"{R2A}/web/{device}/{key}.png", f"{R3A}/web/{device}/{key}.png", crop)
+      for key, what, crops in (("9a-intake-date", "생일(날짜 칸)", [(0, 2200, 0, 2950), (0, 1900, 0, 2700)]),
+                               ("9b-intake-year", "태어난 해(선택 칸)", [(0, 2200, 0, 2950), (0, 1900, 0, 2700)]))
+      for (device, label), crop in zip((("iphone", "아이폰"), ("pixel7", "Pixel 7")), crops)]),
 ]
 
 if __name__ == "__main__":
