@@ -47,7 +47,7 @@ class RecordingShareSheet implements ShareSheet {
   }
 }
 
-bool shown(String text) => find.textContaining(text).evaluate().isNotEmpty;
+bool shown(Pattern text) => find.textContaining(text).evaluate().isNotEmpty;
 
 Future<void> bring(Finder f) async {
   await reveal(f);
@@ -66,7 +66,7 @@ Future<void> openNotificationSettings() async {
 
 /// 방문 상세의 알림톡 블록에 [text]가 든 줄이 뜰 때까지 상세를 다시 읽으며 기다린다 — 발송은 서버의
 /// 디스패처가 몇 초 뒤에 한다.
-Future<void> awaitRow(String text) async {
+Future<void> awaitRow(Pattern text) async {
   final end = DateTime.now().add(const Duration(seconds: 40));
   while (!shown(text)) {
     if (DateTime.now().isAfter(end)) {
@@ -157,7 +157,7 @@ void main() {
     await step('3', '예약한 방문 — "예약 접수 · 보냄"과 전날 안내 예정', () async {
       await openVisit(visitOk);
       await awaitRow(
-        '${AppStrings.notificationRowConfirm} · ${AppStrings.notificationSent('')}',
+        RegExp('^${AppStrings.notificationRowConfirm} · .+에 보냄'),
       );
       await bring(find.text(AppStrings.notificationBlockTitle));
       await shot('03-detail-sent');
@@ -169,7 +169,7 @@ void main() {
     await step('4', '못 받는 번호 — "못 보냈어요"와 [다른 방법으로 보내기]', () async {
       await openVisit(visitFail);
       await awaitRow(
-        '${AppStrings.notificationRowConfirm} · ${AppStrings.notificationFailed} · ${AppStrings.notificationFailedPermanent}',
+        '${AppStrings.notificationRowConfirm} · ${AppStrings.notificationFailed}. ${AppStrings.notificationFailedPermanent}',
       );
       await bring(btn(AppStrings.notificationShareInstead));
       await shot('04-detail-failed');
@@ -199,7 +199,7 @@ void main() {
       soft(share.shared.length == 1, '알림톡으로 나갔는데 공유 시트가 불렸다');
       await waitFor(find.byKey(ScreenKeys.visitDetail));
       await awaitRow(
-        '${AppStrings.notificationRowReport} · ${AppStrings.notificationSent('')}',
+        RegExp('^${AppStrings.notificationRowReport} · .+에 보냄'),
       );
       await bring(find.text(AppStrings.notificationBlockTitle));
       await shot('05-detail-report');

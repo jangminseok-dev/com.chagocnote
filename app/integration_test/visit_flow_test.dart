@@ -880,9 +880,9 @@ void main() {
       await tap(p('콩이'));
       await waitFor(find.byKey(ScreenKeys.petDetail));
       await tap(p(AppStrings.petTabOwner), after: const Duration(seconds: 1));
-      // ③-A3: 보호자 탭의 노쇼는 `노쇼 횟수` 줄의 값 `N회` 다.
+      // ③-A3: 보호자 탭의 노쇼는 `노쇼 횟수` 줄의 값 `N번` 이다.
       await reveal(find.text(AppStrings.noShowCountLabel));
-      final ns = find.textContaining(RegExp(r'^\d+회$')).evaluate().map((e) => (e.widget as Text).data).toList();
+      final ns = find.textContaining(RegExp(r'^\d+번$')).evaluate().map((e) => (e.widget as Text).data).toList();
       note('보호자 탭 노쇼 값 = $ns, 라벨 "${AppStrings.actionNoShow}" 보임=${find.text(AppStrings.actionNoShow).evaluate().isNotEmpty}');
       await shot('09b-owner-tab-noshow');
       await reveal(find.text(AppStrings.upcomingVisitsLabel));

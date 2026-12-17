@@ -736,8 +736,8 @@ void main() {
       final after = saveLabel();
       note('② 저장 버튼 "$before" → 15:00 을 누른 뒤 "$after"');
       await shot('02b-form-time-changed');
-      soft(before.endsWith('14:00'), '②가 14:00 으로 열리지 않았다');
-      soft(after.endsWith('15:00'), '②에서 시각을 바꾸지 못했다');
+      soft(before.endsWith('14:00 예약하기'), '②가 14:00 으로 열리지 않았다');
+      soft(after.endsWith('15:00 예약하기'), '②에서 시각을 바꾸지 못했다');
     });
 
     // ── 3 ──

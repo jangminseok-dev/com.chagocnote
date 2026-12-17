@@ -254,7 +254,7 @@ void main() {
         '끊었는데 [알림장 보내기]가 없다',
       );
       final page = await openLink(share.shared.first);
-      soft(page.contains('닫힌 알림장이에요'), '옛 주소가 닫힌 알림장이 아니다');
+      soft(page.contains('지금은 볼 수 없는 알림장이에요'), '옛 주소가 닫힌 알림장이 아니다');
       soft(!page.contains('두부의 미용 알림장'), '옛 주소가 아직 열린다');
     });
 
