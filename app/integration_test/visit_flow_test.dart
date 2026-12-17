@@ -523,8 +523,8 @@ void main() {
       note('${dayLabel(d1)} 칸 점선 수 = $count');
       final names = find.text('콩이, 두부').evaluate().isNotEmpty
           ? '콩이, 두부'
-          : find.text('두부 · 콩이').evaluate().isNotEmpty
-          ? '두부 · 콩이'
+          : find.text('두부, 콩이').evaluate().isNotEmpty
+          ? '두부, 콩이'
           : null;
       note('미리보기 이름 = $names, 고른 날 = ${container.read(selectedDateProvider)}');
       await shot('01d-calendar-dashed-preview');
@@ -707,8 +707,8 @@ void main() {
       await tap(btn(AppStrings.actionNoShow));
       await waitFor(find.text(AppStrings.noShowConfirm));
       await tap(btn(AppStrings.actionNoShow), last: true);
-      await waitFor(find.textContaining('아직 할 수 없어요'));
-      note('시각 전 노쇼 문구 = ${find.textContaining('아직 할 수 없어요').evaluate().map((e) => (e.widget as Text).data).first}');
+      await waitFor(find.textContaining('예약 시간이 지나야'));
+      note('시각 전 노쇼 문구 = ${find.textContaining('예약 시간이 지나야').evaluate().map((e) => (e.widget as Text).data).first}');
       await shot('05c-noshow-not-yet');
       expect(chip(AppStrings.statusReserved), findsWidgets);
     });

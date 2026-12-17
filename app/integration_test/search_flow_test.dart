@@ -114,7 +114,7 @@ void main() {
         find.descendant(of: row(0), matching: find.textContaining('${AppStrings.searchKindCareNote} · ')).evaluate().isNotEmpty,
         '맨 위 줄이 날짜가 붙은 케어 메모가 아니다',
       );
-      soft(find.text(AppStrings.searchNearest).evaluate().isNotEmpty, '"가까운 기록부터" 줄이 없다');
+      soft(find.text(AppStrings.searchNearest).evaluate().isNotEmpty, '"비슷한 기록부터" 줄이 없다');
       soft(find.textContaining('AI').evaluate().isEmpty, '화면에 AI 라는 말이 있다');
       await shot('S2-results');
     });

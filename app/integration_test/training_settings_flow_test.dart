@@ -521,7 +521,7 @@ void main() {
       soft(find.byType(RecordTrainingSection, skipOffstage: false).evaluate().isEmpty, '보호자만의 방문에 교육 부분이 있다');
       soft(
         find.textContaining(AppStrings.trainingAdd, skipOffstage: false).evaluate().isEmpty,
-        '보호자만의 방문에 교육 기록 더하기 줄이 있다',
+        '보호자만의 방문에 교육 기록 추가 줄이 있다',
       );
       soft(within(find.byKey(ScreenKeys.visitRecord), textIs(groomingLabel)).evaluate().isNotEmpty, '글 칸의 이름이 없다');
       await shot('07a-guardian-only');
