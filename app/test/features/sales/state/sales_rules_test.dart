@@ -315,7 +315,7 @@ void main() {
           ],
           menus: [
             {'menu_id': 1, 'name': '목욕', 'amount': 100000, 'count': 2, 'pet': null},
-            {'menu_id': null, 'name': '조정', 'amount': -10000, 'count': 0, 'pet': null},
+            {'menu_id': null, 'name': '할인이나 추가 금액', 'amount': -10000, 'count': 0, 'pet': null},
           ],
         ),
         SalesSpan.month,
@@ -323,7 +323,7 @@ void main() {
       expect(shareText('매장', mixed).split('\n').sublist(1), [
         '매출 90,000원 · 방문 2건',
         '안 고름 40,000원 / 기타 50,000원',
-        '목욕 100,000원(2건) · 조정 -10,000원',
+        '목욕 100,000원(2건) · 할인이나 추가 금액 -10,000원',
       ]);
 
       final empty = SalesSummary.fromJson(

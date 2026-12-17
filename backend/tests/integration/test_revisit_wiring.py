@@ -9,7 +9,7 @@ from tests.integration.test_sales_wiring import _at, _day, _family, _move, _shop
 
 pytestmark = pytest.mark.integration
 
-DEFAULT_MESSAGE = "[{매장}] 안녕하세요.\n{아이} 미용한 지 {주}주가 됐어요.\n편하신 날 알려 주시면 예약 잡아 드릴게요."
+DEFAULT_MESSAGE = "안녕하세요, {매장}에서 연락드려요.\n{아이} 미용한 지 {주}주가 됐어요.\n편하신 날 알려 주시면 예약 잡아 드릴게요."
 
 
 def settings_url(shop_id: int) -> str:
@@ -271,7 +271,7 @@ async def test_다시_올_때가_된_아이는_곧과_지남으로_나뉘고_수
     assert set(due["items"][0]) == {
         "pet", "last_visit_date", "last_visit_id", "cycle_weeks", "cycle_source", "last_interval_weeks",
         "due_date", "estimated", "nudged_on", "message"}
-    assert due["items"][0]["message"].startswith("[Hiss Haus] 안녕하세요.\n콩이 미용한 지 7주가 됐어요.")
+    assert due["items"][0]["message"].startswith("안녕하세요, Hiss Haus에서 연락드려요.\n콩이 미용한 지 7주가 됐어요.")
     assert await _counts(wired, shop_id, staff) == {"soon": 1, "due": 1}
 
     # 예약을 잡으면 빠진다. 매출 요약의 지난 아이 수는 지남의 수다.

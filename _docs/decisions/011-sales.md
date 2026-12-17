@@ -57,7 +57,7 @@ goal{monthly_amount}|null                             # 이번 달의 월 보기
 pets{count, new_count, returning_count, faces[PetCard≤6], new[PetCard≤3], returning[PetCard≤4]}
 buckets[{key, revenue, visit_count, future, pets[PetCard≤5]}]   # 주·월은 날마다("YYYY-MM-DD"), 연은 달마다("YYYY-MM", pets 는 빈 목록), 일은 빈 목록
 payments[{method: card|cash|transfer|none, amount}]   # 0원인 줄 없음, 이 순서
-menus[{menu_id|null, name, amount, count, pet: PetCard|null}]   # 금액순. 조정 줄은 menu_id null·name "조정"·count 0, 금액이 음수일 수 있다
+menus[{menu_id|null, name, amount, count, pet: PetCard|null}]   # 금액순. 조정 줄은 menu_id null·name "할인이나 추가 금액"·count 0, 금액이 음수일 수 있다
 regulars[{pet: PetCard, visit_count}]                 # 셋까지
 bookings{remaining|null, expected_amount|null, no_show, canceled}   # remaining 은 진행 중인 기간에만. expected_amount 는 정가 합(없으면 null)
 weekdays[7 ints, 월~일]|null                          # 월·연 보기에만

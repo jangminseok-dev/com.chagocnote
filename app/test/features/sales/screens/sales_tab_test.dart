@@ -294,7 +294,7 @@ void main() {
         ],
         menus: [
           {'menu_id': 1, 'name': '전체 미용', 'amount': 110000, 'count': 2, 'pet': null},
-          {'menu_id': null, 'name': '조정', 'amount': -10000, 'count': 0, 'pet': null},
+          {'menu_id': null, 'name': '할인이나 추가 금액', 'amount': -10000, 'count': 0, 'pet': null},
         ],
       )),
     );
@@ -302,7 +302,7 @@ void main() {
 
     expect(find.text(AppStrings.salesPaymentNone), findsOneWidget);
     expect(find.text(AppStrings.salesPaymentOther), findsOneWidget);
-    expect(find.text('조정'), findsOneWidget);
+    expect(find.text('할인이나 추가 금액'), findsOneWidget);
     expect(find.text('-10,000'), findsOneWidget);
     expect(find.text('0건'), findsNothing, reason: '조정 줄에는 건수가 없다');
     // 조정 줄에는 사진 칸이 없다 — 메뉴가 아니다. 사진 칸은 '전체 미용' 줄의 하나뿐이다(이 요약에는 얼굴·단골이 그대로 있다).
@@ -320,7 +320,7 @@ void main() {
         menus: [
           for (var i = 1; i <= 7; i++)
             {'menu_id': i, 'name': '메뉴$i', 'amount': (8 - i) * 100000, 'count': i, 'pet': null},
-          {'menu_id': null, 'name': '조정', 'amount': -50000, 'count': 0, 'pet': null},
+          {'menu_id': null, 'name': '할인이나 추가 금액', 'amount': -50000, 'count': 0, 'pet': null},
         ],
       )),
     );
@@ -328,7 +328,7 @@ void main() {
 
     expect(find.text('메뉴5'), findsOneWidget);
     expect(find.text('메뉴6'), findsNothing, reason: '메뉴는 다섯 줄까지');
-    expect(find.text('조정'), findsOneWidget);
+    expect(find.text('할인이나 추가 금액'), findsOneWidget);
     expect(find.text('-50,000'), findsOneWidget);
   });
 

@@ -125,13 +125,13 @@ void main() {
         yearAgo: {'start': '2025-11-01', 'end': '2025-11-14', 'revenue': 2000000},
         menus: [
           {'menu_id': 1, 'name': '전체 미용', 'amount': 100000, 'count': 2, 'pet': null},
-          {'menu_id': null, 'name': '조정', 'amount': -10000, 'count': 0, 'pet': null},
+          {'menu_id': null, 'name': '할인이나 추가 금액', 'amount': -10000, 'count': 0, 'pet': null},
         ],
       ),
     );
 
     expect(s.yearAgo!.revenue, 2000000);
-    expect((s.menus.last.menuId, s.menus.last.name, s.menus.last.amount), (null, '조정', -10000));
+    expect((s.menus.last.menuId, s.menus.last.name, s.menus.last.amount), (null, '할인이나 추가 금액', -10000));
   });
 
   test('모르는 칸과 모르는 값이 와도 읽는다', () {

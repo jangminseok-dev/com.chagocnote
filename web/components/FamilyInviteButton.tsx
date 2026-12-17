@@ -49,7 +49,7 @@ export function FamilyInviteButton({ linkId }: { linkId: number }) {
       <button type="button" className={styles.primary} disabled={status === 'busy'} onClick={() => void invite()}>
         가족과 함께 보기
       </button>
-      {status === 'shared' && <p role="status">초대를 보냈어요.</p>}
+      {status === 'shared' && <p role="status">초대를 보냈어요. 가족이 열고 로그인하면 함께 봐요.</p>}
       {status === 'copied' && <p role="status">초대 주소를 복사했어요. 가족에게 보내 주세요.</p>}
       {status === 'shown' && shown !== null && (
         <p role="status">

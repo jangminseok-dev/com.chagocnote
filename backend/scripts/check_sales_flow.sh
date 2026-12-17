@@ -75,7 +75,7 @@ expect "2 완료 방문은 넷이고 금액을 적은 것은 셋이다" "$(echo 
 expect "2 한 번에 평균은 원 단위에서 버린다" "$(echo "$m" | field "['average']")" "33333"
 expect "2 금액을 적지 않은 완료 방문이 하나다" "$(echo "$m" | field "['unrecorded_count']")" "1"
 expect "2 결제 수단별" "$(echo "$m" | python3 -c "import json,sys; print([(p['method'],p['amount']) for p in json.load(sys.stdin)['payments']])")" "[('card', 30000), ('cash', 50000), ('transfer', 20000)]"
-expect "2 메뉴는 항목 합 75,000(2건)이고 조정이 25,000 이다" "$(echo "$m" | python3 -c "import json,sys; print([(x['name'] if x['menu_id'] is None else 'menu',x['amount'],x['count']) for x in json.load(sys.stdin)['menus']])")" "[('menu', 75000, 2), ('조정', 25000, 0)]"
+expect "2 메뉴는 항목 합 75,000(2건)이고 조정이 25,000 이다" "$(echo "$m" | python3 -c "import json,sys; print([(x['name'] if x['menu_id'] is None else 'menu',x['amount'],x['count']) for x in json.load(sys.stdin)['menus']])")" "[('menu', 75000, 2), ('할인이나 추가 금액', 25000, 0)]"
 expect "2 결제 수단 합 = 메뉴 합 = 칸의 합 = 매출" "$(echo "$m" | python3 -c "import json,sys; d=json.load(sys.stdin); print(sum(p['amount'] for p in d['payments'])==sum(x['amount'] for x in d['menus'])==sum(b['revenue'] for b in d['buckets'])==sum(d['weekdays'])==d['revenue'])")" "True"
 expect "2 아이는 둘 — 두부는 처음, 콩이는 다시" "$(echo "$m" | python3 -c "import json,sys; p=json.load(sys.stdin)['pets']; print(p['count'],p['new_count'],p['returning_count'],[x['name'] for x in p['new']],[x['name'] for x in p['returning']])")" "2 1 1 ['두부'] ['콩이']"
 expect "2 노쇼가 하나다" "$(echo "$m" | field "['bookings']['no_show']")" "1"

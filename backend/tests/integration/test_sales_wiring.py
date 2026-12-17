@@ -135,7 +135,7 @@ async def test_방문_셋의_요약은_손으로_센_값과_같고_합이_서로
         80_000, 3, 2, 40_000, 1)
     assert s["payments"] == [{"method": "card", "amount": 30_000}, {"method": "cash", "amount": 50_000}]
     assert [(m["menu_id"], m["amount"], m["count"]) for m in s["menus"]] == [(bath, 75_000, 2), (None, 5_000, 0)]
-    assert s["menus"][1]["name"] == "조정"
+    assert s["menus"][1]["name"] == "할인이나 추가 금액"
     assert sum(p["amount"] for p in s["payments"]) == sum(m["amount"] for m in s["menus"]) \
         == sum(b["revenue"] for b in s["buckets"]) == sum(s["weekdays"]) == s["revenue"]
     assert (s["pets"]["count"], s["pets"]["new_count"], s["pets"]["returning_count"]) == (2, 2, 0)

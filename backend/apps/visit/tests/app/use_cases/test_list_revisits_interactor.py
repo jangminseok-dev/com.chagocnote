@@ -103,7 +103,7 @@ async def test_안내_글은_매장_이름_아이_이름_지난_주_수를_채�
     w.came(101, 43)
     [item] = (await w.list("due")).items
     assert item.message == (
-        "[Hiss Haus] 안녕하세요.\n아이101 미용한 지 6주가 됐어요.\n편하신 날 알려 주시면 예약 잡아 드릴게요.")
+        "안녕하세요, Hiss Haus에서 연락드려요.\n아이101 미용한 지 6주가 됐어요.\n편하신 날 알려 주시면 예약 잡아 드릴게요.")
     w.settings.rows[1] = RevisitSettings(revisit_message="{아이} 미용할 때가 됐어요 ({주}주)")
     assert (await w.list("due")).items[0].message == "아이101 미용할 때가 됐어요 (6주)"
 

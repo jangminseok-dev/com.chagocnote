@@ -106,14 +106,14 @@ void main() {
         summary: (o) => salesSummaryJson(
           menus: [
             {'menu_id': 1, 'name': '전체 미용', 'amount': 2100000, 'count': 30, 'pet': null},
-            {'menu_id': null, 'name': '조정', 'amount': -10000, 'count': 0, 'pet': null},
+            {'menu_id': null, 'name': '할인이나 추가 금액', 'amount': -10000, 'count': 0, 'pet': null},
           ],
         ),
         visits: (o) => _ok(salesPageJson([salesVisitJson(7, pet: petCardJson(101, '보리'), amount: 45000)])),
       );
       await w.open(tester);
 
-      await tester.tap(find.text('조정'), warnIfMissed: false);
+      await tester.tap(find.text('할인이나 추가 금액'), warnIfMissed: false);
       await settle(tester);
       expect(find.byKey(ScreenKeys.salesVisits), findsNothing);
 

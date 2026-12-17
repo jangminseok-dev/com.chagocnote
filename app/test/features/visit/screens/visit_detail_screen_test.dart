@@ -914,7 +914,7 @@ void main() {
 
         await _tap(tester, find.bySemanticsLabel(AppStrings.addPhoto));
 
-        expect(find.text('방문 하나에 사진은 30장, 영상은 3개까지'), findsOneWidget);
+        expect(find.text('방문 하나에 넣을 수 있는 사진 30장이나 영상 3개를 넘었어요.'), findsOneWidget);
         expect(_button(AppStrings.takePhoto), findsNothing);
         expect(app.queue.added, isEmpty);
       },

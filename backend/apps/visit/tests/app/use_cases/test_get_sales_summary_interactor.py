@@ -124,7 +124,7 @@ async def test_총액이_항목_합과_다르면_조정_한_줄로_합을_맞춘
     rows = [(m.menu_id, m.name, m.amount, m.count) for m in s.menus]
     expected = [(full.id, "전체 미용", 50_000, 1), (bath.id, "목욕", 20_000, 2)]
     if adjustment is not None:
-        expected.append((None, "조정", adjustment, 0))
+        expected.append((None, "할인이나 추가 금액", adjustment, 0))
     assert rows == expected
     assert sum(m.amount for m in s.menus) == s.revenue
     assert (s.menus[0].pet.pet_id, s.menus[1].pet) == (101, None)
@@ -134,7 +134,7 @@ async def test_항목이_하나도_없으면_매출_전체가_조정이다():
     w = _World()
     w.sales.totals_by[NOV] = SalesTotals(30_000, 1, 1, 0, 0, 0)
     [only] = (await w.summary()).menus
-    assert (only.menu_id, only.name, only.amount) == (None, "조정", 30_000)
+    assert (only.menu_id, only.name, only.amount) == (None, "할인이나 추가 금액", 30_000)
 
 
 async def test_합이_서로_맞는다():

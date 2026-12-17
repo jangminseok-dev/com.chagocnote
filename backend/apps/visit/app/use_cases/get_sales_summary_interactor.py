@@ -45,7 +45,7 @@ from visit.domain.value_objects.sales import DaySales, PetVisits
 
 FACE_LIMIT, NEW_LIMIT, RETURNING_LIMIT, REGULAR_LIMIT = 6, 3, 4, 3
 PAYMENT_ORDER = ("card", "cash", "transfer", None)
-ADJUSTMENT_NAME = "조정"
+ADJUSTMENT_NAME = "할인이나 추가 금액"
 _DAY = timedelta(days=1)
 
 

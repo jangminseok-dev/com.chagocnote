@@ -546,7 +546,7 @@ void main() {
     await tester.tap(_button(AppStrings.delete));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('고객 삭제'), findsOneWidget);
+    expect(find.textContaining('고객을 삭제'), findsOneWidget);
     expect(find.byKey(ScreenKeys.petDetail), findsOneWidget);
   });
 

@@ -67,7 +67,7 @@ void main() {
     for (final code in codes) {
       expect(messageFor(_error(code, message: '서버 문구')), isNot('서버 문구'), reason: code);
     }
-    expect(messageFor(_error('LAST_PET', status: 409)), contains('고객 삭제'));
+    expect(messageFor(_error('LAST_PET', status: 409)), contains('고객을 삭제'));
   });
 
   test('예약·방문 코드(설계 8절)는 모두 앱의 문구가 있다', () {
@@ -117,10 +117,10 @@ void main() {
   });
 
   test('크기·한도 문구는 사진과 영상을 함께 안내한다 — 코드 하나를 둘이 같이 쓴다', () {
-    expect(messageFor(_error('MEDIA_TOO_LARGE', status: 422)), '사진은 20MB, 영상은 200MB까지');
+    expect(messageFor(_error('MEDIA_TOO_LARGE', status: 422)), '사진 20MB나 영상 200MB를 넘었어요.');
     expect(
       messageFor(_error('MEDIA_LIMIT_EXCEEDED', status: 422)),
-      '방문 하나에 사진은 30장, 영상은 3개까지',
+      '방문 하나에 넣을 수 있는 사진 30장이나 영상 3개를 넘었어요.',
     );
   });
 }

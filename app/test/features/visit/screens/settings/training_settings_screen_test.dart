@@ -117,7 +117,7 @@ void main() {
 
     expect(find.byKey(ScreenKeys.trainingSettings), findsOneWidget);
     expect(find.text(AppStrings.trainingFieldsSection), findsOneWidget);
-    expect(find.textContaining('이름은 눌러서'), findsOneWidget);
+    expect(find.textContaining('이름을 누르면'), findsOneWidget);
     final names = [
       '프로그램',
       '오늘의 목표',
