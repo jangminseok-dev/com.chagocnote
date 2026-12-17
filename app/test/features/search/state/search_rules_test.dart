@@ -29,7 +29,7 @@ void main() {
   group('줄의 문구', () {
     test('새 종류의 이름 — 교육 기록·교육 프로그램', () {
       expect(SearchKind.values.map(kindLabel), [
-        '케어 메모', '내부 메모', '예약 메모', '특이사항', '지병', '보호자 메모', '교육 기록', '교육 프로그램',
+        '보호자에게 전할 말', '내부 메모', '예약 메모', '특이사항', '지병', '보호자 메모', '교육 기록', '교육 프로그램',
       ]);
     });
 
@@ -40,7 +40,7 @@ void main() {
     });
 
     test('둘째 줄은 종류와 날짜다 — 날짜가 없으면 종류만', () {
-      expect(metaLine(_item(searchItemJson())), '케어 메모 · 11월 3일');
+      expect(metaLine(_item(searchItemJson())), '보호자에게 전할 말 · 11월 3일');
       expect(metaLine(_item(searchPetItemJson())), '특이사항');
       expect(metaLine(_item(searchPetItemJson(kind: 'condition_note'))), '지병');
       expect(metaLine(_item(searchOwnerItemJson())), '보호자 메모');

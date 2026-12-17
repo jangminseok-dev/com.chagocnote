@@ -34,7 +34,7 @@ test('모든 항목이 있는 알림장은 구역 열이 순서대로 있다', (
   expect(section('date')).toHaveTextContent('Monday')
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('두부의 미용 알림장')
   expect(section('note')).toHaveTextContent('Care note')
-  expect(section('note')).toHaveTextContent('매장에서 남긴 말')
+  expect(section('note')).toHaveTextContent('매장에서 전하는 말')
   expect(screen.getByRole('button', { name: '사진과 영상 모두 저장' })).toBeInTheDocument()
   expect(section('foot')).toHaveTextContent('10월 28일까지 볼 수 있어요')
   expect(section('foot')).toHaveTextContent('차곡노트')

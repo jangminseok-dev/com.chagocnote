@@ -66,7 +66,7 @@ const Map<String, String> _messages = {
   // 미용 알림장(⑤ 설계 6.1·6.2)
   'VISIT_REPORT_SENT': '알림장을 보낸 방문이에요. 링크를 먼저 끊어 주세요.',
   'VISIT_NOT_COMPLETED': '완료한 방문만 알림장을 보낼 수 있어요.',
-  'REPORT_EMPTY': '보낼 내용이 없어요. 사진, 영상, 케어 메모나 알림장에 나가는 교육 기록이 있어야 해요.',
+  'REPORT_EMPTY': '보낼 내용이 없어요. 사진, 영상, 보호자에게 전할 말이나 알림장에 나가는 교육 기록이 있어야 해요.',
   'REPORT_NOT_FOUND': '지금은 볼 수 없는 알림장이에요.',
   // 알림톡(⑥ 설계 7.3, 결정 기록 009)
   'NOTIFICATION_CHANNEL_NOT_LINKED': '먼저 카카오톡 채널을 연동해 주세요.',

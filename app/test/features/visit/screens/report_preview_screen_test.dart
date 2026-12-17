@@ -237,7 +237,7 @@ void main() {
     final server = _Server(media: [reportMediaJson(mediaId: 51)]);
     await _open(tester, server);
     expect(find.text('1개 중 1개'), findsOneWidget);
-    expect(find.text('케어 메모가 없어요.'), findsOneWidget);
+    expect(find.text('보호자에게 전할 말을 적지 않았어요.'), findsOneWidget);
     expect(_enabled(tester, '보내기'), isTrue);
 
     await _tap(tester, _tile('후 사진 1'));
@@ -317,7 +317,7 @@ void main() {
   testWidgets('보여 줄 것이 없으면 [보내기]가 눌리지 않고 이유를 보인다', (tester) async {
     final server = _Server(media: [reportMediaJson(mediaId: 51, hidden: true)]);
     final (app, closed) = await _open(tester, server);
-    const reason = '보낼 내용이 없어요. 사진, 영상, 케어 메모나 알림장에 나가는 교육 기록이 있어야 해요.';
+    const reason = '보낼 내용이 없어요. 사진, 영상, 보호자에게 전할 말이나 알림장에 나가는 교육 기록이 있어야 해요.';
 
     expect(find.text(reason), findsOneWidget);
     expect(_enabled(tester, '보내기'), isFalse);
@@ -441,7 +441,7 @@ void main() {
 
     await _tap(tester, _button('보내기'));
 
-    expect(find.text('보낼 내용이 없어요. 사진, 영상, 케어 메모나 알림장에 나가는 교육 기록이 있어야 해요.'), findsOneWidget);
+    expect(find.text('보낼 내용이 없어요. 사진, 영상, 보호자에게 전할 말이나 알림장에 나가는 교육 기록이 있어야 해요.'), findsOneWidget);
     expect(closed.closed, isFalse);
     expect(app.setup.shareSheet.shared, isEmpty);
     // 실패하면 미리보기를 다시 읽는다 — 서버는 51 을 아직 보이는 것으로 주지만 화면은 누른 대로다.
@@ -647,7 +647,7 @@ void main() {
 
     expect(find.text('오늘의 교육'), findsOneWidget);
     expect(find.text('2 긴장'), findsOneWidget);
-    expect(find.text('보낼 내용이 없어요. 사진, 영상, 케어 메모나 알림장에 나가는 교육 기록이 있어야 해요.'), findsNothing);
+    expect(find.text('보낼 내용이 없어요. 사진, 영상, 보호자에게 전할 말이나 알림장에 나가는 교육 기록이 있어야 해요.'), findsNothing);
     expect(_enabled(tester, '보내기'), isTrue);
     expect(
       tester.getTopLeft(find.text('오늘의 교육')).dy,

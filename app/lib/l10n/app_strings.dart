@@ -372,9 +372,9 @@ class AppStrings {
   static const warningOutsideHours = '영업시간 밖이에요';
 
   // 카톡 예약 초안(③-A3)
-  static const pasteFromKakao = '카톡 붙여넣기';
+  static const pasteFromKakao = '카톡으로 예약 만들기';
   static const clipboardEmpty = '복사한 글이 없어요';
-  static const draftTitle = '카톡 예약 초안';
+  static const draftTitle = '카톡으로 예약 만들기';
   static const draftReceivedText = '받은 글';
   static const draftOwnerSection = '보호자';
   static const draftNoCandidates = '찾은 보호자가 없어요';
@@ -885,7 +885,7 @@ class AppStrings {
   static const paymentCard = '카드';
   static const paymentCash = '현금';
   static const paymentTransfer = '계좌';
-  static const careNoteLabel = '케어 메모';
+  static const careNoteLabel = '보호자에게 전할 말';
   static const careNoteHint = '알림장에 나가요';
   static const internalNoteLabel = '내부 메모';
   static const internalNoteHint = '매장만 봐요';
@@ -945,7 +945,7 @@ class AppStrings {
   static const reportNoMedia = '사진과 영상이 없어요.';
   static const reportHiddenMark = '뺌';
   static const reportEditNote = '수정';
-  static const reportNoCareNote = '케어 메모가 없어요.';
+  static const reportNoCareNote = '보호자에게 전할 말을 적지 않았어요.';
   static const reportItemsLabel = '함께 보이는 항목';
   static const reportItemsHint = '설정에서 바꿔요';
   static const reportItemMenus = '메뉴 이름';
@@ -1088,7 +1088,7 @@ class AppStrings {
   static const reportLinkDaysHint = '앞으로 보내는 알림장부터 적용돼요.';
   static const reportShowItemsLabel = '알림장에 보여 줄 항목';
   static const reportShowItemsHint =
-      '바꾸면 이미 보낸 알림장도 바로 바뀌어요. 사진과 영상, 케어 메모는 늘 나가고, '
+      '바꾸면 이미 보낸 알림장도 바로 바뀌어요. 사진과 영상, 보호자에게 전할 말은 늘 나가고, '
       '내부 메모와 결제 수단은 절대 나가지 않아요.';
   static const reportItemMenusHint = '기록에 적은 메뉴';
   static const reportItemAmountHint = '메뉴별 금액과 총액';
@@ -1192,7 +1192,7 @@ class AppStrings {
   static String searchInPet(String name) => '$name의 기록에서';
   static const searchInThisPet = '이 아이의 기록에서';
   static const petRecordsSearch = '이 아이의 기록에서 찾기';
-  static const searchKindCareNote = '케어 메모';
+  static const searchKindCareNote = '보호자에게 전할 말';
   static const searchKindInternalNote = '내부 메모';
   static const searchKindVisitMemo = '예약 메모';
   static const searchKindPetMemo = '특이사항';
@@ -1223,7 +1223,7 @@ class AppStrings {
   static const trainingOptionSubmit = '추가';
   static const trainingLoadFailed = '교육 칸을 불러오지 못했어요.';
   static const fieldNumberInvalid = '99999까지, 소수는 한 자리만 돼요.';
-  static const trainingMenuSwitch = '교육 메뉴';
+  static const trainingMenuSwitch = '교육 기록 사용';
   static const trainingMenuCaption = '이 메뉴를 고르면 기록할 때 교육 칸이 열려요.';
   static const trainingMenuMark = '교육';
   static const trainingProgramLabel = '프로그램';
@@ -1280,9 +1280,9 @@ class AppStrings {
   static const trainingFieldsHint =
       '끈 칸은 기록 화면과 알림장에서 빠지고, 적어 둔 값은 남아요. 이름을 누르면 바꿀 수 있어요.';
   static String trainingFieldDefaultName(String name) => '기본 이름 $name';
-  static const trainingFieldNameTitle = '칸 이름';
+  static const trainingFieldNameTitle = '기록 칸 이름';
   static const trainingOptionNameTitle = '항목 이름';
-  static const recordFieldEdit = '칸 수정';
+  static const recordFieldEdit = '기록 칸 수정';
   static const trainingFieldNameReset = '기본 이름으로';
   static const trainingLevelsRow = '긴장 정도 단계';
   static const trainingLevelsFixed = '뜻은 모든 매장이 같아서 바꿀 수 없어요.';
@@ -1290,9 +1290,9 @@ class AppStrings {
   static const trainingListActivity = '오늘 한 교육';
   static const trainingListSituation = '상황';
   static String trainingCountLine(String name, int n) => '$name · $n개';
-  static const trainingRecordFieldsSection = '매장이 추가한 칸';
-  static const recordSectionGrooming = '미용 부분';
-  static const recordSectionTraining = '교육 부분';
+  static const trainingRecordFieldsSection = '매장이 추가한 기록 칸';
+  static const recordSectionGrooming = '미용 기록';
+  static const recordSectionTraining = '교육 기록';
   static const trainingReportLinkRow = '알림장에 나가는 줄은 알림장 설정에서 정해요';
   static const trainingOptionsHint =
       '끈 항목은 새 기록에 나오지 않고, 지난 기록에는 남아요. 기본 항목은 끌 수만 있어요. 이름을 누르면 바꾸거나 삭제할 수 있어요.';
@@ -1300,7 +1300,7 @@ class AppStrings {
       '이 항목을 삭제할까요? 새 기록에 나오지 않고, 지난 기록에는 남아요.';
   static const trainingOptionLimit = '항목은 60개까지';
   static const trainingRecordFieldsHint = '이름을 누르면 수정하거나 삭제할 수 있어요.';
-  static const recordFieldAdd = '칸 추가';
+  static const recordFieldAdd = '기록 칸 추가';
   static const recordFieldKindText = '글';
   static const recordFieldKindNumber = '숫자';
   static const recordFieldKindCheck = '체크';
@@ -1338,7 +1338,7 @@ class AppStrings {
   static const reportTrainingSection = '교육';
   static const reportTrainingFieldHidden = '기록에서 끈 칸이에요';
   static const reportTrainingInternalNote = '교육 메모와 다음에 할 것은 매장만 봐요.';
-  static const reportTrainingPreviewOff = '교육 부분이 알림장에 나가지 않아요.';
+  static const reportTrainingPreviewOff = '교육 기록이 알림장에 나가지 않아요.';
   static const reportTrainingTitle = '오늘의 교육';
   static const reportTrainingSampleProgram = '입질 없는 미용 · 4회차';
   static const reportTrainingSampleGoal = '드라이 30초 버티기';
