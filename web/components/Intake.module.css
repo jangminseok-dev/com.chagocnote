@@ -84,8 +84,11 @@ select.input {
     right 13px center / 14px no-repeat;
 }
 
-/* 나이 칩을 고르면 그 아래에 나타나는 날짜 칸·선택 칸 — 칩에 붙지 않게 칩 사이 간격(8px)만큼 띄운다. */
-[data-field='birth'] > .input {
+/* 칩을 고르면 그 아래에 나타나는 칸(나이의 날짜 칸·선택 칸, 품종을 직접 적는 칸, 지병의 칸) — 칩에 붙지 않게
+   칩 사이 간격(8px)만큼 띄운다. */
+[data-field='birth'] > .input,
+.chips + .input,
+.chips + .detail {
   margin-top: 8px;
 }
 

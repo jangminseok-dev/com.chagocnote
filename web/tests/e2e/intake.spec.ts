@@ -74,6 +74,22 @@ test('나이 칩과 그 아래의 날짜 칸·선택 칸 사이는 8px 떨어져
   expect(await gap('태어난 해')).toBe(8)
 })
 
+test('품종 칩과 직접 적는 칸, 지병 칩과 그 아래 칸 사이도 8px 떨어져 있다', async ({ page }) => {
+  await page.goto(links.intakeNew)
+  await page.waitForLoadState('networkidle')
+  const gap = (field: string) =>
+    page.locator(`[data-field="${field}"]`).evaluate((el) => {
+      const chips = Array.from(el.querySelectorAll('button')).at(-1)!
+      return Math.round(el.querySelector('input')!.getBoundingClientRect().top - chips.getBoundingClientRect().bottom)
+    })
+
+  await chip(page, '강아지').click()
+  await chip(page, '직접 적기').click()
+  expect(await gap('breed')).toBe(8)
+  await chip(page, '심장 질환').click()
+  expect(await gap('conditions')).toBe(8)
+})
+
 test('필수로 글자를 치는 칸은 넷 이하이고 폭 320 에서 옆으로 넘치지 않는다', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto(links.intakeNew)
