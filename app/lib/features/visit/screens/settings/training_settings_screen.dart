@@ -247,16 +247,16 @@ class _TrainingSettingsScreenState
           child: Column(
             children: [
               _NavRow(
-                label: AppStrings.trainingCountLine(
-                  AppStrings.recordSectionGrooming,
+                label: AppStrings.recordFieldsCountLine(
+                  AppStrings.recordFieldsGrooming,
                   form.groomingFields.length,
                 ),
                 onTap: () =>
                     context.push('/settings/training/fields/grooming'),
               ),
               _NavRow(
-                label: AppStrings.trainingCountLine(
-                  AppStrings.recordSectionTraining,
+                label: AppStrings.recordFieldsCountLine(
+                  AppStrings.recordFieldsTraining,
                   form.trainingFields.length,
                 ),
                 onTap: () =>

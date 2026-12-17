@@ -40,8 +40,8 @@ class _RecordFieldsScreenState extends ConsumerState<RecordFieldsScreen> {
   int? get _shopId => ref.read(selectedShopIdProvider);
 
   String get _title => widget.section == FieldSection.grooming
-      ? AppStrings.recordSectionGrooming
-      : AppStrings.recordSectionTraining;
+      ? AppStrings.recordFieldsGrooming
+      : AppStrings.recordFieldsTraining;
 
   bool _fresh(int shopId) {
     final form = ref.read(trainingFormProvider(shopId));

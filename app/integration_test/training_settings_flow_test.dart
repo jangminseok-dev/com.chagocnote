@@ -278,7 +278,7 @@ void main() {
     });
 
     await step('3', '매장이 더한 칸 — 교육 부분에 수 칸(단위·알림장에 넣기), 미용 부분에 글 칸', () async {
-      await tap(pressStarts('${AppStrings.recordSectionTraining} · '));
+      await tap(pressStarts('${AppStrings.recordFieldsTraining} '));
       await waitFor(find.byKey(ScreenKeys.recordFields));
       await waitFor(btn(AppStrings.recordFieldAdd));
       await pumpFor(const Duration(milliseconds: 500));
@@ -294,7 +294,7 @@ void main() {
       await shot('03b-training-fields');
       await tap(p(AppStrings.back));
       await waitFor(find.byKey(ScreenKeys.trainingSettings));
-      await tap(pressStarts('${AppStrings.recordSectionGrooming} · '));
+      await tap(pressStarts('${AppStrings.recordFieldsGrooming} '));
       await waitFor(find.byKey(ScreenKeys.recordFields));
       await waitFor(btn(AppStrings.recordFieldAdd));
       await pumpFor(const Duration(milliseconds: 500));
@@ -326,8 +326,8 @@ void main() {
       await tap(p(AppStrings.back));
       await waitFor(find.byKey(ScreenKeys.trainingSettings));
       soft(
-        p(AppStrings.trainingCountLine(AppStrings.recordSectionTraining, 1)).evaluate().isNotEmpty &&
-            p(AppStrings.trainingCountLine(AppStrings.recordSectionGrooming, 1)).evaluate().isNotEmpty,
+        p(AppStrings.recordFieldsCountLine(AppStrings.recordFieldsTraining, 1)).evaluate().isNotEmpty &&
+            p(AppStrings.recordFieldsCountLine(AppStrings.recordFieldsGrooming, 1)).evaluate().isNotEmpty,
         '첫 화면의 매장 칸 수가 1개가 아니다',
       );
     });

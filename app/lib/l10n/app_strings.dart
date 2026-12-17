@@ -372,7 +372,7 @@ class AppStrings {
   static const warningOutsideHours = '영업시간 밖이에요';
 
   // 카톡 예약 초안(③-A3)
-  static const pasteFromKakao = '카톡으로 예약 만들기';
+  static const pasteFromKakao = '카톡 붙여넣기';
   static const clipboardEmpty = '복사한 글이 없어요';
   static const draftTitle = '카톡으로 예약 만들기';
   static const draftReceivedText = '받은 글';
@@ -1293,6 +1293,9 @@ class AppStrings {
   static const trainingRecordFieldsSection = '매장이 추가한 기록 칸';
   static const recordSectionGrooming = '미용 기록';
   static const recordSectionTraining = '교육 기록';
+  static const recordFieldsGrooming = '미용 기록 칸';
+  static const recordFieldsTraining = '교육 기록 칸';
+  static String recordFieldsCountLine(String name, int n) => '$name $n개';
   static const trainingReportLinkRow = '알림장에 나가는 줄은 알림장 설정에서 정해요';
   static const trainingOptionsHint =
       '끈 항목은 새 기록에 나오지 않고, 지난 기록에는 남아요. 기본 항목은 끌 수만 있어요. 이름을 누르면 바꾸거나 삭제할 수 있어요.';
@@ -1328,7 +1331,7 @@ class AppStrings {
 
   static const recordFieldRemoveConfirm =
       '이 칸을 삭제할까요? 새 기록과 알림장에서 빠지고, 지난 기록에 적은 값은 남아요.';
-  static const recordFieldLimit = '칸은 부분마다 20개까지';
+  static const recordFieldLimit = '기록 칸은 20개까지';
   static const settingNameEmpty = '이름을 적어 주세요.';
   static const settingNameTooLong = '이름이 30자를 넘었어요.';
   static const settingNameOneLine = '이름은 한 줄로 적어 주세요.';

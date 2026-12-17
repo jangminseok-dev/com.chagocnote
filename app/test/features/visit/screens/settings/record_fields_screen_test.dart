@@ -62,7 +62,7 @@ void main() {
     );
 
     expect(find.byKey(ScreenKeys.recordFields), findsOneWidget);
-    expect(find.text(AppStrings.recordSectionGrooming), findsOneWidget);
+    expect(find.text(AppStrings.recordFieldsGrooming), findsOneWidget);
     expect(_shown(tester, [7, 8, 9]), [7, 8, 9]);
     expect(
       find.text(AppStrings.recordFieldMeta('number', unit: 'mm', reportVisible: false)),
@@ -295,7 +295,7 @@ void main() {
     );
     await openTrainingSettings(tester, server, '/settings/training/fields/training');
 
-    expect(find.text(AppStrings.recordSectionTraining), findsOneWidget);
+    expect(find.text(AppStrings.recordFieldsTraining), findsOneWidget);
     expect(find.text('교육칸'), findsOneWidget);
     expect(find.text('미용칸'), findsNothing);
   });
