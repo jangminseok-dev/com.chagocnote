@@ -125,7 +125,7 @@ void main() {
       }
     });
 
-    await step('S2', '아래로 내리면 결제 수단·메뉴의 조정·손님·예약이 있다', () async {
+    await step('S2', '아래로 내리면 결제 수단·메뉴의 조정·고객·예약이 있다', () async {
       await t.drag(revenue, const Offset(0, -560));
       await pumpFor(const Duration(seconds: 1));
       await shot('S2-month-bottom');
