@@ -15,6 +15,7 @@
 둘보다 많이 나란히 놓으려면(예전 / 전부 진하게 / 갈라서) 전·후 대신 [(이름표, 그림), …] 을 준다 — STEPS 참고.
 둘째 묶음의 그림은 build/screens/r2/{before,after}/… 에 있고 모음 그림의 이름은 fix2-<번호>-<이름> 이다.
 병합 전에 더한 하나(문진표의 칩 간격)는 r3/after/… 와 fix3-1-… 이다.
+그 뒤의 하나(품종·지병의 칩 간격)는 r4/{before,after}/… 와 fix4-1-… 이다.
 """
 import io
 import os
@@ -241,6 +242,15 @@ FIXES += [
      [(f"{what} — {label}", f"{R2A}/web/{device}/{key}.png", f"{R3A}/web/{device}/{key}.png", crop)
       for key, what, crops in (("9a-intake-date", "생일(날짜 칸)", [(0, 2200, 0, 2950), (0, 1900, 0, 2700)]),
                                ("9b-intake-year", "태어난 해(선택 칸)", [(0, 2200, 0, 2950), (0, 1900, 0, 2700)]))
+      for (device, label), crop in zip((("iphone", "아이폰"), ("pixel7", "Pixel 7")), crops)]),
+]
+
+# ── 품종·지병의 칩 간격(2026-12-17) ─────────────────────────────────────────────
+FIXES += [
+    ("fix4-1-intake-breed-gap", "문진표의 품종·지병 칩과 그 아래 칸 사이 — 8px",
+     "품종 [직접 적기]의 글자 칸이 칩에 붙어 있었다(0px). 지병의 칸은 10px 이었다. 나이 칸과 같은 8px 로 맞춘다.",
+     [(f"{what} — {label}", f"r4/before/web/{device}/9c-intake-breed.png", f"r4/after/web/{device}/9c-intake-breed.png", crop)
+      for what, crops in (("품종", [(0, 1640, 0, 2400), (0, 1460, 0, 2090)]), ("지병", [(0, 3720, 0, 4440), (0, 3240, 0, 3890)]))
       for (device, label), crop in zip((("iphone", "아이폰"), ("pixel7", "Pixel 7")), crops)]),
 ]
 
