@@ -69,7 +69,7 @@ class ReportTrainingPart extends StatelessWidget {
         _stack(
           'activities',
           t.activities!.label,
-          t.activities!.items.join(' · '),
+          t.activities!.items.join(', '),
         ),
       if (t.tension != null)
         _Line(

@@ -359,7 +359,7 @@ Map<String, dynamic> trainingFormJson({
   const labels = {
     'program': '프로그램',
     'goal': '오늘의 목표',
-    'activities': '한 것',
+    'activities': '오늘 한 교육',
     'reactions': '상황별 긴장 정도',
     'tension': '긴장 정도',
     'stopped': '멈춤',

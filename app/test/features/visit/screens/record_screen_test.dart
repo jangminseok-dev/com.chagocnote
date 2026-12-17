@@ -1267,7 +1267,7 @@ void main() {
       await _open(tester, server, height: tall);
 
       expect(
-        find.text('교육 기록 더하기 · 입질 없는 미용 5회차'),
+        find.text('교육 기록 추가 · 입질 없는 미용 5회차'),
         findsOneWidget,
       );
       await _tap(tester, closedRow());

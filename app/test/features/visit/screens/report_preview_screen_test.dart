@@ -683,7 +683,7 @@ void main() {
         'program': '기초 복종 3주차',
         'goal': {'label': '오늘의 목표', 'text': '앉아 기다리기'},
         'activities': {
-          'label': '한 것',
+          'label': '오늘 한 교육',
           'items': ['매트', '욕조'],
         },
         'tension': {'label': '긴장 정도', 'level': 2, 'name': '긴장'},

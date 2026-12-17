@@ -1675,9 +1675,9 @@ void main() {
 
       expect(find.text('${AppStrings.trainingTitle} · 산책 훈련 3회차'), findsOneWidget);
       expect(find.text('목줄 당기지 않기'), findsOneWidget);
-      expect(find.text('매트 · 욕조'), findsOneWidget);
+      expect(find.text('매트, 욕조'), findsOneWidget);
       expect(find.text('4 심함'), findsOneWidget);
-      expect(find.text('목욕 3 · 드라이 2'), findsOneWidget);
+      expect(find.text('목욕 3, 드라이 2'), findsOneWidget);
       expect(find.text(AppStrings.trainingStoppedText), findsOneWidget);
       expect(find.text('교육 내부 메모'), findsOneWidget);
       expect(find.text('다음엔 산책'), findsOneWidget);

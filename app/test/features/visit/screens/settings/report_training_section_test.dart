@@ -118,7 +118,7 @@ void main() {
     expect(_labels(tester), [
       '프로그램',
       '이번 목표',
-      '한 것',
+      '오늘 한 교육',
       '긴장 정도',
       '상황별 긴장 정도',
       '멈춤',
@@ -172,7 +172,7 @@ void main() {
     // 첫 누름이 보내는 동안 다시 읽기가 붙들려 있다.
     await _tap(tester, _switch('멈춤'));
     expect(server.puts, hasLength(1));
-    await _tap(tester, _switch('한 것'));
+    await _tap(tester, _switch('오늘 한 교육'));
     expect(server.puts, hasLength(1));
 
     server.getGate!.complete();
@@ -183,12 +183,12 @@ void main() {
     await _tap(tester, _switch('멈춤'));
     expect(server.puts, hasLength(2));
     // 다시 읽기가 실패하면 낡은 값 위의 스위치는 없고 한 줄 다시 시도만 있다.
-    expect(_switch('한 것'), findsNothing);
+    expect(_switch('오늘 한 교육'), findsNothing);
     expect(_retry, findsOneWidget);
 
     server.getError = null;
     await _tap(tester, _retry);
-    await _tap(tester, _switch('한 것'));
+    await _tap(tester, _switch('오늘 한 교육'));
     expect(server.puts, hasLength(3));
   });
 

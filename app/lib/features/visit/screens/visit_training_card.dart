@@ -49,7 +49,7 @@ class VisitTrainingCard extends ConsumerWidget {
         AppStrings.trainingActivitiesLabel,
         training.activities.isEmpty
             ? null
-            : training.activities.map((a) => a.label).join(' · '),
+            : training.activities.map((a) => a.label).join(', '),
       );
       final tension = training.tension;
       if (tension != null) {
@@ -65,7 +65,7 @@ class VisitTrainingCard extends ConsumerWidget {
         AppStrings.trainingReactionsLabel,
         training.reactions.isEmpty
             ? null
-            : training.reactions.map((r) => '${r.label} ${r.level}').join(' · '),
+            : training.reactions.map((r) => '${r.label} ${r.level}').join(', '),
       );
       if (training.stopped) {
         add(

@@ -59,6 +59,8 @@ const endNote = '목표를 이뤘어요';
 /// 글이 꼭 같은 Text — `find.text` 와 달리 찾지 못해도 설명에 글이 실리지 않는다.
 Finder textIs(String s) =>
     find.byWidgetPredicate((w) => w is Text && w.data == s);
+Finder textEnds(String s) =>
+    find.byWidgetPredicate((w) => w is Text && (w.data ?? '').endsWith(s));
 Finder textStarts(String s) =>
     find.byWidgetPredicate((w) => w is Text && (w.data ?? '').startsWith(s));
 Finder pressStarts(String s) => find.byWidgetPredicate(
@@ -290,14 +292,14 @@ void main() {
       soft(program.name == firstName, '고치지 않은 이름이 바뀌었다');
     });
 
-    await step('5', '[끝내기] → 끝남 → B 의 시트에서 잇지 않음 → 끝낸 줄로 되돌려 [저장] → 그대로 → [다시 열기]', () async {
+    await step('5', '[끝내기] → 끝남 → B 의 시트에서 연결 안 함 → 끝낸 줄로 되돌려 [저장] → 그대로 → [다시 열기]', () async {
       await openProgram(first);
       await tap(btn(AppStrings.programEnd));
       await waitFor(find.byKey(const ValueKey('program-end-note')));
       await enter('program-end-note', endNote);
       await shot('05a-end-sheet');
       await tap(btn(AppStrings.programEnd).last);
-      await waitFor(textStarts('끝남 · '));
+      await waitFor(textEnds('일 끝남'));
       soft(btn(AppStrings.programReopen).evaluate().isNotEmpty, '다시 열기 버튼이 없다');
       await shot('05b-ended');
       final ended = await programOf(first);
@@ -342,7 +344,7 @@ void main() {
       soft(reopened.active && reopened.endedOn == null, '서버에서 다시 열리지 않았다');
     });
 
-    await step('6', 'C — [교육 기록 더하기] → 프로그램 시트 → 프로그램 만들기 → 그 이름 → 한 것 하나 → [저장] → 새 프로그램 1회차', () async {
+    await step('6', 'C — [교육 기록 추가] → 프로그램 시트 → 프로그램 만들기 → 그 이름 → 한 것 하나 → [저장] → 새 프로그램 1회차', () async {
       await openRecord(visitC);
       final closed = p(
         AppStrings.trainingAddFor('$firstName ${AppStrings.trainingSession(3)}'),

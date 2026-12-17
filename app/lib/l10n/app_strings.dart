@@ -1204,31 +1204,31 @@ class AppStrings {
   static String searchRowLabel(String title, String meta, String snippet) => '$title, $meta, $snippet';
 
   // 교육 기록(⑰)
-  static const trainingAdd = '교육 기록 더하기';
-  static String trainingAddFor(String line) => '교육 기록 더하기 · $line';
+  static const trainingAdd = '교육 기록 추가';
+  static String trainingAddFor(String line) => '교육 기록 추가 · $line';
   static const trainingTitle = '교육';
   static const trainingRemove = '빼기';
   static const trainingRemoveAsk = '교육 기록을 뺄까요?';
-  static const trainingRemoveNote = '여기에 적은 내용이 지워져요.';
+  static const trainingRemoveNote = '적은 내용이 지워져요.';
   static const trainingRemoveConfirm = '교육 기록 빼기';
-  static const trainingProgramNone = '잇지 않음';
+  static const trainingProgramNone = '연결 안 함';
   static String trainingSession(int n) => '$n회차';
   static const trainingStoppedText = '아이가 싫어해서 멈췄어요';
-  static const levelLegend = '0 편안함부터 5 공격까지예요. 길게 누르면 뜻이 보여요.';
+  static const levelLegend = '0은 편안함, 5는 공격이에요.';
   static const levelGuideTitle = '긴장 정도의 뜻';
-  static const trainingOptionAdd = '항목 더하기';
+  static const trainingOptionAdd = '항목 추가';
   static const trainingGoesToReport = '알림장에 나가요';
   static const trainingShopOnly = '매장만 봐요';
   static const trainingOptionHint = '이름';
-  static const trainingOptionSubmit = '더하기';
+  static const trainingOptionSubmit = '추가';
   static const trainingLoadFailed = '교육 칸을 불러오지 못했어요.';
   static const fieldNumberInvalid = '99999까지, 소수는 한 자리만 돼요.';
   static const trainingMenuSwitch = '교육 메뉴';
-  static const trainingMenuCaption = '이 메뉴가 든 방문은 기록에 교육 칸이 열려 있어요.';
+  static const trainingMenuCaption = '이 메뉴를 고르면 기록할 때 교육 칸이 열려요.';
   static const trainingMenuMark = '교육';
   static const trainingProgramLabel = '프로그램';
   static const trainingGoalLabel = '오늘의 목표';
-  static const trainingActivitiesLabel = '한 것';
+  static const trainingActivitiesLabel = '오늘 한 교육';
   static const trainingReactionsLabel = '상황별 긴장 정도';
   static const trainingTensionLabel = '긴장 정도';
   static const trainingStoppedLabel = '멈춤';
@@ -1242,40 +1242,40 @@ class AppStrings {
   static const programView = '프로그램 보기';
   static const programNameHint = '이름';
   static const programNameNote = "비워 두면 '교육 1'처럼 번호로 이름이 붙어요.";
-  static String programAttachPast(int n) => '지난 교육 기록 $n개 잇기';
-  static const programAttachPastNote = '프로그램 없이 적은 교육 기록을 이 프로그램의 회차로 세요.';
+  static String programAttachPast(int n) => '지난 교육 기록 $n개 연결';
+  static const programAttachPastNote = '프로그램 없이 적은 교육 기록도 이 프로그램의 회차가 돼요.';
   static const programCreateSubmit = '만들기';
   static String programEndedCount(int n) => '끝난 프로그램 $n개';
   static const programActive = '진행 중';
   static String programStartedOnLine(DateTime d) => '${d.month}월 ${d.day}일 시작';
-  static String programEndedLine(DateTime d) => '끝남 · ${d.month}월 ${d.day}일';
+  static String programEndedLine(DateTime d) => '${d.month}월 ${d.day}일 끝남';
   static const programGoalLabel = '목표';
-  static const programBackgroundLabel = '시작할 때의 상태';
+  static const programBackgroundLabel = '시작할 때 상태';
   static const programStartedOnLabel = '시작한 날';
   static const programBaselineLabel = '처음 긴장 정도';
   static const programProgressTitle = '처음 → 지금';
   static const programSessionsTitle = '회차';
-  static const programSessionsEmpty = '아직 이어진 회차가 없어요.';
-  static const programSessionsEmptyNote = '기록의 교육 부분에서 이 프로그램을 고르면 회차로 이어져요.';
+  static const programSessionsEmpty = '아직 연결된 회차가 없어요.';
+  static const programSessionsEmptyNote = '기록할 때 이 프로그램을 고르면 회차로 연결돼요.';
   static String programSessionLine(int n, DateTime d) => '${trainingSession(n)} · ${d.month}월 ${d.day}일';
-  static const programFillPrompt = '목표와 시작할 때의 상태 적기';
+  static const programFillPrompt = '목표와 시작할 때 상태 적기';
   static const programMore = '더 보기';
   static const programLess = '접기';
   static const programEnd = '끝내기';
   static const programEndTitle = '프로그램을 끝낼까요?';
-  static const programEndNoteHint = '끝낸 까닭 (적지 않아도 돼요)';
+  static const programEndNoteHint = '끝낸 이유 (선택)';
   static const programReopen = '다시 열기';
   static const programEdit = '고치기';
-  static const programDelete = '지우기';
-  static const programDeleteAsk = '이 프로그램을 지울까요?';
-  static const programDeleteNote = '이어진 회차 기록은 남고 프로그램과의 이음만 풀려요.';
-  static const programStartedOnInvalid = '날짜를 YYYY.MM.DD 로 입력해 주세요(오늘까지).';
+  static const programDelete = '삭제';
+  static const programDeleteAsk = '이 프로그램을 삭제할까요?';
+  static const programDeleteNote = '회차 기록은 남고 프로그램과 연결만 끊겨요.';
+  static const programStartedOnInvalid = '날짜를 2026.12.17처럼 적어 주세요. 오늘까지만 돼요.';
   static const programBaselineUnavailable = '상황 목록을 불러오지 못해 처음 긴장 정도는 지금 고칠 수 없어요.';
 
   // --- 교육 기록 설정·알림장의 교육 부분(⑰-3c) ---
   static const settingsTraining = '교육 기록';
   static const trainingSettingsTitle = '교육 기록';
-  static const trainingSettingsOwnerOnly = '교육 기록 설정은 사장님만 바꿀 수 있어요.';
+  static const trainingSettingsOwnerOnly = '사장님만 바꿀 수 있어요.';
   static const trainingFieldsSection = '기록 칸';
   static const trainingFieldsHint =
       '끈 칸은 기록 화면과 알림장에서 빠지고, 적어 둔 값은 남아요. 이름을 누르면 바꿀 수 있어요.';
@@ -1285,29 +1285,29 @@ class AppStrings {
   static const recordFieldEdit = '칸 고치기';
   static const trainingFieldNameReset = '기본 이름으로';
   static const trainingLevelsRow = '긴장 정도 단계';
-  static const trainingLevelsFixed = '단계의 뜻은 어느 매장에서나 같아서 바꿀 수 없어요. 칸 이름은 바꿀 수 있어요.';
+  static const trainingLevelsFixed = '뜻은 모든 매장이 같아서 바꿀 수 없어요. 칸 이름은 바꿀 수 있어요.';
   static const trainingListsSection = '고르는 목록';
-  static const trainingListActivity = '한 것';
+  static const trainingListActivity = '오늘 한 교육';
   static const trainingListSituation = '상황';
   static String trainingCountLine(String name, int n) => '$name · $n개';
-  static const trainingRecordFieldsSection = '매장이 더한 칸';
+  static const trainingRecordFieldsSection = '매장이 추가한 칸';
   static const recordSectionGrooming = '미용 부분';
   static const recordSectionTraining = '교육 부분';
   static const trainingReportLinkRow = '알림장에 나가는 줄은 알림장 설정에서 정해요';
   static const trainingOptionsHint =
-      '끈 항목은 새 기록에 나오지 않고, 지난 기록에는 그대로 보여요. 기본 항목은 지울 수 없고 끌 수 있어요. 이름을 누르면 바꾸거나 지울 수 있어요.';
+      '끈 항목은 새 기록에 나오지 않고, 지난 기록에는 남아요. 기본 항목은 끌 수만 있어요. 이름을 누르면 바꾸거나 삭제할 수 있어요.';
   static const trainingOptionRemoveConfirm =
-      '이 항목을 지울까요? 새 기록에 나오지 않고, 지난 기록에는 그대로 보여요.';
+      '이 항목을 삭제할까요? 새 기록에 나오지 않고, 지난 기록에는 남아요.';
   static const trainingOptionLimit = '항목은 60개까지 둘 수 있어요.';
-  static const trainingRecordFieldsHint = '이름을 누르면 고치거나 지울 수 있어요.';
-  static const recordFieldAdd = '칸 더하기';
+  static const trainingRecordFieldsHint = '이름을 누르면 고치거나 삭제할 수 있어요.';
+  static const recordFieldAdd = '칸 추가';
   static const recordFieldKindText = '글';
-  static const recordFieldKindNumber = '수';
+  static const recordFieldKindNumber = '숫자';
   static const recordFieldKindCheck = '체크';
   static const recordFieldKindFixed = '종류는 만든 뒤 바꿀 수 없어요.';
   static const recordFieldUnit = '단위';
   static const recordFieldUnitHint = '예: 분, 회';
-  static const recordFieldReportVisible = '알림장에 보이기';
+  static const recordFieldReportVisible = '알림장에 넣기';
 
   /// 매장 칸 한 줄의 설명. [kindCode] 는 서버 글자(`text`·`number`·`check`)다.
   static String recordFieldMeta(
@@ -1323,11 +1323,11 @@ class AppStrings {
             : '$recordFieldKindNumber · $unit',
       _ => recordFieldKindCheck,
     };
-    return reportVisible ? '$kind · 알림장에 보여요' : kind;
+    return reportVisible ? '$kind · 알림장에 나가요' : kind;
   }
 
   static const recordFieldRemoveConfirm =
-      '이 칸을 지울까요? 새 기록과 알림장에서 빠지고, 지난 기록에 적은 값은 남아요.';
+      '이 칸을 삭제할까요? 새 기록과 알림장에서 빠지고, 지난 기록에 적은 값은 남아요.';
   static const recordFieldLimit = '칸은 부분마다 20개까지 둘 수 있어요.';
   static const settingNameEmpty = '이름을 적어 주세요.';
   static const settingNameTooLong = '이름은 30자까지 적을 수 있어요.';
@@ -1337,8 +1337,8 @@ class AppStrings {
   static String moveDownOf(String name) => '$name 아래로';
   static const reportTrainingSection = '교육';
   static const reportTrainingFieldHidden = '기록에서 끈 칸이에요';
-  static const reportTrainingInternalNote = '교육 메모·다음에 할 것은 매장만 봐요.';
-  static const reportTrainingPreviewOff = '꺼져 있어요 — 교육 부분이 알림장에 나가지 않아요.';
+  static const reportTrainingInternalNote = '교육 메모와 다음에 할 것은 매장만 봐요.';
+  static const reportTrainingPreviewOff = '꺼져 있어요. 교육 부분이 알림장에 나가지 않아요.';
   static const reportTrainingTitle = '오늘의 교육';
   static const reportTrainingSampleProgram = '입질 없는 미용 · 4회차';
   static const reportTrainingSampleGoal = '드라이 30초 버티기';

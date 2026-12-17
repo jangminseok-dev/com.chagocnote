@@ -277,7 +277,7 @@ void main() {
       await waitFor(find.byKey(ScreenKeys.trainingSettings));
     });
 
-    await step('3', '매장이 더한 칸 — 교육 부분에 수 칸(단위·알림장에 보이기), 미용 부분에 글 칸', () async {
+    await step('3', '매장이 더한 칸 — 교육 부분에 수 칸(단위·알림장에 넣기), 미용 부분에 글 칸', () async {
       await tap(pressStarts('${AppStrings.recordSectionTraining} · '));
       await waitFor(find.byKey(ScreenKeys.recordFields));
       await waitFor(btn(AppStrings.recordFieldAdd));
@@ -287,7 +287,7 @@ void main() {
       await typeAt(0, numberLabel);
       await typeAt(1, numberUnit);
       await tap(switchOf(AppStrings.recordFieldReportVisible));
-      soft(switchIs(switchOf(AppStrings.recordFieldReportVisible), true), '알림장에 보이기가 켜지지 않았다');
+      soft(switchIs(switchOf(AppStrings.recordFieldReportVisible), true), '알림장에 넣기가 켜지지 않았다');
       await shot('03a-number-sheet');
       await tap(btn(AppStrings.save));
       await waitFor(within(find.byKey(ScreenKeys.recordFields), textIs(numberLabel)));
@@ -312,7 +312,7 @@ void main() {
         numberFieldId = f.id;
         soft(
           f.label == numberLabel && f.kind == FieldKind.number && f.unit == numberUnit && f.reportVisible,
-          '교육 부분의 칸이 적은 이름·수·단위·알림장에 보이기가 아니다',
+          '교육 부분의 칸이 적은 이름·수·단위·알림장에 넣기가 아니다',
         );
       }
       if (grooming.isNotEmpty) {
@@ -477,7 +477,7 @@ void main() {
         final activities = tr.activities;
         soft(
           activities != null &&
-              within(previewLine('activities'), textIs(activities.items.join(' · '))).evaluate().isNotEmpty,
+              within(previewLine('activities'), textIs(activities.items.join(', '))).evaluate().isNotEmpty,
           '한 것 줄이 API 와 다르다',
         );
         final tension = tr.tension;

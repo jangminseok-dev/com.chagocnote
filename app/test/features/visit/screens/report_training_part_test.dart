@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 const _all = ReportTraining(
   program: '기초 복종 3주차',
   goal: ReportTrainingLine(label: '오늘의 목표', text: '앉아 기다리기'),
-  activities: ReportTrainingList(label: '한 것', items: ['매트', '욕조']),
+  activities: ReportTrainingList(label: '오늘 한 교육', items: ['매트', '욕조']),
   tension: ReportTrainingLevel(label: '긴장 정도', level: 2, name: '긴장'),
   reactions: ReportTrainingReactions(
     label: '상황별 긴장 정도',
@@ -59,9 +59,9 @@ void main() {
     expect(find.text('오늘의 교육'), findsOneWidget);
   });
 
-  testWidgets('한 것은 · 로 이은 글 하나이고 칩이 아니다', (tester) async {
+  testWidgets('한 교육은 쉼표로 이은 글 하나이고 칩이 아니다', (tester) async {
     await _pump(tester, const ReportTrainingPart(training: _all, extras: []));
-    expect(find.text('매트 · 욕조'), findsOneWidget);
+    expect(find.text('매트, 욕조'), findsOneWidget);
     expect(find.text('매트'), findsNothing);
   });
 

@@ -80,13 +80,13 @@ String programLine(ProgramSummary p) => p.sessionCount == 0
 String progressText(ProgramProgress p) =>
     p.now == null ? '${p.first}' : '${p.first} → ${p.now}';
 
-/// 회차 줄의 둘째 줄 — 한 것·긴장 정도·멈춤을 ` · ` 로 잇는다. 없으면 `''`.
+/// 회차 줄의 둘째 줄 — 한 교육(쉼표로 잇는다)·긴장 정도·멈춤을 ` · ` 로 잇는다. 없으면 `''`.
 String sessionMeta(
   ProgramSession s, {
   required String tensionLabel,
   required String stoppedLabel,
 }) => [
-  ...s.activities,
+  if (s.activities.isNotEmpty) s.activities.join(', '),
   if (s.tension != null) '$tensionLabel ${s.tension}',
   if (s.stopped) stoppedLabel,
 ].join(' · ');

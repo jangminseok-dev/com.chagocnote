@@ -56,7 +56,7 @@ class FieldDefault:
 DEFAULT_FIELDS: tuple[FieldDefault, ...] = (
     FieldDefault("program", "프로그램", False, True, True),
     FieldDefault("goal", "오늘의 목표", True, True, True),
-    FieldDefault("activities", "한 것", True, True, True),
+    FieldDefault("activities", "오늘 한 교육", True, True, True),
     FieldDefault("reactions", "상황별 긴장 정도", True, False, True),
     FieldDefault("tension", "긴장 정도", True, False, True),
     FieldDefault("stopped", "멈춤", True, False, True),
