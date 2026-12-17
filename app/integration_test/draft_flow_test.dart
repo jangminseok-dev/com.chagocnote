@@ -370,7 +370,7 @@ Future<void> pasteDraft(String text) async {
   await pumpFor(const Duration(milliseconds: 800));
 }
 
-/// 초안 화면의 날짜·시작·메뉴 한 줄 — 값과 "짐작" 칩.
+/// 초안 화면의 날짜·시작·메뉴 한 줄 — 값과 "예상" 칩.
 ({String value, bool guessed}) line(String label) {
   final row = find
       .ancestor(

@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   const items = [
-    AppGlassBarItem(icon: Icons.calendar_today, label: '캘린더'),
+    AppGlassBarItem(icon: Icons.calendar_today, label: '달력'),
     AppGlassBarItem(icon: Icons.people_outline, label: '고객'),
     AppGlassBarItem(icon: Icons.bar_chart, label: '매출'),
   ];
@@ -42,7 +42,7 @@ void main() {
     );
 
     final selectedText = tester.widget<Text>(find.text('고객'));
-    final unselectedText = tester.widget<Text>(find.text('캘린더'));
+    final unselectedText = tester.widget<Text>(find.text('달력'));
 
     expect(selectedText.style!.color, AppColors.ink);
     expect(unselectedText.style!.color, AppColors.secondary);

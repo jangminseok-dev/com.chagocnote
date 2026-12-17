@@ -30,7 +30,7 @@ async def test_반려동물의_특이사항과_지병이_문서가_된다():
         SourceDocument(kind="pet_memo", source_id=pet.id, customer_id=owner.id, pet_id=pet.id, visit_id=None,
                        happened_on=None, body="드라이를 무서워해요"),
         SourceDocument(kind="condition_note", source_id=41, customer_id=owner.id, pet_id=pet.id, visit_id=None,
-                       happened_on=None, body="심장 질환 — 약 복용 중"),
+                       happened_on=None, body="심장 질환: 약 복용 중"),
         # 메모가 없어도 지병 이름만으로 문서가 된다 — 지병 이름으로 찾을 수 있게.
         SourceDocument(kind="condition_note", source_id=42, customer_id=owner.id, pet_id=pet.id, visit_id=None,
                        happened_on=None, body="슬개골 탈구"),

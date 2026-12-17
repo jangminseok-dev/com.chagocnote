@@ -95,7 +95,7 @@ async def test_벡터를_넣고_그대로_읽는다(db_session):
     documents = SearchDocumentPgRepository(db_session)
     await documents.replace_target(ctx(), "pet", 101, [
         doc("pet_memo", 101, embedding=VECTOR, model=MODEL, happened_on=None),
-        doc("condition_note", 55, pet_id=101, body="심장 질환 — 약 복용 중"),
+        doc("condition_note", 55, pet_id=101, body="심장 질환: 약 복용 중"),
     ], NOW)
     found = {d.kind: d for d in await documents.list_for_target(ctx(), "pet", 101)}
     assert found["pet_memo"].embedding == VECTOR and found["pet_memo"].model == MODEL

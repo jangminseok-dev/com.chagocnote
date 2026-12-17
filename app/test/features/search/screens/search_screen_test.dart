@@ -105,7 +105,7 @@ void main() {
     final w = _World(
       (_) => _ok([
         searchItemJson(photo: 'https://media.test/51.jpg'),
-        searchPetItemJson(pet: '두부', petId: 102, kind: 'condition_note', snippet: '심장 질환 — 약 복용 중'),
+        searchPetItemJson(pet: '두부', petId: 102, kind: 'condition_note', snippet: '심장 질환: 약 복용 중'),
         searchOwnerItemJson(),
       ]),
     );
@@ -315,7 +315,7 @@ void main() {
       (_) => _ok([
         searchItemJson(photo: 'https://media.test/51.jpg'),
         searchPetItemJson(pet: '두부', petId: 102, snippet: '드라이기 소리를 무서워해서 타월 드라이 위주로 말려요. 간식으로 달래면 얌전해져요.'),
-        searchPetItemJson(kind: 'condition_note', snippet: '심장 질환 — 약 복용 중'),
+        searchPetItemJson(kind: 'condition_note', snippet: '심장 질환: 약 복용 중'),
         searchOwnerItemJson(),
         searchItemJson(kind: 'visit_memo', petId: null, pet: null, visitId: 9, date: '2026-10-28', snippet: '상담만 하고 가심'),
       ]),

@@ -110,7 +110,7 @@ void main() {
     expect(find.text(AppStrings.revisitsSoonTab(1)), findsOneWidget);
     expect(find.text('보리'), findsOneWidget);
     expect(find.text('6주마다 · 5일 지남'), findsOneWidget);
-    expect(find.text('5주 전에 왔어요 · 어림'), findsOneWidget);
+    expect(find.text('5주 전에 왔어요 · 예상'), findsOneWidget);
     expect(find.text('콩이'), findsNothing);
 
     await _tap(tester, find.text(AppStrings.revisitsSoonTab(1)));

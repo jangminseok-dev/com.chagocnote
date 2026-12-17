@@ -14,7 +14,7 @@ void main() {
         width: 320,
         child: AppGlassBar(
           items: const [
-            AppGlassBarItem(icon: Icons.calendar_today, label: '캘린더'),
+            AppGlassBarItem(icon: Icons.calendar_today, label: '달력'),
             AppGlassBarItem(icon: Icons.people_outline, label: '고객'),
             AppGlassBarItem(icon: Icons.bar_chart, label: '매출'),
           ],

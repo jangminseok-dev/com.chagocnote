@@ -58,7 +58,7 @@ const _allowed = <String, List<(String, String, int)>>{
     ('features/visit/state/wrap_up_rules.dart', r'''String remainingLine(DayCounts counts) => [for (final w in remainingWords(counts)) w.$2].join(' · ');''', 1),
     ('l10n/app_strings.dart', r'''static String revisitDueLine(int weeks, int days) => '$weeks주마다 · $days일 지남';''', 1),
     ('l10n/app_strings.dart', r'''days == 0 ? '$weeks주마다 · 오늘쯤' : '$weeks주마다 · $days일 뒤쯤';''', 1),
-    ('l10n/app_strings.dart', r'''static String revisitEstimatedLine(int weeksAgo) => '$weeksAgo주 전에 왔어요 · 어림';''', 1),
+    ('l10n/app_strings.dart', r'''static String revisitEstimatedLine(int weeksAgo) => '$weeksAgo주 전에 왔어요 · 예상';''', 1),
     ('l10n/app_strings.dart', r'''static String wrapUpDoneCounts(int completed, int reports) => '완료 $completed · 알림장 $reports';''', 1),
     ('l10n/app_strings.dart', r''''$weeks주 뒤 $when · $source';''', 1),
     ('l10n/app_strings.dart', r'''static String cycleManual(int weeks) => '$weeks주마다 와요 · 직접 정함';''', 1),

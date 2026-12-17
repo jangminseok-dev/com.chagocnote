@@ -33,7 +33,7 @@ class AppStrings {
 
   // 홈 셸
   static const settingsLabel = '설정';
-  static const tabCalendar = '캘린더';
+  static const tabCalendar = '달력';
   static const tabCustomers = '고객';
   static const tabSales = '매출';
 
@@ -323,7 +323,7 @@ class AppStrings {
   static String revisitDueLine(int weeks, int days) => '$weeks주마다 · $days일 지남';
   static String revisitSoonLine(int weeks, int days) =>
       days == 0 ? '$weeks주마다 · 오늘쯤' : '$weeks주마다 · $days일 뒤쯤';
-  static String revisitEstimatedLine(int weeksAgo) => '$weeksAgo주 전에 왔어요 · 어림';
+  static String revisitEstimatedLine(int weeksAgo) => '$weeksAgo주 전에 왔어요 · 예상';
   static const revisitNudgeTitle = '안내 글';
   static const revisitNudgeSend = '보내기';
   static const revisitTemplateLink = '안내 글 바꾸기';
@@ -378,11 +378,11 @@ class AppStrings {
   static const draftReceivedText = '받은 글';
   static const draftOwnerSection = '보호자';
   static const draftNoCandidates = '찾은 보호자가 없어요';
-  static const draftGuessed = '짐작';
+  static const draftGuessed = '예상';
   static const draftEmptyValue = '없음';
   static const draftContinue = '이어서 예약하기';
   static const draftFindCustomer = '고객 찾기';
-  static const draftHint = '확인한 뒤 저장돼요. 짐작한 칸은 다음 화면에서 고칠 수 있어요.';
+  static const draftHint = '확인한 뒤 저장돼요. 예상한 칸은 다음 화면에서 고칠 수 있어요.';
 
   static const duplicateVisitNotice = '이미 같은 시각에 잡힌 예약이 있어요. 그날 목록을 확인해 주세요.';
 
@@ -420,12 +420,12 @@ class AppStrings {
   static String cycleSingle(int weeks) => '지난번에는 $weeks주 만에 왔어요';
   static const cycleOnce = '한 번 왔어요';
   static const cycleSet = '미용 주기 정하기';
-  static String cycleEstimateNote(int defaultWeeks) => '다음은 매장 기본 간격($defaultWeeks주)으로 어림해요';
+  static String cycleEstimateNote(int defaultWeeks) => '다음은 매장 기본 간격($defaultWeeks주)으로 예상해요';
   static String cycleDue(DateTime due, {required bool estimated}) =>
-      '다음은 ${due.month}월 ${due.day}일쯤${estimated ? '(어림)' : ''}';
+      '다음은 ${due.month}월 ${due.day}일쯤${estimated ? '(예상)' : ''}';
   static const draftSourceComputed = '보통 오는 간격';
   static const draftSourceManual = '직접 정한 간격';
-  static const draftSourceEstimated = '매장 기본 간격(어림)';
+  static const draftSourceEstimated = '매장 기본 간격(예상)';
   static const nextDraftCaption = '같은 요일, 시간, 메뉴로 채워진 예약 화면이 열려요.';
   static const changeInterval = '간격 바꾸기';
   static const changeDefaultInterval = '기본 간격 바꾸기';
@@ -497,7 +497,7 @@ class AppStrings {
   static const formPreviewLabel = '보호자가 받는 모습';
   static const formLeaveAsk = '저장하지 않고 나갈까요?';
   static const formLeave = '나가기';
-  static const formLeaveStay = '계속 고치기';
+  static const formLeaveStay = '계속 수정';
   static const formTextSaved = '저장했어요. 다음 서명부터 이 글이 보여요.';
   static const formMessageSaved = '저장했어요.';
   static const formSlotsLabel = '넣을 수 있는 자리';
@@ -702,7 +702,7 @@ class AppStrings {
   static String cautionUntil(DateTime d) => '${fullDate(d)}까지 보여요';
   static const cautionSet = '표시하기';
   static const cautionMore = '주의 고객 더 보기';
-  static const cautionEdit = '사유 고치기';
+  static const cautionEdit = '사유 수정';
   static const cautionClear = '주의 표시 지우기';
   static const cautionClearConfirm = '주의 표시를 지울까요? 적어 둔 사유도 함께 지워져요.';
   static const cautionSheetTitle = '주의 고객으로 표시해요';
@@ -790,6 +790,8 @@ class AppStrings {
   static const viewAsTimeline = '시간표로 보기';
   static const actionCompleteShort = '완료하기';
   static const markOverlap = '시간 겹침';
+  // 하루 시간표의 칸은 좁아서 앞말을 뺀다.
+  static const markOverlapShort = '겹침';
   static const markUnresolved = '정리 안 됨';
   static const dayEmpty = '예약이 없어요';
   static const dayEmptyCaption = '+ 버튼으로 예약을 잡아 보세요.';
@@ -943,7 +945,7 @@ class AppStrings {
   static const reportMediaLabel = '뺄 사진과 영상을 눌러 주세요';
   static const reportNoMedia = '붙인 사진과 영상이 없어요.';
   static const reportHiddenMark = '뺌';
-  static const reportEditNote = '고치기';
+  static const reportEditNote = '수정';
   static const reportNoCareNote = '케어 메모가 없어요.';
   static const reportItemsLabel = '함께 보이는 항목';
   static const reportItemsHint = '설정에서 바꿔요';
@@ -1264,7 +1266,7 @@ class AppStrings {
   static const programEndTitle = '프로그램을 끝낼까요?';
   static const programEndNoteHint = '끝낸 이유 (선택)';
   static const programReopen = '다시 열기';
-  static const programEdit = '고치기';
+  static const programEdit = '수정';
   static const programDelete = '삭제';
   static const programDeleteAsk = '이 프로그램을 삭제할까요?';
   static const programDeleteNote = '회차 기록은 남고 프로그램과 연결만 끊겨요.';
@@ -1281,7 +1283,7 @@ class AppStrings {
   static String trainingFieldDefaultName(String name) => '기본 이름 $name';
   static const trainingFieldNameTitle = '칸 이름';
   static const trainingOptionNameTitle = '항목 이름';
-  static const recordFieldEdit = '칸 고치기';
+  static const recordFieldEdit = '칸 수정';
   static const trainingFieldNameReset = '기본 이름으로';
   static const trainingLevelsRow = '긴장 정도 단계';
   static const trainingLevelsFixed = '뜻은 모든 매장이 같아서 바꿀 수 없어요. 칸 이름은 바꿀 수 있어요.';

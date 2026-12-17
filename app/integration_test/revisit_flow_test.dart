@@ -88,7 +88,7 @@ void main() {
       await waitFor(find.text('보리'));
       soft(find.text('두부').evaluate().isNotEmpty, '지남에 두부가 없다');
       soft(find.text('콩이').evaluate().isEmpty, '지남에 콩이가 있다');
-      soft(find.textContaining('어림').evaluate().isNotEmpty, '보리의 줄이 어림이 아니다');
+      soft(find.textContaining('예상').evaluate().isNotEmpty, '보리의 줄이 어림이 아니다');
       await shot('R1-due');
       await tap(find.text(AppStrings.revisitsSoonTab(1)));
       await waitFor(find.text('콩이'));

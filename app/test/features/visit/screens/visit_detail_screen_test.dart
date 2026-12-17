@@ -424,7 +424,7 @@ void main() {
       expect(s.settingsPuts, [
         {'default_cycle_weeks': 6},
       ]);
-      expect(find.text('6주 뒤 11월 13일 금 14:00 · 매장 기본 간격(어림)'), findsOneWidget);
+      expect(find.text('6주 뒤 11월 13일 금 14:00 · 매장 기본 간격(예상)'), findsOneWidget);
     });
 
     testWidgets('직원에게는 [기본 간격 바꾸기]가 없고 [간격 바꾸기]는 있다', (tester) async {

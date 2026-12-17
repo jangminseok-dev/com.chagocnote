@@ -49,7 +49,7 @@ void main() {
       // 어림이면 주기를 말하지 않고 지난 사실만 — 36일 전 → 5주 전.
       expect(
         revisitRowLine(item(source: 'none', estimated: true, last: '2026-10-12'), today),
-        '5주 전에 왔어요 · 어림',
+        '5주 전에 왔어요 · 예상',
       );
     });
 

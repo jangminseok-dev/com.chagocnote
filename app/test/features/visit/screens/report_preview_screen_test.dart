@@ -216,7 +216,7 @@ void main() {
     expect(app.images.urls, contains(thumbUrl(53)));
 
     expect(find.text(_note), findsOneWidget);
-    expect(find.text('고치기'), findsOneWidget);
+    expect(find.text('수정'), findsOneWidget);
 
     expect(find.text('함께 보이는 항목'), findsOneWidget);
     expect(find.text('설정에서 바꿔요'), findsOneWidget);
@@ -364,7 +364,7 @@ void main() {
     // 보내는 동안에는 버튼도 타일도 [고치기]도 눌리지 않고, 뒤로 가기로도 닫히지 않는다.
     await tester.tap(_button('보내기'));
     await tester.tap(_tile('후 사진 1'));
-    await tester.tap(find.text('고치기'));
+    await tester.tap(find.text('수정'));
     await tester.binding.handlePopRoute();
     await tester.tap(find.bySemanticsLabel(AppStrings.close));
     await tester.pump(const Duration(milliseconds: 1));
@@ -484,7 +484,7 @@ void main() {
     await _open(tester, server);
     await _tap(tester, _tile('후 사진 1'));
 
-    await _tap(tester, find.text('고치기'));
+    await _tap(tester, find.text('수정'));
     expect(find.byKey(ScreenKeys.visitRecord), findsOneWidget);
     // 기록 화면에서 메모를 고쳐 저장했다.
     server.careNote = '고친 메모';
