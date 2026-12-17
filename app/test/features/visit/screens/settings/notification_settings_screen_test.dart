@@ -170,7 +170,7 @@ const _inputs = {
   'category_code': '00100010001',
 };
 
-const _kinds = ['예약 접수', '전날 안내', '예약 변경·취소', '알림장', '다음 예약 제안'];
+const _kinds = ['예약 접수', '전날 안내', '예약 변경과 취소', '알림장', '다음 예약 제안'];
 
 void main() {
   group('연동 전', () {
@@ -233,7 +233,7 @@ void main() {
         {..._inputs, 'token': '000000'},
       ]);
       expect(find.byType(TextField), findsNothing);
-      expect(find.text('연동됨 · 10월 14일'), findsOneWidget);
+      expect(find.text('10월 14일에 연동됨'), findsOneWidget);
     });
 
     testWidgets('인증번호가 틀리면 문구를 보이고 입력을 지우지 않는다', (tester) async {
@@ -271,7 +271,7 @@ void main() {
       await _fillInputs(tester);
       await _tap(tester, _button('인증번호 받기'));
 
-      await _tap(tester, _button('다시 입력'));
+      await _tap(tester, _button('다시 적기'));
 
       expect(_field('notification_token'), findsNothing);
       expect(
@@ -284,7 +284,7 @@ void main() {
     testWidgets('직원에게는 사장님이 연동할 수 있어요만 보인다', (tester) async {
       await _open(tester, unlinked(), role: 'staff');
 
-      expect(find.text('사장님이 연동할 수 있어요.'), findsOneWidget);
+      expect(find.text('사장님만 연동할 수 있어요.'), findsOneWidget);
       expect(find.byType(TextField), findsNothing);
       expect(find.byType(AppButton), findsNothing);
     });
@@ -323,7 +323,7 @@ void main() {
     testWidgets('채널 줄과 스위치 다섯과 문자 대체가 보인다', (tester) async {
       await _open(tester, _Server());
 
-      expect(find.text('연동됨 · 10월 14일'), findsOneWidget);
+      expect(find.text('10월 14일에 연동됨'), findsOneWidget);
       expect(
         tester
             .widgetList<AppSwitch>(find.byType(AppSwitch))
@@ -335,7 +335,7 @@ void main() {
         [true, true, true, true, false],
       );
       expect(_on(tester, '문자로 대신 보내기'), isFalse);
-      expect(find.text('사장만 바꿀 수 있어요.'), findsNothing);
+      expect(find.text('사장님만 바꿀 수 있어요.'), findsNothing);
     });
 
     testWidgets('스위치를 누르면 아홉 칸 전체를 보내고 응답으로 다시 그린다', (tester) async {
@@ -414,9 +414,9 @@ void main() {
     });
 
     for (final (status, text) in [
-      ('pending', '심사 중이에요(보통 1~3일)'),
+      ('pending', '심사 중이에요. 보통 1~3일 걸려요.'),
       ('approved', '승인됨'),
-      ('rejected', '반려됐어요 · 운영자가 확인 중'),
+      ('rejected', '반려됐어요. 운영자가 확인하고 있어요.'),
     ]) {
       testWidgets('템플릿이 $status 이면 "$text"를 보인다', (tester) async {
         await _open(
@@ -447,7 +447,7 @@ void main() {
         ),
       );
 
-      expect(find.text('심사 중이에요(보통 1~3일)'), findsOneWidget);
+      expect(find.text('심사 중이에요. 보통 1~3일 걸려요.'), findsOneWidget);
       expect(find.text('승인됨'), findsNothing);
     });
 
@@ -456,13 +456,13 @@ void main() {
         overview: notificationOverviewJson(templates: const []),
       );
       await _open(tester, server);
-      expect(find.text('심사 중이에요(보통 1~3일)'), findsNothing);
+      expect(find.text('심사 중이에요. 보통 1~3일 걸려요.'), findsNothing);
 
       await _tap(tester, _switch('다음 예약 제안'));
 
       expect(server.puts.single['next_visit_enabled'], isTrue);
       expect(_on(tester, '다음 예약 제안'), isTrue);
-      expect(find.text('심사 중이에요(보통 1~3일)'), findsOneWidget);
+      expect(find.text('심사 중이에요. 보통 1~3일 걸려요.'), findsOneWidget);
       expect(find.text('지난 미용 뒤'), findsOneWidget);
       expect(find.text('다시 보내지 않는 기간'), findsOneWidget);
     });
@@ -597,7 +597,7 @@ void main() {
       final server = _Server();
       await _open(tester, server, role: 'staff');
 
-      expect(find.text('사장만 바꿀 수 있어요.'), findsOneWidget);
+      expect(find.text('사장님만 바꿀 수 있어요.'), findsOneWidget);
       expect(
         tester
             .widgetList<AppSwitch>(find.byType(AppSwitch))
@@ -622,7 +622,7 @@ void main() {
           (w) => w is AppSheetAction && w.label == '연동 해제',
         ),
       );
-      expect(find.text('예정된 알림톡이 모두 취소돼요. 연동을 해제할까요?'), findsOneWidget);
+      expect(find.text('연동을 해제할까요? 예정된 알림톡이 모두 취소돼요.'), findsOneWidget);
       expect(server.unlinks, 0);
       await _tap(tester, _button('연동 해제'));
 
@@ -644,7 +644,7 @@ void main() {
       await _tap(tester, _button(AppStrings.cancel));
 
       expect(server.unlinks, 0);
-      expect(find.text('연동됨 · 10월 14일'), findsOneWidget);
+      expect(find.text('10월 14일에 연동됨'), findsOneWidget);
     });
 
     testWidgets('발신번호 인증 없이 문자 대체를 켜면 시트가 뜨고 PUT 은 나가지 않는다', (tester) async {

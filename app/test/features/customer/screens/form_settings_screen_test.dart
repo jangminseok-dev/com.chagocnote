@@ -315,7 +315,7 @@ void main() {
     expect(server.puts, hasLength(1));                           // 범위 밖은 보내지 않는다
   });
 
-  testWidgets('매장이 더한 질문 — 더하고 꼭 답하기를 켜고 저장하면 목록 전체를 보내고 설정으로 돌아와 개수가 보인다', (tester) async {
+  testWidgets('매장이 추가한 질문 — 더하고 꼭 답하기를 켜고 저장하면 목록 전체를 보내고 설정으로 돌아와 개수가 보인다', (tester) async {
     final server = _Server()..questions = [intakeQuestionJson(1, '산책은 얼마나 하나요?')];
     await _open(tester, server);
 

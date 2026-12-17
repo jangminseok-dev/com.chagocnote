@@ -517,7 +517,7 @@ void main() {
 
     expect(
       find.text(
-        '${AppStrings.inviteExpiresAtLabel} $expectedDate $expectedTime',
+        AppStrings.inviteExpiresAt('$expectedDate $expectedTime'),
       ),
       findsOneWidget,
     );

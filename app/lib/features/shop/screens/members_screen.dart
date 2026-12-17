@@ -59,7 +59,7 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
           Text(invite.code, style: AppTypography.inviteCode),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            '${AppStrings.inviteExpiresAtLabel} ${_formatDateTime(invite.expiresAt)}',
+            AppStrings.inviteExpiresAt(_formatDateTime(invite.expiresAt)),
             style: AppTypography.caption,
           ),
           const SizedBox(height: AppSpacing.lg),
