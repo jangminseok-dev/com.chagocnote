@@ -344,6 +344,10 @@ FIXES += [
      sizes("value-families-list", "목록") + sizes("value-families-grid", "격자")),
     ("fix7-5-revisits", "값의 배치 5. 다시 올 때가 된 아이", "짧은 상태 둘은 쉼표로. '예상'이 붙는 줄은 아직 그대로다.",
      sizes("value-revisits-due", "지남") + sizes("value-revisits-soon", "곧")),
+    ("fix7-7-demo", "값의 배치 7. 시뮬레이터의 실제 화면", "시연 매장을 두 번 따로 만들어 찍어서 자료가 조금 다르다.",
+     [(what, f"r6/after/demo/{name}.png", f"r7/after/demo/{name}.png", None)
+      for name, what in (("04-day", "하루 목록"), ("05-visit-done", "방문 상세"), ("06-visit-done-more", "방문 상세 — 아래"),
+                         ("07-visit-remaining", "방문 상세 — 남은 일"), ("12-customers", "고객 목록"), ("20-revisits", "다시 올 때가 된 아이"))]),
     ("fix7-6-options", "값의 배치 6. 정할 것 — '예상'이 붙는 줄", "두부의 줄을 본다. 가는 이름 옆에, 나는 아랫줄에.",
      [("두부의 줄", [("지금 그대로", due("after")), ("가. 이름 옆", due("option-a")), ("나. 아랫줄", due("option-b"))], None)]),
 ]
