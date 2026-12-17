@@ -378,7 +378,7 @@ class AppStrings {
   static const draftReceivedText = '받은 글';
   static const draftOwnerSection = '보호자';
   static const draftNoCandidates = '찾은 보호자가 없어요';
-  static const draftGuessed = '자동으로 채운 칸';
+  static const draftGuessed = '확인해 주세요';
   static const draftEmptyValue = '없음';
   static const draftContinue = '이어서 예약';
   static const draftFindCustomer = '고객 찾기';
@@ -565,7 +565,7 @@ class AppStrings {
   // 서류 설정의 문진표(⑪-C).
   static const formSectionIntake = '문진표에서 물어볼 것';
   static const formIntakeAlways = '보호자 이름과 전화번호, 아이 이름, 지병, 개인정보 동의는 늘 물어요.';
-  static const formIntakeHiddenHint = '끈 칸은 보호자에게 보이지 않아요. 등록할 때 비어 있으면 그때 채워요.';
+  static const formIntakeHiddenHint = '끈 칸은 보호자에게 보이지 않아요. 등록할 때 비어 있으면 그때 채울 수 있어요.';
   static const intakeFieldNames = {
     'species': '강아지인지 고양이인지', 'breed': '품종', 'sex': '성별', 'neutered': '중성화', 'birth': '나이(생일)',
     'weight': '몸무게', 'dislikes': '싫어하거나 조심할 것', 'style': '원하는 스타일',
@@ -947,7 +947,7 @@ class AppStrings {
   static const reportEditNote = '수정';
   static const reportNoCareNote = '보호자에게 전할 말을 적지 않았어요.';
   static const reportItemsLabel = '함께 보이는 항목';
-  static const reportItemsHint = '설정에서 바꿔요';
+  static const reportItemsHint = '설정에서 바꿀 수 있어요';
   static const reportItemMenus = '메뉴 이름';
   static const reportItemShopInfo = '매장 정보';
   static const reportItemAmount = '금액';
@@ -1010,9 +1010,9 @@ class AppStrings {
   static const notificationOwnerOnly = '사장님만 바꿀 수 있어요.';
   static const notificationOwnerLinks = '사장님만 연동할 수 있어요.';
   static const notificationPrepareTitle = '연동하기 전에 준비해 주세요';
-  static const notificationPrepare1 = '카카오톡 채널을 만들어요.';
-  static const notificationPrepare2 = '채널의 비즈니스 인증을 받아요. 며칠 걸려요.';
-  static const notificationPrepare3 = '채널 관리자센터에서 "관리자 추가 인증"을 꺼요.';
+  static const notificationPrepare1 = '카카오톡 채널을 만들어 주세요.';
+  static const notificationPrepare2 = '채널의 비즈니스 인증을 받아 주세요. 며칠 걸려요.';
+  static const notificationPrepare3 = '채널 관리자센터에서 "관리자 추가 인증"을 꺼 주세요.';
   static const notificationSearchIdLabel = '채널 검색 아이디';
   static const notificationSearchIdHint = '@로 시작하는 아이디예요.';
   static const notificationAdminPhoneLabel = '채널 관리자 휴대폰 번호';
@@ -1076,7 +1076,7 @@ class AppStrings {
 
   // 알림톡(⑥-2) — 알림장 보내기 뒤.
   static const reportSentByAlimtalk = '알림톡으로 보냈어요.';
-  static const reportAlimtalkFailed = '알림톡을 못 보내서 다른 방법으로 보내요.';
+  static const reportAlimtalkFailed = '알림톡을 못 보냈어요. 다른 방법으로 보낼 수 있어요.';
   static const reportAlimtalkPending = '알림톡을 보내는 중이에요.';
 
   // 미용 알림장 — 설정(⑤-3). 항목 이름은 미리보기의 reportItem… 을 함께 쓴다.
@@ -1119,7 +1119,7 @@ class AppStrings {
   static const familyNone = '0명이면 보호자가 가족을 초대할 수 없어요.';
   // 보내기 전 미리보기의 리뷰 줄(⑫ 설계 8절 — 알림장마다 뺄 수 있다).
   static const reportReviewSwitch = '리뷰 링크 넣기';
-  static const reportReviewSwitchHint = '이 알림장에만 적용돼요. 주소와 문구는 알림장 설정에서 바꿔요.';
+  static const reportReviewSwitchHint = '이 알림장에만 적용돼요. 주소와 문구는 알림장 설정에서 바꿀 수 있어요.';
 
   // 리뷰 남기기 줄(⑫ 설계 3.6) — 칸 아래의 까닭.
   static const reviewUrlNotHttps = 'https:// 로 시작하는 주소를 넣어 주세요.';
@@ -1296,7 +1296,7 @@ class AppStrings {
   static const recordFieldsGrooming = '미용 기록 칸';
   static const recordFieldsTraining = '교육 기록 칸';
   static String recordFieldsCountLine(String name, int n) => '$name $n개';
-  static const trainingReportLinkRow = '알림장에 나가는 줄은 알림장 설정에서 정해요';
+  static const trainingReportLinkRow = '알림장에 나가는 줄은 알림장 설정에서 정할 수 있어요';
   static const trainingOptionsHint =
       '끈 항목은 새 기록에 나오지 않고, 지난 기록에는 남아요. 기본 항목은 끌 수만 있어요. 이름을 누르면 바꾸거나 삭제할 수 있어요.';
   static const trainingOptionRemoveConfirm =
