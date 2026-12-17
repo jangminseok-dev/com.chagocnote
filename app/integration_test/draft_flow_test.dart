@@ -955,10 +955,10 @@ void main() {
         after: const Duration(seconds: 1),
       );
       final rich = find.byWidgetPredicate(
-        (w) => w is RichText && w.text.toPlainText() == '콩이  목욕',
+        (w) => w is RichText && w.text.toPlainText() == '콩이, 목욕',
       );
       final hasBlock = rich.evaluate().isNotEmpty;
-      note('시간표 30분 블록 "콩이  목욕" 보임=$hasBlock');
+      note('시간표 30분 블록 "콩이, 목욕" 보임=$hasBlock');
       await shot('08e-timeline-30min');
       soft(hasBlock, '30분 블록에 이름과 메뉴가 없다');
       await tap(p(AppStrings.viewAsList), after: const Duration(seconds: 1));

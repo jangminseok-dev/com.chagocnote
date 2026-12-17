@@ -18,6 +18,7 @@
 그 뒤의 하나(품종·지병의 칩 간격)는 r4/{before,after}/… 와 fix4-1-… 이다.
 글 다듬기(2026-12-17)는 r5/{before,after}/… 와 fix5-… 이고, 설정과 오류는 화면 비교 이미지로 견준다.
 만든 말 다섯(2026-12-17)은 r6/{before,after}/… 와 fix6-… 이다. flow/ 는 시뮬레이터 흐름이 찍은 그림이다.
+값의 배치(2026-12-17)는 r7/{before,after}/… 와 fix7-… 이다(test/features/visit/screens/value_layout_test.dart 를 SHOOT_SCALES 로 찍은 것).
 """
 import io
 import os
@@ -319,6 +320,32 @@ FIXES += [
       r6("기록 칸 추가 시트", "flow/training_settings/03a-number-sheet"), r6("교육 기록의 칸", "flow/training_settings/03b-training-fields"),
       r6("미용 기록의 칸", "flow/training_settings/03c-grooming-fields"), named("알림장 설정", SETTINGS + "report_settings.png"),
       named("알림장 설정 — 교육을 모두 끔", SETTINGS + "report_settings_review.png"), r6("메뉴 시트", "menu_sheet")]),
+]
+
+SIZES = (("normal", "보통"), ("narrow", "좁은 폰"), ("large", "글자 1.3배"), ("narrow-large", "좁은 폰, 글자 1.3배"))
+
+
+def sizes(name, what=None, bottom=None):
+    """한 화면을 네 크기로 — bottom 은 아래의 빈 바탕을 자르는 자리(왼쪽 위부터의 픽셀)."""
+    head = f"{what} — " if what else ""
+    return [(head + label, f"r7/before/{name}-{size}.png", f"r7/after/{name}-{size}.png",
+             bottom and (0, 0, 320 if size.startswith("narrow") else 390, bottom)) for size, label in SIZES]
+
+
+def due(folder):
+    return f"r7/{folder}/value-revisits-due-normal.png"
+
+
+FIXES += [
+    ("fix7-1-day", "값의 배치 1. 하루 목록", "보호자는 이름 옆에 회색, 메뉴는 아랫줄, 상태와 끝낸 일은 오른쪽.", sizes("value-day")),
+    ("fix7-2-timeline", "값의 배치 2. 하루 시간표", "칸이 낮으면 표시를 빼고 상태만 남긴다.", sizes("value-day-timeline")),
+    ("fix7-3-visit", "값의 배치 3. 방문 상세", "금액과 날짜와 보낸 때는 오른쪽 끝으로.", sizes("value-visit")),
+    ("fix7-4-families", "값의 배치 4. 고객 목록의 가족 카드", "끝번호는 점 없이 회색으로, 주의는 오른쪽 끝으로.",
+     sizes("value-families-list", "목록") + sizes("value-families-grid", "격자")),
+    ("fix7-5-revisits", "값의 배치 5. 다시 올 때가 된 아이", "짧은 상태 둘은 쉼표로. '예상'이 붙는 줄은 아직 그대로다.",
+     sizes("value-revisits-due", "지남") + sizes("value-revisits-soon", "곧")),
+    ("fix7-6-options", "값의 배치 6. 정할 것 — '예상'이 붙는 줄", "두부의 줄을 본다. 가는 이름 옆에, 나는 아랫줄에.",
+     [("두부의 줄", [("지금 그대로", due("after")), ("가. 이름 옆", due("option-a")), ("나. 아랫줄", due("option-b"))], None)]),
 ]
 
 if __name__ == "__main__":
