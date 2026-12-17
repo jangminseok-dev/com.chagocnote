@@ -78,7 +78,7 @@ export function PhotoArchive({ linkId, petId, filter, page, weights, openedAt }:
         <SaveAllButton
           media={items}
           label="이 화면의 사진과 영상 모두 저장"
-          note={`지금 보이는 ${items.length}개를 저장해요.${nextCursor === null ? '' : ' 나머지는 다음 쪽에서 다시 눌러 주세요'}`}
+          note={`${items.length}개를 저장해요.${nextCursor === null ? '' : ' 나머지는 다음 쪽에서 다시 눌러 주세요'}`}
           openedAt={openedAt}
         />
       )}

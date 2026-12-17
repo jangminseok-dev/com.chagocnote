@@ -82,11 +82,11 @@ void main() {
     expect(messageFor(_error('VISIT_CROSSES_MIDNIGHT', status: 422)), contains('소요'));
     expect(
       messageFor(_error('PET_HAS_VISITS', status: 409)),
-      equals('방문 기록이 있는 아이는 삭제할 수 없어요. 쉬는 아이로 두면 목록에서 숨길 수 있어요.'),
+      equals('방문 기록이 있는 아이는 삭제할 수 없어요. 쉬는 아이로 두면 목록에서 빠져요.'),
     );
     expect(
       messageFor(_error('PET_PASSED_AWAY', status: 409)),
-      equals('쉬는 아이예요. 되돌린 뒤에 할 수 있어요.'),
+      equals('쉬는 아이예요. 먼저 되돌려 주세요.'),
     );
   });
 
@@ -117,10 +117,10 @@ void main() {
   });
 
   test('크기·한도 문구는 사진과 영상을 함께 안내한다 — 코드 하나를 둘이 같이 쓴다', () {
-    expect(messageFor(_error('MEDIA_TOO_LARGE', status: 422)), '사진은 20MB, 영상은 200MB까지 올릴 수 있어요.');
+    expect(messageFor(_error('MEDIA_TOO_LARGE', status: 422)), '사진은 20MB, 영상은 200MB까지');
     expect(
       messageFor(_error('MEDIA_LIMIT_EXCEEDED', status: 422)),
-      '방문 하나에 사진은 30장, 영상은 3개까지 올릴 수 있어요.',
+      '방문 하나에 사진은 30장, 영상은 3개까지',
     );
   });
 }

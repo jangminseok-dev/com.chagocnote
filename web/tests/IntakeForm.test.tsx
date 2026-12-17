@@ -222,7 +222,7 @@ test('다시 받기는 아이 이름을 보이고 바뀐 것만 적어 보낸다
   const form: OpenIntake = { ...FORM, mode: 'update', pet_name: '콩이', guardian_needed: false }
   render(<IntakeForm form={form} token={TOKEN} />)
 
-  expect(screen.getByText('바뀐 것만 적어 주세요. 적지 않은 것은 그대로 둘게요.')).toBeInTheDocument()
+  expect(screen.getByText('바뀐 것만 적어 주세요.')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /다른 아이도 적기/ })).toBeNull()
   type('몸무게(kg)', '5.1')
   fireEvent.click(screen.getByLabelText(/개인정보 수집·이용에 동의해요/))

@@ -31,8 +31,8 @@ export function MyPets({ shops, notice }: { shops: ShopPets[]; notice: 'taken' |
         <section className={styles.empty} data-section="empty">
           <h2>아직 연결된 기록이 없어요</h2>
           <p className={styles.text}>
-            매장에서 받은 미용 알림장을 열고 [로그인하고 지난 기록 보기]를 눌러 주세요. 알림장을 볼 수 없으면 매장에 다시 보내
-            달라고 말해 주세요.
+            매장에서 받은 미용 알림장을 열고 [로그인하고 지난 기록 보기]를 눌러 주세요. 알림장을 볼 수 없으면 매장에 말해
+            주세요.
           </p>
         </section>
       )}

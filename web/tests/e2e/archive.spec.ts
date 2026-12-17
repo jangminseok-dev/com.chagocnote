@@ -198,7 +198,7 @@ test('목록에서 연 한 장의 [지난 알림장]은 그 목록의 그 줄로
 test('이 쪽 모두 저장은 공유를 못 하는 브라우저에서 이 쪽의 사진 수만큼 차례로 내려받는다', async ({ page }) => {
   await withoutShare(page)
   await openPhotos(page)
-  await expect(page.locator('[data-section="save-all"]')).toContainText('지금 보이는 3개를 저장해요.')
+  await expect(page.locator('[data-section="save-all"]')).toContainText('3개를 저장해요.')
   // 버튼은 알림장과 같은 검은 알약이다 — 스타일이 걸리지 않으면 브라우저 기본 버튼(아이폰은 회색 둥근 버튼)으로 보인다.
   const look = await page.locator('[data-section="save-all"]').getByRole('button', { name: SAVE_PAGE }).evaluate((el) => {
     const style = getComputedStyle(el)

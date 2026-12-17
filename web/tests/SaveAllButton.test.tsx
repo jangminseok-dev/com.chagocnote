@@ -280,9 +280,9 @@ test('화면을 연 지 하루가 지났으면 받지 않고 새로 고치라고
 
 test('글자와 버튼 아래의 한 줄을 바꿀 수 있다', () => {
   stubNavigator({})
-  render(<SaveAllButton media={media} label="이 화면의 사진과 영상 모두 저장" note="지금 보이는 3개를 저장해요" />)
+  render(<SaveAllButton media={media} label="이 화면의 사진과 영상 모두 저장" note="3개를 저장해요" />)
 
   expect(screen.getByRole('button', { name: '이 화면의 사진과 영상 모두 저장' })).toBeInTheDocument()
-  expect(screen.getByText('지금 보이는 3개를 저장해요')).toBeInTheDocument()
+  expect(screen.getByText('3개를 저장해요')).toBeInTheDocument()
 })
 

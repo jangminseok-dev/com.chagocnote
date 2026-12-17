@@ -1050,7 +1050,7 @@ const loginChecks = [
       assert.ok(html.includes('href="/me/11/photos?year=2026"') && html.includes('href="/me/11/photos?year=2025"'), '연도 거르기가 없다')
       assert.ok(html.includes('href="/me/11/photos?phase=after"'), '전후 거르기가 없다')
       assert.match(html, /<a [^>]*href="\/me\/11\/photos\?cursor=m2"[^>]*>더 보기<\/a>/)
-      assert.ok(html.includes('지금 보이는 4개를 저장해요'), '저장 안내가 없다')
+      assert.ok(html.includes('4개를 저장해요'), '저장 안내가 없다')
       const { count, last } = await stats()
       assert.equal(count, 1)
       assert.equal(last.path, '/v1/me/guardian/links/11/media')

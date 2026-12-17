@@ -865,7 +865,7 @@ void main() {
       await _tap(tester, _button(AppStrings.programCreateSubmit));
 
       expect(server.posts.single, {'attach_past': true});
-      expect(find.text('쉬는 아이예요. 되돌린 뒤에 할 수 있어요.'), findsOneWidget);
+      expect(find.text('쉬는 아이예요. 먼저 되돌려 주세요.'), findsOneWidget);
       expect(find.text(AppStrings.programCreate), findsOneWidget);
       expect(closed.closed, isFalse);
     });

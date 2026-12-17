@@ -5,7 +5,7 @@ import { MyPets, type ShopPets } from '../components/MyPets'
 
 const EMPTY_TITLE = '아직 연결된 기록이 없어요'
 const EMPTY_TEXT =
-  '매장에서 받은 미용 알림장을 열고 [로그인하고 지난 기록 보기]를 눌러 주세요. 알림장을 볼 수 없으면 매장에 다시 보내 달라고 말해 주세요.'
+  '매장에서 받은 미용 알림장을 열고 [로그인하고 지난 기록 보기]를 눌러 주세요. 알림장을 볼 수 없으면 매장에 말해 주세요.'
 const TAKEN = '이 알림장은 이미 다른 계정에 연결돼 있어요. 매장에 말해 주세요.'
 
 const HISS: ShopPets = {

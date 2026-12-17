@@ -639,7 +639,7 @@ void main() {
     expect(find.text(AppStrings.uploadWaiting), findsNothing);
 
     await _tap(tester, find.bySemanticsLabel(AppStrings.uploadStopped).first);
-    expect(find.text('방문 하나에 사진은 30장, 영상은 3개까지 올릴 수 있어요.'), findsOneWidget);
+    expect(find.text('방문 하나에 사진은 30장, 영상은 3개까지'), findsOneWidget);
     await _tap(tester, find.text(AppStrings.retry));
     expect(app.queue.retried, ['j1']);
 
@@ -696,7 +696,7 @@ void main() {
 
     await _tap(tester, find.bySemanticsLabel(AppStrings.addPhoto));
 
-    expect(find.text('방문 하나에 사진은 30장, 영상은 3개까지 올릴 수 있어요.'), findsOneWidget);
+    expect(find.text('방문 하나에 사진은 30장, 영상은 3개까지'), findsOneWidget);
     expect(_button(AppStrings.takePhoto), findsNothing);
     expect(app.picker.limits, isEmpty);
     expect(app.queue.added, isEmpty);
@@ -798,7 +798,7 @@ void main() {
           .first,
     );
 
-    expect(find.text('방문 하나에 사진은 30장, 영상은 3개까지 올릴 수 있어요.'), findsOneWidget);
+    expect(find.text('방문 하나에 사진은 30장, 영상은 3개까지'), findsOneWidget);
     expect(app.queue.addedVideos, isEmpty);
   });
 
@@ -829,7 +829,7 @@ void main() {
 
     await _tap(tester, find.bySemanticsLabel(AppStrings.uploadStopped));
 
-    expect(find.text('사진은 20MB, 영상은 200MB까지 올릴 수 있어요.'), findsOneWidget);
+    expect(find.text('사진은 20MB, 영상은 200MB까지'), findsOneWidget);
     expect(find.text(AppStrings.retry), findsNothing);
     await _tap(tester, find.text(AppStrings.removeUpload).last);
     expect(app.queue.removed, ['v1']);
@@ -1931,7 +1931,7 @@ void main() {
       await _tap(tester, _button(AppStrings.programCreateSubmit));
 
       expect(server.programPosts, hasLength(1));
-      expect(find.text('쉬는 아이예요. 되돌린 뒤에 할 수 있어요.'), findsOneWidget);
+      expect(find.text('쉬는 아이예요. 먼저 되돌려 주세요.'), findsOneWidget);
       expect(
         find.text(AppStrings.programCreate),
         findsOneWidget,

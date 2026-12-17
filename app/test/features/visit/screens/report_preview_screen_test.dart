@@ -343,7 +343,7 @@ void main() {
   testWidgets('사진·영상이 없으면 격자 대신 안내 한 줄이고, 머리에 수를 세지 않는다', (tester) async {
     await _open(tester, _Server(media: [], careNote: _note));
 
-    expect(find.text('붙인 사진과 영상이 없어요.'), findsOneWidget);
+    expect(find.text('사진과 영상이 없어요.'), findsOneWidget);
     expect(find.textContaining('개 중'), findsNothing);
     expect(_enabled(tester, '보내기'), isTrue);
   });

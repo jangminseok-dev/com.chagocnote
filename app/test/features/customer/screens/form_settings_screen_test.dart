@@ -132,7 +132,7 @@ void main() {
     expect(_chip(tester, '14일').selected, isTrue);
     expect(_chip(tester, '10살').selected, isTrue);
     expect(_chip(tester, '1년').selected, isTrue);
-    expect(find.text(AppStrings.formLinkDaysHint(14)), findsOneWidget);
+    expect(find.text(AppStrings.formLinkDaysHint), findsOneWidget);
     expect(find.text(AppStrings.formSeniorAgeHint(10)), findsOneWidget);
     expect(find.text(AppStrings.formConsentDaysHint(365)), findsOneWidget);
     for (final title in [AppStrings.consentPartTitleBasic, AppStrings.consentPartTitleSenior, AppStrings.consentPartTitleCondition]) {

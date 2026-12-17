@@ -183,7 +183,7 @@ export function IntakeForm({ form, token }: { form: OpenIntake; token: string })
           {sent}의 문진표를 보냈어요. 다음 아이를 적어 주세요.
         </p>
       )}
-      {update && <p className={styles.lead}>바뀐 것만 적어 주세요. 적지 않은 것은 그대로 둘게요.</p>}
+      {update && <p className={styles.lead}>바뀐 것만 적어 주세요.</p>}
 
       {form.guardian_needed && (
         <section className={styles.section} data-section="guardian">

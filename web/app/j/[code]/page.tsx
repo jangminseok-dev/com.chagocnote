@@ -20,7 +20,7 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
         Together
       </div>
       <h1 className={styles.title}>가족의 미용 기록을 함께 볼 수 있어요</h1>
-      <p className={styles.text}>로그인하면 초대한 가족과 같은 알림장과 사진을 볼 수 있어요. 초대는 하루 동안, 한 사람만 쓸 수 있어요.</p>
+      <p className={styles.text}>초대는 하루 동안, 한 사람만 쓸 수 있어요.</p>
       {devLogin() && (
         <form method="post" action={`/j/${code}/join`}>
           <button className={styles.primary} type="submit">

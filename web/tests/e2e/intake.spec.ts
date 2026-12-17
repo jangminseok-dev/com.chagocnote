@@ -158,7 +158,7 @@ test('다시 받는 문진표는 아이 이름만 보이고 바뀐 것만 적어
   await page.goto(links.intakeUpdate)
 
   await expect(page.getByRole('heading', { name: `${links.intakePetName}의 문진표` })).toBeVisible()
-  await expect(page.getByText('바뀐 것만 적어 주세요. 적지 않은 것은 그대로 둘게요.')).toBeVisible()
+  await expect(page.getByText('바뀐 것만 적어 주세요.')).toBeVisible()
   await expect(page.getByLabel('보호자 이름')).toHaveCount(0)
   await expect(page.getByRole('button', { name: '보내고 다른 아이도 적기' })).toHaveCount(0)
   // 지금 값(품종·몸무게)이 화면에 없다.
