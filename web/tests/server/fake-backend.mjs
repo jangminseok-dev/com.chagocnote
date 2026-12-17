@@ -106,7 +106,7 @@ const TRAINING_ONLY = {
   training: {
     program: '입질 없는 미용 · 4회차',
     goal: { label: '오늘의 목표', text: '드라이 30초 버티기' },
-    activities: { label: '한 것', items: ['매트', '욕조'] },
+    activities: { label: '오늘 한 교육', items: ['매트', '욕조'] },
     homework: { label: '집에서 해 볼 것', text: '저녁마다 발 만지기 연습' },
     tension: { label: '긴장 정도', level: 2, name: '긴장' },
     reactions: { label: '상황별 긴장 정도', items: [{ label: '목욕', level: 3, name: '많이 긴장' }] },

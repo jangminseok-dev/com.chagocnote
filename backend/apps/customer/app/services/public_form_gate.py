@@ -30,11 +30,11 @@ async def open_form(
         if await limiter.missed_too_much(client):
             raise TooManyFormRequestsError("요청이 너무 잦습니다. 잠시 뒤에 다시 열어 주세요.")
         await limiter.note_miss(client)
-        raise FormNotFoundError("서류를 찾을 수 없습니다.")
+        raise FormNotFoundError("서류를 찾을 수 없어요.")
     form = await forms.find_public(public_id)
     if form is None:
         await limiter.note_miss(client)
-        raise FormNotFoundError("서류를 찾을 수 없습니다.")
+        raise FormNotFoundError("서류를 찾을 수 없어요.")
     if form.is_closed(now):
         raise FormClosedError("닫힌 서류입니다.")
     shop = await shops.public_profile(form.shop_id)

@@ -72,7 +72,7 @@ void main() {
     if (find.byKey(ScreenKeys.login).evaluate().isEmpty) await logout();
     await login(ownerName);
 
-    await step('G1', '사장 — 보호자 탭에 "보호자 계정 연결됨 · 이은 날"', () async {
+    await step('G1', '사장 — 보호자 탭에 "이은 날에 보호자 계정 연결됨"', () async {
       await openOwnerTab();
       final link = await container
           .read(customerApiProvider)

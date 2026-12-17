@@ -7,7 +7,7 @@ export function MediaStrip({ media, onOpen }: { media: Media[]; onOpen: (index: 
   return (
     <section data-section="strip">
       <div className={styles.label}>
-        <span>사진 · 영상 {media.length}</span>
+        <span>사진과 영상 {media.length}개</span>
         <span>눌러서 크게 보기</span>
       </div>
       <ul className={styles.strip}>

@@ -253,7 +253,7 @@ void main() {
 
       expect(find.text(AppStrings.programSessionsTitle), findsOneWidget);
       expect(find.text('2회차 · 11월 12일'), findsOneWidget);
-      expect(find.text('매트 · 욕조 · 떨림 3 · 멈춤'), findsOneWidget);
+      expect(find.text('매트, 욕조 · 떨림 3 · 멈춤'), findsOneWidget);
       expect(find.text('처음보다 덜 떨었어요'), findsOneWidget);
       // 한 것도 수도 없는 회차는 둘째 줄이 없다.
       expect(find.text('1회차 · 11월 5일'), findsOneWidget);
@@ -313,7 +313,7 @@ void main() {
       // 바꾸지 않은 칸은 읽은 값 그대로다.
       expect(sent['goal'], '드라이기 소리에 3분');
       expect(sent['name'], '입질 없는 미용');
-      expect(find.text('끝남 · 12월 10일'), findsOneWidget);
+      expect(find.text('12월 10일 끝남'), findsOneWidget);
       expect(find.text('목표를 이뤘어요'), findsOneWidget);
       expect(_button(AppStrings.programReopen), findsOneWidget);
       expect(_button(AppStrings.programEnd), findsNothing);
@@ -336,7 +336,7 @@ void main() {
         program: programJson(endedOn: '2026-12-01', endNote: '이사'),
       );
       await _open(tester, server);
-      expect(find.text('끝남 · 12월 1일'), findsOneWidget);
+      expect(find.text('12월 1일 끝남'), findsOneWidget);
       expect(find.text('이사'), findsOneWidget);
 
       await _tap(tester, _button(AppStrings.programReopen));
@@ -380,7 +380,7 @@ void main() {
       await _tap(tester, _button(AppStrings.programEnd));
       await _tap(tester, _button(AppStrings.programEnd).last);
 
-      expect(find.text('프로그램을 찾을 수 없어요. 지워졌을 수 있어요.'), findsOneWidget);
+      expect(find.text('프로그램을 찾을 수 없어요. 이미 삭제됐을 수 있어요.'), findsOneWidget);
     });
 
     testWidgets('지우기는 사장에게만 보이고, 묻고 지운 뒤 닫힌다', (tester) async {
@@ -492,7 +492,7 @@ void main() {
         );
       await _open(tester, server);
 
-      expect(find.text('프로그램을 찾을 수 없어요. 지워졌을 수 있어요.'), findsOneWidget);
+      expect(find.text('프로그램을 찾을 수 없어요. 이미 삭제됐을 수 있어요.'), findsOneWidget);
       expect(_button(AppStrings.goBack), findsOneWidget);
       expect(find.bySemanticsLabel(AppStrings.more), findsNothing);
     });
@@ -865,7 +865,7 @@ void main() {
       await _tap(tester, _button(AppStrings.programCreateSubmit));
 
       expect(server.posts.single, {'attach_past': true});
-      expect(find.text('쉬는 아이예요. 되돌린 뒤에 할 수 있어요.'), findsOneWidget);
+      expect(find.text('쉬는 아이예요. 먼저 되돌려 주세요.'), findsOneWidget);
       expect(find.text(AppStrings.programCreate), findsOneWidget);
       expect(closed.closed, isFalse);
     });

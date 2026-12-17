@@ -154,8 +154,6 @@ class _SendBundleSheetState extends ConsumerState<SendBundleSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Text(AppStrings.bundleSheetTitle, style: AppTypography.bodyStrong),
-          const SizedBox(height: AppSpacing.xs),
-          const Text(AppStrings.bundleSheetHint, style: AppTypography.caption),
           const SizedBox(height: AppSpacing.sm),
           Flexible(
             child: SingleChildScrollView(

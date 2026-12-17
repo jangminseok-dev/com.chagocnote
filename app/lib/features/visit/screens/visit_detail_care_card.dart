@@ -60,7 +60,7 @@ class VisitCareCard extends StatelessWidget {
               if (record.internalNote != null) ...[
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  '${AppStrings.internalNoteLabel} · ${record.internalNote}',
+                  '${AppStrings.internalNoteLabel}: ${record.internalNote}',
                   style: AppTypography.caption,
                 ),
               ],

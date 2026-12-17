@@ -61,7 +61,7 @@ class ConsentFormPgRepository(ConsentFormRepository):
             )
         ).scalar_one_or_none()
         if row is None:
-            raise FormNotFoundError("서류를 찾을 수 없습니다.")
+            raise FormNotFoundError("서류를 찾을 수 없어요.")
         return (await self._forms([row]))[0]
 
     async def revoke(self, ctx: ShopContext, form_id: int, now: datetime) -> None:

@@ -216,7 +216,7 @@ void main() {
     );
     await world.open(tester);
 
-    expect(find.textContaining('반려동물 화면에서 받은 기록을 지운 뒤'), findsOneWidget);
+    expect(find.textContaining('반려동물 화면에서 받은 기록을 삭제한 뒤'), findsOneWidget);
   });
 
   testWidgets('보내는 사이 다른 곳에서 이미 받았으면 이미 받은 동의라고만 말한다 — 지우라고 하지 않는다', (tester) async {

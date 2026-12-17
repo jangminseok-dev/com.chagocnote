@@ -144,7 +144,7 @@ class _VisitNotificationsBlockState
         sentAt,
       ),
       NotificationStatus.failed =>
-        '${AppStrings.notificationFailed} · ${switch (row.errorKind) {
+        '${AppStrings.notificationFailed}. ${switch (row.errorKind) {
           NotificationErrorKind.permanent => AppStrings.notificationFailedPermanent,
           NotificationErrorKind.transient || null => AppStrings.notificationFailedTransient,
         }}',

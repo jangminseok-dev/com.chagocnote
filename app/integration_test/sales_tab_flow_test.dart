@@ -125,7 +125,7 @@ void main() {
       }
     });
 
-    await step('S2', '아래로 내리면 결제 수단·메뉴의 조정·손님·예약이 있다', () async {
+    await step('S2', '아래로 내리면 결제 수단·메뉴의 조정·고객·예약이 있다', () async {
       await t.drag(revenue, const Offset(0, -560));
       await pumpFor(const Duration(seconds: 1));
       await shot('S2-month-bottom');
@@ -133,7 +133,7 @@ void main() {
         AppStrings.salesPayment,
         AppStrings.paymentCard,
         AppStrings.paymentTransfer,
-        '조정',
+        '할인이나 추가 금액',
         AppStrings.salesNewPets,
         AppStrings.salesBookings,
       ]) {
@@ -203,7 +203,7 @@ void main() {
       await waitFor(find.text('보리'));
       await shot('S8-revisits');
       // 한 번 온 아이는 매장 기본 간격(4주)으로 어림한다 — 60일 전 → 주로 반올림해 9주 전(서버의 안내 글과 같은 셈).
-      soft(find.text('9주 전에 왔어요 · 어림').evaluate().isNotEmpty, '마지막 방문이 9주 전(어림)이 아니다');
+      soft(find.text('9주 전에 왔어요 · 예상').evaluate().isNotEmpty, '마지막 방문이 9주 전(어림)이 아니다');
       await tap(find.text('보리'));
       await waitFor(find.byKey(ScreenKeys.petDetail));
       router.pop();
@@ -239,7 +239,7 @@ void main() {
       final text = share.shared.isEmpty ? '' : share.shared.first;
       soft(text.contains('매출 ${won(monthRevenue)}원 · 방문 4건'), '글에 매출·방문 수가 없다');
       soft(text.contains('${AppStrings.paymentCard} 30,000원'), '글에 결제 수단이 없다');
-      soft(text.contains('조정 25,000원'), '글에 조정 줄이 없다');
+      soft(text.contains('할인이나 추가 금액 25,000원'), '글에 조정 줄이 없다');
       for (final name in ['콩이', '두부', '보리', '김민지', '박두부', '최보리', '010']) {
         soft(!text.contains(name), '글에 이름·번호가 있다');
       }

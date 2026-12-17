@@ -194,8 +194,8 @@ test('생일은 1990년부터 오늘까지다 — 앞날과 치다 만 연도를
   expect(problemOf(FORM, { ...FULL, birthYear: '1989' }, today)?.field).toBe('birth')
 })
 
-test('몸무게는 소수 첫째 자리까지라고 말한다', () => {
-  expect(problemOf(FORM, { ...FULL, weight: '5.12' })?.message).toBe('몸무게를 숫자로, 소수 첫째 자리까지 적어 주세요')
+test('몸무게는 3.2처럼 적으라고 말한다', () => {
+  expect(problemOf(FORM, { ...FULL, weight: '5.12' })?.message).toBe('몸무게를 3.2처럼 숫자로 적어 주세요')
 })
 
 test('붙여넣은 글의 제어 문자는 걷어 낸다 — 서버가 받지 않는다', () => {

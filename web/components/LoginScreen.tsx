@@ -14,7 +14,7 @@ export function LoginScreen({ dev, next, failed }: { dev: boolean; next: string;
       <p className={styles.text}>로그인하면 우리 아이의 지난 미용 알림장을 모아 볼 수 있어요.</p>
       {failed && (
         <p className={styles.alert} role="alert">
-          로그인하지 못했어요. 다시 시도해 주세요.
+          로그인하지 못했어요. 다시 해 주세요.
         </p>
       )}
       {dev ? (

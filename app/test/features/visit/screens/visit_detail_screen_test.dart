@@ -155,7 +155,7 @@ void main() {
     // 이름 카드에 품종·몸무게, 넘기기 아래에 보호자.
     expect(find.text('말티푸 · 4.2kg'), findsOneWidget);
     expect(find.text(AppStrings.ownerLine('이수진')), findsOneWidget);
-    expect(find.text('10월 2일 금 · 14:00 — 15:30'), findsOneWidget);
+    expect(find.text('10월 2일 금 · 14:00 – 15:30'), findsOneWidget);
     expect(find.text('목욕'), findsOneWidget);
     expect(find.text('발톱 짧게'), findsOneWidget);
     expect(find.text('9월 2일 수 · ${AppStrings.noShowCount(0)}'), findsOneWidget);
@@ -322,7 +322,7 @@ void main() {
     await _tap(tester, _button(AppStrings.actionNextReservation));
 
     expect(find.byKey(ScreenKeys.registerVisit), findsNothing);
-    expect(find.textContaining('서버에 잠시 문제가 있어요'), findsOneWidget);
+    expect(find.textContaining('잠시 문제가 생겼어요'), findsOneWidget);
   });
 
   testWidgets('초안을 못 읽어도 다음 예약 시트는 미리보기 없이 뜬다', (tester) async {
@@ -424,7 +424,7 @@ void main() {
       expect(s.settingsPuts, [
         {'default_cycle_weeks': 6},
       ]);
-      expect(find.text('6주 뒤 11월 13일 금 14:00 · 매장 기본 간격(어림)'), findsOneWidget);
+      expect(find.text('6주 뒤 11월 13일 금 14:00 · 매장 기본 간격(예상)'), findsOneWidget);
     });
 
     testWidgets('직원에게는 [기본 간격 바꾸기]가 없고 [간격 바꾸기]는 있다', (tester) async {
@@ -562,8 +562,26 @@ void main() {
 
     await _tap(tester, _button(AppStrings.actionStart));
 
-    expect(find.textContaining('아직 할 수 없어요'), findsOneWidget);
+    expect(find.text('예약한 날부터 할 수 있어요.'), findsOneWidget);
     expect(setup.calls, contains('GET /v1/shops/3/visits/101'));
+  });
+
+  testWidgets('노쇼가 일러서 거절되면(VISIT_NOT_YET) 예약 시간이 지나야 한다고 말한다', (tester) async {
+    final server = _Server();
+    server.backend.routes['POST /v1/shops/3/visits/transitions'] = (o, b) =>
+        const FakeResponse(
+          statusCode: 409,
+          data: {'code': 'VISIT_NOT_YET', 'message': 'x'},
+        );
+    final setup = CustomerTestSetup(server.backend.call, overrides: _today);
+    addTearDown(setup.container.dispose);
+    await _open(tester, setup);
+
+    await _tap(tester, _button(AppStrings.actionNoShow));
+    await _tap(tester, _button(AppStrings.actionNoShow).last); // 묻는 시트의 [노쇼]
+
+    expect(find.text('예약 시간이 지나야 노쇼로 바꿀 수 있어요.'), findsOneWidget);
+    expect(find.text('예약한 날부터 할 수 있어요.'), findsNothing);
   });
 
   testWidgets('보내는 동안 버튼과 ··· 를 막아 한 번만 보낸다', (tester) async {
@@ -664,7 +682,7 @@ void main() {
     final setup = CustomerTestSetup(server.backend.call, overrides: _today);
     addTearDown(setup.container.dispose);
     await _open(tester, setup);
-    expect(find.textContaining('서버에 잠시 문제가 있어요'), findsOneWidget);
+    expect(find.textContaining('잠시 문제가 생겼어요'), findsOneWidget);
     expect(find.bySemanticsLabel(AppStrings.back), findsOneWidget);
 
     fail = false;
@@ -683,7 +701,7 @@ void main() {
     final setup = CustomerTestSetup(server.backend.call, overrides: _today);
     addTearDown(setup.container.dispose);
     await _open(tester, setup);
-    expect(find.text('방문을 찾을 수 없어요. 이미 지워졌을 수 있어요.'), findsOneWidget);
+    expect(find.text('방문을 찾을 수 없어요.'), findsOneWidget);
     expect(_button(AppStrings.retry), findsNothing);
 
     await _tap(tester, _button(AppStrings.goBack));
@@ -715,7 +733,7 @@ void main() {
 
     expect(reads, 2);
     expect(find.text('두부'), findsOneWidget);
-    expect(find.text('서버에 잠시 문제가 있어요. 잠시 뒤 다시 시도해 주세요.'), findsOneWidget);
+    expect(find.text('잠시 문제가 생겼어요. 조금 뒤에 다시 해 주세요.'), findsOneWidget);
   });
 
   testWidgets('방문 상세 골든', (tester) async {
@@ -812,7 +830,7 @@ void main() {
       );
       expect(find.text('발바닥 각질'), findsOneWidget);
       expect(
-        find.text('${AppStrings.internalNoteLabel} · 예민함'),
+        find.text('${AppStrings.internalNoteLabel}: 예민함'),
         findsOneWidget,
       );
 
@@ -896,7 +914,7 @@ void main() {
 
         await _tap(tester, find.bySemanticsLabel(AppStrings.addPhoto));
 
-        expect(find.text('방문 하나에 사진은 30장, 영상은 3편까지 붙일 수 있어요.'), findsOneWidget);
+        expect(find.text('방문 하나에 넣을 수 있는 사진 30장이나 영상 3개를 넘었어요.'), findsOneWidget);
         expect(_button(AppStrings.takePhoto), findsNothing);
         expect(app.queue.added, isEmpty);
       },
@@ -1029,7 +1047,7 @@ void main() {
       expect(find.text('완료 · 알림장 보냄'), findsOneWidget);
       expect(find.text(AppStrings.statusCompleted), findsNothing);
       expect(find.text('아직 안 열었어요'), findsOneWidget);
-      expect(find.text('11월 1일까지 열려요.'), findsOneWidget);
+      expect(find.text('11월 1일까지 볼 수 있어요.'), findsOneWidget);
       expect(find.byIcon(Icons.check), findsNothing);
       // "알림장" 줄과 [알림장 보내기] 대신 확인 카드와 [다시 공유]다.
       expect(find.text('알림장'), findsNothing);
@@ -1041,7 +1059,7 @@ void main() {
       await open(tester, sent(firstViewedAt: '2026-10-02T15:20:00+09:00'));
 
       expect(find.text('보호자가 확인했어요'), findsOneWidget);
-      expect(find.text('15:20 · 11월 1일까지 열려요.'), findsOneWidget);
+      expect(find.text('15:20 · 11월 1일까지 볼 수 있어요.'), findsOneWidget);
       expect(find.byIcon(Icons.check), findsOneWidget);
       expect(find.text('아직 안 열었어요'), findsNothing);
     });
@@ -1050,14 +1068,14 @@ void main() {
       // 오늘은 10월 2일이다.
       await open(tester, sent(firstViewedAt: '2026-10-01T09:05:00+09:00'));
 
-      expect(find.text('10월 1일 목 09:05 · 11월 1일까지 열려요.'), findsOneWidget);
+      expect(find.text('10월 1일 목 09:05 · 11월 1일까지 볼 수 있어요.'), findsOneWidget);
     });
 
-    testWidgets('기간이 없으면 "계속 열려 있어요"', (tester) async {
+    testWidgets('기간이 없으면 "계속 볼 수 있어요"', (tester) async {
       await open(tester, sent(expiresAt: null));
 
       expect(find.text('아직 안 열었어요'), findsOneWidget);
-      expect(find.text('계속 열려 있어요.'), findsOneWidget);
+      expect(find.text('계속 볼 수 있어요.'), findsOneWidget);
       expect(find.textContaining('까지 열려요'), findsNothing);
     });
 
@@ -1088,7 +1106,7 @@ void main() {
 
         await _tap(tester, _button(AppStrings.reportShareAgain));
 
-        expect(find.text('공유 화면을 열지 못했어요. 다시 눌러 주세요.'), findsOneWidget);
+        expect(find.text('공유 창을 열지 못했어요. 다시 눌러 주세요.'), findsOneWidget);
         expect(find.byKey(ScreenKeys.visitDetail), findsOneWidget);
       });
     }
@@ -1108,7 +1126,7 @@ void main() {
       final setup = await open(tester, sent(), role: 'staff');
 
       await _more(tester, AppStrings.reportRevoke);
-      expect(find.text('보호자가 받은 링크가 더는 열리지 않아요.'), findsOneWidget);
+      expect(find.text('보호자가 이 알림장을 더는 볼 수 없어요.'), findsOneWidget);
       expect(setup.calls, isNot(contains('DELETE $_reportPath')));
       await _tap(tester, _button(AppStrings.reportRevoke));
 
@@ -1226,7 +1244,7 @@ void main() {
         await _more(tester, AppStrings.reportRevoke);
         await _tap(tester, _button(AppStrings.reportRevoke));
 
-        expect(find.text('이미 닫힌 알림장이에요.'), findsOneWidget);
+        expect(find.text('지금은 볼 수 없는 알림장이에요.'), findsOneWidget);
         expect(find.text('아직 안 보냄'), findsOneWidget);
         expect(_button(AppStrings.reportShareAgain), findsNothing);
       },
@@ -1373,11 +1391,11 @@ void main() {
       ]);
 
       expect(find.text('알림톡'), findsOneWidget);
-      expect(find.text('전날 리마인드 · 10월 3일 토 18:00 예정'), findsOneWidget);
+      expect(find.text('전날 안내 · 10월 3일 토 18:00 예정'), findsOneWidget);
       expect(find.text('알림장 · 보내는 중'), findsOneWidget);
       expect(find.text('예약 변경 · 보내는 중'), findsOneWidget);
-      expect(find.text('예약 취소 · 문자로 보냄 · 10월 1일 목 09:05'), findsOneWidget);
-      expect(find.text('예약 접수 · 보냄 · 14:02'), findsOneWidget);
+      expect(find.text('예약 취소 · 10월 1일 목 09:05에 문자로 보냄'), findsOneWidget);
+      expect(find.text('예약 접수 · 14:02에 보냄'), findsOneWidget);
     });
 
     testWidgets('실패한 줄은 일시·영구에 따라 사유가 다르다', (tester) async {
@@ -1392,10 +1410,10 @@ void main() {
       ]);
 
       expect(
-        find.text('다음 예약 제안 · 못 보냈어요 · 알림톡을 받을 수 없는 번호예요'),
+        find.text('다음 예약 제안 · 못 보냈어요. 알림톡을 받을 수 없는 번호예요'),
         findsOneWidget,
       );
-      expect(find.text('예약 접수 · 못 보냈어요 · 잠시 문제가 있었어요'), findsOneWidget);
+      expect(find.text('예약 접수 · 못 보냈어요. 잠시 문제가 있었어요'), findsOneWidget);
     });
 
     testWidgets('취소된 줄은 보이지 않고 그것뿐이면 블록도 없다', (tester) async {
@@ -1408,7 +1426,7 @@ void main() {
       ]);
 
       expect(find.text('알림톡'), findsNothing);
-      expect(find.textContaining('전날 리마인드'), findsNothing);
+      expect(find.textContaining('전날 안내'), findsNothing);
     });
 
     testWidgets('내역을 읽지 못해도 방문 상세는 보이고 블록만 없다', (tester) async {
@@ -1432,7 +1450,7 @@ void main() {
       ]);
 
       expect(find.text('두부'), findsOneWidget);
-      expect(find.text('예약 접수 · 보냄 · 14:02'), findsOneWidget);
+      expect(find.text('예약 접수 · 14:02에 보냄'), findsOneWidget);
       expect(find.textContaining('brand_new'), findsNothing);
     });
 
@@ -1478,7 +1496,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await settle(tester);
 
-      expect(find.text('예약 접수 · 보냄 · 14:10'), findsOneWidget);
+      expect(find.text('예약 접수 · 14:10에 보냄'), findsOneWidget);
     });
 
     testWidgets('직원도 다시 보내기를 누를 수 있다', (tester) async {
@@ -1516,7 +1534,7 @@ void main() {
 
       await _tap(tester, _button(AppStrings.notificationResend));
 
-      expect(find.text('다시 보낼 알림을 찾지 못했어요. 화면을 새로 불러왔어요.'), findsOneWidget);
+      expect(find.text('다시 보낼 알림을 찾지 못했어요. 새로 불러왔어요.'), findsOneWidget);
       expect(reads(setup), before + 1);
     });
 
@@ -1657,9 +1675,9 @@ void main() {
 
       expect(find.text('${AppStrings.trainingTitle} · 산책 훈련 3회차'), findsOneWidget);
       expect(find.text('목줄 당기지 않기'), findsOneWidget);
-      expect(find.text('매트 · 욕조'), findsOneWidget);
+      expect(find.text('매트, 욕조'), findsOneWidget);
       expect(find.text('4 심함'), findsOneWidget);
-      expect(find.text('목욕 3 · 드라이 2'), findsOneWidget);
+      expect(find.text('목욕 3, 드라이 2'), findsOneWidget);
       expect(find.text(AppStrings.trainingStoppedText), findsOneWidget);
       expect(find.text('교육 내부 메모'), findsOneWidget);
       expect(find.text('다음엔 산책'), findsOneWidget);

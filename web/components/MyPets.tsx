@@ -19,7 +19,7 @@ export function MyPets({ shops, notice }: { shops: ShopPets[]; notice: 'taken' |
       </header>
       {notice === 'taken' && (
         <p className={styles.alert} role="status" data-section="notice">
-          이 알림장은 이미 다른 계정에 이어져 있어요. 매장에 문의해 주세요.
+          이 알림장은 이미 다른 계정에 연결돼 있어요. 매장에 말해 주세요.
         </p>
       )}
       {notice === 'invite' && (
@@ -29,10 +29,10 @@ export function MyPets({ shops, notice }: { shops: ShopPets[]; notice: 'taken' |
       )}
       {shops.length === 0 && (
         <section className={styles.empty} data-section="empty">
-          <h2>아직 이어진 기록이 없어요</h2>
+          <h2>아직 연결된 기록이 없어요</h2>
           <p className={styles.text}>
-            매장에서 받은 미용 알림장을 열고 [로그인하고 지난 기록 보기]를 눌러 주세요. 알림장이 닫혔다면 매장에 다시 보내
-            달라고 요청해 주세요.
+            매장에서 받은 미용 알림장을 열고 [로그인하고 지난 기록 보기]를 눌러 주세요. 알림장을 볼 수 없으면 매장에 말해
+            주세요.
           </p>
         </section>
       )}

@@ -38,7 +38,7 @@ const reason = '흐름 확인용 사유';
 
 final block = find.byType(VisitChecksBlock);
 final consentLine = find.textContaining('미용 동의서를 받아 주세요');
-final conditionsLine = p('지병 · 심장 질환');
+final conditionsLine = p('지병: 심장 질환');
 final received = find.byKey(ValueKey('consent-received-$petId'));
 
 Future<void> bring(Finder f) async {
@@ -106,7 +106,7 @@ void main() {
       soft(consentLine.evaluate().isNotEmpty, '동의 줄이 없다');
       soft(received.evaluate().isNotEmpty, '[받았어요]가 없다');
       await tap(conditionsLine);
-      await waitFor(find.text('심장 질환 — 약 복용 중'));
+      await waitFor(find.text('심장 질환: 약 복용 중'));
       await shot('C2-detail');
     });
 
@@ -177,7 +177,7 @@ void main() {
       await shot('C6-preview');
       await tap(p('14:00'));
       final save = find.byWidgetPredicate(
-        (w) => w is AppButton && w.label.startsWith('예약 저장'),
+        (w) => w is AppButton && w.label.endsWith('0 예약하기'),
       );
       await waitFor(save);
       await tap(save);

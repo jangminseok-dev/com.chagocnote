@@ -273,12 +273,12 @@ void main() {
     expect(text('NOTIFICATION_ALREADY_PENDING'), '이미 보내는 중이에요.');
     expect(
       text('NOTIFICATION_MESSAGE_NOT_FOUND'),
-      '다시 보낼 알림을 찾지 못했어요. 화면을 새로 불러왔어요.',
+      '다시 보낼 알림을 찾지 못했어요. 새로 불러왔어요.',
     );
-    expect(text('NOTIFICATION_RATE_LIMITED'), '요청이 너무 잦아요. 잠시 뒤에 다시 해 주세요.');
+    expect(text('NOTIFICATION_RATE_LIMITED'), '너무 여러 번 했어요. 잠시 뒤 다시 해 주세요.');
     expect(
       text('NOTIFICATION_PROVIDER_UNAVAILABLE'),
-      '카카오톡 연결이 잠시 원활하지 않아요. 다시 시도해 주세요.',
+      '카카오톡에 잠시 연결이 안 돼요. 조금 뒤에 다시 해 주세요.',
     );
   });
 }

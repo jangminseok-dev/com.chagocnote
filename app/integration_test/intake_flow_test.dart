@@ -95,7 +95,7 @@ void main() {
       soft(find.text('모카').evaluate().isNotEmpty, '고객 목록에 새 아이가 없다');
     });
 
-    await step('I3', '고객 등록의 첫 화면에서 [문진표 링크 보내기] — 공유 창에 주소만, 보낸 서류에 새 손님', () async {
+    await step('I3', '고객 등록의 첫 화면에서 [문진표 링크 보내기] — 공유 창에 주소만, 보낸 서류에 새 고객', () async {
       router.push('/customers/new');
       await waitFor(find.byKey(ScreenKeys.registerCustomer));
       await shot('I3-register');
@@ -146,7 +146,7 @@ void main() {
       soft(saved.intakeKeepDays == 90, '보관 기간이 서버에 없다(${saved.intakeKeepDays})');
     });
 
-    await step('I6', '매장이 더한 질문 — 하나 더하고 꼭 답하기를 켜 저장하면 설정에 개수가 보인다', () async {
+    await step('I6', '매장이 추가한 질문 — 하나 더하고 꼭 답하기를 켜 저장하면 설정에 개수가 보인다', () async {
       // 목록이 아래로 내려가 있다 — 다시 열어 위에서부터 찾는다(흐름 도구는 아래로만 굴린다).
       router.pop();
       await pumpFor(const Duration(milliseconds: 500));

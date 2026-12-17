@@ -23,7 +23,7 @@ export function TodaysCare({ menus, totalAmount, weightKg }: Props) {
         ))}
         {totalAmount != null && (
           <li className={styles.sum}>
-            <span>합계</span>
+            <span>총액</span>
             <span className={styles.serif}>{won(totalAmount)}</span>
           </li>
         )}

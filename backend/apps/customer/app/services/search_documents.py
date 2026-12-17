@@ -9,7 +9,7 @@ from hub.app.dtos.search_source import SourceDocument
 def condition_body(label: str, note: str | None) -> str:
     """지병 하나의 글 — 이름과 메모. 메모가 없으면 이름만이다(지병 이름으로 찾을 수 있게)."""
     note = (note or "").strip()
-    return f"{label} — {note}" if note else label
+    return f"{label}: {note}" if note else label
 
 
 def pet_documents(pet: Pet) -> list[SourceDocument]:

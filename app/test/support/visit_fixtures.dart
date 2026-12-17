@@ -359,7 +359,7 @@ Map<String, dynamic> trainingFormJson({
   const labels = {
     'program': '프로그램',
     'goal': '오늘의 목표',
-    'activities': '한 것',
+    'activities': '오늘 한 교육',
     'reactions': '상황별 긴장 정도',
     'tension': '긴장 정도',
     'stopped': '멈춤',
@@ -760,7 +760,7 @@ Map<String, dynamic> wrapUpJson({
 }) => {'date': date, 'cards': cards};
 
 const defaultRevisitMessage =
-    '안녕하세요, {매장}예요.\n{아이}가 미용한 지 {주}주가 됐어요.\n편하신 날 알려 주시면 예약 잡아 드릴게요.';
+    '안녕하세요, {매장}에서 연락드려요.\n{아이} 미용한 지 {주}주가 됐어요.\n편하신 날 알려 주시면 예약 잡아 드릴게요.';
 
 Map<String, dynamic> revisitSettingsJson({
   int defaultWeeks = 4,

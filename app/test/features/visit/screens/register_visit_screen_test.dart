@@ -45,7 +45,7 @@ Future<void> _tapLabel(WidgetTester tester, String label) async {
 }
 
 Finder _save() => find.byWidgetPredicate(
-  (w) => w is AppButton && w.label.startsWith('예약 저장'),
+  (w) => w is AppButton && w.label.endsWith('0 예약하기'),
 );
 
 List<String> _slotQueries(CustomerTestSetup setup) => [

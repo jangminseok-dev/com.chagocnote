@@ -39,7 +39,7 @@
 
 | 이름 | 차곡노트에서 | 위젯·자리 |
 |---|---|---|
-| 하단 탭 바 (Bottom tab bar) | 캘린더 · 고객 · 매출 세 칸. 유리 | `AppGlassBar` (`home_shell.dart`) |
+| 하단 탭 바 (Bottom tab bar) | 달력 · 고객 · 매출 세 칸. 유리 | `AppGlassBar` (`home_shell.dart`) |
 | 플로팅 버튼 (FAB) | 검정 원 + 더하기. 어느 탭에서나 예약 등록 | `AppFab` |
 | 밑줄 탭 (Underline tabs) | 화면 안에서 내용을 나눔("캘린더 · 기록") | `AppSegment` |
 | 세그먼트 (Segmented control) | 같은 내용의 보기 방식 바꾸기(목록 / 격자) | `AppIconToggle` |

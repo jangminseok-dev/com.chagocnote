@@ -19,7 +19,7 @@ function questionOf({ shopName, role, familyCount = 0 }: Props): string {
   if (role === 'family') return `${lost} 다시 보려면 가족에게 새 초대를 받아야 해요. 연결을 끊을까요?`
   // 기본 연결이 끝나면 함께 보던 가족도 끝난다(⑫ 설계 3.5).
   const family = familyCount > 0 ? ' 함께 보던 가족도 볼 수 없어요.' : ''
-  return `${lost}${family} 알림장을 다시 받으면 다시 이을 수 있어요. 연결을 끊을까요?`
+  return `${lost}${family} 알림장을 다시 받으면 다시 연결할 수 있어요. 연결을 끊을까요?`
 }
 
 /** 연결 끊기. 누르면 한 번 묻는다 — 스크립트가 꺼져 있으면 묻지 않고 끊는다. */

@@ -21,7 +21,7 @@ class AppStrings {
 
   // 초대 코드
   static const inviteCodeLabel = '초대 코드';
-  static const inviteCodeRequired = '초대 코드를 입력해 주세요.';
+  static const inviteCodeRequired = '초대 코드를 적어 주세요.';
   static const inviteSubmit = '참여하기';
   static const accountSettings = '계정 설정';
   static const logout = '로그아웃';
@@ -33,7 +33,7 @@ class AppStrings {
 
   // 홈 셸
   static const settingsLabel = '설정';
-  static const tabCalendar = '캘린더';
+  static const tabCalendar = '달력';
   static const tabCustomers = '고객';
   static const tabSales = '매출';
 
@@ -44,12 +44,12 @@ class AppStrings {
   static const settingsMembers = '멤버';
   static const settingsShopInfo = '매장 정보';
   static const settingsSwitchShop = '매장 바꾸기';
-  static const settingsJoinByInvite = '초대 코드로 합류';
+  static const settingsJoinByInvite = '초대 코드로 참여';
   static const settingsAccount = '계정';
 
   // 멤버
   static const createInvite = '초대 코드 만들기';
-  static const inviteExpiresAtLabel = '만료';
+  static String inviteExpiresAt(String at) => '$at까지';
   static const copy = '복사';
   static const promoteToOwner = '사장으로 변경';
   static const demoteToStaff = '직원으로 변경';
@@ -63,7 +63,7 @@ class AppStrings {
   static const shopAddress = '주소';
   static const save = '저장';
   static const saved = '저장했어요';
-  static const shopNameRequired = '매장 이름을 입력해 주세요.';
+  static const shopNameRequired = '매장 이름을 적어 주세요.';
 
   // 계정
   static const providerKakao = '카카오';
@@ -134,7 +134,7 @@ class AppStrings {
   static const weightLabel = '몸무게';
   static const petMemoLabel = '특이사항';
   static const noKnownConditions = '질병 없음';
-  static const noKnownConditionsConfirmed = '질병 없음 — 확인함';
+  static const noKnownConditionsConfirmed = '질병 없음 확인함';
   static const siblingsLabel = '같은 보호자의 아이';
   static const ownerNameLabel = '이름';
   static const ownerPhoneLabel = '전화번호';
@@ -158,11 +158,11 @@ class AppStrings {
   static const upcomingVisitsLabel = '다가오는 예약';
   static const noUpcomingVisits = '없음';
   static const includeResting = '쉬는 아이 포함';
-  static const customerSearchHint = '번호 뒷자리, 이름, 반려동물 (초성 가능)';
+  static const customerSearchHint = '보호자나 아이 이름, 초성, 번호 뒷자리';
   static const customersEmpty = '등록된 고객이 없어요';
   static const customersEmptyCaption = '+ 버튼으로 첫 고객을 등록해 보세요.';
   static const customersOnlyResting = '쉬는 아이만 있어요';
-  static const customersOnlyRestingCaption = "'쉬는 아이 포함'을 켜면 볼 수 있어요.";
+  static const customersOnlyRestingCaption = "'쉬는 아이 포함'을 켜면 보여요.";
   static const customersNoMatch = '찾는 고객이 없어요';
   static const conditionsBadge = '질병';
 
@@ -172,12 +172,12 @@ class AppStrings {
   static const speciesLabelText = '종류';
   static const breedLabel = '품종';
   static const sexLabelText = '성별';
-  static const neuteredYes = '중성화 했어요';
+  static const neuteredYes = '중성화했어요';
   static const neuteredNo = '안 했어요';
   static const ageLabel = '나이';
   static const ageByBirthDate = '생일';
   static const ageByBirthYear = '태어난 해';
-  static const birthDateHint = 'YYYY.MM.DD';
+  static const birthDateHint = '예: 2021.03.15';
   static const birthYearHint = '예: 2021';
   static const weightHint = '예: 3.2';
   static const weightUnit = 'kg';
@@ -187,17 +187,17 @@ class AppStrings {
   static const conditionNoteHint = '메모 (선택)';
   static const removeCondition = '이 질병 빼기';
   static const petMemoHint = '특이사항 (선택)';
-  static const petNameRequired = '이름을 입력해 주세요.';
+  static const petNameRequired = '이름을 적어 주세요.';
   static const speciesRequired = '종류를 골라 주세요.';
-  static const breedRequired = '품종을 입력해 주세요.';
+  static const breedRequired = '품종을 적어 주세요.';
   static const sexRequired = '성별을 골라 주세요.';
-  static const neuteredRequired = '중성화 여부를 골라 주세요.';
-  static const ageRequired = '생일·태어난 해·모름 중 하나를 골라 주세요.';
-  static const birthDateInvalid = '생일을 YYYY.MM.DD 로 입력해 주세요(오늘까지, 40년 전부터).';
-  static const birthYearInvalid = '태어난 해를 확인해 주세요(올해까지, 40년 전부터).';
-  static const weightInvalid = '몸무게를 kg 으로 입력해 주세요(예: 3.2).';
+  static const neuteredRequired = '중성화했는지 골라 주세요.';
+  static const ageRequired = '나이를 골라 주세요.';
+  static const birthDateInvalid = '생일을 2021.03.15처럼 적어 주세요. 40년 전부터 오늘까지 돼요.';
+  static const birthYearInvalid = '태어난 해는 40년 전부터 올해까지 돼요.';
+  static const weightInvalid = '3.2처럼 숫자로 적어 주세요.';
   static const healthRequired = '질병을 고르거나 "질병 없음"을 눌러 주세요.';
-  static const otherLabelRequired = '기타 질병의 이름을 입력해 주세요.';
+  static const otherLabelRequired = '기타 질병의 이름을 적어 주세요.';
   static const addPetTitle = '반려동물 추가';
   static const editPetTitle = '반려동물 수정';
 
@@ -225,14 +225,14 @@ class AppStrings {
   static const phoneHint = '예: 010-1234-5678';
   static const phoneAltHint = '보조 연락처 (선택)';
   static const customerMemoHint = '메모 (선택)';
-  static const ownerNameRequired = '이름을 입력해 주세요.';
+  static const ownerNameRequired = '이름을 적어 주세요.';
   static const phoneInvalid = '전화번호를 확인해 주세요.';
   static const phoneAltInvalid = '보조 연락처를 확인해 주세요.';
   static const consentRequired = '마케팅 수신 동의 여부를 골라 주세요.';
   static const editOwnerTitle = '보호자 수정';
   static const deleteCustomer = '고객 삭제';
   static const deleteCustomerConfirm =
-      '고객을 삭제할까요? 보호자의 이름·전화번호·메모와 반려동물의 이름·질병 기록이 지워지고 되돌릴 수 없어요.';
+      '고객을 삭제할까요? 보호자의 이름, 전화번호, 메모와 반려동물의 이름, 질병 기록이 지워지고 되돌릴 수 없어요.';
 
   static const registerCustomer = '고객 등록';
   static const registerStepPhone = '전화번호';
@@ -244,12 +244,13 @@ class AppStrings {
   static String registerStepTitle(String step, int index) => '$step $index / 3';
   static String lookupFound(String name, List<String> petNames) =>
       petNames.isEmpty
-      ? '이미 등록된 번호예요 — $name'
-      : '이미 등록된 번호예요 — $name (${petNames.join(', ')})';
+      ? '이미 등록된 번호예요. $name'
+      : '이미 등록된 번호예요. $name (${petNames.join(', ')})';
 
   // 예약·방문
   static const weekdaysShort = ['월', '화', '수', '목', '금', '토', '일'];
-  static const statusReserved = '예약됨';
+  static const noShowNotYet = '예약 시간이 지나야 노쇼로 바꿀 수 있어요.';
+  static const statusReserved = '예약';
   static const statusUnknown = '알 수 없음';
   static const statusInProgress = '미용 중';
   static const statusCompleted = '완료';
@@ -265,11 +266,11 @@ class AppStrings {
   static const changeCustomer = '바꾸기';
   static const visitDateLabel = '날짜';
   static const visitTimeLabel = '시작';
-  static const menuDurationLabel = '메뉴 · 소요 (선택)';
+  static const menuDurationLabel = '메뉴와 소요 시간 (선택)';
   static const menuLabel = '메뉴';
-  static const durationLabel = '소요';
-  static const shorter = '소요 줄이기';
-  static const longer = '소요 늘리기';
+  static const durationLabel = '소요 시간';
+  static const shorter = '소요 시간 줄이기';
+  static const longer = '소요 시간 늘리기';
 
   // 숫자 시트의 [−]·[+](⑬).
   static const stepDown = '줄이기';
@@ -282,19 +283,19 @@ class AppStrings {
   static const revisitSectionTitle = '다시 올 때';
   static const revisitDefaultWeeksLabel = '처음 온 아이의 다음 미용은 몇 주 뒤로 잡을까요';
   static String revisitDefaultWeeksNote(int weeks) =>
-      "한 번 온 아이: $weeks주 뒤로 잡고, $weeks주가 지나면 '지남'에 올라요";
+      "한 번 온 아이는 $weeks주 뒤로 잡고, $weeks주가 지나면 '지남'에 올려요";
   static const revisitSoonDaysLabel = "다시 올 날 며칠 전부터 '곧'에 올릴까요";
   static String revisitSoonDaysNote(int days) => "다시 올 날 $days일 전부터 '곧'에 올려요";
   static String revisitSoonCountNote(int count) => "지금 $count마리가 '곧'에 있어요";
   static const revisitMessageLabel = '다시 올 때가 된 아이에게 보낼 글';
   static const revisitCountUnsentLabel = '알림장을 안 보낸 방문을 남은 일로 세기';
-  static const revisitCountUnsentNote = '끄면 하루 머리와 달력에서 세지 않아요';
+  static const revisitCountUnsentNote = '끄면 하루 목록과 달력에서 세지 않아요';
   static const revisitSampleVisitsLabel = '미용 주기를 계산할 때 최근 몇 번의 방문을 볼까요';
   static String revisitSampleVisitsNote(int visits) =>
-      '최근 $visits번의 방문 사이 간격의 가운데 값을 써요';
+      '최근 방문 $visits번의 간격에서 가운데 값을 써요';
   static const revisitMinGapLabel = '며칠 안에 다시 온 방문은 손질로 보고 뺄까요';
   static String revisitMinGapNote(int days) =>
-      days == 0 ? '모든 방문을 셈에 넣어요' : '$days일 안에 다시 온 방문은 주기 계산에서 빼요';
+      days == 0 ? '모든 방문을 계산에 넣어요' : '$days일 안에 다시 온 방문은 주기 계산에서 빼요';
 
   // ⑬ 반려동물 상세의 미용 주기 줄·시트.
   static const cycleLabel = '미용 주기';
@@ -305,8 +306,8 @@ class AppStrings {
   /// 다시 올 때라고 안내한 날 — 오늘이면 `오늘 안내`.
   static String revisitNudgedOn(DateTime day, DateTime today) =>
       day.year == today.year && day.month == today.month && day.day == today.day
-      ? '오늘 안내'
-      : '${day.month}월 ${day.day}일에 안내';
+      ? '오늘 안내했어요'
+      : '${day.month}월 ${day.day}일에 안내했어요';
 
   // ⑬ 다시 올 때가 된 아이(목록).
   static const revisitsTitle = '다시 올 때가 된 아이';
@@ -318,15 +319,15 @@ class AppStrings {
   static const revisitsDueEmpty = '다시 올 때가 지난 아이가 없어요';
   static const revisitsSoonEmpty = '곧 올 아이가 없어요';
   static const revisitBook = '예약';
-  static const revisitNudge = '안내';
+  static const revisitNudge = '안내 보내기';
   static String revisitDueLine(int weeks, int days) => '$weeks주마다 · $days일 지남';
   static String revisitSoonLine(int weeks, int days) =>
       days == 0 ? '$weeks주마다 · 오늘쯤' : '$weeks주마다 · $days일 뒤쯤';
-  static String revisitEstimatedLine(int weeksAgo) => '$weeksAgo주 전에 왔어요 · 어림';
+  static String revisitEstimatedLine(int weeksAgo) => '$weeksAgo주 전에 왔어요 · 예상';
   static const revisitNudgeTitle = '안내 글';
   static const revisitNudgeSend = '보내기';
-  static const revisitTemplateLink = '안내 글 템플릿 바꾸기';
-  static const revisitNudgeShareFailed = '공유 창을 열지 못했어요. 다시 해 주세요.';
+  static const revisitTemplateLink = '안내 글 바꾸기';
+  static const revisitNudgeShareFailed = '공유 창을 열지 못했어요. 다시 눌러 주세요.';
 
   // ⑬ 남은 일(하루 머리·달력 카드)과 하루 마무리.
   static String remainingUnresolved(int n) => '$markUnresolved $n';
@@ -340,7 +341,7 @@ class AppStrings {
   static const wrapUpKindReport = '알림장 안 보냄';
   static const wrapUpSkip = '건너뛰기';
   static const wrapUpReportPreview = '미리 보고 보내기';
-  static const wrapUpReportSkip = '보내지 않음';
+  static const wrapUpReportSkip = '보내지 않기';
   static const wrapUpStopCounting = '알림장은 앞으로 남은 일로 세지 않기';
   static const wrapUpDoneToday = '오늘 일을 다 마쳤어요';
   static const wrapUpDonePast = '이날 일을 다 마쳤어요';
@@ -348,17 +349,17 @@ class AppStrings {
   static String wrapUpSkipped(int n) => '$n개는 남겨 뒀어요';
   static const wrapUpReview = '다시 보기';
 
-  // ⑬ 안내 글 템플릿.
-  static const revisitMessageTitle = '안내 글 템플릿';
+  // ⑬ 안내 글.
+  static const revisitMessageTitle = '안내 글';
   static const revisitChipPet = '아이 이름';
-  static const revisitChipWeeks = '지난 주 수';
+  static const revisitChipWeeks = '몇 주 지났는지';
   static const revisitChipShop = '매장 이름';
   static const revisitSamplePet = '콩이';
   static const revisitMessageEmpty = '글을 적어 주세요';
-  static const revisitMessageTooLong = '300자까지 적을 수 있어요';
+  static const revisitMessageTooLong = '글이 300자를 넘었어요.';
   static const revisitMessageSaved = '안내 글을 바꿨어요';
   static const visitMemoHint = '메모 (선택)';
-  static const prefilledFromLast = '지난번과 같게 채웠어요. 그대로 저장해도 돼요.';
+  static const prefilledFromLast = '지난번과 같게 채웠어요.';
   static const pickPetFirst = '반려동물이나 "보호자만"을 골라 주세요';
   static const pickTimeFirst = '시작 시각을 골라 주세요';
   static const startNow = '지금 시작';
@@ -373,15 +374,15 @@ class AppStrings {
   // 카톡 예약 초안(③-A3)
   static const pasteFromKakao = '카톡 붙여넣기';
   static const clipboardEmpty = '복사한 글이 없어요';
-  static const draftTitle = '카톡 예약 초안';
+  static const draftTitle = '카톡으로 예약 만들기';
   static const draftReceivedText = '받은 글';
   static const draftOwnerSection = '보호자';
   static const draftNoCandidates = '찾은 보호자가 없어요';
-  static const draftGuessed = '짐작';
-  static const draftEmptyValue = '—';
-  static const draftContinue = '예약 이어서';
+  static const draftGuessed = '자동으로 채운 칸';
+  static const draftEmptyValue = '없음';
+  static const draftContinue = '이어서 예약';
   static const draftFindCustomer = '고객 찾기';
-  static const draftHint = '확인한 뒤 저장돼요. 짐작한 칸은 다음 화면에서 고칠 수 있어요.';
+  static const draftHint = '저장하기 전에 다음 화면에서 고칠 수 있어요.';
 
   static const duplicateVisitNotice = '이미 같은 시각에 잡힌 예약이 있어요. 그날 목록을 확인해 주세요.';
 
@@ -406,8 +407,8 @@ class AppStrings {
   static const actionNextReservation = '다음 예약 잡기';
   static const completeTitle = '미용을 마쳤어요';
   static const close = '닫기';
-  static const markClosedDate = '이 날 휴무로 표시';
-  static const unmarkClosedDate = '휴무 해제';
+  static const markClosedDate = '휴무로 바꾸기';
+  static const unmarkClosedDate = '휴무 취소';
 
   /// 완료 시트의 다음 예약 줄(⑬ 설계 3.4) — 간격의 출처([source] — `draftSourceLabel`)를 말한다.
   static String nextDraftLine(int weeks, String when, String source) =>
@@ -417,47 +418,47 @@ class AppStrings {
   static String cycleManual(int weeks) => '$weeks주마다 와요 · 직접 정함';
   static String cycleComputed(int weeks) => '보통 $weeks주마다 와요 · 지난 방문에서 계산';
   static String cycleSingle(int weeks) => '지난번에는 $weeks주 만에 왔어요';
-  static const cycleOnce = '아직 한 번 왔어요';
+  static const cycleOnce = '한 번 왔어요';
   static const cycleSet = '미용 주기 정하기';
-  static String cycleEstimateNote(int defaultWeeks) => '다음은 매장 기본 간격($defaultWeeks주)으로 어림해요';
+  static String cycleEstimateNote(int defaultWeeks) => '다음은 매장 기본 간격($defaultWeeks주)으로 예상해요';
   static String cycleDue(DateTime due, {required bool estimated}) =>
-      '다음은 ${due.month}월 ${due.day}일쯤${estimated ? '(어림)' : ''}';
+      '다음은 ${due.month}월 ${due.day}일쯤${estimated ? '(예상)' : ''}';
   static const draftSourceComputed = '보통 오는 간격';
   static const draftSourceManual = '직접 정한 간격';
-  static const draftSourceEstimated = '매장 기본 간격(어림)';
-  static const nextDraftCaption = '같은 요일·시간·메뉴로 채워진 예약 화면이 열려요.';
+  static const draftSourceEstimated = '매장 기본 간격(예상)';
+  static const nextDraftCaption = '같은 요일, 시간, 메뉴로 채워진 예약 화면이 열려요.';
   static const changeInterval = '간격 바꾸기';
   static const changeDefaultInterval = '기본 간격 바꾸기';
   static const cancelReasonTitle = '취소 사유를 골라 주세요';
   static const noShowConfirm = '노쇼로 기록할까요? 보호자의 노쇼 횟수에 더해져요.';
 
-  static String noShowCount(int count) => '노쇼 $count회';
+  static String noShowCount(int count) => '노쇼 $count번';
 
   // 확인할 것(③-B) — 서버가 판정한 항목의 글. 막지 않고 알리기만 한다.
   static const checksTitle = '확인할 것';
   static String checkCount(int count) => '확인 $count';
-  static String checkCaution(String reason) => '주의 고객이에요 · $reason';
+  static String checkCaution(String reason) => '주의 고객이에요. $reason';
   static String checkNoShow(int count) => '지난 1년 동안 노쇼 $count번';
   static const checkFirstVisit = '처음 오는 아이예요';
   static const consentReasonSenior = '노령';
   static const consentReasonConditions = '지병';
   static String checkConsentMissing(List<String> reasons) => reasons.isEmpty
       ? '미용 동의서를 받아 주세요'
-      : '미용 동의서를 받아 주세요 (${reasons.join(' · ')})';
+      : '미용 동의서를 받아 주세요 (${reasons.join(', ')})';
   static String checkConsentExpired(DateTime receivedOn) =>
-      '미용 동의서를 다시 받아 주세요 · 지난번 ${fullDate(receivedOn)}';
+      '미용 동의서를 다시 받아 주세요. 지난번은 ${fullDate(receivedOn)}이에요';
   static const consentPartBasic = '미용 안내';
   static String checkConsentPartial(List<String> parts) => parts.isEmpty
       ? '미용 동의서의 바뀐 부분만 다시 받아 주세요'
-      : '미용 동의서의 바뀐 부분만 다시 받아 주세요 (${parts.join(' · ')})';
+      : '미용 동의서의 바뀐 부분만 다시 받아 주세요 (${parts.join(', ')})';
   static String checkConsentSent(String line, DateTime sentOn) =>
-      '$line · ${sentOn.month}월 ${sentOn.day}일에 보냈어요';
+      '$line. ${sentOn.month}월 ${sentOn.day}일에 보냈어요';
   static String checkConditions(List<String> labels) =>
-      '지병 · ${labels.join(', ')}';
+      '지병: ${labels.join(', ')}';
   static String checkLongAbsence(int days, DateTime lastVisitOn) =>
-      '$days일 만에 와요 · 지난 방문 ${lastVisitOn.month}월 ${lastVisitOn.day}일';
+      '$days일 만에 와요. 지난 방문은 ${lastVisitOn.month}월 ${lastVisitOn.day}일이에요';
   static String checkConditionNote(String label, String note) =>
-      '$label — $note';
+      '$label: $note';
   static const consentReceived = '받았어요';
 
   // --- 전자 동의서(⑪) ---
@@ -468,15 +469,15 @@ class AppStrings {
   static const settingsForms = '서류';
   static const formSettingsTitle = '서류 설정';
   static const formSectionTexts = '동의서에 적힌 글';
-  static const formSectionTextsHint = '아이의 상태에 맞는 글만 이어서 보호자에게 보여요. 고친 글은 다음 서명부터 쓰여요.';
+  static const formSectionTextsHint = '아이 상태에 맞는 글만 보호자에게 보여요. 고친 글은 다음 서명부터 보여요.';
   static const formPartWhenBasic = '모든 아이에게 보여요';
   static String formPartWhenSenior(int age) => '$age살 이상인 아이에게 보여요';
   static const formPartWhenCondition = '지병이 있는 아이에게 보여요';
-  static const formEdited = '고침';
+  static const formEdited = '수정함';
   static const formSectionMessages = '보호자에게 보내는 글';
   static const formSectionMessagesHint = '예약을 저장하면 이 글이 준비돼요. 보낼 때 한 번 더 고칠 수 있어요.';
   static const formLinkDaysLabel = '링크를 열 수 있는 기간';
-  static String formLinkDaysHint(int days) => '보낸 링크는 $days일 동안 열려요. 이미 보낸 링크는 그대로예요.';
+  static const formLinkDaysHint = '앞으로 보내는 링크부터 적용돼요.';
   static const formSeniorAgeLabel = '노령으로 보는 나이';
   static String formSeniorAgeHint(int age) => '$age살부터 노령 안내를 함께 보여 주고 동의를 받아요.';
   static const formConsentDaysLabel = '동의를 다시 받는 기간';
@@ -489,14 +490,14 @@ class AppStrings {
     730 => '2년',
     _ => '$days일',
   };
-  static const formCustom = '직접';
-  static String formRangeNotice(int low, int high) => '$low부터 $high까지 정할 수 있어요.';
+  static const formCustom = '직접 적기';
+  static String formRangeNotice(int low, int high) => '$low부터 $high까지';
   static const formTextReset = '기본 글로 되돌리기';
   static const formTextEmpty = '글을 비워 둘 수 없어요. 기본 글로 되돌릴 수 있어요.';
   static const formPreviewLabel = '보호자가 받는 모습';
   static const formLeaveAsk = '저장하지 않고 나갈까요?';
   static const formLeave = '나가기';
-  static const formLeaveStay = '계속 고치기';
+  static const formLeaveStay = '계속 수정';
   static const formTextSaved = '저장했어요. 다음 서명부터 이 글이 보여요.';
   static const formMessageSaved = '저장했어요.';
   static const formSlotsLabel = '넣을 수 있는 자리';
@@ -506,12 +507,11 @@ class AppStrings {
   static const formSamplePet = '초코';
   static const formSampleDay = '11월 17일(화)';
   static const formSampleTime = '오후 2:30';
-  static const formSampleMenu = '목욕 · 위생미용';
+  static const formSampleMenu = '목욕, 위생미용';
   static const formSampleLink = '(동의서 주소)';
 
   // 보낼 것 시트(⑪-B) — 한 예약에 보호자에게 보낼 글을 한 번에.
   static const bundleSheetTitle = '보호자에게 보낼 글';
-  static const bundleSheetHint = '글을 고치거나 빼고 보낼 수 있어요.';
   static const bundlePartReservation = '예약 안내';
   static const bundlePartConsent = '동의서';
   static const bundleRemove = '빼기';
@@ -520,7 +520,7 @@ class AppStrings {
   static const bundleSend = '보내기';
   static const bundleLater = '나중에';
   static const bundleSendAgain = '다시 보내기';
-  static const bundleSentHint = '보낸 뒤에는 닫아 주세요. 보내지 못했다면 다시 보낼 수 있어요.';
+  static const bundleSentHint = '보냈으면 닫아 주세요.';
   static const bundleEmpty = '보낼 글이 없어요. 글을 적거나 다시 넣어 주세요.';
   static const bundleShareFailed = '공유 창을 열지 못했어요. 다시 눌러 주세요.';
   static const bundleLoadFailed = '보낼 글을 불러오지 못했어요. 다시 눌러 주세요.';
@@ -530,9 +530,9 @@ class AppStrings {
   static const consentShareAgain = '다시 공유';
   static const consentSignHere = '여기서 서명';
   static const consentSendUpToDate =
-      '이미 받은 동의예요. 다시 받으려면 반려동물 화면에서 받은 기록을 지워 주세요.';
+      '이미 받은 동의예요. 다시 받으려면 반려동물 화면에서 받은 기록을 삭제해 주세요.';
   static const consentSendUpToDateHere =
-      '이미 받은 동의예요. 다시 받으려면 받은 기록을 먼저 지워 주세요.';
+      '이미 받은 동의예요. 다시 받으려면 받은 기록을 먼저 삭제해 주세요.';
   static const consentShareFailed = '공유 창을 열지 못했어요. 다시 눌러 주세요.';
   static String groomingConsentSignedOn(DateTime d) => '${fullDate(d)}에 서명 받음';
   static const consentViewSignatures = '서명 보기';
@@ -557,44 +557,44 @@ class AppStrings {
       '${owner == null || owner.isEmpty ? '' : '$owner · '}${sent.month}월 ${sent.day}일에 보냄 · ${expires.month}월 ${expires.day}일까지';
   // 문진표(⑪-C) — 보내기.
   static const intakeSendNew = '문진표 링크 보내기';
-  static const intakeSendNewHint = '보호자가 직접 적어 보내면 받은 문진표로 들어와요. 다시 치지 않고 등록할 수 있어요.';
+  static const intakeSendNewHint = '보호자가 적어 보내면 받은 문진표에서 바로 등록할 수 있어요.';
   static const intakeSendAddPet = '새 아이 문진표 보내기';
   static const intakeSendUpdate = '문진표 다시 받기';
   static const intakeSendFailed = '문진표 링크를 만들지 못했어요. 다시 눌러 주세요.';
-  static const intakeShareFailed = '공유 창을 열지 못했어요. 보낸 서류에서 다시 공유할 수 있어요.';
+  static const intakeShareFailed = '공유 창을 열지 못했어요. 보낸 서류에서 다시 공유해 주세요.';
   // 서류 설정의 문진표(⑪-C).
   static const formSectionIntake = '문진표에서 물어볼 것';
-  static const formIntakeAlways = '보호자 이름·전화번호, 아이 이름, 지병, 개인정보 안내는 늘 물어요.';
+  static const formIntakeAlways = '보호자 이름과 전화번호, 아이 이름, 지병, 개인정보 동의는 늘 물어요.';
   static const formIntakeHiddenHint = '끈 칸은 보호자에게 보이지 않아요. 등록할 때 비어 있으면 그때 채워요.';
   static const intakeFieldNames = {
-    'species': '종류(강아지·고양이)', 'breed': '품종', 'sex': '성별', 'neutered': '중성화', 'birth': '나이(생일)',
-    'weight': '몸무게', 'dislikes': '싫어하는 것·조심할 것', 'style': '원하는 스타일',
+    'species': '강아지인지 고양이인지', 'breed': '품종', 'sex': '성별', 'neutered': '중성화', 'birth': '나이(생일)',
+    'weight': '몸무게', 'dislikes': '싫어하거나 조심할 것', 'style': '원하는 스타일',
   };
-  static String formIntakeQuestions(int count) => count == 0 ? '매장이 더한 질문' : '매장이 더한 질문 $count';
-  static const formIntakeQuestionsHint = '우리 매장만 묻고 싶은 것을 다섯 개까지 더할 수 있어요.';
+  static String formIntakeQuestions(int count) => count == 0 ? '매장이 추가한 질문' : '매장이 추가한 질문 $count';
+  static const formIntakeQuestionsHint = '우리 매장만 묻고 싶은 것, 다섯 개까지';
   static const formIntakeKeepLabel = '확인하지 않은 문진표를 지우는 때';
   static String formIntakeKeepHint(int days) => '받고 $days일 동안 등록하지 않은 문진표는 지워요.';
-  static const intakeQuestionsTitle = '매장이 더한 질문';
-  static const intakeQuestionAdd = '질문 더하기';
+  static const intakeQuestionsTitle = '매장이 추가한 질문';
+  static const intakeQuestionAdd = '질문 추가';
   static const intakeQuestionHint = '질문을 적어 주세요 (예: 산책은 얼마나 하나요?)';
   static const intakeQuestionRequired = '꼭 답하기';
-  static const intakeQuestionRemove = '질문 지우기';
-  static const intakeQuestionEmpty = '비어 있는 질문이 있어요. 적거나 지워 주세요.';
-  static const intakeQuestionFull = '질문은 다섯 개까지 더할 수 있어요.';
-  static const intakeQuestionsNone = '더한 질문이 없어요. 기본 칸만 물어요.';
+  static const intakeQuestionRemove = '질문 삭제';
+  static const intakeQuestionEmpty = '비어 있는 질문이 있어요. 적거나 삭제해 주세요.';
+  static const intakeQuestionFull = '질문은 다섯 개까지';
+  static const intakeQuestionsNone = '추가한 질문이 없어요.';
   static const intakeQuestionsSaved = '저장했어요. 다음에 여는 문진표부터 보여요.';
 
-  static String petMemoOver(int over) => '특이사항이 $over자 넘쳐요. 500자까지 줄여 주세요.';
+  static String petMemoOver(int over) => '특이사항이 500자를 $over자 넘었어요.';
   static String formIntakeKeepShorterAsk(int days) => '$days일로 줄이면 받은 지 $days일이 넘은 문진표는 곧 지워져요.';
   static const formIntakeKeepShorter = '줄이기';
-  static const intakePreviewGuardian = '보호자 이름·전화번호';
+  static const intakePreviewGuardian = '보호자 이름과 전화번호';
   static const intakePreviewPetName = '아이 이름';
   static const intakePreviewConditions = '지병';
   static const intakePreviewPrivacy = '개인정보 안내와 동의';
   // 문진표 끝의 동의서(⑪-C1b).
   static const formIntakeConsentAll = '첫 방문 문진표에서 모든 아이에게 동의서 받기';
-  static const formIntakeConsentAllOff = '꺼져 있으면 나이가 많거나 지병이 있는 아이만 문진표 끝에서 미용 동의서에 서명해요.';
-  static const formIntakeConsentAllOn = '모든 아이가 문진표 끝에서 미용 동의서에 서명해요.';
+  static const formIntakeConsentAllOff = '꺼 두면 나이가 많거나 지병이 있는 아이만 문진표 끝에서 동의서에 서명을 받아요.';
+  static const formIntakeConsentAllOn = '문진표 끝에서 모든 아이의 동의서에 서명을 받아요.';
   static const intakePreviewConsentAll = '미용 동의서와 서명';
   static const intakePreviewConsentSome = '미용 동의서와 서명 (나이가 많거나 지병이 있는 아이)';
   static const intakeSectionConsent = '미용 동의서';
@@ -616,39 +616,39 @@ class AppStrings {
   static const intakeSectionPet = '아이';
   static const intakeSectionHealth = '건강';
   static const intakeSectionMore = '미용할 때 알아 둘 것';
-  static const intakeDislikes = '싫어하는 것·조심할 것';
+  static const intakeDislikes = '싫어하거나 조심할 것';
   static const intakeStyle = '원하는 스타일';
   static const intakeNotAnswered = '적지 않았어요';
   static const intakeNoConditions = '지병 없음';
   static const intakeBirthUnknown = '나이 모름';
   static String intakeBirthYear(int year) => '$year년생';
   static String intakeTargetNew(String guardian) => '$guardian 님을 새 고객으로 등록해요.';
-  static String intakeTargetMatched(String customer) => '등록된 고객 · $customer 님의 새 아이로 등록해요.';
-  static String intakeTargetUpdate(String pet) => '$pet의 정보에 반영해요. 적어 낸 것만 바뀌어요.';
+  static String intakeTargetMatched(String customer) => '$customer 님의 새 아이로 등록해요.';
+  static String intakeTargetUpdate(String pet) => '$pet의 정보에서 적어 낸 것만 바뀌어요.';
   static String intakeMissing(String fields) => '$fields 칸이 비어 있어요. 등록할 때 채워 주세요.';
   static String intakeMemoOver(int over) => '메모가 $over자 넘쳐요. 등록할 때 줄여 주세요.';
   static const intakeRegisterNow = '이대로 등록';
   static const intakeRegisterEdit = '고쳐서 등록';
-  static const intakeFillAndRegister = '빈 칸 채우고 등록';
+  static const intakeFillAndRegister = '빈칸 채우고 등록';
   static const intakeApply = '반영하기';
-  static const intakeDelete = '지우기';
-  static const intakeDeleteAsk = '이 문진표를 지울까요? 보호자가 적은 내용이 사라져요.';
-  static const intakeDeleteConfirm = '지우기';
+  static const intakeDelete = '삭제';
+  static const intakeDeleteAsk = '이 문진표를 삭제할까요? 보호자가 적은 내용이 사라져요.';
+  static const intakeDeleteConfirm = '삭제';
   static const intakeKeep = '그대로 두기';
-  static const intakeGone = '이미 등록했거나 지운 문진표예요.';
+  static const intakeGone = '이미 등록했거나 삭제한 문진표예요.';
   static const intakeRegistered = '등록했어요.';
   static const intakeApplied = '반영했어요.';
-  static String intakePhoneTaken(String customer) => '이 번호의 고객이 이미 있어요. $customer 님의 새 아이로 더할까요?';
-  static const intakeAddToExisting = '새 아이로 더하기';
+  static String intakePhoneTaken(String customer) => '이 번호의 고객이 이미 있어요. $customer 님의 새 아이로 추가할까요?';
+  static const intakeAddToExisting = '새 아이로 추가';
   static const intakeRegisterTitle = '문진표로 등록';
   static const intakeApplyTitle = '문진표 반영';
-  static String intakeChangedFields(String fields) => '문진표에서 온 값: $fields';
+  static String intakeChangedFields(String fields) => '문진표에서 온 내용: $fields';
   static const intakeFieldLabels = {
     'name': '이름', 'species': '종류', 'breed': '품종', 'sex': '성별', 'neutered': '중성화', 'birth': '나이',
     'weight': '몸무게', 'conditions': '지병', 'memo': '메모', 'dislikes': '싫어하는 것', 'style': '원하는 스타일',
   };
   static const sentFormKindIntake = '문진표';
-  static const sentIntakeNew = '새 손님';
+  static const sentIntakeNew = '새 고객';
   static const sentIntakeAddPet = '새 아이';
   static const sentFormKind = '미용 동의서';
   static const sentFormRevoke = '링크 끊기';
@@ -660,9 +660,9 @@ class AppStrings {
   static const consentPartTitleSenior = '나이가 많은 아이';
   static const consentPartTitleCondition = '지병이 있는 아이';
   static String consentConditions(List<String> labels) =>
-      '알려 주신 지병: ${labels.join(' · ')}';
+      '알려 주신 지병: ${labels.join(', ')}';
   static String consentAppliesTo(List<String> names) =>
-      '해당: ${names.join(' · ')}';
+      '해당: ${names.join(', ')}';
   static String consentPartialNotice(DateTime previous) =>
       '지난번(${fullDate(previous)})에 동의하신 내용에 더해 바뀐 부분만 확인해 주세요';
   static const consentNameLabel = '이름';
@@ -679,7 +679,7 @@ class AppStrings {
   static const consentUpToDateTitle = '이미 받은 동의예요';
   static const consentUpToDateText = '지금은 더 받을 것이 없어요.';
   static const consentUpToDateHint =
-      '지금은 더 받을 것이 없어요. 손으로 적은 동의를 서명으로 바꾸려면 반려동물 화면에서 받은 기록을 지운 뒤 다시 받아 주세요.';
+      '지금은 더 받을 것이 없어요. 손으로 적은 동의를 서명으로 바꾸려면 반려동물 화면에서 받은 기록을 삭제한 뒤 다시 받아 주세요.';
   static const consentClose = '닫기';
   static const consentLeaveAsk = '서명을 그만둘까요?';
   static const consentLeave = '그만두기';
@@ -692,7 +692,7 @@ class AppStrings {
   static String groomingConsentOn(DateTime d) => '${fullDate(d)}에 받았어요';
   static const groomingConsentMore = '미용 동의서 더 보기';
   static const groomingConsentAgain = '오늘 다시 받았어요';
-  static const groomingConsentClear = '받은 기록 지우기';
+  static const groomingConsentClear = '받은 기록 삭제';
   static const cautionLabel = '주의 고객';
   static const cautionMark = '주의';
   static const cautionNone = '표시하지 않았어요';
@@ -701,28 +701,28 @@ class AppStrings {
   static String cautionUntil(DateTime d) => '${fullDate(d)}까지 보여요';
   static const cautionSet = '표시하기';
   static const cautionMore = '주의 고객 더 보기';
-  static const cautionEdit = '사유 고치기';
+  static const cautionEdit = '사유 수정';
   static const cautionClear = '주의 표시 지우기';
   static const cautionClearConfirm = '주의 표시를 지울까요? 적어 둔 사유도 함께 지워져요.';
   static const cautionSheetTitle = '주의 고객으로 표시해요';
   static const cautionReasonHint = '사유를 한 줄로 적어 주세요';
   static const cautionSheetNote = '우리 매장에서만 보여요. 1년 뒤에 저절로 지워져요.';
   static const noShowCountLabel = '노쇼 횟수';
-  static String timesCount(int count) => '$count회';
+  static String timesCount(int count) => '$count번';
 
   // 보호자 계정 연결(⑦-3) — 반려동물 상세의 보호자 탭
   static const guardianLinked = '보호자 계정 연결됨';
   static String guardianLinkedOn(int month, int day) =>
-      '보호자 계정 연결됨 · $month월 $day일';
+      '$month월 $day일에 보호자 계정 연결됨';
   static const guardianLinkMore = '보호자 연결 더 보기';
   static const endGuardianLink = '연결 끊기';
   static const endGuardianLinkConfirm =
-      '보호자가 지난 기록을 더는 볼 수 없어요. 알림장을 다시 보내면 다시 이을 수 있어요.';
+      '보호자가 지난 기록을 더는 볼 수 없어요. 알림장을 다시 보내면 다시 연결할 수 있어요.';
   static const guardianLinkEnded = '보호자 연결을 끊었어요.';
   // 함께 보는 가족(⑫) — 수만 온다.
   static String guardianFamilyCount(int count) => '가족 $count명';
   static const endGuardianLinkConfirmFamily =
-      '보호자가 지난 기록을 더는 볼 수 없어요. 함께 보던 가족도 볼 수 없어요. 알림장을 다시 보내면 다시 이을 수 있어요.';
+      '보호자가 지난 기록을 더는 볼 수 없어요. 함께 보던 가족도 볼 수 없어요. 알림장을 다시 보내면 다시 연결할 수 있어요.';
 
   // 매출(⑧) — 홈의 매출 탭. 비교·목표 문장은 features/sales/state/sales_rules.dart 가 만든다.
   static const salesOwnerOnly = '매출은 사장님만 볼 수 있어요.';
@@ -737,14 +737,13 @@ class AppStrings {
   static const salesWonUnit = '원';
   static String salesAverage(String amount) => '한 번에 평균 $amount원';
   static const salesPayment = '결제 수단';
-  static const salesPaymentNone = '미선택';
+  static const salesPaymentNone = '안 고름';
   static const salesPaymentOther = '기타';
   static const salesMenu = '메뉴';
-  static const salesGuests = '손님';
+  static const salesGuests = '고객';
   static const salesNewPets = '처음 온 아이';
   static const salesReturningPets = '다시 온 아이';
   static const salesRegulars = '단골';
-  static String salesHeads(int count) => '$count마리';
   static String salesTimes(int count) => '$count번';
   static String salesCount(int count) => '$count건';
   static String salesDuePets(int count) => '다시 올 때가 지난 아이 $count마리';
@@ -765,16 +764,16 @@ class AppStrings {
   static const salesVisitsCanceled = '취소한 방문';
   static const salesVisitsMenu = '메뉴의 방문';
   static String salesVisitsOfMenu(String menu) => '$menu 한 방문';
-  static const salesVisitsEmpty = '해당하는 방문이 없어요';
+  static const salesVisitsEmpty = '방문이 없어요';
   static const salesShowAllMenus = '모두 보기';
   static const salesSetGoal = '이번 달 목표 정하기';
   static const salesGoalTitle = '이번 달 목표';
   static const salesGoalLabel = '목표 금액';
   static const salesGoalHint = '비워 두면 목표가 없어요';
-  static const salesGoalTooBig = '1억 원까지 정할 수 있어요.';
+  static const salesGoalTooBig = '1억 원까지만 돼요.';
   static const salesGoalClear = '목표 지우기';
   static const salesShare = '요약 공유';
-  static const salesShareFailed = '공유 화면을 열지 못했어요. 다시 시도해 주세요.';
+  static const salesShareFailed = '공유 창을 열지 못했어요. 다시 눌러 주세요.';
   static const salesUnitHeads = '마리';
   static String salesVisitRowLabel(String who, String date) => '$who $date 방문 보기';
   static String salesMenuRowLabel(String menu) => '$menu 한 방문 보기';
@@ -789,7 +788,9 @@ class AppStrings {
   static const dayTitleEn = 'Schedule';
   static const viewAsTimeline = '시간표로 보기';
   static const actionCompleteShort = '완료하기';
-  static const markOverlap = '겹침';
+  static const markOverlap = '시간 겹침';
+  // 하루 시간표의 칸은 좁아서 앞말을 뺀다.
+  static const markOverlapShort = '겹침';
   static const markUnresolved = '정리 안 됨';
   static const dayEmpty = '예약이 없어요';
   static const dayEmptyCaption = '+ 버튼으로 예약을 잡아 보세요.';
@@ -797,7 +798,7 @@ class AppStrings {
   static const addReservation = '예약 추가';
 
   static String yearMonth(int year, int month) => '$year년 $month월';
-  static String gapText(int minutes) => '— ${durationText(minutes)} 비어 있음 —';
+  static String gapText(int minutes) => '${durationText(minutes)} 비어요';
   static String dayCountsText({
     required int visits,
     required int completed,
@@ -829,14 +830,14 @@ class AppStrings {
   static const settingsMenus = '메뉴';
   static const opensAtLabel = '여는 시각';
   static const closesAtLabel = '닫는 시각';
-  static const defaultDurationLabel = '기본 소요';
+  static const defaultDurationLabel = '기본 소요 시간';
   static const closedWeekdaysLabel = '매주 쉬는 요일';
   static const closedDatesLabel = '임시 휴무';
-  static const closedDateHint = 'YYYY.MM.DD';
+  static const closedDateHint = '예: 2026.12.25';
   static const closedDateNoteHint = '메모 (선택)';
   static const addClosedDate = '휴무 추가';
-  static const closedDateInvalid = '날짜를 YYYY.MM.DD 로 입력해 주세요(오늘부터).';
-  static const closedDatesEmpty = '잡힌 임시 휴무가 없어요.';
+  static const closedDateInvalid = '날짜를 2026.12.25처럼 적어 주세요. 오늘부터 돼요.';
+  static const closedDatesEmpty = '임시 휴무가 없어요.';
   static const closesBeforeOpens = '닫는 시각은 여는 시각보다 늦어야 해요.';
   static const pickTimeTitle = '시각 고르기';
   static const confirm = '확인';
@@ -845,8 +846,8 @@ class AppStrings {
   static const addMenu = '메뉴 추가';
   static const editMenu = '메뉴 수정';
   static const menuNameHint = '메뉴 이름';
-  static const menuNameRequired = '메뉴 이름을 입력해 주세요.';
-  static const menuDefaultDurationLabel = '기본 소요';
+  static const menuNameRequired = '메뉴 이름을 적어 주세요.';
+  static const menuDefaultDurationLabel = '기본 소요 시간';
   static const useShopDefault = '매장 기본';
   static const archiveMenu = '보관';
   static const archiveMenuConfirm =
@@ -857,49 +858,48 @@ class AppStrings {
   static const menuPriceLabel = '정가';
   static const priceUnset = '가격 미정';
   static const wonUnit = '원';
-  static const amountTooLarge = '1억 원까지 적을 수 있어요.';
+  static const amountTooLarge = '1억 원까지만 돼요.';
 
   // 미용 기록(④)
   static const recordTitle = '미용 기록';
-  static const completeRecordTitle = '완료 기록';
-  static const recordPhotosLabel = '사진';
+  static const completeRecordTitle = '미용 기록';
   static const addPhoto = '사진 추가';
   static const takePhoto = '사진 찍기';
-  static const pickFromAlbum = '앨범에서 사진';
-  static const pickVideo = '앨범에서 영상';
+  static const pickFromAlbum = '사진 고르기';
+  static const pickVideo = '영상 고르기';
   static const takeVideo = '영상 찍기';
-  static const videoTrimmed = '60초까지만 올릴 수 있어 앞부분 60초를 올렸어요.';
+  static const videoTrimmed = '앞 60초만 올렸어요.';
   static const videoUnsupported = '이 영상은 올릴 수 없어요.';
-  static const videoTooShort = '너무 짧은 영상이에요.';
+  static const videoTooShort = '영상이 너무 짧아요.';
   static const phaseBefore = '전';
   static const phaseAfter = '후';
-  static const addPhotoPhaseLabel = '어느 사진인가요?';
+  static const addPhotoPhaseLabel = '언제 찍었나요?';
   static const uploading = '올리는 중';
   static const uploadWaiting = '대기 중';
-  static const uploadStopped = '올리지 못한 사진';
+  static const uploadStopped = '못 올린 사진';
   static const removeUpload = '올리기 취소';
   static const removePhoto = '사진 빼기';
-  static const recordMenusLabel = '메뉴 · 금액';
+  static const recordMenusLabel = '메뉴와 금액';
   static const totalLabel = '총액';
   static const paymentLabel = '결제 수단';
   static const paymentCard = '카드';
   static const paymentCash = '현금';
   static const paymentTransfer = '계좌';
-  static const careNoteLabel = '케어 메모';
-  static const careNoteHint = '보호자에게 보내는 알림장에 실려요';
+  static const careNoteLabel = '보호자에게 전할 말';
+  static const careNoteHint = '알림장에 나가요';
   static const internalNoteLabel = '내부 메모';
   static const internalNoteHint = '매장만 봐요';
   static const completeWithRecord = '완료하기';
-  static const completeWithoutRecord = '나중에 적고 완료';
+  static const completeWithoutRecord = '나중에 적을게요';
   static const amountHint = '금액';
 
   // 말로 기록하기(④-3b).
-  static const micLabel = '말해서 적기';
+  static const micLabel = '음성 입력';
   static const dictationUnsupported =
-      '이 기기는 한국어 받아쓰기를 지원하지 않아요. 키보드의 🎤 를 써 보세요.';
+      '이 기기에서는 음성 입력이 안 돼요. 키보드의 마이크를 눌러 주세요.';
   static const dictationDenied = '마이크와 음성 인식 권한이 필요해요.';
   static const dictationNoSpeech = '못 알아들었어요. 다시 말해 주세요.';
-  static const dictationFailed = '받아쓰기를 이어가지 못했어요.';
+  static const dictationFailed = '음성 입력이 안 됐어요. 다시 눌러 주세요.';
   static const openSettings = '설정 열기';
 
   static const todayCareLabel = '오늘의 케어';
@@ -907,7 +907,7 @@ class AppStrings {
   static const writeRecord = '기록 쓰기';
   static const deleteRecord = '기록 삭제';
   static const deleteRecordConfirm =
-      '이 방문의 미용 기록을 삭제할까요? 사진·메모·금액이 함께 지워지고 되돌릴 수 없어요.';
+      '이 방문의 미용 기록을 삭제할까요? 사진, 메모, 금액도 지워지고 되돌릴 수 없어요.';
 
   /// '전 사진 1' — 사진 줄의 타일(접근성 이름).
   static String photoTileLabel(String phase, int index) => '$phase 사진 $index';
@@ -931,9 +931,9 @@ class AppStrings {
   static const saveOriginal = '원본 저장';
   static const toAfter = '후로 바꾸기';
   static const toBefore = '전으로 바꾸기';
-  static const makeCover = '대표로';
+  static const makeCover = '대표 사진으로';
   static const deletePhoto = '사진 삭제';
-  static const deletePhotoConfirm = '이 사진을 기록에서 지울까요? 되돌릴 수 없어요.';
+  static const deletePhotoConfirm = '이 사진을 삭제할까요? 되돌릴 수 없어요.';
   static const savedToAlbum = '앨범에 저장했어요.';
   static const albumDenied = '사진 보관함 권한이 없어요. 설정에서 켜 주세요.';
   static const playVideo = '영상 재생';
@@ -941,22 +941,22 @@ class AppStrings {
 
   // 미용 알림장 — 보내기 전 미리보기(⑤-3).
   static const reportPreviewTitle = '이렇게 보내요';
-  static const reportMediaLabel = '사진 · 영상 — 빼려면 누르세요';
-  static const reportNoMedia = '붙인 사진·영상이 없어요.';
+  static const reportMediaLabel = '뺄 사진과 영상을 눌러 주세요';
+  static const reportNoMedia = '사진과 영상이 없어요.';
   static const reportHiddenMark = '뺌';
-  static const reportEditNote = '고치기';
-  static const reportNoCareNote = '케어 메모가 없어요.';
+  static const reportEditNote = '수정';
+  static const reportNoCareNote = '보호자에게 전할 말을 적지 않았어요.';
   static const reportItemsLabel = '함께 보이는 항목';
   static const reportItemsHint = '설정에서 바꿔요';
   static const reportItemMenus = '메뉴 이름';
   static const reportItemShopInfo = '매장 정보';
   static const reportItemAmount = '금액';
   static const reportItemWeight = '몸무게';
-  static const reportOpenForever = '계속 열려 있어요.';
-  static const reportReflectsEdits = '보낸 뒤에 기록을 고치면 알림장에도 바로 반영돼요.';
+  static const reportOpenForever = '계속 볼 수 있어요.';
+  static const reportReflectsEdits = '보낸 뒤에 기록을 고치면 알림장도 바로 바뀌어요.';
   static const reportSend = '보내기';
   static const reportShareFailed =
-      '공유 화면을 열지 못했어요. 방문 화면의 [다시 공유]로 다시 보낼 수 있어요.';
+      '공유 창을 열지 못했어요. 방문 화면에서 [다시 공유]를 눌러 주세요.';
 
   /// '5개 중 4개' — 미리보기 머리. 전체 수 중 보호자에게 보이는 수.
   static String reportShownCount(int total, int shown) => '$total개 중 $shown개';
@@ -974,7 +974,7 @@ class AppStrings {
   static String reportItemOff(String item) => '$item 안 보임';
 
   /// '10월 28일까지 열려요.'
-  static String reportOpenUntil(int month, int day) => '$month월 $day일까지 열려요.';
+  static String reportOpenUntil(int month, int day) => '$month월 $day일까지 볼 수 있어요.';
 
   // 미용 알림장 — 방문 상세(⑤-3).
   static const reportLabel = '알림장';
@@ -998,17 +998,17 @@ class AppStrings {
   static const reportViewed = '보호자가 확인했어요';
   static const reportNotViewed = '아직 안 열었어요';
   static const reportShareAgain = '다시 공유';
-  static const reportShareAgainFailed = '공유 화면을 열지 못했어요. 다시 눌러 주세요.';
+  static const reportShareAgainFailed = '공유 창을 열지 못했어요. 다시 눌러 주세요.';
   static const reportPickMedia = '보낼 사진 고르기';
   static const reportRevoke = '링크 끊기';
-  static const reportRevokeConfirm = '보호자가 받은 링크가 더는 열리지 않아요.';
+  static const reportRevokeConfirm = '보호자가 이 알림장을 더는 볼 수 없어요.';
 
   // 알림톡(⑥-2) — 설정 화면.
   /// 설정 허브의 줄.
   static const settingsNotification = '알림톡';
   static const notificationSettingsTitle = '알림톡 설정';
-  static const notificationOwnerOnly = '사장만 바꿀 수 있어요.';
-  static const notificationOwnerLinks = '사장님이 연동할 수 있어요.';
+  static const notificationOwnerOnly = '사장님만 바꿀 수 있어요.';
+  static const notificationOwnerLinks = '사장님만 연동할 수 있어요.';
   static const notificationPrepareTitle = '연동하기 전에 준비해 주세요';
   static const notificationPrepare1 = '카카오톡 채널을 만들어요.';
   static const notificationPrepare2 = '채널의 비즈니스 인증을 받아요. 며칠 걸려요.';
@@ -1023,24 +1023,24 @@ class AppStrings {
   static const notificationTokenLabel = '인증번호 6자리';
   static const notificationTokenHint = '관리자 카카오톡으로 보냈어요.';
   static const notificationLink = '연동하기';
-  static const notificationEditInputs = '다시 입력';
+  static const notificationEditInputs = '다시 적기';
   static String notificationLinkedOn(int month, int day) =>
-      '연동됨 · $month월 $day일';
+      '$month월 $day일에 연동됨';
   static const notificationUnlink = '연동 해제';
-  static const notificationUnlinkConfirm = '예정된 알림톡이 모두 취소돼요. 연동을 해제할까요?';
+  static const notificationUnlinkConfirm = '연동을 해제할까요? 예정된 알림톡이 모두 취소돼요.';
   static const notificationKindConfirm = '예약 접수';
-  static const notificationKindReminder = '전날 리마인드';
-  static const notificationKindChangeCancel = '예약 변경·취소';
+  static const notificationKindReminder = '전날 안내';
+  static const notificationKindChangeCancel = '예약 변경과 취소';
   static const notificationKindReport = '알림장';
   static const notificationKindNextVisit = '다음 예약 제안';
-  static const notificationTemplatePending = '심사 중이에요(보통 1~3일)';
+  static const notificationTemplatePending = '심사 중이에요. 보통 1~3일 걸려요.';
   static const notificationTemplateApproved = '승인됨';
-  static const notificationTemplateRejected = '반려됐어요 · 운영자가 확인 중';
+  static const notificationTemplateRejected = '반려됐어요. 운영자가 확인하고 있어요.';
   static const notificationReminderTimeLabel = '보내는 시각';
   static const notificationNextVisitWeeksLabel = '지난 미용 뒤';
 
   /// ⑬ — 알림톡의 고정 주 수보다 아이의 값이 앞선다.
-  static const notificationNextVisitWeeksNote = '아이에게 직접 정한 주기가 있으면 그 값이 앞서요';
+  static const notificationNextVisitWeeksNote = '직접 정한 주기가 있는 아이는 그 주기를 따라요';
   static String notificationWeeks(int weeks) => '$weeks주';
   static const notificationWeeksAuto = '지난 방문 간격대로';
   static const notificationCooldownLabel = '다시 보내지 않는 기간';
@@ -1059,15 +1059,15 @@ class AppStrings {
   // 알림톡(⑥-2) — 방문 상세의 내역.
   static const notificationBlockTitle = '알림톡';
   static const notificationRowConfirm = '예약 접수';
-  static const notificationRowReminder = '전날 리마인드';
+  static const notificationRowReminder = '전날 안내';
   static const notificationRowReport = '알림장';
   static const notificationRowChange = '예약 변경';
   static const notificationRowCancel = '예약 취소';
   static const notificationRowNextVisit = '다음 예약 제안';
   static String notificationScheduled(String at) => '$at 예정';
   static const notificationSending = '보내는 중';
-  static String notificationSent(String at) => '보냄 · $at';
-  static String notificationSentBySms(String at) => '문자로 보냄 · $at';
+  static String notificationSent(String at) => '$at에 보냄';
+  static String notificationSentBySms(String at) => '$at에 문자로 보냄';
   static const notificationFailed = '못 보냈어요';
   static const notificationFailedTransient = '잠시 문제가 있었어요';
   static const notificationFailedPermanent = '알림톡을 받을 수 없는 번호예요';
@@ -1083,50 +1083,50 @@ class AppStrings {
   /// 설정 허브의 줄.
   static const settingsReport = '알림장';
   static const reportSettingsTitle = '알림장 설정';
-  static const reportSettingsOwnerOnly = '사장만 바꿀 수 있어요.';
-  static const reportLinkDaysLabel = '링크가 열려 있는 기간';
-  static const reportLinkDaysHint = '앞으로 보내는 알림장부터 적용돼요. 이미 보낸 알림장의 기간은 그대로예요.';
+  static const reportSettingsOwnerOnly = '사장님만 바꿀 수 있어요.';
+  static const reportLinkDaysLabel = '알림장을 볼 수 있는 기간';
+  static const reportLinkDaysHint = '앞으로 보내는 알림장부터 적용돼요.';
   static const reportShowItemsLabel = '알림장에 보여 줄 항목';
   static const reportShowItemsHint =
-      '바꾸면 이미 보낸 알림장에도 바로 적용돼요. 사진 · 영상과 케어 메모는 늘 보이고, '
-      '내부 메모와 결제 수단은 절대 보이지 않아요.';
+      '바꾸면 이미 보낸 알림장도 바로 바뀌어요. 사진과 영상, 보호자에게 전할 말은 늘 나가고, '
+      '내부 메모와 결제 수단은 절대 나가지 않아요.';
   static const reportItemMenusHint = '기록에 적은 메뉴';
-  static const reportItemAmountHint = '메뉴별 금액과 합계';
+  static const reportItemAmountHint = '메뉴별 금액과 총액';
   static const reportItemWeightHint = '기록에 적은 날만 보여요';
-  static const reportItemShopInfoHint = '이름 · 전화 · 주소';
+  static const reportItemShopInfoHint = '이름, 전화, 주소';
 
   // 알림장 설정의 보호자가 받는 모습·리뷰 남기기 줄·가족 수(⑫ 설계 3.3·3.6·8절).
   static const reportGuardianSees = '보호자가 받는 모습';
-  static const reportWeightOff = '꺼져 있어요 — 보호자에게 몸무게와 몸무게 변화가 보이지 않아요';
+  static const reportWeightOff = '보호자에게 몸무게와 변화가 안 보여요.';
   static const reportWeightSample = '몸무게 4.2 kg';
   static const reportTail = '차곡노트';
-  static const reviewSectionLabel = '알림장 끝에 리뷰 남기기 줄 넣기';
+  static const reviewSectionLabel = '알림장 끝에 리뷰 링크 넣기';
   static const reviewSectionHint =
-      '네이버 플레이스·카카오맵 등 리뷰를 받는 곳의 주소를 붙여 넣어 주세요. 비우면 줄이 없어요. '
+      '네이버 플레이스, 카카오맵처럼 리뷰를 받는 곳의 주소를 붙여 넣어 주세요. 비워 두면 나가지 않아요. '
       '알림장마다 보내기 전에 뺄 수도 있어요.';
   static const reviewUrlHint = 'https:// 로 시작하는 리뷰 주소';
-  static const reviewTextHint = '줄에 쓸 문구';
+  static const reviewTextHint = '보호자에게 보일 문구';
   static const reviewOpen = '열어 보기';
   static const reviewEmptyPreview = '주소를 넣으면 알림장 끝에 이렇게 나와요';
-  static const reviewOpenFailed = '주소를 열지 못했어요. 주소를 다시 확인해 주세요.';
+  static const reviewOpenFailed = '주소를 열지 못했어요. 다시 확인해 주세요.';
   static const familyLabel = '가족과 함께 보기';
   static String familyMaxLine(int count) => '고객 한 명당 $count명까지';
   static const familyLess = '가족 수 줄이기';
   static const familyMore = '가족 수 늘리기';
   static const familyHint =
-      '보호자가 가족을 초대하면 같은 알림장·사진을 함께 봐요. 초대는 하루 동안, 한 사람만 쓸 수 있어요.';
-  static const familyKeep = '줄여도 이미 함께 보는 가족은 그대로예요. 새 초대만 막아요.';
+      '보호자가 가족을 초대하면 같은 알림장과 사진을 함께 봐요. 초대는 하루 동안, 한 사람만 쓸 수 있어요.';
+  static const familyKeep = '줄여도 이미 함께 보는 가족은 그대로예요.';
   static const familyNone = '0명이면 보호자가 가족을 초대할 수 없어요.';
   // 보내기 전 미리보기의 리뷰 줄(⑫ 설계 8절 — 알림장마다 뺄 수 있다).
-  static const reportReviewSwitch = '리뷰 남기기 줄 넣기';
+  static const reportReviewSwitch = '리뷰 링크 넣기';
   static const reportReviewSwitchHint = '이 알림장에만 적용돼요. 주소와 문구는 알림장 설정에서 바꿔요.';
 
   // 리뷰 남기기 줄(⑫ 설계 3.6) — 칸 아래의 까닭.
   static const reviewUrlNotHttps = 'https:// 로 시작하는 주소를 넣어 주세요.';
-  static const reviewUrlTooLong = '주소가 너무 길어요. 300자까지 넣을 수 있어요.';
+  static const reviewUrlTooLong = '주소가 300자를 넘었어요.';
   static const reviewUrlInvalid = '주소를 다시 확인해 주세요. 띄어쓰기나 @ 가 들어가면 안 돼요.';
-  static const reviewTextTooLong = '60자까지 쓸 수 있어요.';
-  static const reviewTextOneLine = '줄을 바꾸지 말고 한 줄로 써 주세요.';
+  static const reviewTextTooLong = '문구가 60자를 넘었어요.';
+  static const reviewTextOneLine = '한 줄로 써 주세요.';
   static const reviewTextNoLink = '문구에는 주소를 넣을 수 없어요.';
 
   /// 링크 기간 칩 — '7일'·'30일', 기간이 없으면(null) '계속'.
@@ -1149,7 +1149,7 @@ class AppStrings {
   static String stepOf(int step, int total) => '$step / $total';
   static String businessHours(String opens, String closes) =>
       '영업 $opens–$closes';
-  static String saveReservation(String when) => '예약 저장 · $when';
+  static String saveReservation(String when) => '$when 예약하기';
   static String monthLabel(int month) => '$month월';
   static String durationText(int minutes) {
     final h = minutes ~/ 60;
@@ -1188,11 +1188,11 @@ class AppStrings {
   static const searchExampleA = '예: 귀 만지면 싫어하는 아이';
   static const searchExampleB = '예: 발톱 짧게';
   static const searchEmpty = '찾은 기록이 없어요';
-  static const searchNearest = '가까운 기록부터 보여 드려요';
+  static const searchNearest = '비슷한 기록부터 보여 드려요';
   static String searchInPet(String name) => '$name의 기록에서';
   static const searchInThisPet = '이 아이의 기록에서';
   static const petRecordsSearch = '이 아이의 기록에서 찾기';
-  static const searchKindCareNote = '케어 노트';
+  static const searchKindCareNote = '보호자에게 전할 말';
   static const searchKindInternalNote = '내부 메모';
   static const searchKindVisitMemo = '예약 메모';
   static const searchKindPetMemo = '특이사항';
@@ -1204,31 +1204,31 @@ class AppStrings {
   static String searchRowLabel(String title, String meta, String snippet) => '$title, $meta, $snippet';
 
   // 교육 기록(⑰)
-  static const trainingAdd = '교육 기록 더하기';
-  static String trainingAddFor(String line) => '교육 기록 더하기 · $line';
+  static const trainingAdd = '교육 기록 추가';
+  static String trainingAddFor(String line) => '교육 기록 추가 · $line';
   static const trainingTitle = '교육';
   static const trainingRemove = '빼기';
   static const trainingRemoveAsk = '교육 기록을 뺄까요?';
-  static const trainingRemoveNote = '여기에 적은 내용이 지워져요.';
+  static const trainingRemoveNote = '적은 내용이 지워져요.';
   static const trainingRemoveConfirm = '교육 기록 빼기';
-  static const trainingProgramNone = '잇지 않음';
+  static const trainingProgramNone = '연결 안 함';
   static String trainingSession(int n) => '$n회차';
   static const trainingStoppedText = '아이가 싫어해서 멈췄어요';
-  static const levelLegend = '0 편안함부터 5 공격까지예요. 길게 누르면 뜻이 보여요.';
+  static const levelLegend = '0은 편안함, 5는 공격이에요.';
   static const levelGuideTitle = '긴장 정도의 뜻';
-  static const trainingOptionAdd = '항목 더하기';
-  static const trainingGoesToReport = '알림장에 실려요';
+  static const trainingOptionAdd = '항목 추가';
+  static const trainingGoesToReport = '알림장에 나가요';
   static const trainingShopOnly = '매장만 봐요';
   static const trainingOptionHint = '이름';
-  static const trainingOptionSubmit = '더하기';
+  static const trainingOptionSubmit = '추가';
   static const trainingLoadFailed = '교육 칸을 불러오지 못했어요.';
-  static const fieldNumberInvalid = '0부터 99999까지, 소수 한 자리까지 적을 수 있어요.';
-  static const trainingMenuSwitch = '교육 메뉴';
-  static const trainingMenuCaption = '이 메뉴가 든 방문은 기록에 교육 칸이 열려 있어요.';
+  static const fieldNumberInvalid = '99999까지, 소수는 한 자리만 돼요.';
+  static const trainingMenuSwitch = '교육 기록 사용';
+  static const trainingMenuCaption = '이 메뉴를 고르면 기록할 때 교육 칸이 열려요.';
   static const trainingMenuMark = '교육';
   static const trainingProgramLabel = '프로그램';
   static const trainingGoalLabel = '오늘의 목표';
-  static const trainingActivitiesLabel = '한 것';
+  static const trainingActivitiesLabel = '오늘 한 교육';
   static const trainingReactionsLabel = '상황별 긴장 정도';
   static const trainingTensionLabel = '긴장 정도';
   static const trainingStoppedLabel = '멈춤';
@@ -1242,72 +1242,75 @@ class AppStrings {
   static const programView = '프로그램 보기';
   static const programNameHint = '이름';
   static const programNameNote = "비워 두면 '교육 1'처럼 번호로 이름이 붙어요.";
-  static String programAttachPast(int n) => '지난 교육 기록 $n개 잇기';
-  static const programAttachPastNote = '프로그램 없이 적은 교육 기록을 이 프로그램의 회차로 세요.';
+  static String programAttachPast(int n) => '지난 교육 기록 $n개 연결';
+  static const programAttachPastNote = '프로그램 없이 적은 교육 기록도 이 프로그램의 회차가 돼요.';
   static const programCreateSubmit = '만들기';
   static String programEndedCount(int n) => '끝난 프로그램 $n개';
   static const programActive = '진행 중';
   static String programStartedOnLine(DateTime d) => '${d.month}월 ${d.day}일 시작';
-  static String programEndedLine(DateTime d) => '끝남 · ${d.month}월 ${d.day}일';
+  static String programEndedLine(DateTime d) => '${d.month}월 ${d.day}일 끝남';
   static const programGoalLabel = '목표';
-  static const programBackgroundLabel = '시작할 때의 상태';
+  static const programBackgroundLabel = '시작할 때 상태';
   static const programStartedOnLabel = '시작한 날';
   static const programBaselineLabel = '처음 긴장 정도';
   static const programProgressTitle = '처음 → 지금';
   static const programSessionsTitle = '회차';
-  static const programSessionsEmpty = '아직 이어진 회차가 없어요.';
-  static const programSessionsEmptyNote = '기록의 교육 부분에서 이 프로그램을 고르면 회차로 이어져요.';
+  static const programSessionsEmpty = '아직 연결된 회차가 없어요.';
+  static const programSessionsEmptyNote = '기록할 때 이 프로그램을 고르면 회차로 연결돼요.';
   static String programSessionLine(int n, DateTime d) => '${trainingSession(n)} · ${d.month}월 ${d.day}일';
-  static const programFillPrompt = '목표와 시작할 때의 상태 적기';
+  static const programFillPrompt = '목표와 시작할 때 상태 적기';
   static const programMore = '더 보기';
   static const programLess = '접기';
   static const programEnd = '끝내기';
   static const programEndTitle = '프로그램을 끝낼까요?';
-  static const programEndNoteHint = '끝낸 까닭 (적지 않아도 돼요)';
+  static const programEndNoteHint = '끝낸 이유 (선택)';
   static const programReopen = '다시 열기';
-  static const programEdit = '고치기';
-  static const programDelete = '지우기';
-  static const programDeleteAsk = '이 프로그램을 지울까요?';
-  static const programDeleteNote = '이어진 회차 기록은 남고 프로그램과의 이음만 풀려요.';
-  static const programStartedOnInvalid = '날짜를 YYYY.MM.DD 로 입력해 주세요(오늘까지).';
+  static const programEdit = '수정';
+  static const programDelete = '삭제';
+  static const programDeleteAsk = '이 프로그램을 삭제할까요?';
+  static const programDeleteNote = '회차 기록은 남고 프로그램과 연결만 끊겨요.';
+  static const programStartedOnInvalid = '날짜를 2026.12.17처럼 적어 주세요. 오늘까지만 돼요.';
   static const programBaselineUnavailable = '상황 목록을 불러오지 못해 처음 긴장 정도는 지금 고칠 수 없어요.';
 
   // --- 교육 기록 설정·알림장의 교육 부분(⑰-3c) ---
   static const settingsTraining = '교육 기록';
   static const trainingSettingsTitle = '교육 기록';
-  static const trainingSettingsOwnerOnly = '교육 기록 설정은 사장님만 바꿀 수 있어요.';
+  static const trainingSettingsOwnerOnly = '사장님만 바꿀 수 있어요.';
   static const trainingFieldsSection = '기록 칸';
   static const trainingFieldsHint =
       '끈 칸은 기록 화면과 알림장에서 빠지고, 적어 둔 값은 남아요. 이름을 누르면 바꿀 수 있어요.';
   static String trainingFieldDefaultName(String name) => '기본 이름 $name';
-  static const trainingFieldNameTitle = '칸 이름';
+  static const trainingFieldNameTitle = '기록 칸 이름';
   static const trainingOptionNameTitle = '항목 이름';
-  static const recordFieldEdit = '칸 고치기';
+  static const recordFieldEdit = '기록 칸 수정';
   static const trainingFieldNameReset = '기본 이름으로';
   static const trainingLevelsRow = '긴장 정도 단계';
-  static const trainingLevelsFixed = '단계의 뜻은 어느 매장에서나 같아서 바꿀 수 없어요. 칸 이름은 바꿀 수 있어요.';
+  static const trainingLevelsFixed = '뜻은 모든 매장이 같아서 바꿀 수 없어요.';
   static const trainingListsSection = '고르는 목록';
-  static const trainingListActivity = '한 것';
+  static const trainingListActivity = '오늘 한 교육';
   static const trainingListSituation = '상황';
   static String trainingCountLine(String name, int n) => '$name · $n개';
-  static const trainingRecordFieldsSection = '매장이 더한 칸';
-  static const recordSectionGrooming = '미용 부분';
-  static const recordSectionTraining = '교육 부분';
+  static const trainingRecordFieldsSection = '매장이 추가한 기록 칸';
+  static const recordSectionGrooming = '미용 기록';
+  static const recordSectionTraining = '교육 기록';
+  static const recordFieldsGrooming = '미용 기록 칸';
+  static const recordFieldsTraining = '교육 기록 칸';
+  static String recordFieldsCountLine(String name, int n) => '$name $n개';
   static const trainingReportLinkRow = '알림장에 나가는 줄은 알림장 설정에서 정해요';
   static const trainingOptionsHint =
-      '끈 항목은 새 기록에 나오지 않고, 지난 기록에는 그대로 보여요. 기본 항목은 지울 수 없고 끌 수 있어요. 이름을 누르면 바꾸거나 지울 수 있어요.';
+      '끈 항목은 새 기록에 나오지 않고, 지난 기록에는 남아요. 기본 항목은 끌 수만 있어요. 이름을 누르면 바꾸거나 삭제할 수 있어요.';
   static const trainingOptionRemoveConfirm =
-      '이 항목을 지울까요? 새 기록에 나오지 않고, 지난 기록에는 그대로 보여요.';
-  static const trainingOptionLimit = '항목은 60개까지 둘 수 있어요.';
-  static const trainingRecordFieldsHint = '이름을 누르면 고치거나 지울 수 있어요.';
-  static const recordFieldAdd = '칸 더하기';
+      '이 항목을 삭제할까요? 새 기록에 나오지 않고, 지난 기록에는 남아요.';
+  static const trainingOptionLimit = '항목은 60개까지';
+  static const trainingRecordFieldsHint = '이름을 누르면 수정하거나 삭제할 수 있어요.';
+  static const recordFieldAdd = '기록 칸 추가';
   static const recordFieldKindText = '글';
-  static const recordFieldKindNumber = '수';
+  static const recordFieldKindNumber = '숫자';
   static const recordFieldKindCheck = '체크';
   static const recordFieldKindFixed = '종류는 만든 뒤 바꿀 수 없어요.';
   static const recordFieldUnit = '단위';
   static const recordFieldUnitHint = '예: 분, 회';
-  static const recordFieldReportVisible = '알림장에 보이기';
+  static const recordFieldReportVisible = '알림장에 넣기';
 
   /// 매장 칸 한 줄의 설명. [kindCode] 는 서버 글자(`text`·`number`·`check`)다.
   static String recordFieldMeta(
@@ -1323,22 +1326,22 @@ class AppStrings {
             : '$recordFieldKindNumber · $unit',
       _ => recordFieldKindCheck,
     };
-    return reportVisible ? '$kind · 알림장에 보여요' : kind;
+    return reportVisible ? '$kind · 알림장에 나가요' : kind;
   }
 
   static const recordFieldRemoveConfirm =
-      '이 칸을 지울까요? 새 기록과 알림장에서 빠지고, 지난 기록에 적은 값은 남아요.';
-  static const recordFieldLimit = '칸은 부분마다 20개까지 둘 수 있어요.';
+      '이 칸을 삭제할까요? 새 기록과 알림장에서 빠지고, 지난 기록에 적은 값은 남아요.';
+  static const recordFieldLimit = '기록 칸은 20개까지';
   static const settingNameEmpty = '이름을 적어 주세요.';
-  static const settingNameTooLong = '이름은 30자까지 적을 수 있어요.';
+  static const settingNameTooLong = '이름이 30자를 넘었어요.';
   static const settingNameOneLine = '이름은 한 줄로 적어 주세요.';
-  static const fieldUnitTooLong = '단위는 10자까지 적을 수 있어요.';
+  static const fieldUnitTooLong = '단위가 10자를 넘었어요.';
   static String moveUpOf(String name) => '$name 위로';
   static String moveDownOf(String name) => '$name 아래로';
   static const reportTrainingSection = '교육';
   static const reportTrainingFieldHidden = '기록에서 끈 칸이에요';
-  static const reportTrainingInternalNote = '교육 메모·다음에 할 것은 매장만 봐요.';
-  static const reportTrainingPreviewOff = '꺼져 있어요 — 교육 부분이 알림장에 나가지 않아요.';
+  static const reportTrainingInternalNote = '교육 메모와 다음에 할 것은 매장만 봐요.';
+  static const reportTrainingPreviewOff = '교육 기록이 알림장에 나가지 않아요.';
   static const reportTrainingTitle = '오늘의 교육';
   static const reportTrainingSampleProgram = '입질 없는 미용 · 4회차';
   static const reportTrainingSampleGoal = '드라이 30초 버티기';

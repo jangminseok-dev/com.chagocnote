@@ -15,7 +15,7 @@ SERIES_CHANGE, SERIES_CANCEL = "series_change", "series_cancel"   # ⑭ `이후 
 _NOTICE_HEAD = {SERIES_CHANGE: "예약 날짜를 바꿨어요.", SERIES_CANCEL: "예약을 취소했어요."}
 _WEEKDAYS = "월화수목금토일"
 _SLOT = re.compile(r"\{[^{}\s]*\}")
-_JOIN = " · "
+_JOIN = ", "
 _EMPTY = "\x00"            # 값이 없는 자리의 표시 — 입력에는 제어 문자가 없다
 _BETWEEN = "·,/|"          # 값과 값 사이에 놓는 이음표. 글머리표로 쓰는 `-` 는 넣지 않는다
 # 빈 자리의 둘레 — 빈 괄호, 그 값의 이름표(`메뉴: `), 붙은 이음표 하나. 줄의 나머지 글(주소 포함)은 건드리지 않는다.

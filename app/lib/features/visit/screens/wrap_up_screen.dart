@@ -58,14 +58,18 @@ class _WrapUpScreenState extends ConsumerState<WrapUpScreen> {
 
   /// 한 장의 일을 하고 다음 장으로 — 실패하면 알리고(다른 기기가 먼저 끝냈을 수 있다) 다시 읽는다.
   /// [advance] 가 false 를 돌려주면(사용자가 닫았다) 그대로 둔다.
-  Future<void> _run(int shopId, Future<bool> Function() action) async {
+  Future<void> _run(
+    int shopId,
+    Future<bool> Function() action, {
+    String Function(Object) messageOf = messageFor,
+  }) async {
     if (_busy) return;
     setState(() => _busy = true);
     var advance = true;
     try {
       advance = await action();
     } catch (e) {
-      if (mounted) AppSnackBar.show(context, messageFor(e));
+      if (mounted) AppSnackBar.show(context, messageOf(e));
     }
     if (advance && mounted) await _controller(shopId).done();
     if (mounted) setState(() => _busy = false);
@@ -84,7 +88,7 @@ class _WrapUpScreenState extends ConsumerState<WrapUpScreen> {
     if (choice == null) return false;
     await sendVisitAction(ref, shopId: shopId, choice: choice, ids: [visit.visitId]);
     return true;
-  });
+  }, messageOf: (e) => visitActionMessage(e, action));
 
   Future<void> _savePayment(int shopId, int visitId, int total, PaymentMethod method) => _run(shopId, () async {
     final key = (shopId: shopId, visitId: visitId);

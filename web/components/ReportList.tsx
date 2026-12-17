@@ -44,7 +44,7 @@ export function ReportList({ linkId, petId, page }: { linkId: number; petId: num
                 </span>
                 <b>{koreanFullDate(item.visit_date)}</b>
                 {item.pet_name !== null && <span>{item.pet_name}</span>}
-                {item.media_count > 0 && <small>사진·영상 {item.media_count}</small>}
+                {item.media_count > 0 && <small>사진과 영상 {item.media_count}개</small>}
               </a>
             </li>
           ))}

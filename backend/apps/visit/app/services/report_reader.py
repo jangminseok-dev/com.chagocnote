@@ -168,9 +168,9 @@ def _extras(
 
 
 def _shown_value(field: RecordField, value: FieldValue) -> str | None:
-    """값이 비었으면 None. 수는 정수면 소수점 없이, 단위가 있으면 붙인다. 체크는 예/아니오(비움은 줄이 없다)."""
+    """값이 비었으면 None. 수는 정수면 소수점 없이, 단위가 있으면 붙인다. 체크는 예/아니요(비움은 줄이 없다)."""
     if value.checked is not None:
-        return "예" if value.checked else "아니오"
+        return "예" if value.checked else "아니요"
     if value.number is not None:
         number = int(value.number) if value.number == value.number.to_integral_value() else value.number
         return f"{number}{field.unit or ''}"

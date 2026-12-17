@@ -44,7 +44,7 @@ def _check_length(text: str | None, limit: int, name: str) -> None:
 
 def check_training(visit: Visit, training: TrainingRecord) -> None:
     if visit.pet_id is None:
-        raise TrainingWithoutPetError("보호자만의 방문에는 교육 기록을 적을 수 없습니다.")
+        raise TrainingWithoutPetError("보호자만의 방문에는 교육 기록을 적을 수 없어요.")
     if len(training.activity_ids) > MAX_PICKS:
         raise VisitInputError(f"한 것은 {MAX_PICKS}개까지 고를 수 있습니다.")
     if len(set(training.activity_ids)) != len(training.activity_ids):

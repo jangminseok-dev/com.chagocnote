@@ -84,7 +84,7 @@ class ConsentSignaturesScreen extends ConsumerWidget {
 
   Widget _row(BuildContext context, SignatureBrief item) {
     final line = AppStrings.signatureRow(item.signedAt.toLocal(), _via(item.channel), item.signerName);
-    final parts = [for (final part in item.parts) consentPartTitle(part)].join(' · ');
+    final parts = [for (final part in item.parts) consentPartTitle(part)].join(', ');
     return Pressable(
       key: ValueKey('signature-${item.signatureId}'),
       semanticLabel: '$line, $parts',

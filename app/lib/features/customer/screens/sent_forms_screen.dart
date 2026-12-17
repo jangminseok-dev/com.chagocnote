@@ -27,7 +27,7 @@ import '../state/consent_providers.dart';
 String sentFormTitle(SentForm form) => switch (form.mode) {
   IntakeMode.newGuest => AppStrings.sentIntakeNew,
   IntakeMode.addPet => AppStrings.sentIntakeAddPet,
-  _ => [for (final pet in form.pets) pet.name].join(' · '),
+  _ => [for (final pet in form.pets) pet.name].join(', '),
 };
 
 /// 고객 탭의 `보낸 서류 N`(⑪ 설계 3.6) — 살아 있는 링크가 있을 때만 보인다.

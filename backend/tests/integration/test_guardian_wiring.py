@@ -254,7 +254,7 @@ async def test_보호자의_지난_알림장도_교육_부분을_같은_모양�
         k: v for k, v in public.json().items() if k != "expires_at"}
     assert one.json()["training"] == {
         "goal": {"label": "오늘의 목표", "text": "수건 익숙해지기"},
-        "activities": {"label": "한 것", "items": ["매트"]},
+        "activities": {"label": "오늘 한 교육", "items": ["매트"]},
         "homework": {"label": "집에서 해 볼 것", "text": "매일 3분"},
         "tension": {"label": "긴장 정도", "level": 0, "name": "편안함"},
         "extras": [{"label": "쉬는 시간", "value": "10분"}],

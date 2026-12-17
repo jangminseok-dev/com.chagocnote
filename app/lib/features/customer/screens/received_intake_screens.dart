@@ -389,7 +389,7 @@ class _IntakeAnswerScreenState extends ConsumerState<IntakeAnswerScreen> {
       children: [
         Text(target, style: AppTypography.body),
         if (a.missing.isNotEmpty)
-          _Note(AppStrings.intakeMissing([for (final code in a.missing) AppStrings.intakeFieldLabels[code] ?? code].join(' · '))),
+          _Note(AppStrings.intakeMissing([for (final code in a.missing) AppStrings.intakeFieldLabels[code] ?? code].join(', '))),
         if (a.memoOver > 0) _Note(AppStrings.intakeMemoOver(a.memoOver)),
         if (a.guardianName != null || a.guardianPhone != null)
           _Section(AppStrings.intakeSectionGuardian, [
@@ -477,7 +477,7 @@ class _ConsentSection extends StatelessWidget {
               children: [
                 Text(AppStrings.intakeConsentSigned(consent.signedOn), style: AppTypography.bodyStrong),
                 if (consent.parts.isNotEmpty)
-                  Text([for (final part in consent.parts) consentPartTitle(part)].join(' · '), style: AppTypography.body),
+                  Text([for (final part in consent.parts) consentPartTitle(part)].join(', '), style: AppTypography.body),
                 const SizedBox(height: AppSpacing.xs),
                 const Text(AppStrings.intakeConsentNote, style: AppTypography.caption),
               ],
@@ -647,7 +647,7 @@ class _IntakeRegisterScreenState extends ConsumerState<IntakeRegisterScreen> {
                       AppStrings.intakeChangedFields([
                         for (final code in AppStrings.intakeFieldLabels.keys)
                           if (prefill.changed.contains(code)) AppStrings.intakeFieldLabels[code]!,
-                      ].join(' · ')),
+                      ].join(', ')),
                       style: AppTypography.bodyStrong,
                     ),
                   ),

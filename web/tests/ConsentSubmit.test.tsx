@@ -175,8 +175,8 @@ test('내용이 바뀌었으면 알리고 다시 읽고, 이름은 남기고 서
 test.each([
   [413, '서명을 조금 간단하게 다시 적어 주세요'],
   [422, '서명을 조금 간단하게 다시 적어 주세요'],
-  [429, '잠시 후 다시 보내 주세요'],
-  [503, '잠시 후 다시 보내 주세요'],
+  [429, '잠시 뒤 다시 보내 주세요'],
+  [503, '잠시 뒤 다시 보내 주세요'],
 ])('상태 코드 %i 는 그 자리에서 알린다', async (status, message) => {
   respondWith(status)
   render(<ConsentSubmit token={TOKEN} digest={DIGEST} shopName="Hiss Haus" />)
@@ -188,14 +188,14 @@ test.each([
   expect(refresh).not.toHaveBeenCalled()
 })
 
-test('연결이 끊겨도 잠시 후 다시 보내라고 알린다', async () => {
+test('연결이 끊겨도 잠시 뒤 다시 보내라고 알린다', async () => {
   fetchMock.mockRejectedValue(new TypeError('fetch failed'))
   render(<ConsentSubmit token={TOKEN} digest={DIGEST} shopName="Hiss Haus" />)
   fill()
 
   await send()
 
-  expect(screen.getByRole('alert')).toHaveTextContent('잠시 후 다시 보내 주세요')
+  expect(screen.getByRole('alert')).toHaveTextContent('잠시 뒤 다시 보내 주세요')
 })
 
 test('보내는 동안 버튼은 잠기고 두 번 보내지 않는다', async () => {
@@ -205,7 +205,7 @@ test('보내는 동안 버튼은 잠기고 두 번 보내지 않는다', async (
   fill()
 
   await send()
-  const button = screen.getByRole('button', { name: '보내는 중…' })
+  const button = screen.getByRole('button', { name: '보내는 중' })
   expect(button).toBeDisabled()
   fireEvent.click(button)
   expect(fetchMock).toHaveBeenCalledTimes(1)

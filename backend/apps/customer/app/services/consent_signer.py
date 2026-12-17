@@ -50,7 +50,7 @@ async def sign(
         ctx, entry.pet_ids, base_date(today, entry.for_date, policy), policy, pets=pets, signatures=signatures,
         texts=texts)
     if not doc.pets:
-        raise ConsentUpToDateError("이미 받은 동의입니다.")
+        raise ConsentUpToDateError("이미 받은 동의예요.")
     if doc.digest != entry.doc_digest:
         raise ConsentDocumentChangedError("동의서의 내용이 바뀌었습니다. 다시 읽어 주세요.")
     signature_id = await signatures.add(ctx, NewSignature(

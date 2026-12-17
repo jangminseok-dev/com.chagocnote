@@ -339,7 +339,7 @@ void main() {
 
     expect(server.puts, hasLength(1));
     expect(find.text('후 · 1 / 4'), findsOneWidget);
-    expect(find.text('입력한 내용을 확인해 주세요.'), findsOneWidget);
+    expect(find.text('적은 내용을 확인해 주세요.'), findsOneWidget);
   });
 
   testWidgets('마지막 사진을 지우면 크게 보기를 닫는다', (tester) async {
@@ -394,7 +394,7 @@ void main() {
     await _tap(tester, find.bySemanticsLabel(AppStrings.toAfter));
 
     expect(server.puts, hasLength(2));
-    expect(find.text('다른 기기에서 기록이 먼저 바뀌었어요. 화면을 새로 불러왔어요.'), findsOneWidget);
+    expect(find.text('다른 기기에서 기록이 먼저 바뀌었어요. 새로 불러왔어요.'), findsOneWidget);
   });
 
   testWidgets('예약됨으로 되돌린 방문은 기록을 바꿀 수 없어 원본 저장만 있다', (tester) async {
@@ -426,7 +426,7 @@ void main() {
     expect(server.reads, 1);
 
     await _tap(tester, find.bySemanticsLabel(AppStrings.playVideo));
-    expect(find.text('보기 링크가 만료됐어요. 다시 시도해 주세요.'), findsOneWidget);
+    expect(find.text('시간이 지나 재생이 안 돼요. 다시 해 주세요.'), findsOneWidget);
 
     app.videos.created.single.failWith = null;
     await _tap(tester, find.text(AppStrings.retry));

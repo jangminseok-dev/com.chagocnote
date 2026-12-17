@@ -3,7 +3,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 
 import { UnlinkButton } from '../components/UnlinkButton'
 
-const QUESTION = 'Hiss Haus의 지난 기록을 더는 볼 수 없어요. 알림장을 다시 받으면 다시 이을 수 있어요. 연결을 끊을까요?'
+const QUESTION = 'Hiss Haus의 지난 기록을 더는 볼 수 없어요. 알림장을 다시 받으면 다시 연결할 수 있어요. 연결을 끊을까요?'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -47,7 +47,7 @@ test('가족과 함께 보는 기본 보호자가 끊으면 가족도 볼 수 �
 
   submit(container)
   expect(confirm).toHaveBeenCalledWith(
-    'Hiss Haus의 지난 기록을 더는 볼 수 없어요. 함께 보던 가족도 볼 수 없어요. 알림장을 다시 받으면 다시 이을 수 있어요. 연결을 끊을까요?',
+    'Hiss Haus의 지난 기록을 더는 볼 수 없어요. 함께 보던 가족도 볼 수 없어요. 알림장을 다시 받으면 다시 연결할 수 있어요. 연결을 끊을까요?',
   )
 })
 

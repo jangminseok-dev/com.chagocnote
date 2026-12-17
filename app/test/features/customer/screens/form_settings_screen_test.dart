@@ -132,7 +132,7 @@ void main() {
     expect(_chip(tester, '14일').selected, isTrue);
     expect(_chip(tester, '10살').selected, isTrue);
     expect(_chip(tester, '1년').selected, isTrue);
-    expect(find.text(AppStrings.formLinkDaysHint(14)), findsOneWidget);
+    expect(find.text(AppStrings.formLinkDaysHint), findsOneWidget);
     expect(find.text(AppStrings.formSeniorAgeHint(10)), findsOneWidget);
     expect(find.text(AppStrings.formConsentDaysHint(365)), findsOneWidget);
     for (final title in [AppStrings.consentPartTitleBasic, AppStrings.consentPartTitleSenior, AppStrings.consentPartTitleCondition]) {
@@ -315,7 +315,7 @@ void main() {
     expect(server.puts, hasLength(1));                           // 범위 밖은 보내지 않는다
   });
 
-  testWidgets('매장이 더한 질문 — 더하고 꼭 답하기를 켜고 저장하면 목록 전체를 보내고 설정으로 돌아와 개수가 보인다', (tester) async {
+  testWidgets('매장이 추가한 질문 — 더하고 꼭 답하기를 켜고 저장하면 목록 전체를 보내고 설정으로 돌아와 개수가 보인다', (tester) async {
     final server = _Server()..questions = [intakeQuestionJson(1, '산책은 얼마나 하나요?')];
     await _open(tester, server);
 

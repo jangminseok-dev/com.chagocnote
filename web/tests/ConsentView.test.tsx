@@ -73,7 +73,7 @@ test('아이의 이름과 알려 준 지병의 이름이 보인다', () => {
 
   const pets = section(container, 'pets')[0]
   expect(pets).toHaveTextContent('두부')
-  expect(pets).toHaveTextContent('알려 주신 지병: 심장 질환 · 피부')
+  expect(pets).toHaveTextContent('알려 주신 지병: 심장 질환, 피부')
 })
 
 test('가족이 둘이면 토막마다 누구에게 해당하는지 적는다', () => {
@@ -86,7 +86,7 @@ test('가족이 둘이면 토막마다 누구에게 해당하는지 적는다', 
   const { container } = render(<ConsentView form={family} token={TOKEN} />)
 
   const [basic, senior, condition] = section(container, 'part')
-  expect(basic).toHaveTextContent('해당: 콩이 · 보리')
+  expect(basic).toHaveTextContent('해당: 콩이, 보리')
   expect(senior).toHaveTextContent('해당: 콩이')
   expect(senior).not.toHaveTextContent('보리')
   expect(condition).toHaveTextContent('해당: 보리')

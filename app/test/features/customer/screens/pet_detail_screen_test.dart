@@ -134,7 +134,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.noShowCountLabel), findsOneWidget);
     expect(find.text(AppStrings.timesCount(2)), findsOneWidget);
-    expect(find.text('노쇼 2회'), findsNothing);
+    expect(find.text('노쇼 2번'), findsNothing);
     expect(find.text('10월 2일 금 14:00'), findsOneWidget);
     expect(find.text('10월 5일 월 11:00'), findsOneWidget);
     expect(find.text(AppStrings.ownerOnly), findsOneWidget);
@@ -546,7 +546,7 @@ void main() {
     await tester.tap(_button(AppStrings.delete));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('고객 삭제'), findsOneWidget);
+    expect(find.textContaining('고객을 삭제'), findsOneWidget);
     expect(find.byKey(ScreenKeys.petDetail), findsOneWidget);
   });
 
@@ -709,7 +709,7 @@ void main() {
     await tester.pumpAndSettle();
     // 연결 줄이 화면 안에 오게 올린다.
     await tester.scrollUntilVisible(
-      find.text('보호자 계정 연결됨 · 11월 13일'),
+      find.text('11월 13일에 보호자 계정 연결됨'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
@@ -894,7 +894,7 @@ void main() {
     await tester.tap(find.text(AppStrings.petTabOwner));
     await tester.pumpAndSettle();
     expect(
-      find.text('서버에 잠시 문제가 있어요. 잠시 뒤 다시 시도해 주세요.'),
+      find.text('잠시 문제가 생겼어요. 조금 뒤에 다시 해 주세요.'),
       findsOneWidget,
     );
 

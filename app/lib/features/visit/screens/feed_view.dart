@@ -279,7 +279,7 @@ class FeedCard extends ConsumerWidget {
                   Text(
                     [
                       dayLabel(item.completedAt.wall),
-                      if (item.menus.isNotEmpty) item.menus.join(' · '),
+                      if (item.menus.isNotEmpty) item.menus.join(', '),
                     ].join(' · '),
                     style: AppTypography.bodyStrong,
                   ),

@@ -210,7 +210,7 @@ void main() {
     await _tap(tester, _up(3));
 
     expect(server.writes, hasLength(2));
-    expect(find.textContaining('서버에 잠시 문제가'), findsOneWidget);
+    expect(find.textContaining('잠시 문제가 생겼어요'), findsOneWidget);
     // 첫 PUT(다 → 1)만 반영됐다 — (position, id) 로 가·나(0) 다음 다(1).
     expect(_shown(tester, [1, 2, 3]), [1, 2, 3]);
     expect(tester.widget<Pressable>(_up(3)).onTap, isNotNull);
@@ -257,7 +257,7 @@ void main() {
     await tester.pumpAndSettle();
     await _tap(tester, _up(40));
 
-    final text = find.textContaining('서버에 잠시 문제가');
+    final text = find.textContaining('잠시 문제가 생겼어요');
     expect(text, findsOneWidget);
     final top = tester.getTopLeft(text).dy;
     expect(top, inInclusiveRange(0, 844));

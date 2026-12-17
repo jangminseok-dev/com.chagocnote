@@ -477,7 +477,7 @@ class _DayCard extends StatelessWidget {
                     child: Text(
                       bucket.pets.isEmpty
                           ? AppStrings.salesCount(bucket.visitCount)
-                          : bucket.pets.map((p) => p.name).join(' · '),
+                          : bucket.pets.map((p) => p.name).join(', '),
                       style: AppTypography.caption,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

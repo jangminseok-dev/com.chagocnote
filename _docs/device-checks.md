@@ -75,10 +75,12 @@
 
 - 알림톡의 실제 채널 연동·심사·발송은 솔라피 실계정이 있어야 한다(돈이 든다 — 지금은 하지 않는다). 〔009〕
 - 호스팅에서의 헤더(`x-forwarded-*`)와 미리보기 그림의 절대 주소. 〔알림장 설계 11.5 의 10〕
+- 배포한 뒤 한 번 `scripts/reindex_search.py` 로 기록 검색을 다시 색인한다 — 지병 줄의 글이 `심장 질환: 약 복용 중` 꼴로 바뀌었는데(2026-12-17), 이미 저장된 검색 글은 다시 색인해야 바뀐다. 〔글 다듬기〕
 
 ## 출처
 
 - 〔전환〕 `docs/superpowers/specs/2026-12-10-page-transitions.md`
+- 〔글 다듬기〕 화면의 글을 다듬은 묶음(2026-12-17, 브랜치 `fix/copy-tone`)
 - 〔둘째 묶음〕 화면을 고치는 둘째 묶음(2026-12-15, 같은 브랜치) — `web/CLAUDE.md` 의 버튼·칸 모양 대목, `app/CLAUDE.md` 의 달력 끝 여백 대목
 - 〔첫 묶음〕 화면을 고치는 첫 묶음(2026-12-15, 브랜치 `fix/screens-first-pass`) — `app/CLAUDE.md` 의 금액 칸·낱말 줄·글자 배율 대목
 - 〔004〕 `_docs/decisions/004-flutter-app-and-reauth.md` · 〔006〕 `006-visit-reservation.md` · 〔007〕 `007-record-media.md` · 〔009〕 `009-notification.md` · 〔010〕 `010-guardian.md` · 〔012〕 `012-visit-checks.md` · 〔013〕 `013-record-search.md` · 〔014〕 `014-consent-intake.md` · 〔015〕 `015-guardian-archive.md`

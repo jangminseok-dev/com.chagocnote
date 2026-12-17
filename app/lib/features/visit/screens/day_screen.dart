@@ -86,7 +86,7 @@ class _DayScreenState extends ConsumerState<DayScreen> {
     try {
       await sendVisitAction(ref, shopId: shopId, choice: choice, ids: ids);
     } catch (e) {
-      if (mounted) setState(() => _errorText = messageFor(e));
+      if (mounted) setState(() => _errorText = visitActionMessage(e, choice!.action));
     }
     if (mounted) setState(() => _busyVisitId = null);
   }
@@ -313,9 +313,9 @@ class _DayScreenState extends ConsumerState<DayScreen> {
 }
 
 /// 줄의 표시 — 남은 일(확인 N·겹침·정리 안 됨)이 앞, 끝낸 일의 낱말(⑬)이 뒤. 넷을 넘으면 `+N` 으로 접는다.
-List<String> _groupWords(DayGroup group, {required bool unresolved}) => foldWords([
+List<String> _groupWords(DayGroup group, {required bool unresolved, String overlap = AppStrings.markOverlap}) => foldWords([
   if (group.checkCount > 0) AppStrings.checkCount(group.checkCount),
-  if (group.overlapping) AppStrings.markOverlap,
+  if (group.overlapping) overlap,
   if (unresolved && group.unresolved) AppStrings.markUnresolved,
   for (final m in group.marks) markLabel(m),
 ]);
@@ -681,7 +681,7 @@ class _Block extends StatelessWidget {
                       menusLabel(group.first.menus),
                       ownerLabel(group.first.customer),
                       statusLabel(group.uniformStatus ?? group.first.status),
-                      ..._groupWords(group, unresolved: false),
+                      ..._groupWords(group, unresolved: false, overlap: AppStrings.markOverlapShort),
                     ].join(' · '),
                     style: AppTypography.caption,
                     overflow: TextOverflow.ellipsis,

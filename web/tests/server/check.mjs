@@ -165,7 +165,7 @@ const formChecks = [
       hasHeaderSet(res)
       const html = plain(await res.text())
       for (const word of ['미용 동의서', 'Hiss Haus', '미용 안내', '나이가 많은 아이', '지병이 있는 아이', '두부', '모카',
-        '알려 주신 지병: 심장 질환 · 피부', '해당: 두부 · 모카', '동의하고 보내기', '위 내용을 읽었고 동의해요',
+        '알려 주신 지병: 심장 질환, 피부', '해당: 두부, 모카', '동의하고 보내기', '위 내용을 읽었고 동의해요',
         '서명하려면 자바스크립트를 켜 주세요']) {
         assert.ok(html.includes(word), `첫 HTML 에 없다: ${word}`)
       }
@@ -220,14 +220,14 @@ const formChecks = [
       assert.equal(res.status, 200)
       hasHeaderSet(res)
       const html = plain(await res.text())
-      assert.ok(html.includes('닫힌 서류예요') && html.includes('매장에 다시 요청해 주세요'))
+      assert.ok(html.includes('지금은 볼 수 없는 서류예요') && html.includes('다시 보려면 매장에 말해 주세요'))
       assert.ok(!html.includes('알림장') || html.includes('차곡노트 미용 알림장'), '서류의 닫힌 화면이 알림장이라고 말한다')
       assert.ok(!html.includes('href="/me"'), '닫힌 서류에 로그인 링크가 있다')
       assert.equal(meta(html, 'og:title'), null)
     },
   },
   {
-    name: '없는 동의서는 404 이고, 횟수 제한·백엔드 오류는 200 의 잠시 후 화면이다',
+    name: '없는 동의서는 404 이고, 횟수 제한·백엔드 오류는 200 의 잠시 뒤 화면이다',
     async run({ get }) {
       const missing = await get(`/f/${token('nf')}`)
       assert.equal(missing.status, 404)
@@ -235,16 +235,16 @@ const formChecks = [
       for (const prefix of ['rate', 'boom', 'down']) {
         const res = await get(`/f/${token(prefix)}`)
         assert.equal(res.status, 200, `${prefix} 가 200 이 아니다`)
-        assert.ok(plain(await res.text()).includes('잠시 후 다시 열어 주세요'))
+        assert.ok(plain(await res.text()).includes('잠시 뒤 다시 열어 주세요'))
       }
     },
   },
   {
-    name: '매달린 백엔드에도 동의서는 5초 뒤에 잠시 후 화면으로 답한다',
+    name: '매달린 백엔드에도 동의서는 5초 뒤에 잠시 뒤 화면으로 답한다',
     async run({ get }) {
       const { res, body } = await timed(get, `/f/${token('slow')}`)
       assert.equal(res.status, 200)
-      assert.ok(plain(body).includes('잠시 후 다시 열어 주세요'))
+      assert.ok(plain(body).includes('잠시 뒤 다시 열어 주세요'))
     },
   },
   ...Object.entries(MALFORMED_TOKENS).map(([label, value]) => ({
@@ -476,7 +476,7 @@ const loginChecks = [
       const { res } = await loginAs(get, 'bad', { next: '/me/11?pet=7' })
       assert.equal(res.headers.get('location'), '/login?error=1&next=%2Fme%2F11%3Fpet%3D7')
       const html = await (await get(res.headers.get('location'))).text()
-      assert.match(html, /로그인하지 못했어요\. 다시 시도해 주세요\./)
+      assert.match(html, /로그인하지 못했어요\. 다시 해 주세요\./)
       assert.match(html, /name="next"[^>]*value="\/me\/11\?pet=7"/)
     },
   },
@@ -545,7 +545,7 @@ const loginChecks = [
         assert.ok(open.includes('두부의 미용 알림장') && !open.includes('<form'), '알림장에 잇기 폼이 있다')
         assert.ok(!open.includes('로그인하고 지난 기록 보기'), '알림장에 로그인 버튼이 있다')
         const closed = await (await fetch(`${base}/r/${token('gone')}`)).text()
-        assert.ok(closed.includes('닫힌 알림장이에요') && !closed.includes('href="/me"'), '닫힌 화면에 로그인 링크가 있다')
+        assert.ok(closed.includes('지금은 볼 수 없는 알림장이에요') && !closed.includes('href="/me"'), '닫힌 화면에 로그인 링크가 있다')
         await reset()
         const claim = await fetch(`${base}/r/${token('ok')}/claim`, { redirect: 'manual', ...form({}) })
         assert.equal(claim.status, 404)
@@ -751,9 +751,9 @@ const loginChecks = [
       assert.match(html, /<a href="\/me\/11\?pet=7">두부<\/a>/)
       assert.match(html, /<a href="\/me\/11\?pet=8">우리 아이<\/a>/)
       assert.match(html, /<form[^>]*action="\/me\/11\/unlink"/)
-      assert.ok(!html.includes('아직 이어진 기록이 없어요'), '연결이 있는데 빈 안내가 있다')
+      assert.ok(!html.includes('아직 연결된 기록이 없어요'), '연결이 있는데 빈 안내가 있다')
       // 함께 보는 가족(⑫) — 기본 연결(11)에만. 가족으로 이은 연결(12)에는 그 한 줄이다.
-      assert.ok(html.includes('가족 1 · 11월 15일에 이음'), '가족 줄이 없다')
+      assert.ok(html.includes('가족 1 · 11월 15일에 연결'), '가족 줄이 없다')
       assert.ok(html.includes('11월 15일에 가족 한 명이 함께 보기 시작했어요'), '새 가족 알림이 없다')
       assert.match(html, /<form[^>]*action="\/me\/11\/family-unlink"/)
       assert.ok(html.includes('value="21"'), '끊을 가족의 번호가 없다')
@@ -779,11 +779,11 @@ const loginChecks = [
     },
   },
   {
-    name: '연결이 없는 계정의 /me 는 "아직 이어진 기록이 없어요" 다',
+    name: '연결이 없는 계정의 /me 는 "아직 연결된 기록이 없어요" 다',
     async run({ get }) {
       const { session } = await loginAs(get, 'empty')
       const html = await (await get('/me', { headers: { cookie: session } })).text()
-      assert.ok(html.includes('아직 이어진 기록이 없어요'))
+      assert.ok(html.includes('아직 연결된 기록이 없어요'))
       assert.ok(!html.includes('data-section="shop"'), '매장 구역이 있다')
     },
   },
@@ -791,7 +791,7 @@ const loginChecks = [
     name: '/me?notice=taken 에만 안내가 있다',
     async run({ get }) {
       const { session } = await loginAs(get, 'ok')
-      const text = '이미 다른 계정에 이어져 있어요'
+      const text = '이미 다른 계정에 연결돼 있어요'
       assert.ok((await (await get('/me?notice=taken', { headers: { cookie: session } })).text()).includes(text))
       for (const path of ['/me', '/me?notice=%3Cscript%3E', '/me?notice=taken&notice=x']) {
         assert.ok(!(await (await get(path, { headers: { cookie: session } })).text()).includes(text), path)
@@ -826,12 +826,12 @@ const loginChecks = [
     },
   },
   {
-    name: '백엔드가 매달리면 /me 는 5초 뒤 200 "잠시 후 다시 열어 주세요" 다',
+    name: '백엔드가 매달리면 /me 는 5초 뒤 200 "잠시 뒤 다시 열어 주세요" 다',
     async run({ get }) {
       const { session } = await loginAs(get, 'slow')
       const { res, body } = await timed(get, '/me', { headers: { cookie: session } })
       assert.equal(res.status, 200)
-      assert.match(body, /<h1[^>]*>잠시 후 다시 열어 주세요<\/h1>/)
+      assert.match(body, /<h1[^>]*>잠시 뒤 다시 열어 주세요<\/h1>/)
     },
   },
   {
@@ -899,7 +899,7 @@ const loginChecks = [
       assert.match(html, /<h1[^>]*>지난 알림장<\/h1>/)
       assert.ok(html.includes('href="/me/11/501"') && html.includes('href="/me/11/502"'), '항목 링크가 없다')
       assert.ok(!html.includes('href="/me/11/503"'), '다음 쪽의 항목이 있다')
-      for (const text of ['2026년 9월 28일', '두부', '사진·영상 4', '2026년 8월 15일']) {
+      for (const text of ['2026년 9월 28일', '두부', '사진과 영상 4개', '2026년 8월 15일']) {
         assert.ok(html.includes(text), `첫 HTML 에 "${text}" 가 없다`)
       }
       assert.match(html, /<a [^>]*href="\/me\/11\?cursor=c2"[^>]*>더 보기<\/a>/)
@@ -968,7 +968,7 @@ const loginChecks = [
       assert.equal(html.match(/<title>([^<]*)<\/title>/)?.[1], '두부의 미용 알림장')
       assert.ok(html.includes('오늘 두부가 드라이할 때 조금 긴장했지만 끝까지 잘 참아 줬어요.'), '케어 메모가 없다')
       assert.match(html, /<a [^>]*href="\/me\/11"[^>]*>지난 알림장<\/a>/)
-      assert.ok(!html.includes('까지 열려요'), '기간 문구가 있다')
+      assert.ok(!html.includes('까지 볼 수 있어요'), '기간 문구가 있다')
       assert.ok(!html.includes('<form'), '폼이 있다')
       assert.ok(!html.includes('/claim') && !html.includes('/viewed'), '잇기·열람 신호 주소가 있다')
       assert.equal(meta(html, 'og:image'), null)
@@ -1015,12 +1015,12 @@ const loginChecks = [
     },
   },
   ...['/me/11', '/me/11/501', '/me/11/photos?pet=7'].map((path) => ({
-    name: `백엔드가 매달리면 ${path} 는 5초 뒤 200 "잠시 후 다시 열어 주세요" 다`,
+    name: `백엔드가 매달리면 ${path} 는 5초 뒤 200 "잠시 뒤 다시 열어 주세요" 다`,
     async run({ get }) {
       const { session } = await loginAs(get, 'slow')
       const { res, body } = await timed(get, path, { headers: { cookie: session } })
       assert.equal(res.status, 200)
-      assert.match(body, /<h1[^>]*>잠시 후 다시 열어 주세요<\/h1>/)
+      assert.match(body, /<h1[^>]*>잠시 뒤 다시 열어 주세요<\/h1>/)
     },
   })),
   // ── 사진 모아 보기(⑫) ──────────────────────────────────────────────
@@ -1050,7 +1050,7 @@ const loginChecks = [
       assert.ok(html.includes('href="/me/11/photos?year=2026"') && html.includes('href="/me/11/photos?year=2025"'), '연도 거르기가 없다')
       assert.ok(html.includes('href="/me/11/photos?phase=after"'), '전후 거르기가 없다')
       assert.match(html, /<a [^>]*href="\/me\/11\/photos\?cursor=m2"[^>]*>더 보기<\/a>/)
-      assert.ok(html.includes('이 쪽의 4개를 받아요'), '저장 안내가 없다')
+      assert.ok(html.includes('4개를 저장해요'), '저장 안내가 없다')
       const { count, last } = await stats()
       assert.equal(count, 1)
       assert.equal(last.path, '/v1/me/guardian/links/11/media')
@@ -1419,7 +1419,7 @@ const checks = [
       assert.match(html, /<h1[^>]*>두부의 미용 알림장<\/h1>/)
       assert.ok(html.includes('드라이할 때 조금 긴장했지만'), '케어 메모가 없다')
       assert.equal(meta(html, 'og:title'), '두부의 미용 알림장')
-      assert.equal(meta(html, 'og:description'), '9월 28일 · Hiss Haus')
+      assert.equal(meta(html, 'og:description'), '9월 28일, Hiss Haus')
       assert.ok(meta(html, 'og:image')?.includes('/media/display/after-1.jpg'), 'og:image 가 대표 주소가 아니다')
       assert.equal(meta(html, 'og:image:width'), '1200')
       assert.equal(meta(html, 'og:image:height'), '1600')
@@ -1528,27 +1528,27 @@ const checks = [
       assert.equal(res.status, 200)
       hasHeaderSet(res)
       const html = await res.text()
-      assert.match(html, /<h1[^>]*>닫힌 알림장이에요<\/h1>/)
-      assert.ok(html.includes('매장에 다시 요청해 주세요.'), '설명이 없다')
+      assert.match(html, /<h1[^>]*>지금은 볼 수 없는 알림장이에요<\/h1>/)
+      assert.ok(html.includes('다시 보려면 매장에 말해 주세요.'), '설명이 없다')
       assert.ok(!html.includes('Hiss Haus') && !html.includes('tel:'), '매장 정보가 있다')
       assert.equal(meta(html, 'og:image'), null, 'og:image 가 있다')
       assert.match(html, /<title>차곡노트 미용 알림장<\/title>/)
     },
   },
   ...['rate', 'boom', 'down'].map((prefix) => ({
-    name: `${prefix} 알림장은 200 이고 "잠시 후 다시 열어 주세요" 다`,
+    name: `${prefix} 알림장은 200 이고 "잠시 뒤 다시 열어 주세요" 다`,
     async run({ get }) {
       const res = await get(`/r/${token(prefix)}`)
       assert.equal(res.status, 200)
-      assert.match(await res.text(), /<h1[^>]*>잠시 후 다시 열어 주세요<\/h1>/)
+      assert.match(await res.text(), /<h1[^>]*>잠시 뒤 다시 열어 주세요<\/h1>/)
     },
   })),
   {
-    name: '백엔드가 응답하지 않으면 5초 남짓 뒤 200 이고 "잠시 후 다시 열어 주세요" 다',
+    name: '백엔드가 응답하지 않으면 5초 남짓 뒤 200 이고 "잠시 뒤 다시 열어 주세요" 다',
     async run({ get }) {
       const { res, body } = await timed(get, `/r/${token('slow')}`)
       assert.equal(res.status, 200)
-      assert.match(body, /<h1[^>]*>잠시 후 다시 열어 주세요<\/h1>/)
+      assert.match(body, /<h1[^>]*>잠시 뒤 다시 열어 주세요<\/h1>/)
     },
   },
   {
@@ -1576,7 +1576,7 @@ const checks = [
         '오늘의 교육',
         '입질 없는 미용 · 4회차',
         '드라이 30초 버티기',
-        '매트 · 욕조',
+        '매트, 욕조',
         '2 긴장',
         '3 많이 긴장',
         '아이가 싫어해서 멈췄어요',

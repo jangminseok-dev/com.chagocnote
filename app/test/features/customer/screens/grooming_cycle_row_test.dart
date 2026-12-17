@@ -110,8 +110,8 @@ void main() {
       _Server(petRevisitJson(cycleWeeks: 4, cycleSource: 'single', lastIntervalWeeks: 2)),
     );
     expect(find.text('지난번에는 2주 만에 왔어요'), findsOneWidget);
-    expect(find.text('다음은 매장 기본 간격(4주)으로 어림해요'), findsOneWidget);
-    expect(find.text('다음은 11월 12일쯤(어림)'), findsOneWidget);
+    expect(find.text('다음은 매장 기본 간격(4주)으로 예상해요'), findsOneWidget);
+    expect(find.text('다음은 11월 12일쯤(예상)'), findsOneWidget);
   });
 
   testWidgets('한 번 온 아이', (tester) async {
@@ -119,7 +119,7 @@ void main() {
       tester,
       _Server(petRevisitJson(cycleWeeks: 4, cycleSource: 'none', intervalCount: 0, lastIntervalWeeks: null)),
     );
-    expect(find.text('아직 한 번 왔어요'), findsOneWidget);
+    expect(find.text('한 번 왔어요'), findsOneWidget);
   });
 
   testWidgets('완료 방문이 없으면 "미용 주기 정하기" 한 줄이다', (tester) async {

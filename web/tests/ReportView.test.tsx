@@ -34,17 +34,17 @@ test('모든 항목이 있는 알림장은 구역 열이 순서대로 있다', (
   expect(section('date')).toHaveTextContent('Monday')
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('두부의 미용 알림장')
   expect(section('note')).toHaveTextContent('Care note')
-  expect(section('note')).toHaveTextContent('매장에서 남긴 말')
-  expect(screen.getByRole('button', { name: '사진 · 영상 모두 저장' })).toBeInTheDocument()
-  expect(section('foot')).toHaveTextContent('이 알림장은 10월 28일까지 열려요')
+  expect(section('note')).toHaveTextContent('매장에서 전하는 말')
+  expect(screen.getByRole('button', { name: '사진과 영상 모두 저장' })).toBeInTheDocument()
+  expect(section('foot')).toHaveTextContent('10월 28일까지 볼 수 있어요')
   expect(section('foot')).toHaveTextContent('차곡노트')
 })
 
-test('오늘의 케어에 메뉴와 금액, 합계, 몸무게가 있다', () => {
+test('오늘의 케어에 메뉴와 금액, 총액, 몸무게가 있다', () => {
   const { section } = show(makeFullReport())
 
   const rows = [...section('care')!.querySelectorAll('li')].map((li) => li.textContent)
-  expect(rows).toEqual(['전체 미용55,000', '스파15,000', '합계70,000', '몸무게4.2 kg'])
+  expect(rows).toEqual(['전체 미용55,000', '스파15,000', '총액70,000', '몸무게4.2 kg'])
   expect(section('care')).toHaveTextContent("Today's care")
   expect(section('care')).toHaveTextContent('오늘의 케어')
 })
@@ -56,7 +56,7 @@ test('매장 구역에 이름·전화·주소와 전화 링크가 있다', () =>
   expect(shop.getByText('Hiss Haus')).toBeInTheDocument()
   expect(shop.getByText('02-123-4567')).toBeInTheDocument()
   expect(shop.getByText('서울 마포구 ○○로 12, 1층')).toBeInTheDocument()
-  expect(shop.getByRole('link', { name: '매장에 전화하기' })).toHaveAttribute('href', 'tel:02-123-4567')
+  expect(shop.getByRole('link', { name: '전화하기' })).toHaveAttribute('href', 'tel:02-123-4567')
 })
 
 test('끈 항목의 구역은 없다', () => {
@@ -69,18 +69,18 @@ test('끈 항목의 구역은 없다', () => {
   expect(container.querySelector('a[href^="tel:"]')).toBeNull()
 })
 
-test('메뉴만 켜면 이름만 있고 금액과 합계가 없다', () => {
+test('메뉴만 켜면 이름만 있고 금액과 총액이 없다', () => {
   const { section } = show(makeReport({ menus: [{ name: '전체 미용' }, { name: '스파' }] }))
 
   const rows = [...section('care')!.querySelectorAll('li')].map((li) => li.textContent)
   expect(rows).toEqual(['전체 미용', '스파'])
 })
 
-test('금액만 켜면 합계만 있다', () => {
+test('금액만 켜면 총액만 있다', () => {
   const { section } = show(makeReport({ total_amount: 70000 }))
 
   const rows = [...section('care')!.querySelectorAll('li')].map((li) => li.textContent)
-  expect(rows).toEqual(['합계70,000'])
+  expect(rows).toEqual(['총액70,000'])
 })
 
 test('켰지만 값이 없는 줄과 전화 버튼은 없고 null 글자가 보이지 않는다', () => {
@@ -165,7 +165,7 @@ test('미디어 줄에는 머리말과 썸네일이 있고 영상에는 재생 �
   const { section } = show(makeReport())
 
   const strip = section('strip')!
-  expect(strip).toHaveTextContent('사진 · 영상 5')
+  expect(strip).toHaveTextContent('사진과 영상 5개')
   expect(strip).toHaveTextContent('눌러서 크게 보기')
   const items = [...strip.querySelectorAll('li')]
   expect(items).toHaveLength(5)
@@ -197,7 +197,7 @@ test('미디어가 33개면 순번은 1 / 33 이고 썸네일이 33개다', () =
   const { section } = show(makeReport({ media }))
 
   expect(section('hero')).toHaveTextContent('1 / 33')
-  expect(section('strip')).toHaveTextContent('사진 · 영상 33')
+  expect(section('strip')).toHaveTextContent('사진과 영상 33개')
   expect(section('strip')!.querySelectorAll('li img')).toHaveLength(33)
 })
 

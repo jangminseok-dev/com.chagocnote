@@ -40,5 +40,5 @@ class GetConsentDocumentInteractor(GetConsentDocumentUseCase):
             query.ctx, query.pet_ids, base_date(self._today(), query.for_date, policy), policy,
             pets=self._pets, signatures=self._signatures, texts=await self._source.texts(query.ctx))
         if not doc.pets:
-            raise ConsentUpToDateError("이미 받은 동의입니다.")
+            raise ConsentUpToDateError("이미 받은 동의예요.")
         return document_view(doc)

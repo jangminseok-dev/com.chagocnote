@@ -16,6 +16,8 @@
 둘째 묶음의 그림은 build/screens/r2/{before,after}/… 에 있고 모음 그림의 이름은 fix2-<번호>-<이름> 이다.
 병합 전에 더한 하나(문진표의 칩 간격)는 r3/after/… 와 fix3-1-… 이다.
 그 뒤의 하나(품종·지병의 칩 간격)는 r4/{before,after}/… 와 fix4-1-… 이다.
+글 다듬기(2026-12-17)는 r5/{before,after}/… 와 fix5-… 이고, 설정과 오류는 화면 비교 이미지로 견준다.
+만든 말 다섯(2026-12-17)은 r6/{before,after}/… 와 fix6-… 이다. flow/ 는 시뮬레이터 흐름이 찍은 그림이다.
 """
 import io
 import os
@@ -252,6 +254,71 @@ FIXES += [
      [(f"{what} — {label}", f"r4/before/web/{device}/9c-intake-breed.png", f"r4/after/web/{device}/9c-intake-breed.png", crop)
       for what, crops in (("품종", [(0, 1640, 0, 2400), (0, 1460, 0, 2090)]), ("지병", [(0, 3720, 0, 4440), (0, 3240, 0, 3890)]))
       for (device, label), crop in zip((("iphone", "아이폰"), ("pixel7", "Pixel 7")), crops)]),
+]
+
+# ── 글 다듬기(2026-12-17) ─────────────────────────────────────────────────────
+COPY = ("b4c5311c", "d90526d4")  # 글을 고치기 전의 main 과 고친 뒤(브랜치는 병합하고 지웠다)
+GOLDEN_DIR = "app/test/features/"
+
+
+def demo(*shots):
+    return [(what, f"r5/before/demo/{key}.png", f"r5/after/demo/{key}.png", None) for key, what in shots]
+
+
+def golden(*shots):
+    return [(what, *(f"git:{ref}:{path}" for ref in COPY), None) for path, what in shots]
+
+
+def site(*shots):
+    return [(f"{what} — {label}", f"r5/before/web/{device}/{key}.png", f"r5/after/web/{device}/{key}.png", None)
+            for key, what in shots for device, label in (("iphone", "아이폰"), ("pixel7", "Pixel 7"))]
+
+
+SETTINGS = GOLDEN_DIR + "visit/screens/settings/goldens/"
+FIXES += [
+    ("fix5-1-daily", "글 다듬기 1. 매일 쓰는 화면 — 달력·하루·방문", "배치는 그대로이고 글만 바뀌었다.",
+     demo(("02-home-feed-more", "피드"), ("03-home-calendar", "홈 달력"), ("04-day", "하루 목록"), ("05-visit-done", "끝낸 방문"),
+          ("06-visit-done-more", "끝낸 방문 — 아래"), ("07-visit-remaining", "남은 일이 있는 방문"), ("08-visit-in-progress", "미용 중인 방문"), ("27-wrap-up-total", "하루 마무리"))
+     + golden((GOLDEN_DIR + "visit/screens/goldens/register_visit_form.png", "예약 등록"))),
+    ("fix5-2-record", "글 다듬기 2. 완료 기록과 알림장 보내기", "배치는 그대로이고 글만 바뀌었다.",
+     demo(("09-record", "기록"), ("26-record-amounts", "기록 — 금액"), ("10-record-training", "기록 — 교육 부분"), ("11-report-preview", "알림장 미리 보기"))
+     + golden((GOLDEN_DIR + "visit/screens/goldens/next_reservation_sheet.png", "완료 뒤의 시트"), (GOLDEN_DIR + "visit/screens/goldens/visit_checks_block.png", "확인할 것"))),
+    ("fix5-3-customers", "글 다듬기 3. 고객", "배치는 그대로이고 글만 바뀌었다.",
+     demo(("12-customers", "고객 목록"), ("13-pet-basic", "반려동물 — 기본"), ("14-pet-owner", "반려동물 — 보호자"), ("15-pet-records", "반려동물 — 기록"), ("20-revisits", "다시 올 때가 된 아이"))
+     + golden((GOLDEN_DIR + "search/screens/goldens/search_results.png", "기록 찾기"), (GOLDEN_DIR + "customer/screens/goldens/register_pet_step.png", "고객 등록"))),
+    ("fix5-4-sales-training", "글 다듬기 4. 매출과 교육", "배치는 그대로이고 글만 바뀌었다.",
+     demo(("18-sales", "매출"), ("19-sales-more", "매출 — 아래"), ("16-pet-records-training", "반려동물 — 교육 프로그램"), ("17-program", "교육 프로그램"))),
+    ("fix5-5-settings", "글 다듬기 5. 설정과 오류", "시연 매장의 그림에 없는 화면이라 화면 비교 이미지로 견준다.",
+     golden((SETTINGS + "report_settings.png", "설정 — 알림장"), (SETTINGS + "report_settings_review.png", "설정 — 알림장의 리뷰"), (SETTINGS + "training_settings_screen.png", "설정 — 교육 기록"),
+            (SETTINGS + "notification_settings_approved.png", "설정 — 알림톡"), (SETTINGS + "notification_settings_pending.png", "설정 — 알림톡 심사 중"), ("app/test/design/goldens/app_error_banner.png", "인터넷이 끊겼을 때의 띠"))),
+    ("fix5-6-web-report", "글 다듬기 6. 보호자 웹 — 알림장과 서류", "배치는 그대로이고 글만 바뀌었다.",
+     site(("1-report", "알림장"), ("2-form-consent", "미용 동의서"), ("9-intake", "문진표"))),
+    ("fix5-7-web-me", "글 다듬기 7. 보호자 웹 — 로그인한 뒤", "배치는 그대로이고 글만 바뀌었다.",
+     site(("4-me", "내 기록"), ("7-me-photos", "사진 모아 보기"), ("8-family-invite", "가족 초대"))),
+]
+
+
+def r6(what, path):
+    return (what, f"r6/before/{path}.png", f"r6/after/{path}.png", None)
+
+
+def named(what, path):
+    return (what, f"git:d90526d4:{path}", f"git:184cda70:{path}", None)
+
+
+FIXES += [
+    ("fix6-1-record", "만든 말 1. 기록 화면과 알림장 미리 보기", "케어 메모는 보호자에게 전할 말로.",
+     [named("기록 화면", GOLDENS + "record_screen.png"), r6("기록 화면 — 시뮬레이터", "flow/record/02b-record-filled"),
+      r6("알림장 미리 보기", "demo/11-report-preview"), named("기록 찾기", GOLDEN_DIR + "search/screens/goldens/search_results.png")]),
+    ("fix6-2-web", "만든 말 2. 보호자 알림장(웹)", "매장에서 남긴 말은 매장에서 전하는 말로.",
+     [r6("알림장 — 아이폰", "web/iphone/1-report"), r6("알림장 — Pixel 7", "web/pixel7/1-report")]),
+    ("fix6-3-kakao", "만든 말 3. 카톡으로 예약 만들기", "화면의 제목만 바뀌었다. 여는 단추는 원래 글 그대로다.",
+     [r6("여는 단추", "flow/draft/06a-clipboard-empty"), r6("화면의 제목", "flow/draft/01a-draft")]),
+    ("fix6-4-settings", "만든 말 4. 설정", "기록 칸, 미용 기록 칸과 교육 기록 칸, 교육 기록 사용.",
+     [named("교육 기록 — 전체", SETTINGS + "training_settings_screen.png"), r6("이름 시트", "flow/training_settings/01b-name-sheet"),
+      r6("기록 칸 추가 시트", "flow/training_settings/03a-number-sheet"), r6("교육 기록의 칸", "flow/training_settings/03b-training-fields"),
+      r6("미용 기록의 칸", "flow/training_settings/03c-grooming-fields"), named("알림장 설정", SETTINGS + "report_settings.png"),
+      named("알림장 설정 — 교육을 모두 끔", SETTINGS + "report_settings_review.png"), r6("메뉴 시트", "menu_sheet")]),
 ]
 
 if __name__ == "__main__":

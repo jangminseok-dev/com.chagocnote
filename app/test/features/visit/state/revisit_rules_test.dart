@@ -23,11 +23,11 @@ void main() {
   });
 
   test('줄 아래의 말 — 지금 값으로 무슨 일이 생기는지', () {
-    expect(AppStrings.revisitDefaultWeeksNote(4), "한 번 온 아이: 4주 뒤로 잡고, 4주가 지나면 '지남'에 올라요");
+    expect(AppStrings.revisitDefaultWeeksNote(4), "한 번 온 아이는 4주 뒤로 잡고, 4주가 지나면 '지남'에 올려요");
     expect(AppStrings.revisitSoonCountNote(3), "지금 3마리가 '곧'에 있어요");
-    expect(AppStrings.revisitSampleVisitsNote(6), '최근 6번의 방문 사이 간격의 가운데 값을 써요');
+    expect(AppStrings.revisitSampleVisitsNote(6), '최근 방문 6번의 간격에서 가운데 값을 써요');
     expect(AppStrings.revisitMinGapNote(7), '7일 안에 다시 온 방문은 주기 계산에서 빼요');
-    expect(AppStrings.revisitMinGapNote(0), '모든 방문을 셈에 넣어요');
+    expect(AppStrings.revisitMinGapNote(0), '모든 방문을 계산에 넣어요');
   });
 
   group('다시 올 때 목록의 줄과 [예약]의 날(⑬)', () {
@@ -49,7 +49,7 @@ void main() {
       // 어림이면 주기를 말하지 않고 지난 사실만 — 36일 전 → 5주 전.
       expect(
         revisitRowLine(item(source: 'none', estimated: true, last: '2026-10-12'), today),
-        '5주 전에 왔어요 · 어림',
+        '5주 전에 왔어요 · 예상',
       );
     });
 

@@ -214,7 +214,7 @@ void main() {
     expect(paymentLabel('card'), '카드');
     expect(paymentLabel('cash'), '현금');
     expect(paymentLabel('transfer'), '계좌'); // 기록 화면과 같은 말
-    expect(paymentLabel('none'), '미선택');
+    expect(paymentLabel('none'), '안 고름');
     expect(paymentLabel('point'), '기타');
   });
 
@@ -304,7 +304,7 @@ void main() {
       );
     });
 
-    test('조정·미선택·기타 수단이 든 요약, 결제 수단과 메뉴가 없으면 그 줄이 없다', () {
+    test('조정·안 고름·기타 수단이 든 요약, 결제 수단과 메뉴가 없으면 그 줄이 없다', () {
       final mixed = SalesSummary.fromJson(
         salesSummaryJson(
           revenue: 90000,
@@ -315,15 +315,15 @@ void main() {
           ],
           menus: [
             {'menu_id': 1, 'name': '목욕', 'amount': 100000, 'count': 2, 'pet': null},
-            {'menu_id': null, 'name': '조정', 'amount': -10000, 'count': 0, 'pet': null},
+            {'menu_id': null, 'name': '할인이나 추가 금액', 'amount': -10000, 'count': 0, 'pet': null},
           ],
         ),
         SalesSpan.month,
       );
       expect(shareText('매장', mixed).split('\n').sublist(1), [
         '매출 90,000원 · 방문 2건',
-        '미선택 40,000원 / 기타 50,000원',
-        '목욕 100,000원(2건) · 조정 -10,000원',
+        '안 고름 40,000원 / 기타 50,000원',
+        '목욕 100,000원(2건) · 할인이나 추가 금액 -10,000원',
       ]);
 
       final empty = SalesSummary.fromJson(

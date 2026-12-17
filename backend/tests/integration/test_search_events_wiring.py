@@ -173,7 +173,7 @@ async def test_검색_원본은_실제_표에서_글을_읽고_익명화하면_�
     assert {d.happened_on for d in visit_docs} == {datetime.now(SEOUL).date() - timedelta(days=1)}
     pet_docs = await read(mine, "pet", pet_id)
     assert [(d.kind, d.body) for d in pet_docs] == [
-        ("pet_memo", "드라이를 무서워해요"), ("condition_note", "슬개골 탈구"), ("condition_note", "심장 질환 — 약 복용 중")]
+        ("pet_memo", "드라이를 무서워해요"), ("condition_note", "슬개골 탈구"), ("condition_note", "심장 질환: 약 복용 중")]
     condition_ids = [d.source_id for d in pet_docs if d.kind == "condition_note"]
     assert len(set(condition_ids)) == 2 and 0 not in condition_ids      # 지병 행의 실제 ID
     assert [d.body for d in await read(mine, "customer", customer_id)] == ["전화보다 문자를 원하심"]

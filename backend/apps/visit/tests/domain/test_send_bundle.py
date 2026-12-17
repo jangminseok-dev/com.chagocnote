@@ -28,7 +28,7 @@ def test_예약_안내와_동의서_토막이_차례로_나온다():
     parts = bundle()
 
     assert [p.kind for p in parts] == ["reservation", "consent"]
-    assert parts[0].text == "[차곡 살롱] 예약이 접수됐어요.\n11월 17일(화) 오후 2:30\n초코\n목욕 · 위생미용"
+    assert parts[0].text == "[차곡 살롱] 예약이 접수됐어요.\n11월 17일(화) 오후 2:30\n초코\n목욕, 위생미용"
     assert parts[1].text == "미용 전에 동의서를 읽고 서명해 주세요.\nhttps://web.test/f/FAKE"
 
 
@@ -45,7 +45,7 @@ def test_보호자만의_예약에는_아이_줄이_없다():
 
 
 def test_가족이_함께_오면_아이_이름을_나란히_적는다():
-    assert "초코 · 라떼" in bundle(pet_names=["초코", "라떼"])[0].text
+    assert "초코, 라떼" in bundle(pet_names=["초코", "라떼"])[0].text
 
 
 def test_오전과_정오와_자정():
@@ -100,7 +100,7 @@ def test_반복_묶음이면_예약_토막_끝에_회차를_전부_적는다():
 
     assert [p.kind for p in parts] == ["reservation"]
     assert parts[0].text == (
-        "[차곡 살롱] 예약이 접수됐어요.\n11월 17일(화) 오후 2:30\n초코\n목욕 · 위생미용"
+        "[차곡 살롱] 예약이 접수됐어요.\n11월 17일(화) 오후 2:30\n초코\n목욕, 위생미용"
         "\n\n4주마다 2번 예약했어요\n· 11월 17일(화) 오후 2:30\n· 12월 15일(화) 오후 2:30")
 
 
@@ -115,6 +115,6 @@ def test_이후_전부의_안내_글은_바뀐_회차를_전부_적는다():
     part = series_notice(SERIES_CANCEL, shop_name="Hiss Haus", pet_names=["콩이", "두부"], starts=[second, first, first])
 
     assert part == BundlePart(
-        "series_cancel", "[Hiss Haus] 예약을 취소했어요.\n콩이 · 두부\n· 12월 18일(금) 오후 2:00\n· 1월 15일(금) 오후 2:00")
+        "series_cancel", "[Hiss Haus] 예약을 취소했어요.\n콩이, 두부\n· 12월 18일(금) 오후 2:00\n· 1월 15일(금) 오후 2:00")
     change = series_notice(SERIES_CHANGE, shop_name="Hiss Haus", pet_names=[], starts=[first])
     assert change == BundlePart("series_change", "[Hiss Haus] 예약 날짜를 바꿨어요.\n· 12월 18일(금) 오후 2:00")

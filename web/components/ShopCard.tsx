@@ -14,7 +14,7 @@ export function ShopCard({ shop }: { shop: Shop }) {
         {shop.address !== null && <small>{shop.address}</small>}
         {shop.phone !== null && (
           <a className={`${styles.pill} ${styles.light}`} href={`tel:${shop.phone}`}>
-            매장에 전화하기
+            전화하기
           </a>
         )}
       </div>

@@ -22,18 +22,18 @@ void main() {
     );
     expect(
       cycleSourceLine(source: CycleSource.none, weeks: 4, visited: true),
-      '아직 한 번 왔어요',
+      '한 번 왔어요',
     );
     expect(
       cycleSourceLine(source: CycleSource.none, weeks: 4, visited: false),
       '미용 주기 정하기',
     );
-    expect(estimateNote(4), '다음은 매장 기본 간격(4주)으로 어림해요');
+    expect(estimateNote(4), '다음은 매장 기본 간격(4주)으로 예상해요');
   });
 
   test('다음 올 때에는 늘 쯤을 붙이고 어림이면 (어림)을 붙인다', () {
     expect(dueLine(DateTime(2026, 12, 3), estimated: false), '다음은 12월 3일쯤');
-    expect(dueLine(DateTime(2026, 12, 3), estimated: true), '다음은 12월 3일쯤(어림)');
+    expect(dueLine(DateTime(2026, 12, 3), estimated: true), '다음은 12월 3일쯤(예상)');
     expect(nextDueOf(DateTime(2026, 11, 1), 5), DateTime(2026, 12, 6));
   });
 
@@ -50,7 +50,7 @@ void main() {
   test('완료 시트의 다음 예약 줄이 말하는 간격의 출처', () {
     expect(draftSourceLabel(CycleSource.computed), '보통 오는 간격');
     expect(draftSourceLabel(CycleSource.manual), '직접 정한 간격');
-    expect(draftSourceLabel(CycleSource.single), '매장 기본 간격(어림)');
-    expect(draftSourceLabel(CycleSource.none), '매장 기본 간격(어림)');
+    expect(draftSourceLabel(CycleSource.single), '매장 기본 간격(예상)');
+    expect(draftSourceLabel(CycleSource.none), '매장 기본 간격(예상)');
   });
 }

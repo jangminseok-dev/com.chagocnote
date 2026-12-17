@@ -277,8 +277,8 @@ void main() {
       await waitFor(find.byKey(ScreenKeys.trainingSettings));
     });
 
-    await step('3', '매장이 더한 칸 — 교육 부분에 수 칸(단위·알림장에 보이기), 미용 부분에 글 칸', () async {
-      await tap(pressStarts('${AppStrings.recordSectionTraining} · '));
+    await step('3', '매장이 더한 칸 — 교육 부분에 수 칸(단위·알림장에 넣기), 미용 부분에 글 칸', () async {
+      await tap(pressStarts('${AppStrings.recordFieldsTraining} '));
       await waitFor(find.byKey(ScreenKeys.recordFields));
       await waitFor(btn(AppStrings.recordFieldAdd));
       await pumpFor(const Duration(milliseconds: 500));
@@ -287,14 +287,14 @@ void main() {
       await typeAt(0, numberLabel);
       await typeAt(1, numberUnit);
       await tap(switchOf(AppStrings.recordFieldReportVisible));
-      soft(switchIs(switchOf(AppStrings.recordFieldReportVisible), true), '알림장에 보이기가 켜지지 않았다');
+      soft(switchIs(switchOf(AppStrings.recordFieldReportVisible), true), '알림장에 넣기가 켜지지 않았다');
       await shot('03a-number-sheet');
       await tap(btn(AppStrings.save));
       await waitFor(within(find.byKey(ScreenKeys.recordFields), textIs(numberLabel)));
       await shot('03b-training-fields');
       await tap(p(AppStrings.back));
       await waitFor(find.byKey(ScreenKeys.trainingSettings));
-      await tap(pressStarts('${AppStrings.recordSectionGrooming} · '));
+      await tap(pressStarts('${AppStrings.recordFieldsGrooming} '));
       await waitFor(find.byKey(ScreenKeys.recordFields));
       await waitFor(btn(AppStrings.recordFieldAdd));
       await pumpFor(const Duration(milliseconds: 500));
@@ -312,7 +312,7 @@ void main() {
         numberFieldId = f.id;
         soft(
           f.label == numberLabel && f.kind == FieldKind.number && f.unit == numberUnit && f.reportVisible,
-          '교육 부분의 칸이 적은 이름·수·단위·알림장에 보이기가 아니다',
+          '교육 부분의 칸이 적은 이름·수·단위·알림장에 넣기가 아니다',
         );
       }
       if (grooming.isNotEmpty) {
@@ -326,8 +326,8 @@ void main() {
       await tap(p(AppStrings.back));
       await waitFor(find.byKey(ScreenKeys.trainingSettings));
       soft(
-        p(AppStrings.trainingCountLine(AppStrings.recordSectionTraining, 1)).evaluate().isNotEmpty &&
-            p(AppStrings.trainingCountLine(AppStrings.recordSectionGrooming, 1)).evaluate().isNotEmpty,
+        p(AppStrings.recordFieldsCountLine(AppStrings.recordFieldsTraining, 1)).evaluate().isNotEmpty &&
+            p(AppStrings.recordFieldsCountLine(AppStrings.recordFieldsGrooming, 1)).evaluate().isNotEmpty,
         '첫 화면의 매장 칸 수가 1개가 아니다',
       );
     });
@@ -477,7 +477,7 @@ void main() {
         final activities = tr.activities;
         soft(
           activities != null &&
-              within(previewLine('activities'), textIs(activities.items.join(' · '))).evaluate().isNotEmpty,
+              within(previewLine('activities'), textIs(activities.items.join(', '))).evaluate().isNotEmpty,
           '한 것 줄이 API 와 다르다',
         );
         final tension = tr.tension;
@@ -521,7 +521,7 @@ void main() {
       soft(find.byType(RecordTrainingSection, skipOffstage: false).evaluate().isEmpty, '보호자만의 방문에 교육 부분이 있다');
       soft(
         find.textContaining(AppStrings.trainingAdd, skipOffstage: false).evaluate().isEmpty,
-        '보호자만의 방문에 교육 기록 더하기 줄이 있다',
+        '보호자만의 방문에 교육 기록 추가 줄이 있다',
       );
       soft(within(find.byKey(ScreenKeys.visitRecord), textIs(groomingLabel)).evaluate().isNotEmpty, '글 칸의 이름이 없다');
       await shot('07a-guardian-only');

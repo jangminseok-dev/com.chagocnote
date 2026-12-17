@@ -86,7 +86,7 @@ class _VisitDetailScreenState extends ConsumerState<VisitDetailScreen> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _errorText = messageFor(e);
+        _errorText = visitActionMessage(e, choice!.action);
       });
     }
   }

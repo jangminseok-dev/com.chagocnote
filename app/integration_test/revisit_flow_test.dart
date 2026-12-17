@@ -45,8 +45,8 @@ Future<void> press(Finder f) async {
   await tap(f);
 }
 
-Finder labelStarts(String prefix) =>
-    find.byWidgetPredicate((w) => w is AppButton && w.label.startsWith(prefix));
+Finder labelEnds(String suffix) =>
+    find.byWidgetPredicate((w) => w is AppButton && w.label.endsWith(suffix));
 
 Future<void> openRevisits() async {
   router.go('/home');
@@ -88,7 +88,7 @@ void main() {
       await waitFor(find.text('보리'));
       soft(find.text('두부').evaluate().isNotEmpty, '지남에 두부가 없다');
       soft(find.text('콩이').evaluate().isEmpty, '지남에 콩이가 있다');
-      soft(find.textContaining('어림').evaluate().isNotEmpty, '보리의 줄이 어림이 아니다');
+      soft(find.textContaining('예상').evaluate().isNotEmpty, '보리의 줄이 어림이 아니다');
       await shot('R1-due');
       await tap(find.text(AppStrings.revisitsSoonTab(1)));
       await waitFor(find.text('콩이'));
@@ -102,7 +102,7 @@ void main() {
       await waitFor(btn(AppStrings.revisitNudgeSend));
       await shot('R2-sheet');
       await press(btn(AppStrings.revisitNudgeSend));
-      await waitFor(find.text('오늘 안내'));
+      await waitFor(find.text('오늘 안내했어요'));
       soft(taps == 2, '누르기가 둘이 아니다($taps)');
       soft(share.shared.length == 1, '공유 시트가 한 번 불리지 않았다(${share.shared.length})');
       soft(share.shared.isNotEmpty && share.shared.first.contains('콩이'), '글에 아이 이름이 없다');
@@ -110,15 +110,15 @@ void main() {
       await shot('R2-nudged');
     });
 
-    await step('R3', '보리 [예약] → [예약 저장] — 누르기 둘, 돌아오면 보리가 지남에서 빠진다', () async {
+    await step('R3', '보리 [예약] → [예약하기] — 누르기 둘, 돌아오면 보리가 지남에서 빠진다', () async {
       await openRevisits();
       await waitFor(find.text('보리'));
       taps = 0;
       await press(btn(AppStrings.revisitBook).first);
       await waitFor(find.byKey(ScreenKeys.registerVisit));
-      await waitFor(labelStarts('예약 저장'));
+      await waitFor(labelEnds('0 예약하기'));
       await shot('R3-register');
-      await press(labelStarts('예약 저장'));
+      await press(labelEnds('0 예약하기'));
       await closeBundle();
       await waitFor(find.byKey(ScreenKeys.revisits));
       await pumpFor(const Duration(seconds: 1));
@@ -181,7 +181,7 @@ void main() {
       router.push('/pets/$kong');
       await waitFor(find.byKey(ScreenKeys.petDetail));
       await reveal(find.text('보통 5주마다 와요 · 지난 방문에서 계산'));
-      soft(find.text('오늘 안내').evaluate().isNotEmpty, '안내한 날이 없다');
+      soft(find.text('오늘 안내했어요').evaluate().isNotEmpty, '안내한 날이 없다');
       await shot('R6-pet');
     });
 

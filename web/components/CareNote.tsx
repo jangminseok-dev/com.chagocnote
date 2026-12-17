@@ -6,7 +6,7 @@ export function CareNote({ text }: { text: string }) {
     <section data-section="note">
       <div className={styles.label}>
         <i className={styles.serif}>Care note</i>
-        <span>매장에서 남긴 말</span>
+        <span>매장에서 전하는 말</span>
       </div>
       <p className={`${styles.card} ${styles.memo}`}>{text}</p>
     </section>

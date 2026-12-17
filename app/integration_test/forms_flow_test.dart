@@ -74,7 +74,7 @@ void main() {
       await waitFor(find.byKey(ScreenKeys.registerVisit));
       await tap(find.text('초코'));
       await tap(p('14:00'));
-      final save = find.byWidgetPredicate((w) => w is AppButton && w.label.startsWith('예약 저장'));
+      final save = find.byWidgetPredicate((w) => w is AppButton && w.label.endsWith('0 예약하기'));
       await waitFor(save);
       await tap(save);
       await waitFor(find.text(AppStrings.bundleSheetTitle));

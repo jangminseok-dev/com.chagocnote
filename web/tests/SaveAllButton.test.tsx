@@ -46,7 +46,7 @@ function stubFetch(headers: Record<string, string> = {}) {
 }
 
 async function pressAndFinish() {
-  fireEvent.click(screen.getByRole('button', { name: '사진 · 영상 모두 저장' }))
+  fireEvent.click(screen.getByRole('button', { name: '사진과 영상 모두 저장' }))
   await act(() => vi.runAllTimersAsync())
 }
 
@@ -64,7 +64,7 @@ test('공유할 수 있으면 내려받기용 주소를 받아 파일 수만큼 
   expect(files.map((file) => file.name)).toEqual(['chagocnote-1.jpg', 'chagocnote-2.jpg', 'chagocnote-3.jpg'])
   expect(files.every((file) => file instanceof File)).toBe(true)
   expect(clicked).toEqual([])
-  expect(screen.getByRole('button', { name: '사진 · 영상 모두 저장' })).toBeEnabled()
+  expect(screen.getByRole('button', { name: '사진과 영상 모두 저장' })).toBeEnabled()
 })
 
 test('응답의 Content-Disposition 을 읽을 수 있으면 그 이름을 쓴다', async () => {
@@ -107,7 +107,7 @@ test('차례로 내려받을 때 사이에 간격을 둔다', async () => {
   stubNavigator({})
   render(<SaveAllButton media={media} />)
 
-  fireEvent.click(screen.getByRole('button', { name: '사진 · 영상 모두 저장' }))
+  fireEvent.click(screen.getByRole('button', { name: '사진과 영상 모두 저장' }))
   await act(() => vi.advanceTimersByTimeAsync(0))
   expect(clicked).toEqual(URLS.slice(0, 1))
 
@@ -164,10 +164,10 @@ test('사용자가 공유를 취소하면 내려받기로 넘어가지 않는다
 
   expect(share).toHaveBeenCalledTimes(1)
   expect(clicked).toEqual([])
-  expect(screen.getByRole('button', { name: '사진 · 영상 모두 저장' })).toBeEnabled()
+  expect(screen.getByRole('button', { name: '사진과 영상 모두 저장' })).toBeEnabled()
 })
 
-test('진행 중에는 버튼이 저장하는 중이고 다시 눌리지 않는다', async () => {
+test('진행 중에는 버튼이 저장 중이고 다시 눌리지 않는다', async () => {
   const share = vi.fn(async (_data: { files: File[] }) => {})
   stubNavigator({ canShare: () => true, share })
   let finish = (_response: Response) => {}
@@ -175,10 +175,10 @@ test('진행 중에는 버튼이 저장하는 중이고 다시 눌리지 않는�
   vi.stubGlobal('fetch', fetchMock)
   render(<SaveAllButton media={[media[0]]} />)
 
-  fireEvent.click(screen.getByRole('button', { name: '사진 · 영상 모두 저장' }))
+  fireEvent.click(screen.getByRole('button', { name: '사진과 영상 모두 저장' }))
   await act(() => vi.advanceTimersByTimeAsync(0))
 
-  const busy = screen.getByRole('button', { name: '저장하는 중…' })
+  const busy = screen.getByRole('button', { name: '저장 중' })
   expect(busy).toBeDisabled()
   fireEvent.click(busy)
   expect(fetchMock).toHaveBeenCalledTimes(1)
@@ -187,17 +187,17 @@ test('진행 중에는 버튼이 저장하는 중이고 다시 눌리지 않는�
   await act(() => vi.runAllTimersAsync())
 
   expect(share).toHaveBeenCalledTimes(1)
-  expect(screen.getByRole('button', { name: '사진 · 영상 모두 저장' })).toBeEnabled()
+  expect(screen.getByRole('button', { name: '사진과 영상 모두 저장' })).toBeEnabled()
 })
 
-const NOTICE = '저장이 안 되면 ⋯ → 다른 브라우저로 열기'
+const NOTICE = '저장이 안 되면 ⋯에서 다른 브라우저로 열어 주세요'
 
 test('카카오톡 내장 브라우저면 저장 버튼 아래에 안내가 있다', () => {
   stubNavigator({}, 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148 KAKAOTALK/25.8.0')
   const { container } = render(<SaveAllButton media={media} />)
 
   const notice = screen.getByText(NOTICE)
-  const button = screen.getByRole('button', { name: '사진 · 영상 모두 저장' })
+  const button = screen.getByRole('button', { name: '사진과 영상 모두 저장' })
   expect(button.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   expect(container.querySelector('[data-section="save-all"]')).toContainElement(notice)
 })
@@ -241,16 +241,16 @@ test('차례로 내려받는 동안 몇 번째인지 보인다', async () => {
   stubNavigator({})
   render(<SaveAllButton media={media} />)
 
-  fireEvent.click(screen.getByRole('button', { name: '사진 · 영상 모두 저장' }))
+  fireEvent.click(screen.getByRole('button', { name: '사진과 영상 모두 저장' }))
   await act(() => vi.advanceTimersByTimeAsync(0))
-  expect(screen.getByRole('button', { name: '저장하는 중… 1 / 3' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: '저장 중 1/3' })).toBeDisabled()
   await act(() => vi.advanceTimersByTimeAsync(700))
-  expect(screen.getByRole('button', { name: '저장하는 중… 2 / 3' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '저장 중 2/3' })).toBeInTheDocument()
   await act(() => vi.runAllTimersAsync())
-  expect(screen.getByRole('button', { name: '사진 · 영상 모두 저장' })).toBeEnabled()
+  expect(screen.getByRole('button', { name: '사진과 영상 모두 저장' })).toBeEnabled()
 })
 
-test('공유할 사진 가운데 일부를 받지 못하면 받은 것만 공유하고 못 받은 수와 다시 받기가 남는다', async () => {
+test('공유할 사진 가운데 일부를 받지 못하면 받은 것만 공유하고 못 받은 수와 다시 저장이 남는다', async () => {
   const share = vi.fn(async (_data: { files: File[] }) => {})
   stubNavigator({ canShare: () => true, share })
   vi.stubGlobal('fetch', vi.fn(async (url: string) =>
@@ -260,8 +260,8 @@ test('공유할 사진 가운데 일부를 받지 못하면 받은 것만 공유
   await pressAndFinish()
 
   expect(share.mock.calls[0][0].files).toHaveLength(2)
-  expect(screen.getByRole('status')).toHaveTextContent('1개를 받지 못했어요')
-  fireEvent.click(screen.getByRole('button', { name: '다시 받기' }))
+  expect(screen.getByRole('status')).toHaveTextContent('1개를 저장하지 못했어요')
+  fireEvent.click(screen.getByRole('button', { name: '다시 저장' }))
   await act(() => vi.runAllTimersAsync())
   expect(clicked).toEqual([PHOTO_URLS[1]])
 })
@@ -275,14 +275,14 @@ test('화면을 연 지 하루가 지났으면 받지 않고 새로 고치라고
 
   expect(fetchMock).not.toHaveBeenCalled()
   expect(clicked).toEqual([])
-  expect(screen.getByRole('status')).toHaveTextContent('화면을 연 지 하루가 지났어요')
+  expect(screen.getByRole('status')).toHaveTextContent('시간이 지나 저장이 안 돼요. 새로고침해 주세요')
 })
 
 test('글자와 버튼 아래의 한 줄을 바꿀 수 있다', () => {
   stubNavigator({})
-  render(<SaveAllButton media={media} label="이 화면의 사진 · 영상 모두 저장" note="이 쪽의 3개를 받아요" />)
+  render(<SaveAllButton media={media} label="이 화면의 사진과 영상 모두 저장" note="3개를 저장해요" />)
 
-  expect(screen.getByRole('button', { name: '이 화면의 사진 · 영상 모두 저장' })).toBeInTheDocument()
-  expect(screen.getByText('이 쪽의 3개를 받아요')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '이 화면의 사진과 영상 모두 저장' })).toBeInTheDocument()
+  expect(screen.getByText('3개를 저장해요')).toBeInTheDocument()
 })
 

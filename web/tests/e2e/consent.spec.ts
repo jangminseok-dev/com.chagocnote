@@ -233,7 +233,7 @@ test('읽는 사이 지병이 더해지면 다시 읽게 하고, 다시 서명�
 
   await send(page)
   await expect(notice(page)).toHaveText('내용이 바뀌었어요. 다시 읽어 주세요')
-  await expect(page.locator('[data-section="pets"]')).toContainText('알려 주신 지병: 심장 질환 · 알레르기')
+  await expect(page.locator('[data-section="pets"]')).toContainText('알려 주신 지병: 심장 질환, 알레르기')
   await expect(page.getByLabel('이름')).toHaveValue('김동의')
   await expect(page.getByLabel('위 내용을 읽었고 동의해요')).not.toBeChecked()
   expect((await pet(request)).grooming_consent_on).toBeNull()
@@ -261,8 +261,8 @@ test('끊은 링크는 닫힌 서류라고 말하고 로그인 링크가 없다'
   const res = await page.goto(links.consentClosed)
 
   expect(res?.status()).toBe(200)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('닫힌 서류예요')
-  await expect(page.locator('main')).toContainText('매장에 다시 요청해 주세요')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('지금은 볼 수 없는 서류예요')
+  await expect(page.locator('main')).toContainText('다시 보려면 매장에 말해 주세요')
   await expect(page.locator('a[href="/me"]')).toHaveCount(0)
 })
 

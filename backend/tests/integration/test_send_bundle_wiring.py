@@ -73,7 +73,7 @@ async def test_가족이_함께_잡은_예약은_한_묶음이고_동의서는_�
     other = await bundle(wired, shop_id, headers, second)
 
     assert kinds(one) == ["reservation", "consent"] and other.json()["parts"] == one.json()["parts"]
-    assert "콩이 · 보리" in one.json()["parts"][0]["text"]
+    assert "콩이, 보리" in one.json()["parts"][0]["text"]
     listed = (await wired.api.get(f"/v1/shops/{shop_id}/forms", headers=headers)).json()["items"]
     assert [[p["pet_id"] for p in item["pets"]] for item in listed] == [[kong]]
 

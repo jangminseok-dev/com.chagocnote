@@ -48,7 +48,7 @@ async function downloadEach(media: Media[], onStep: (done: number) => void) {
  * label·note 로 글자와 버튼 아래의 한 줄을 바꾼다(사진 모아 보기의 한 쪽 저장). openedAt 은 화면을 그린 시각이다.
  */
 export function SaveAllButton({
-  media, label = '사진 · 영상 모두 저장', note, openedAt,
+  media, label = '사진과 영상 모두 저장', note, openedAt,
 }: { media: Media[]; label?: string; note?: string; openedAt?: number }) {
   const [saving, setSaving] = useState(false)
   const [step, setStep] = useState<number | null>(null)
@@ -93,19 +93,19 @@ export function SaveAllButton({
   return (
     <div data-section="save-all">
       <button type="button" className={styles.pill} disabled={saving} onClick={onClick}>
-        {saving ? (step === null ? '저장하는 중…' : `저장하는 중… ${step} / ${media.length}`) : label}
+        {saving ? (step === null ? '저장 중' : `저장 중 ${step}/${media.length}`) : label}
       </button>
       {note !== undefined && <p className={styles.notice}>{note}</p>}
       {stale && (
         <p className={styles.notice} role="status">
-          화면을 연 지 하루가 지났어요. 새로 고친 뒤 다시 눌러 주세요
+          시간이 지나 저장이 안 돼요. 새로고침해 주세요
         </p>
       )}
       {missed.length > 0 && (
         <p className={styles.notice} role="status">
-          {missed.length}개를 받지 못했어요{' '}
+          {missed.length}개를 저장하지 못했어요{' '}
           <button type="button" className={styles.pill} disabled={saving} onClick={() => void save(missed)}>
-            다시 받기
+            다시 저장
           </button>
         </p>
       )}

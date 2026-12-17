@@ -37,7 +37,7 @@ test('항목마다 한 장으로 가는 링크·날짜·이름·사진 수·대�
   expect(link).toHaveAttribute('href', '/me/11/501')
   expect(link).toHaveTextContent('2026년 9월 28일')
   expect(link).toHaveTextContent('두부')
-  expect(link).toHaveTextContent('사진·영상 4')
+  expect(link).toHaveTextContent('사진과 영상 4개')
   const img = first.querySelector('img')!
   expect(img).toHaveAttribute('src', 'https://media.test/cover.jpg?X-Amz-Signature=s')
   expect(img).toHaveAttribute('alt', '')
@@ -52,7 +52,7 @@ test('이름·대표·사진이 없는 항목은 날짜만 있고 그림이 없�
   const [only] = all('item')
   expect(within(only).getByRole('link')).toHaveAttribute('href', '/me/11/502')
   expect(only.querySelector('img')).toBeNull()
-  expect(only).not.toHaveTextContent('사진·영상')
+  expect(only).not.toHaveTextContent('사진과 영상')
   expect(within(only).getByRole('link')).toHaveAccessibleName('2026년 8월 15일')
 })
 

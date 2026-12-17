@@ -87,7 +87,7 @@ async def test_적은_글이_색인기를_지나_검색_문서가_된다(wired):
     assert (report.claimed, report.indexed, report.deferred) == (3, 3, 0)
     assert await _documents(wired, shop_id) == [
         ("care_note", "얌전했어요", True, CURRENT_MODEL),
-        ("condition_note", "심장 질환 — 약 복용 중", True, CURRENT_MODEL),
+        ("condition_note", "심장 질환: 약 복용 중", True, CURRENT_MODEL),
         ("customer_memo", "전화보다 문자를 원하심", True, CURRENT_MODEL),
         ("internal_note", "귀를 만지면 싫어함", True, CURRENT_MODEL),
         ("pet_memo", "드라이를 무서워해요", True, CURRENT_MODEL),

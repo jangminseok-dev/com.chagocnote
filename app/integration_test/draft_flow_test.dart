@@ -370,7 +370,7 @@ Future<void> pasteDraft(String text) async {
   await pumpFor(const Duration(milliseconds: 800));
 }
 
-/// 초안 화면의 날짜·시작·메뉴 한 줄 — 값과 "짐작" 칩.
+/// 초안 화면의 날짜·시작·메뉴 한 줄 — 값과 "예상" 칩.
 ({String value, bool guessed}) line(String label) {
   final row = find
       .ancestor(
@@ -466,7 +466,7 @@ Future<void> closeBundle() async {
 
 Finder saveReservationBtn() => btnWhere(
   (l) =>
-      l.startsWith('예약 저장') ||
+      l.endsWith('0 예약하기') ||
       l == AppStrings.pickTimeFirst ||
       l.endsWith('골라 주세요'),
 );
@@ -670,9 +670,9 @@ void main() {
       soft(candidates().length == 1, '후보가 하나가 아니다');
       soft(
         candidates().isNotEmpty &&
-            candidates().first.startsWith('김민지 콩이 · 두부') &&
+            candidates().first.startsWith('김민지 콩이, 두부') &&
             candidates().first.endsWith('[고름]'),
-        '후보 김민지(콩이 · 두부)가 고른 상태가 아니다',
+        '후보 김민지(콩이, 두부)가 고른 상태가 아니다',
       );
       final d = line(AppStrings.visitDateLabel);
       final tm = line(AppStrings.visitTimeLabel);
@@ -736,8 +736,8 @@ void main() {
       final after = saveLabel();
       note('② 저장 버튼 "$before" → 15:00 을 누른 뒤 "$after"');
       await shot('02b-form-time-changed');
-      soft(before.endsWith('14:00'), '②가 14:00 으로 열리지 않았다');
-      soft(after.endsWith('15:00'), '②에서 시각을 바꾸지 못했다');
+      soft(before.endsWith('14:00 예약하기'), '②가 14:00 으로 열리지 않았다');
+      soft(after.endsWith('15:00 예약하기'), '②에서 시각을 바꾸지 못했다');
     });
 
     // ── 3 ──
@@ -799,7 +799,7 @@ void main() {
         '② — 저장 버튼="$label", 오늘 칸 고름=${selected(dayLabel(today))}, 고른 시간 칸=$anySlot',
       );
       await shot('05b-form-today-no-time');
-      soft(!label.startsWith('예약 저장'), '시각이 비어 있지 않다');
+      soft(!label.endsWith('0 예약하기'), '시각이 비어 있지 않다');
       soft(selected(dayLabel(today)), '날짜가 오늘이 아니다');
       soft(anySlot.isEmpty, '골라진 시간 칸이 있다');
     });
@@ -852,7 +852,7 @@ void main() {
       }
       await book([kongId], nextDraftAt);
       note('다음 예약 시각 $nextDraftAt 에 콩이만 예약');
-      await tap(cardAt('13:00', '콩이 · 두부'));
+      await tap(cardAt('13:00', '콩이, 두부'));
       await waitFor(find.byKey(ScreenKeys.visitDetail));
       await tap(p(AppStrings.more));
       await tap(p(AppStrings.actionNextReservation));
@@ -892,7 +892,7 @@ void main() {
       // 섞인 가족 카드
       router.push('/visits/day/${isoDay(today)}');
       await waitFor(find.byKey(ScreenKeys.day));
-      final card = cardAt(mixedAt, '콩이 · 두부');
+      final card = cardAt(mixedAt, '콩이, 두부');
       await reveal(card);
       final texts = find
           .descendant(of: card, matching: find.byType(Text))
@@ -907,7 +907,7 @@ void main() {
           .toList();
       note('섞인 카드 $mixedAt — 글=$texts, 버튼=$buttons');
       await shot('08a-mixed-card');
-      soft(texts.contains('콩이 완료 · 두부 미용 중'), '카드에 "콩이 완료 · 두부 미용 중"이 없다');
+      soft(texts.contains('콩이 완료, 두부 미용 중'), '카드에 "콩이 완료, 두부 미용 중"이 없다');
       soft(buttons.contains(AppStrings.actionCompleteShort), '카드에 [완료하기]가 없다');
       await tap(
         find.descendant(

@@ -30,7 +30,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     openGraph: {
       type: 'website',
       title,
-      description: report.shop ? `${date} · ${report.shop.name}` : date,
+      description: report.shop ? `${date}, ${report.shop.name}` : date,
       images: [report.cover ?? (await defaultImage())],
     },
   }

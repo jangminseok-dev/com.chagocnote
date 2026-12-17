@@ -168,7 +168,7 @@ void main() {
     final world = _World(answers: [intakeAnswerJson(breed: null, weightKg: null, missing: ['breed', 'weight'])]);
     await world.open(tester, '/intake-answers/51');
 
-    expect(find.text(AppStrings.intakeMissing('품종 · 몸무게')), findsOneWidget);
+    expect(find.text(AppStrings.intakeMissing('품종, 몸무게')), findsOneWidget);
     expect(_button(tester, IntakeAnswerScreen.registerKey).label, AppStrings.intakeFillAndRegister);
     expect(find.byKey(IntakeAnswerScreen.editKey), findsNothing);
     await _tap(tester, find.byKey(IntakeAnswerScreen.registerKey));
@@ -260,7 +260,7 @@ void main() {
     await _tap(tester, find.byKey(IntakeAnswerScreen.registerKey));
 
     expect(find.byKey(ScreenKeys.intakeRegister), findsOneWidget);
-    expect(find.text(AppStrings.intakeChangedFields('몸무게 · 메모')), findsOneWidget);
+    expect(find.text(AppStrings.intakeChangedFields('몸무게, 메모')), findsOneWidget);
     TextField field(String label) => tester.widget<TextField>(find.widgetWithText(TextField, label));
     expect(field(AppStrings.weightLabel).controller!.text, '5.1');
     expect(field(AppStrings.breedLabel).controller!.text, '말티즈');            // 지금 값 그대로
@@ -319,7 +319,7 @@ void main() {
 
     expect(find.text(AppStrings.intakeSectionConsent), findsOneWidget);
     expect(find.text(AppStrings.intakeConsentSigned(DateTime(2026, 11, 16))), findsOneWidget);
-    expect(find.text('미용 안내 · 나이가 많은 아이'), findsOneWidget);
+    expect(find.text('미용 안내, 나이가 많은 아이'), findsOneWidget);
     expect(find.text(AppStrings.intakeConsentNote), findsOneWidget);
   });
 

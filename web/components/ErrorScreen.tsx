@@ -6,13 +6,13 @@ const SCREENS: Record<ErrorKind, { mark: string; title: string; text?: string; l
   not_found: { mark: 'Not found', title: '알림장을 찾을 수 없어요' },
   closed: {
     mark: 'Closed',
-    title: '닫힌 알림장이에요',
-    text: '기간이 지났거나 매장에서 닫은 알림장이에요. 매장에 다시 요청해 주세요.',
+    title: '지금은 볼 수 없는 알림장이에요',
+    text: '다시 보려면 매장에 말해 주세요.',
     // 닫힌 링크로는 잇지 않는다. 이미 이어진 보호자가 로그인해 지난 기록을 보게 한다.
     login: true,
   },
-  busy: { mark: 'One moment', title: '잠시 후 다시 열어 주세요' },
-  unavailable: { mark: 'One moment', title: '잠시 후 다시 열어 주세요' },
+  busy: { mark: 'One moment', title: '잠시 뒤 다시 열어 주세요' },
+  unavailable: { mark: 'One moment', title: '잠시 뒤 다시 열어 주세요' },
   // 로그인한 보호자의 계정이 정지됐다.
   forbidden: { mark: 'Closed', title: '이 계정으로는 볼 수 없어요' },
 }
@@ -22,8 +22,8 @@ const FORM_SCREENS: Partial<Record<ErrorKind, { mark: string; title: string; tex
   not_found: { mark: 'Not found', title: '서류를 찾을 수 없어요' },
   closed: {
     mark: 'Closed',
-    title: '닫힌 서류예요',
-    text: '기간이 지났거나 매장에서 닫은 서류예요. 매장에 다시 요청해 주세요.',
+    title: '지금은 볼 수 없는 서류예요',
+    text: '기간이 지났거나 매장에서 닫았어요. 다시 보려면 매장에 말해 주세요.',
   },
 }
 

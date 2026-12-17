@@ -17,7 +17,7 @@ class UpdateRecordFieldInteractor(UpdateRecordFieldUseCase):
     async def update_record_field(self, command: UpdateRecordFieldCommand) -> RecordField:
         field = (await self._form.fields_by_ids(command.ctx, [command.field_id])).get(command.field_id)
         if field is None or field.removed:
-            raise RecordFieldNotFoundError("칸을 찾을 수 없습니다.")
+            raise RecordFieldNotFoundError("칸을 찾을 수 없어요.")
         check_field(field.section, field.kind, command.label, command.unit, existing=0)   # 개수 한도는 더할 때만 본다
         return await self._form.update_field(
             command.ctx, command.field_id, command.label, command.unit, command.report_visible, command.position

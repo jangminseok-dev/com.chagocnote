@@ -165,7 +165,7 @@ class ConsentSignaturePgRepository(ConsentSignatureRepository):
             )
         ).scalar_one_or_none()
         if row is None:
-            raise SignatureNotFoundError("서명을 찾을 수 없습니다.")
+            raise SignatureNotFoundError("서명을 찾을 수 없어요.")
         return row
 
     async def _children(self, signature_pet_ids: list[int]) -> tuple[dict[int, list[SignedPart]], dict[int, list[str]]]:

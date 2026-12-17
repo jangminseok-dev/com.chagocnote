@@ -90,8 +90,8 @@ test('크게 보기 아래의 알림장 줄은 쌓아 둔 방문 기록 칸을 �
 test('이 쪽만 받는다고 적고, 다음 쪽이 있으면 넘어가서 다시 누르라고 한다', () => {
   const { section } = show()
 
-  expect(within(section('save-all')).getByRole('button', { name: '이 화면의 사진 · 영상 모두 저장' })).toBeInTheDocument()
-  expect(section('save-all')).toHaveTextContent('이 쪽의 3개를 받아요. 다음 쪽은 넘어가서 한 번 더 눌러 주세요')
+  expect(within(section('save-all')).getByRole('button', { name: '이 화면의 사진과 영상 모두 저장' })).toBeInTheDocument()
+  expect(section('save-all')).toHaveTextContent('3개를 저장해요. 나머지는 다음 쪽에서 다시 눌러 주세요')
   expect(within(section('more')).getByRole('link', { name: '더 보기' })).toHaveAttribute('href', '/me/11/photos?pet=7&cursor=c2')
 })
 

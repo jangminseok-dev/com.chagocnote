@@ -109,7 +109,7 @@ void main() {
 
     expect(
       meta(programSessionJson(activities: ['매트', '욕조'], tension: 3, stopped: true)),
-      '매트 · 욕조 · 긴장 정도 3 · 멈춤',
+      '매트, 욕조 · 긴장 정도 3 · 멈춤',
     );
     expect(meta(programSessionJson(tension: 0)), '긴장 정도 0');
     expect(meta(programSessionJson()), '');

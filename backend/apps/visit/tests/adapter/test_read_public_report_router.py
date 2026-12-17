@@ -159,7 +159,7 @@ def _trained(**training) -> PublicReportView:
     """교육 부분이 있는 알림장 — 기본 설정의 줄(프로그램·목표·한 것·집에서 해 볼 것)과 교육 매장 칸 하나."""
     found = dict(
         program="입질 없는 미용 · 4회차", goal=ReportLineView("오늘의 목표", "수건 익숙해지기"),
-        activities=ReportListView("한 것", ("매트", "욕조")), homework=ReportLineView("집에서 해 볼 것", "매일 3분"),
+        activities=ReportListView("오늘 한 교육", ("매트", "욕조")), homework=ReportLineView("집에서 해 볼 것", "매일 3분"),
         tension=None, reactions=None, stopped=None, extras=(ReportExtraView("쉬는 시간", "10분"),))
     report = ReportView(**{**vars(_view().report), "training": ReportTrainingView(**{**found, **training}),
                            "extras": (ReportExtraView("발톱 길이", "짧게"),)})
@@ -171,7 +171,7 @@ async def test_공개_응답의_교육_칸을_고정한다_기본_설정():
     assert set(body["training"]) == {"program", "goal", "activities", "homework", "extras"}
     assert body["training"] == {
         "program": "입질 없는 미용 · 4회차", "goal": {"label": "오늘의 목표", "text": "수건 익숙해지기"},
-        "activities": {"label": "한 것", "items": ["매트", "욕조"]},
+        "activities": {"label": "오늘 한 교육", "items": ["매트", "욕조"]},
         "homework": {"label": "집에서 해 볼 것", "text": "매일 3분"},
         "extras": [{"label": "쉬는 시간", "value": "10분"}],
     }

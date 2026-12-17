@@ -129,7 +129,7 @@ void main() {
     expect(find.byKey(const Key('sales-chart')), findsOneWidget);
     // 구역들
     for (final title in [
-      AppStrings.salesPayment, AppStrings.salesMenu, AppStrings.salesGuests,
+      AppStrings.salesPayment, AppStrings.salesMenu, AppStrings.salesGuestsEn, // '고객'은 탭 띠에도 있어 영문 이름으로 본다
       AppStrings.salesBookings, AppStrings.salesWeekday, AppStrings.salesReport,
     ]) {
       expect(find.text(title), findsOneWidget, reason: title);
@@ -157,7 +157,7 @@ void main() {
     final card = find.byKey(const Key('sales-day-card'));
     expect(card, findsOneWidget);
     expect(find.descendant(of: card, matching: find.text('510,000원')), findsOneWidget);
-    expect(find.descendant(of: card, matching: find.text('보리 · 코코 · 두부')), findsOneWidget);
+    expect(find.descendant(of: card, matching: find.text('보리, 코코, 두부')), findsOneWidget);
     expect(find.descendant(of: card, matching: find.text(AppStrings.dayHeading(14, 6))), findsOneWidget);
     // 사진 주소는 사진 프로바이더를 거친다.
     expect(w.images.urls, contains('https://media.test/101.jpg'));
@@ -283,7 +283,7 @@ void main() {
     expect(find.text('작년 같은 때보다 125만 원 많아요.'), findsOneWidget);
   });
 
-  testWidgets('조정·미선택 줄이 온 그대로 보이고 모르는 결제 수단은 기타다', (tester) async {
+  testWidgets('조정·안 고름 줄이 온 그대로 보이고 모르는 결제 수단은 기타다', (tester) async {
     final w = _World(
       summary: (o) => _ok(salesSummaryJson(
         revenue: 100000,
@@ -294,7 +294,7 @@ void main() {
         ],
         menus: [
           {'menu_id': 1, 'name': '전체 미용', 'amount': 110000, 'count': 2, 'pet': null},
-          {'menu_id': null, 'name': '조정', 'amount': -10000, 'count': 0, 'pet': null},
+          {'menu_id': null, 'name': '할인이나 추가 금액', 'amount': -10000, 'count': 0, 'pet': null},
         ],
       )),
     );
@@ -302,7 +302,7 @@ void main() {
 
     expect(find.text(AppStrings.salesPaymentNone), findsOneWidget);
     expect(find.text(AppStrings.salesPaymentOther), findsOneWidget);
-    expect(find.text('조정'), findsOneWidget);
+    expect(find.text('할인이나 추가 금액'), findsOneWidget);
     expect(find.text('-10,000'), findsOneWidget);
     expect(find.text('0건'), findsNothing, reason: '조정 줄에는 건수가 없다');
     // 조정 줄에는 사진 칸이 없다 — 메뉴가 아니다. 사진 칸은 '전체 미용' 줄의 하나뿐이다(이 요약에는 얼굴·단골이 그대로 있다).
@@ -320,7 +320,7 @@ void main() {
         menus: [
           for (var i = 1; i <= 7; i++)
             {'menu_id': i, 'name': '메뉴$i', 'amount': (8 - i) * 100000, 'count': i, 'pet': null},
-          {'menu_id': null, 'name': '조정', 'amount': -50000, 'count': 0, 'pet': null},
+          {'menu_id': null, 'name': '할인이나 추가 금액', 'amount': -50000, 'count': 0, 'pet': null},
         ],
       )),
     );
@@ -328,7 +328,7 @@ void main() {
 
     expect(find.text('메뉴5'), findsOneWidget);
     expect(find.text('메뉴6'), findsNothing, reason: '메뉴는 다섯 줄까지');
-    expect(find.text('조정'), findsOneWidget);
+    expect(find.text('할인이나 추가 금액'), findsOneWidget);
     expect(find.text('-50,000'), findsOneWidget);
   });
 
@@ -361,7 +361,7 @@ void main() {
     expect(find.byKey(const Key('sales-revenue')), findsNothing);
     expect(find.byKey(const Key('sales-chart')), findsNothing);
     for (final title in [
-      AppStrings.salesPayment, AppStrings.salesMenu, AppStrings.salesGuests,
+      AppStrings.salesPayment, AppStrings.salesMenu, AppStrings.salesGuestsEn, // '고객'은 탭 띠에도 있어 영문 이름으로 본다
       AppStrings.salesWeekday, AppStrings.salesReport,
     ]) {
       expect(find.text(title), findsNothing, reason: title);
@@ -427,7 +427,7 @@ void main() {
     );
     await w.open(tester);
 
-    expect(find.text('서버에 잠시 문제가 있어요. 잠시 뒤 다시 시도해 주세요.'), findsOneWidget);
+    expect(find.text('잠시 문제가 생겼어요. 조금 뒤에 다시 해 주세요.'), findsOneWidget);
     // 기간 고르기는 읽지 못해도 남아 있다.
     expect(find.text(AppStrings.salesSpanYear), findsOneWidget);
 

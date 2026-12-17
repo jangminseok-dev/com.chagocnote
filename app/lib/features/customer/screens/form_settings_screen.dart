@@ -294,7 +294,7 @@ class _FormSettingsScreenState extends ConsumerState<FormSettingsScreen> {
         _Choice(
           field: 'link_days',
           label: AppStrings.formLinkDaysLabel,
-          hint: AppStrings.formLinkDaysHint(shown.linkDays),
+          hint: AppStrings.formLinkDaysHint,
           value: shown.linkDays,
           choices: const [7, 14, 30],
           text: AppStrings.formDays,

@@ -225,7 +225,7 @@ void main() {
     expect(_on(tester), ['메뉴 이름', '매장 정보']);
     // 이름은 스위치만 읽는다 — 줄의 글자를 한 번 더 읽지 않는다.
     expect(find.bySemanticsLabel(RegExp(r'^몸무게$')), findsOneWidget);
-    expect(find.text('사장만 바꿀 수 있어요.'), findsNothing);
+    expect(find.text('사장님만 바꿀 수 있어요.'), findsNothing);
 
     // 다른 값으로 다시 읽으면 그대로 따라 그린다 — 칸이 서로 바뀌어 읽히지 않는다.
     server.settings = reportSettingsJson(
@@ -402,7 +402,7 @@ void main() {
     final server = _Server();
     await _open(tester, server, role: 'staff');
 
-    expect(find.text('사장만 바꿀 수 있어요.'), findsOneWidget);
+    expect(find.text('사장님만 바꿀 수 있어요.'), findsOneWidget);
     // 값은 보인다.
     expect(_period(tester), '30일');
     expect(_on(tester), ['메뉴 이름', '매장 정보']);

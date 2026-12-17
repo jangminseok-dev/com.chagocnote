@@ -85,7 +85,7 @@ class TrainingFormPgRepository(TrainingFormRepository):
             )
         ).scalar_one_or_none()
         if updated is None:
-            raise TrainingOptionNotFoundError("항목을 찾을 수 없습니다.")
+            raise TrainingOptionNotFoundError("항목을 찾을 수 없어요.")
         return (await self.options_by_ids(ctx, [option_id]))[option_id]
 
     async def remove_option(self, ctx: ShopContext, option_id: int, now: datetime) -> None:
@@ -98,7 +98,7 @@ class TrainingFormPgRepository(TrainingFormRepository):
             )
         ).scalar_one_or_none()
         if touched is None:
-            raise TrainingOptionNotFoundError("항목을 찾을 수 없습니다.")
+            raise TrainingOptionNotFoundError("항목을 찾을 수 없어요.")
 
     async def field_overrides(self, ctx: ShopContext) -> list[FieldSetting]:
         rows = (
@@ -178,7 +178,7 @@ class TrainingFormPgRepository(TrainingFormRepository):
             )
         ).scalar_one_or_none()
         if updated is None:
-            raise RecordFieldNotFoundError("칸을 찾을 수 없습니다.")
+            raise RecordFieldNotFoundError("칸을 찾을 수 없어요.")
         return (await self.fields_by_ids(ctx, [field_id]))[field_id]
 
     async def remove_field(self, ctx: ShopContext, field_id: int, now: datetime) -> None:
@@ -191,4 +191,4 @@ class TrainingFormPgRepository(TrainingFormRepository):
             )
         ).scalar_one_or_none()
         if touched is None:
-            raise RecordFieldNotFoundError("칸을 찾을 수 없습니다.")
+            raise RecordFieldNotFoundError("칸을 찾을 수 없어요.")

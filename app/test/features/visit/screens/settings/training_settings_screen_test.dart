@@ -121,7 +121,7 @@ void main() {
     final names = [
       '프로그램',
       '오늘의 목표',
-      '한 것',
+      '오늘 한 교육',
       '상황별 긴장 정도',
       '긴장 정도',
       '멈춤',
@@ -157,7 +157,7 @@ void main() {
     );
     await _open(tester, server);
 
-    await _tap(tester, _switch('한 것'));
+    await _tap(tester, _switch('오늘 한 교육'));
 
     final sent = (server.puts.single['fields'] as List)
         .cast<Map<String, dynamic>>();
@@ -167,7 +167,7 @@ void main() {
     }
     expect(_sentField(server, 'goal')['label'], '이번 목표');
     expect(_sentField(server, 'goal')['report_visible'], isTrue);
-    expect(tester.widget<AppSwitch>(_switch('한 것')).value, isFalse);
+    expect(tester.widget<AppSwitch>(_switch('오늘 한 교육')).value, isFalse);
   });
 
   testWidgets('줄을 눌러 이름을 바꾸면 그 칸만 그 이름이고, 빈 이름은 보내지 않는다', (tester) async {
@@ -274,14 +274,14 @@ void main() {
 
     expect(find.text(AppStrings.trainingCountLine(AppStrings.trainingListActivity, 4)), findsOneWidget);
     expect(find.text(AppStrings.trainingCountLine(AppStrings.trainingListSituation, 3)), findsOneWidget);
-    expect(find.text(AppStrings.trainingCountLine(AppStrings.recordSectionGrooming, 2)), findsOneWidget);
-    expect(find.text(AppStrings.trainingCountLine(AppStrings.recordSectionTraining, 1)), findsOneWidget);
+    expect(find.text(AppStrings.recordFieldsCountLine(AppStrings.recordFieldsGrooming, 2)), findsOneWidget);
+    expect(find.text(AppStrings.recordFieldsCountLine(AppStrings.recordFieldsTraining, 1)), findsOneWidget);
 
     for (final (text, path) in [
       (AppStrings.trainingCountLine(AppStrings.trainingListActivity, 4), '/settings/training/options/activity'),
       (AppStrings.trainingCountLine(AppStrings.trainingListSituation, 3), '/settings/training/options/situation'),
-      (AppStrings.trainingCountLine(AppStrings.recordSectionGrooming, 2), '/settings/training/fields/grooming'),
-      (AppStrings.trainingCountLine(AppStrings.recordSectionTraining, 1), '/settings/training/fields/training'),
+      (AppStrings.recordFieldsCountLine(AppStrings.recordFieldsGrooming, 2), '/settings/training/fields/grooming'),
+      (AppStrings.recordFieldsCountLine(AppStrings.recordFieldsTraining, 1), '/settings/training/fields/training'),
       (AppStrings.trainingReportLinkRow, '/settings/report'),
     ]) {
       await _tap(tester, find.text(text));

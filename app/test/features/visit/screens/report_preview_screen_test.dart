@@ -206,7 +206,7 @@ void main() {
     expect(find.text('5개 중 4개'), findsOneWidget);
 
     // 서버가 준 순서 그대로(후 → 전). 순번은 전·후를 따로 센다.
-    expect(find.text('사진 · 영상 — 빼려면 누르세요'), findsOneWidget);
+    expect(find.text('뺄 사진과 영상을 눌러 주세요'), findsOneWidget);
     for (final label in ['후 사진 1', '후 사진 2', '후 사진 3', '전 사진 1', '전 사진 2 뺌']) {
       expect(_tile(label), findsOneWidget, reason: label);
     }
@@ -216,7 +216,7 @@ void main() {
     expect(app.images.urls, contains(thumbUrl(53)));
 
     expect(find.text(_note), findsOneWidget);
-    expect(find.text('고치기'), findsOneWidget);
+    expect(find.text('수정'), findsOneWidget);
 
     expect(find.text('함께 보이는 항목'), findsOneWidget);
     expect(find.text('설정에서 바꿔요'), findsOneWidget);
@@ -226,7 +226,7 @@ void main() {
 
     // 오늘(10월 2일)에서 30일 뒤.
     expect(
-      find.text('11월 1일까지 열려요. 보낸 뒤에 기록을 고치면 알림장에도 바로 반영돼요.'),
+      find.text('11월 1일까지 볼 수 있어요. 보낸 뒤에 기록을 고치면 알림장도 바로 바뀌어요.'),
       findsOneWidget,
     );
     expect(_enabled(tester, '보내기'), isTrue);
@@ -237,7 +237,7 @@ void main() {
     final server = _Server(media: [reportMediaJson(mediaId: 51)]);
     await _open(tester, server);
     expect(find.text('1개 중 1개'), findsOneWidget);
-    expect(find.text('케어 메모가 없어요.'), findsOneWidget);
+    expect(find.text('보호자에게 전할 말을 적지 않았어요.'), findsOneWidget);
     expect(_enabled(tester, '보내기'), isTrue);
 
     await _tap(tester, _tile('후 사진 1'));
@@ -317,7 +317,7 @@ void main() {
   testWidgets('보여 줄 것이 없으면 [보내기]가 눌리지 않고 이유를 보인다', (tester) async {
     final server = _Server(media: [reportMediaJson(mediaId: 51, hidden: true)]);
     final (app, closed) = await _open(tester, server);
-    const reason = '보여 줄 사진·영상, 케어 메모나 알림장에 나가는 교육 줄이 있어야 보낼 수 있어요.';
+    const reason = '보낼 내용이 없어요. 사진, 영상, 보호자에게 전할 말이나 알림장에 나가는 교육 기록이 있어야 해요.';
 
     expect(find.text(reason), findsOneWidget);
     expect(_enabled(tester, '보내기'), isFalse);
@@ -343,7 +343,7 @@ void main() {
   testWidgets('사진·영상이 없으면 격자 대신 안내 한 줄이고, 머리에 수를 세지 않는다', (tester) async {
     await _open(tester, _Server(media: [], careNote: _note));
 
-    expect(find.text('붙인 사진·영상이 없어요.'), findsOneWidget);
+    expect(find.text('사진과 영상이 없어요.'), findsOneWidget);
     expect(find.textContaining('개 중'), findsNothing);
     expect(_enabled(tester, '보내기'), isTrue);
   });
@@ -364,7 +364,7 @@ void main() {
     // 보내는 동안에는 버튼도 타일도 [고치기]도 눌리지 않고, 뒤로 가기로도 닫히지 않는다.
     await tester.tap(_button('보내기'));
     await tester.tap(_tile('후 사진 1'));
-    await tester.tap(find.text('고치기'));
+    await tester.tap(find.text('수정'));
     await tester.binding.handlePopRoute();
     await tester.tap(find.bySemanticsLabel(AppStrings.close));
     await tester.pump(const Duration(milliseconds: 1));
@@ -421,7 +421,7 @@ void main() {
       expect(app.setup.shareSheet.shared, isEmpty);
       expect(closed.closed, isTrue);
       expect(closed.value, isNot(isTrue));
-      expect(find.text('이미 닫힌 알림장이에요.'), findsOneWidget);
+      expect(find.text('지금은 볼 수 없는 알림장이에요.'), findsOneWidget);
     },
   );
 
@@ -441,7 +441,7 @@ void main() {
 
     await _tap(tester, _button('보내기'));
 
-    expect(find.text('보여 줄 사진·영상, 케어 메모나 알림장에 나가는 교육 줄이 있어야 보낼 수 있어요.'), findsOneWidget);
+    expect(find.text('보낼 내용이 없어요. 사진, 영상, 보호자에게 전할 말이나 알림장에 나가는 교육 기록이 있어야 해요.'), findsOneWidget);
     expect(closed.closed, isFalse);
     expect(app.setup.shareSheet.shared, isEmpty);
     // 실패하면 미리보기를 다시 읽는다 — 서버는 51 을 아직 보이는 것으로 주지만 화면은 누른 대로다.
@@ -470,7 +470,7 @@ void main() {
       expect(closed.closed, isTrue);
       expect(closed.value, isTrue);
       expect(
-        find.text('공유 화면을 열지 못했어요. 방문 화면의 [다시 공유]로 다시 보낼 수 있어요.'),
+        find.text('공유 창을 열지 못했어요. 방문 화면에서 [다시 공유]를 눌러 주세요.'),
         findsOneWidget,
       );
     });
@@ -484,7 +484,7 @@ void main() {
     await _open(tester, server);
     await _tap(tester, _tile('후 사진 1'));
 
-    await _tap(tester, find.text('고치기'));
+    await _tap(tester, find.text('수정'));
     expect(find.byKey(ScreenKeys.visitRecord), findsOneWidget);
     // 기록 화면에서 메모를 고쳐 저장했다.
     server.careNote = '고친 메모';
@@ -521,7 +521,7 @@ void main() {
     }
   });
 
-  testWidgets('무기한이면 "계속 열려 있어요", 7일이면 오늘에서 7일 뒤 날짜, 살아 있는 링크는 그 링크의 기한', (
+  testWidgets('무기한이면 "계속 볼 수 있어요", 7일이면 오늘에서 7일 뒤 날짜, 살아 있는 링크는 그 링크의 기한', (
     tester,
   ) async {
     final server = _Server(media: [reportMediaJson(mediaId: 51)])
@@ -532,11 +532,11 @@ void main() {
       await settle(tester);
     }
 
-    expect(find.textContaining('계속 열려 있어요.'), findsOneWidget);
+    expect(find.textContaining('계속 볼 수 있어요.'), findsOneWidget);
 
     server.settings = reportSettingsJson(linkDays: 7);
     await reload();
-    expect(find.textContaining('10월 9일까지 열려요.'), findsOneWidget);
+    expect(find.textContaining('10월 9일까지 볼 수 있어요.'), findsOneWidget);
 
     // 이미 보낸 링크는 설정이 아니라 그 링크의 기한을 따른다.
     server.link = reportLinkJson(
@@ -544,11 +544,11 @@ void main() {
       expiresAt: '2026-10-20T15:30:00+09:00',
     );
     await reload();
-    expect(find.textContaining('10월 20일까지 열려요.'), findsOneWidget);
+    expect(find.textContaining('10월 20일까지 볼 수 있어요.'), findsOneWidget);
 
     server.link = reportLinkJson(live: true, expiresAt: null);
     await reload();
-    expect(find.textContaining('계속 열려 있어요.'), findsOneWidget);
+    expect(find.textContaining('계속 볼 수 있어요.'), findsOneWidget);
   });
 
   /// 사진 30개와 케어 메모 — 폰 화면(390×844)에 다 들어가지 않는다.
@@ -647,7 +647,7 @@ void main() {
 
     expect(find.text('오늘의 교육'), findsOneWidget);
     expect(find.text('2 긴장'), findsOneWidget);
-    expect(find.text('보여 줄 사진·영상, 케어 메모나 알림장에 나가는 교육 줄이 있어야 보낼 수 있어요.'), findsNothing);
+    expect(find.text('보낼 내용이 없어요. 사진, 영상, 보호자에게 전할 말이나 알림장에 나가는 교육 기록이 있어야 해요.'), findsNothing);
     expect(_enabled(tester, '보내기'), isTrue);
     expect(
       tester.getTopLeft(find.text('오늘의 교육')).dy,
@@ -683,7 +683,7 @@ void main() {
         'program': '기초 복종 3주차',
         'goal': {'label': '오늘의 목표', 'text': '앉아 기다리기'},
         'activities': {
-          'label': '한 것',
+          'label': '오늘 한 교육',
           'items': ['매트', '욕조'],
         },
         'tension': {'label': '긴장 정도', 'level': 2, 'name': '긴장'},

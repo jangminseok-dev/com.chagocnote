@@ -122,7 +122,7 @@ export function problemOf(form: OpenIntake, draft: IntakeDraft, today: Date = ne
   if (required && shown('species') && draft.species === '') return need('species', '강아지인지 고양이인지 골라 주세요')
   if (required && shown('breed') && line(draft.breed) === '') return need('breed', '품종을 고르거나 적어 주세요')
   if (required && shown('sex') && draft.sex === '') return need('sex', '성별을 골라 주세요')
-  if (required && shown('neutered') && draft.neutered === '') return need('neutered', '중성화 여부를 골라 주세요')
+  if (required && shown('neutered') && draft.neutered === '') return need('neutered', '중성화했는지 골라 주세요')
   if (shown('birth')) {
     if (required && draft.birthKind === '') return need('birth', '생일을 고르거나 몰라요를 골라 주세요')
     if (draft.birthKind === 'date') {
@@ -142,7 +142,7 @@ export function problemOf(form: OpenIntake, draft: IntakeDraft, today: Date = ne
     if (draft.weight.trim() === '') {
       if (required) return need('weight', '몸무게를 적거나 모르겠어요를 골라 주세요')
     } else if (weightOf(draft.weight) === null) {
-      return need('weight', '몸무게를 숫자로, 소수 첫째 자리까지 적어 주세요')
+      return need('weight', '몸무게를 3.2처럼 숫자로 적어 주세요')
     }
   }
   const picked = draft.conditions.length > 0
