@@ -794,13 +794,13 @@ void main() {
     await settle(tester);
     expect(calls, 2);
     expect(find.text('두부, 보리'), findsOneWidget, reason: '받은 목록은 그대로');
-    expect(find.text('서버에 잠시 문제가 있어요. 잠시 뒤 다시 시도해 주세요.'), findsOneWidget);
+    expect(find.text('잠시 문제가 생겼어요. 조금 뒤에 다시 해 주세요.'), findsOneWidget);
 
     fail = false;
     await tester.tap(find.text(AppStrings.retry));
     await settle(tester);
     expect(calls, 3);
-    expect(find.text('서버에 잠시 문제가 있어요. 잠시 뒤 다시 시도해 주세요.'), findsNothing);
+    expect(find.text('잠시 문제가 생겼어요. 조금 뒤에 다시 해 주세요.'), findsNothing);
   });
 
   testWidgets('하루 목록 골든', (tester) async {

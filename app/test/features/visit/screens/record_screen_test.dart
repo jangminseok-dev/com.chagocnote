@@ -535,7 +535,7 @@ void main() {
     await _tap(tester, _button(AppStrings.save));
 
     expect(find.text('고쳐 쓴 메모'), findsOneWidget, reason: '쓰던 폼이 오류 화면으로 바뀌지 않는다');
-    expect(find.textContaining('서버에 잠시 문제가 있어요'), findsOneWidget);
+    expect(find.textContaining('잠시 문제가 생겼어요'), findsOneWidget);
     expect(closed.closed, isFalse);
   });
 
@@ -639,12 +639,12 @@ void main() {
     expect(find.text(AppStrings.uploadWaiting), findsNothing);
 
     await _tap(tester, find.bySemanticsLabel(AppStrings.uploadStopped).first);
-    expect(find.text('방문 하나에 사진은 30장, 영상은 3편까지 붙일 수 있어요.'), findsOneWidget);
+    expect(find.text('방문 하나에 사진은 30장, 영상은 3개까지 올릴 수 있어요.'), findsOneWidget);
     await _tap(tester, find.text(AppStrings.retry));
     expect(app.queue.retried, ['j1']);
 
     await _tap(tester, find.bySemanticsLabel(AppStrings.uploadStopped).last);
-    expect(find.text('방문을 찾을 수 없어요. 이미 지워졌을 수 있어요.'), findsOneWidget);
+    expect(find.text('방문을 찾을 수 없어요.'), findsOneWidget);
     await _tap(tester, find.text(AppStrings.removeUpload).last);
     expect(app.queue.removed, ['j2']);
     expect(app.queue.retried, ['j1']);
@@ -696,7 +696,7 @@ void main() {
 
     await _tap(tester, find.bySemanticsLabel(AppStrings.addPhoto));
 
-    expect(find.text('방문 하나에 사진은 30장, 영상은 3편까지 붙일 수 있어요.'), findsOneWidget);
+    expect(find.text('방문 하나에 사진은 30장, 영상은 3개까지 올릴 수 있어요.'), findsOneWidget);
     expect(_button(AppStrings.takePhoto), findsNothing);
     expect(app.picker.limits, isEmpty);
     expect(app.queue.added, isEmpty);
@@ -798,7 +798,7 @@ void main() {
           .first,
     );
 
-    expect(find.text('방문 하나에 사진은 30장, 영상은 3편까지 붙일 수 있어요.'), findsOneWidget);
+    expect(find.text('방문 하나에 사진은 30장, 영상은 3개까지 올릴 수 있어요.'), findsOneWidget);
     expect(app.queue.addedVideos, isEmpty);
   });
 
@@ -1397,7 +1397,7 @@ void main() {
 
       await _tap(tester, closedRow());
 
-      expect(find.textContaining('서버에 잠시 문제가 있어요'), findsOneWidget);
+      expect(find.textContaining('잠시 문제가 생겼어요'), findsOneWidget);
       expect(closedRow(), findsOneWidget);
       expect(_field('training-goal'), findsNothing);
       expect(server.draftReads, 2, reason: '한 번 다시 읽어 본다');
@@ -1529,7 +1529,7 @@ void main() {
       await _tap(tester, _button(AppStrings.trainingOptionSubmit));
 
       expect(_field('option-name'), findsOneWidget);
-      expect(find.textContaining('서버에 잠시 문제가 있어요'), findsOneWidget);
+      expect(find.textContaining('잠시 문제가 생겼어요'), findsOneWidget);
     });
 
     testWidgets('빈 이름으로는 항목을 보내지 않는다', (tester) async {
@@ -1739,7 +1739,7 @@ void main() {
 
       await _tap(tester, _button(AppStrings.save));
 
-      expect(find.textContaining('이어 둔 프로그램을 쓸 수 없어요'), findsOneWidget);
+      expect(find.textContaining('프로그램이나 항목을 찾을 수 없어요'), findsOneWidget);
       expect(_text(tester, 'training-goal'), '적던 목표');
       expect(closed.closed, isFalse);
     });
@@ -2153,7 +2153,7 @@ void main() {
         await _tap(tester, programLine());
 
         expect(find.byType(AppSheetAction), findsNothing);
-        expect(find.textContaining('서버에 잠시 문제가 있어요'), findsOneWidget);
+        expect(find.textContaining('잠시 문제가 생겼어요'), findsOneWidget);
         expect(server.draftReads, 2, reason: '한 번 다시 읽어 본다');
       });
     });
@@ -2170,7 +2170,7 @@ void main() {
 
       expect(find.byType(ProgramCreateSheet), findsNothing);
       expect(server.programPosts, isEmpty);
-      expect(find.textContaining('서버에 잠시 문제가 있어요'), findsOneWidget);
+      expect(find.textContaining('잠시 문제가 생겼어요'), findsOneWidget);
       expect(server.draftReads, 2, reason: '한 번 다시 읽어 본다');
     });
 

@@ -230,7 +230,7 @@ void main() {
     addTearDown(setup.container.dispose);
     await _open(tester, setup);
 
-    expect(find.text('입력한 내용을 확인해 주세요.'), findsOneWidget);
+    expect(find.text('적은 내용을 확인해 주세요.'), findsOneWidget);
     await tester.tap(_button(AppStrings.retry));
     await settle(tester);
 

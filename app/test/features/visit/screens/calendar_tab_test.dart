@@ -698,7 +698,7 @@ void main() {
       );
       await settle(tester);
       expect(
-        find.text('서버에 잠시 문제가 있어요. 잠시 뒤 다시 시도해 주세요.'),
+        find.text('잠시 문제가 생겼어요. 조금 뒤에 다시 해 주세요.'),
         findsOneWidget,
       );
 

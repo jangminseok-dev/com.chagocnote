@@ -38,7 +38,7 @@ class GetIntakeAnswerInteractor(GetIntakeAnswerUseCase):
         ctx = query.ctx
         found = await self._answers.get(ctx, query.answer_id, await kept_since(ctx, self._now(), self._settings))
         if found is None:
-            raise IntakeAnswerNotFoundError("받은 문진표를 찾을 수 없습니다.")
+            raise IntakeAnswerNotFoundError("받은 문진표를 찾을 수 없어요.")
         (view,) = await describe_answers(
             ctx, [found], customers=self._customers, pets=self._pets, condition_types=self._condition_types)
         if self._signatures is None:

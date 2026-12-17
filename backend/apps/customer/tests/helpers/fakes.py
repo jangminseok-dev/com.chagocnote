@@ -367,7 +367,7 @@ class FakeConsentForms(ConsentFormRepository):
     async def get(self, ctx, form_id):
         form = self.rows.get(form_id)
         if form is None or form.shop_id != ctx.shop_id:
-            raise FormNotFoundError("서류를 찾을 수 없습니다.")
+            raise FormNotFoundError("서류를 찾을 수 없어요.")
         return form
 
     async def revoke(self, ctx, form_id, now):
@@ -452,7 +452,7 @@ class FakeConsentSignatures(ConsentSignatureRepository):
     def _owned(self, ctx, signature_id):
         found = self.rows.get(signature_id)
         if found is None or found[0] != ctx.shop_id:
-            raise SignatureNotFoundError("서명을 찾을 수 없습니다.")
+            raise SignatureNotFoundError("서명을 찾을 수 없어요.")
         return found[1]
 
     async def get(self, ctx, signature_id):

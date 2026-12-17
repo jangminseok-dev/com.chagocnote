@@ -87,7 +87,7 @@ class IntakeAnswerUse:
                 fits = form_pet is None and form_customer in (None, customer_id)
             if fits:
                 return
-        raise IntakeAnswerNotFoundError("받은 문진표를 찾을 수 없습니다.")
+        raise IntakeAnswerNotFoundError("받은 문진표를 찾을 수 없어요.")
 
     async def finish(
         self, ctx: ShopContext, answer_id: int | None, *, customer_id: int, pet_id: int, today: date,
@@ -99,7 +99,7 @@ class IntakeAnswerUse:
             # 답을 지우면 매달린 서명도 지워진다(CASCADE) — 먼저 떼어 낸다.
             held = await self._signatures.adopt_held(ctx, answer_id, customer_id=customer_id, pet_id=pet_id)
         if not await self._answers.delete(ctx, answer_id):
-            raise IntakeAnswerNotFoundError("받은 문진표를 찾을 수 없습니다.")
+            raise IntakeAnswerNotFoundError("받은 문진표를 찾을 수 없어요.")
         if held is not None:
             await self._stamp(ctx, pet_id, held, today)
 

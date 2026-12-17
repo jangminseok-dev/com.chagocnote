@@ -322,7 +322,7 @@ void main() {
     await _tap(tester, _button(AppStrings.actionNextReservation));
 
     expect(find.byKey(ScreenKeys.registerVisit), findsNothing);
-    expect(find.textContaining('서버에 잠시 문제가 있어요'), findsOneWidget);
+    expect(find.textContaining('잠시 문제가 생겼어요'), findsOneWidget);
   });
 
   testWidgets('초안을 못 읽어도 다음 예약 시트는 미리보기 없이 뜬다', (tester) async {
@@ -682,7 +682,7 @@ void main() {
     final setup = CustomerTestSetup(server.backend.call, overrides: _today);
     addTearDown(setup.container.dispose);
     await _open(tester, setup);
-    expect(find.textContaining('서버에 잠시 문제가 있어요'), findsOneWidget);
+    expect(find.textContaining('잠시 문제가 생겼어요'), findsOneWidget);
     expect(find.bySemanticsLabel(AppStrings.back), findsOneWidget);
 
     fail = false;
@@ -701,7 +701,7 @@ void main() {
     final setup = CustomerTestSetup(server.backend.call, overrides: _today);
     addTearDown(setup.container.dispose);
     await _open(tester, setup);
-    expect(find.text('방문을 찾을 수 없어요. 이미 지워졌을 수 있어요.'), findsOneWidget);
+    expect(find.text('방문을 찾을 수 없어요.'), findsOneWidget);
     expect(_button(AppStrings.retry), findsNothing);
 
     await _tap(tester, _button(AppStrings.goBack));
@@ -733,7 +733,7 @@ void main() {
 
     expect(reads, 2);
     expect(find.text('두부'), findsOneWidget);
-    expect(find.text('서버에 잠시 문제가 있어요. 잠시 뒤 다시 시도해 주세요.'), findsOneWidget);
+    expect(find.text('잠시 문제가 생겼어요. 조금 뒤에 다시 해 주세요.'), findsOneWidget);
   });
 
   testWidgets('방문 상세 골든', (tester) async {
@@ -914,7 +914,7 @@ void main() {
 
         await _tap(tester, find.bySemanticsLabel(AppStrings.addPhoto));
 
-        expect(find.text('방문 하나에 사진은 30장, 영상은 3편까지 붙일 수 있어요.'), findsOneWidget);
+        expect(find.text('방문 하나에 사진은 30장, 영상은 3개까지 올릴 수 있어요.'), findsOneWidget);
         expect(_button(AppStrings.takePhoto), findsNothing);
         expect(app.queue.added, isEmpty);
       },
@@ -1244,7 +1244,7 @@ void main() {
         await _more(tester, AppStrings.reportRevoke);
         await _tap(tester, _button(AppStrings.reportRevoke));
 
-        expect(find.text('이미 닫힌 알림장이에요.'), findsOneWidget);
+        expect(find.text('지금은 볼 수 없는 알림장이에요.'), findsOneWidget);
         expect(find.text('아직 안 보냄'), findsOneWidget);
         expect(_button(AppStrings.reportShareAgain), findsNothing);
       },
@@ -1534,7 +1534,7 @@ void main() {
 
       await _tap(tester, _button(AppStrings.notificationResend));
 
-      expect(find.text('다시 보낼 알림을 찾지 못했어요. 화면을 새로 불러왔어요.'), findsOneWidget);
+      expect(find.text('다시 보낼 알림을 찾지 못했어요. 새로 불러왔어요.'), findsOneWidget);
       expect(reads(setup), before + 1);
     });
 

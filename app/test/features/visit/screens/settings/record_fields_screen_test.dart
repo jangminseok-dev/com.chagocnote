@@ -258,7 +258,7 @@ void main() {
     await _tap(tester, _up(3));
 
     expect(server.writes, hasLength(2));
-    expect(find.textContaining('서버에 잠시 문제가'), findsOneWidget);
+    expect(find.textContaining('잠시 문제가 생겼어요'), findsOneWidget);
     expect(_shown(tester, [1, 2, 3]), [1, 2, 3]);
   });
 
@@ -315,7 +315,7 @@ void main() {
     await tester.pumpAndSettle();
     await _tap(tester, _up(20));
 
-    final text = find.textContaining('서버에 잠시 문제가');
+    final text = find.textContaining('잠시 문제가 생겼어요');
     expect(text, findsOneWidget);
     final top = tester.getTopLeft(text).dy;
     expect(top, inInclusiveRange(0, 844));

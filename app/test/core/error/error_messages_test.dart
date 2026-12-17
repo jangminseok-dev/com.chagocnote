@@ -23,25 +23,25 @@ void main() {
   });
 
   test('예외가 아닌 오류와 문구가 빈 오류는 일반 문구다', () {
-    const fallback = '문제가 생겼어요. 잠시 뒤에 다시 시도해 주세요.';
+    const fallback = '문제가 생겼어요. 잠시 뒤 다시 해 주세요.';
     expect(messageFor(StateError('x')), fallback);
     expect(messageFor(_error('SOMETHING_NEW', message: '')), fallback);
   });
 
   test('서버 오류(5xx·형식을 모르는 응답)는 서버 문구다', () {
-    const server = '서버에 잠시 문제가 있어요. 잠시 뒤 다시 시도해 주세요.';
+    const server = '잠시 문제가 생겼어요. 조금 뒤에 다시 해 주세요.';
     expect(messageFor(_error('HTTP_ERROR', message: '상태 코드 502 응답을 처리할 수 없습니다.', status: 502)), server);
     expect(messageFor(_error('INTERNAL', status: 500)), server);
     expect(loadMessageFor(_error('INTERNAL', status: 500)), server);
   });
 
   test('인터넷 없음은 누른 일이면 연결 확인을, 화면을 불러올 때면 스스로 다시 불러온다고 안내한다', () {
-    expect(messageFor(ApiException.network('timeout')), '인터넷에 연결되지 않았어요. 연결을 확인해 주세요.');
-    expect(loadMessageFor(ApiException.network('timeout')), '인터넷에 연결되지 않았어요. 연결되면 다시 불러올게요.');
+    expect(messageFor(ApiException.network('timeout')), '인터넷이 끊겼어요. 연결을 확인해 주세요.');
+    expect(loadMessageFor(ApiException.network('timeout')), '인터넷이 끊겼어요. 연결되면 다시 불러올게요.');
   });
 
   test('권한·없음·업무 오류는 불러올 때도 코드별 문구다', () {
-    expect(loadMessageFor(_error('VISIT_NOT_FOUND', status: 404)), '방문을 찾을 수 없어요. 이미 지워졌을 수 있어요.');
+    expect(loadMessageFor(_error('VISIT_NOT_FOUND', status: 404)), '방문을 찾을 수 없어요.');
     expect(loadMessageFor(_error('PERMISSION_DENIED', status: 403)), '이 작업을 할 권한이 없어요.');
   });
 
@@ -82,7 +82,7 @@ void main() {
     expect(messageFor(_error('VISIT_CROSSES_MIDNIGHT', status: 422)), contains('소요'));
     expect(
       messageFor(_error('PET_HAS_VISITS', status: 409)),
-      equals('방문 기록이 있는 아이는 지울 수 없어요. 쉬는 아이로 두면 목록에서 숨길 수 있어요.'),
+      equals('방문 기록이 있는 아이는 삭제할 수 없어요. 쉬는 아이로 두면 목록에서 숨길 수 있어요.'),
     );
     expect(
       messageFor(_error('PET_PASSED_AWAY', status: 409)),
@@ -104,7 +104,7 @@ void main() {
   test('REPORT_EMPTY 는 나가는 교육 줄도 말한다', () {
     expect(
       messageFor(_error('REPORT_EMPTY')),
-      '보여 줄 사진·영상, 케어 메모나 알림장에 나가는 교육 줄이 있어야 보낼 수 있어요.',
+      '보낼 내용이 없어요. 사진, 영상, 케어 메모나 알림장에 나가는 교육 기록이 있어야 해요.',
     );
   });
 
@@ -120,7 +120,7 @@ void main() {
     expect(messageFor(_error('MEDIA_TOO_LARGE', status: 422)), '사진은 20MB, 영상은 200MB까지 올릴 수 있어요.');
     expect(
       messageFor(_error('MEDIA_LIMIT_EXCEEDED', status: 422)),
-      '방문 하나에 사진은 30장, 영상은 3편까지 붙일 수 있어요.',
+      '방문 하나에 사진은 30장, 영상은 3개까지 올릴 수 있어요.',
     );
   });
 }

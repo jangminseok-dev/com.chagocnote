@@ -14,4 +14,4 @@ class DeleteIntakeAnswerInteractor(DeleteIntakeAnswerUseCase):
 
     async def delete_intake_answer(self, command: DeleteIntakeAnswerCommand) -> None:
         if not await self._answers.delete(command.ctx, command.answer_id):
-            raise IntakeAnswerNotFoundError("받은 문진표를 찾을 수 없습니다.")
+            raise IntakeAnswerNotFoundError("받은 문진표를 찾을 수 없어요.")

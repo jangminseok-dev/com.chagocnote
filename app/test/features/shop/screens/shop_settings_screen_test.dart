@@ -316,7 +316,7 @@ void main() {
     await tester.tap(find.text(AppStrings.save));
     await tester.pumpAndSettle();
 
-    expect(find.text('입력한 내용을 확인해 주세요.'), findsOneWidget);
+    expect(find.text('적은 내용을 확인해 주세요.'), findsOneWidget);
   });
 
   testWidgets('NOT_A_MEMBER 면 reloadMe 를 부른다', (tester) async {

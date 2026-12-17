@@ -262,7 +262,7 @@ void main() {
 
       await _tap(tester, _button('인증번호 받기'));
 
-      expect(find.text('요청이 너무 잦아요. 잠시 뒤에 다시 해 주세요.'), findsOneWidget);
+      expect(find.text('너무 여러 번 했어요. 잠시 뒤 다시 해 주세요.'), findsOneWidget);
       expect(_field('notification_token'), findsNothing);
     });
 

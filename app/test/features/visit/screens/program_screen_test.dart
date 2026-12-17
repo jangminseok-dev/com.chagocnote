@@ -380,7 +380,7 @@ void main() {
       await _tap(tester, _button(AppStrings.programEnd));
       await _tap(tester, _button(AppStrings.programEnd).last);
 
-      expect(find.text('프로그램을 찾을 수 없어요. 지워졌을 수 있어요.'), findsOneWidget);
+      expect(find.text('프로그램을 찾을 수 없어요. 이미 삭제됐을 수 있어요.'), findsOneWidget);
     });
 
     testWidgets('지우기는 사장에게만 보이고, 묻고 지운 뒤 닫힌다', (tester) async {
@@ -492,7 +492,7 @@ void main() {
         );
       await _open(tester, server);
 
-      expect(find.text('프로그램을 찾을 수 없어요. 지워졌을 수 있어요.'), findsOneWidget);
+      expect(find.text('프로그램을 찾을 수 없어요. 이미 삭제됐을 수 있어요.'), findsOneWidget);
       expect(_button(AppStrings.goBack), findsOneWidget);
       expect(find.bySemanticsLabel(AppStrings.more), findsNothing);
     });

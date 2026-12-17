@@ -49,7 +49,7 @@ class IssueConsentFormInteractor(IssueConsentFormUseCase):
             ctx, command.pet_ids, on, policy, pets=self._pets, signatures=self._signatures,
             texts=await self._source.texts(ctx))
         if not doc.pets:
-            raise ConsentUpToDateError("이미 받은 동의입니다.")
+            raise ConsentUpToDateError("이미 받은 동의예요.")
         wanted = tuple(pet.pet_id for pet in doc.pets)
         live = await self._forms.live_for_customer(ctx, customer_id, now)
         # 그 아이들을 모두 담은 살아 있는 요청이 있으면 그것이다 — 가족 링크의 한 아이만 다시 보내도 링크가 쪼개지지 않는다.

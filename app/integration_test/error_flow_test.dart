@@ -194,7 +194,7 @@ void main() {
       await pull();
       await shot('02a-server-banner');
       soft(
-        bannerWith('서버에 잠시 문제가 있어요. 잠시 뒤 다시 시도해 주세요.').evaluate().isNotEmpty,
+        bannerWith('잠시 문제가 생겼어요. 조금 뒤에 다시 해 주세요.').evaluate().isNotEmpty,
         '서버 오류 띠가 없다',
       );
       outage.mode = null;

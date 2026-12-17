@@ -180,7 +180,7 @@ void main() {
   testWidgets('서버 오류로 실패하면 인터넷이 돌아와도 스스로 다시 부르지 않는다', (tester) async {
     final (source, network) = await _pump(tester, [_server]);
     expect(
-      find.text('서버에 잠시 문제가 있어요. 잠시 뒤 다시 시도해 주세요.'),
+      find.text('잠시 문제가 생겼어요. 조금 뒤에 다시 해 주세요.'),
       findsOneWidget,
     );
     network.restore();
@@ -193,7 +193,7 @@ void main() {
   ) async {
     final (source, network) = await _pump(tester, [_timeout]);
     expect(
-      find.text('서버에 잠시 문제가 있어요. 잠시 뒤 다시 시도해 주세요.'),
+      find.text('잠시 문제가 생겼어요. 조금 뒤에 다시 해 주세요.'),
       findsOneWidget,
     );
     expect(find.text(AppStrings.retry), findsOneWidget);
@@ -204,7 +204,7 @@ void main() {
 
   testWidgets('없어진 것(404)은 [다시 시도] 대신, 뒤로 갈 수 있으면 [돌아가기]', (tester) async {
     await _pump(tester, [_gone], pushed: true);
-    expect(find.text('방문을 찾을 수 없어요. 이미 지워졌을 수 있어요.'), findsOneWidget);
+    expect(find.text('방문을 찾을 수 없어요.'), findsOneWidget);
     expect(find.text(AppStrings.retry), findsNothing);
 
     await tester.tap(find.text(AppStrings.goBack));
@@ -214,7 +214,7 @@ void main() {
 
   testWidgets('뒤로 갈 곳이 없으면(탭 화면) 없어진 것은 문구만 보인다', (tester) async {
     await _pump(tester, [_gone]);
-    expect(find.text('방문을 찾을 수 없어요. 이미 지워졌을 수 있어요.'), findsOneWidget);
+    expect(find.text('방문을 찾을 수 없어요.'), findsOneWidget);
     expect(find.text(AppStrings.retry), findsNothing);
     expect(find.text(AppStrings.goBack), findsNothing);
   });
@@ -234,7 +234,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('콩이'), findsOneWidget);
     expect(
-      find.text('서버에 잠시 문제가 있어요. 잠시 뒤 다시 시도해 주세요.'),
+      find.text('잠시 문제가 생겼어요. 조금 뒤에 다시 해 주세요.'),
       findsOneWidget,
     );
 

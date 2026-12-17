@@ -219,7 +219,7 @@ class FakeTrainingForm(TrainingFormRepository):
     async def update_option(self, ctx, option_id, label, position, hidden):
         current = (await self.options_by_ids(ctx, [option_id])).get(option_id)
         if current is None or current.removed:
-            raise TrainingOptionNotFoundError("항목을 찾을 수 없습니다.")
+            raise TrainingOptionNotFoundError("항목을 찾을 수 없어요.")
         self.options[option_id] = (ctx.shop_id, replace(current, label=label, position=position, hidden=hidden))
         self.journal.append(("update_option", option_id))
         return self.options[option_id][1]
@@ -227,7 +227,7 @@ class FakeTrainingForm(TrainingFormRepository):
     async def remove_option(self, ctx, option_id, now):
         current = (await self.options_by_ids(ctx, [option_id])).get(option_id)
         if current is None:
-            raise TrainingOptionNotFoundError("항목을 찾을 수 없습니다.")
+            raise TrainingOptionNotFoundError("항목을 찾을 수 없어요.")
         self.options[option_id] = (ctx.shop_id, replace(current, removed=True))
         self.journal.append(("remove_option", option_id))
 
@@ -258,7 +258,7 @@ class FakeTrainingForm(TrainingFormRepository):
     async def update_field(self, ctx, field_id, label, unit, report_visible, position):
         current = (await self.fields_by_ids(ctx, [field_id])).get(field_id)
         if current is None or current.removed:
-            raise RecordFieldNotFoundError("칸을 찾을 수 없습니다.")
+            raise RecordFieldNotFoundError("칸을 찾을 수 없어요.")
         self.fields[field_id] = (ctx.shop_id, replace(current, label=label, unit=unit,
                                                       report_visible=report_visible, position=position))
         self.journal.append(("update_field", field_id))
@@ -267,7 +267,7 @@ class FakeTrainingForm(TrainingFormRepository):
     async def remove_field(self, ctx, field_id, now):
         current = (await self.fields_by_ids(ctx, [field_id])).get(field_id)
         if current is None:
-            raise RecordFieldNotFoundError("칸을 찾을 수 없습니다.")
+            raise RecordFieldNotFoundError("칸을 찾을 수 없어요.")
         self.fields[field_id] = (ctx.shop_id, replace(current, removed=True))
         self.journal.append(("remove_field", field_id))
 

@@ -21,7 +21,7 @@ class AppStrings {
 
   // 초대 코드
   static const inviteCodeLabel = '초대 코드';
-  static const inviteCodeRequired = '초대 코드를 입력해 주세요.';
+  static const inviteCodeRequired = '초대 코드를 적어 주세요.';
   static const inviteSubmit = '참여하기';
   static const accountSettings = '계정 설정';
   static const logout = '로그아웃';
@@ -862,7 +862,6 @@ class AppStrings {
   // 미용 기록(④)
   static const recordTitle = '미용 기록';
   static const completeRecordTitle = '미용 기록';
-  static const recordPhotosLabel = '사진';
   static const addPhoto = '사진 추가';
   static const takePhoto = '사진 찍기';
   static const pickFromAlbum = '사진 고르기';
