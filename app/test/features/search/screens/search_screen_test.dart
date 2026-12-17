@@ -114,7 +114,7 @@ void main() {
 
     expect(find.text(AppStrings.searchNearest), findsOneWidget);
     expect(find.descendant(of: _row(0), matching: find.text('콩이')), findsOneWidget);
-    expect(find.descendant(of: _row(0), matching: find.text('케어 노트 · 11월 3일')), findsOneWidget);
+    expect(find.descendant(of: _row(0), matching: find.text('케어 메모 · 11월 3일')), findsOneWidget);
     expect(find.descendant(of: _row(0), matching: find.text('귀 청소할 때 예민하게 반응했어요')), findsOneWidget);
     expect(find.descendant(of: _row(1), matching: find.text('두부')), findsOneWidget);
     expect(find.descendant(of: _row(1), matching: find.text('지병')), findsOneWidget);
@@ -182,7 +182,7 @@ void main() {
     await w.open(tester);
     await w.type(tester, '귀 청소');
 
-    expect(tester.getSemantics(_row(0)).label, '콩이, 케어 노트 · 11월 3일, 귀 청소할 때 예민하게 반응했어요');
+    expect(tester.getSemantics(_row(0)).label, '콩이, 케어 메모 · 11월 3일, 귀 청소할 때 예민하게 반응했어요');
     // 갈 곳이 없는 줄도 같은 모양으로 읽힌다.
     expect(tester.getSemantics(_row(1)).label, '김민지, 보호자 메모, 미용이 끝나면 전화를 달라고 하심');
     handle.dispose();

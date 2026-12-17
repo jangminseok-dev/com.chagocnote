@@ -72,7 +72,7 @@ void main() {
       final world = _World(forms: [sentFormJson(pets: const [(11, '콩이'), (12, '보리')])]);
       await world.open(tester, '/forms');
 
-      expect(find.text('콩이 · 보리'), findsOneWidget);
+      expect(find.text('콩이, 보리'), findsOneWidget);
       expect(find.text('김민지 · 11월 16일에 보냄 · 11월 30일까지'), findsOneWidget);
       expect(find.textContaining('web.test'), findsNothing);
       expect(find.textContaining('FAKE-FORM-LINK'), findsNothing);
@@ -163,7 +163,7 @@ void main() {
       expect(find.byKey(ScreenKeys.consentSignatures), findsOneWidget);
       expect(find.text('2026년 11월 16일 · 매장에서 · 김민지'), findsOneWidget);
       expect(find.text('2026년 11월 16일 · 링크로 · 김민지'), findsOneWidget);
-      expect(find.text('미용 안내 · 나이가 많은 아이'), findsOneWidget);
+      expect(find.text('미용 안내, 나이가 많은 아이'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('signature-91')));
       await settle(tester);

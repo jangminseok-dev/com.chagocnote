@@ -107,12 +107,12 @@ void main() {
       await shot('S1-search');
     });
 
-    await step('S2', '적어 둔 말로 찾는다 — 맨 위 줄에 아이 이름, 케어 노트와 방문 날', () async {
+    await step('S2', '적어 둔 말로 찾는다 — 맨 위 줄에 아이 이름, 케어 메모와 방문 날', () async {
       await ask('귀 청소할 때', first: true);
       soft(inRow(row(0), '콩이').evaluate().isNotEmpty, '맨 위 줄이 그 아이가 아니다');
       soft(
         find.descendant(of: row(0), matching: find.textContaining('${AppStrings.searchKindCareNote} · ')).evaluate().isNotEmpty,
-        '맨 위 줄이 날짜가 붙은 케어 노트가 아니다',
+        '맨 위 줄이 날짜가 붙은 케어 메모가 아니다',
       );
       soft(find.text(AppStrings.searchNearest).evaluate().isNotEmpty, '"가까운 기록부터" 줄이 없다');
       soft(find.textContaining('AI').evaluate().isEmpty, '화면에 AI 라는 말이 있다');

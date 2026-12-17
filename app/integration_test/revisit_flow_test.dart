@@ -102,7 +102,7 @@ void main() {
       await waitFor(btn(AppStrings.revisitNudgeSend));
       await shot('R2-sheet');
       await press(btn(AppStrings.revisitNudgeSend));
-      await waitFor(find.text('오늘 안내'));
+      await waitFor(find.text('오늘 안내했어요'));
       soft(taps == 2, '누르기가 둘이 아니다($taps)');
       soft(share.shared.length == 1, '공유 시트가 한 번 불리지 않았다(${share.shared.length})');
       soft(share.shared.isNotEmpty && share.shared.first.contains('콩이'), '글에 아이 이름이 없다');
@@ -181,7 +181,7 @@ void main() {
       router.push('/pets/$kong');
       await waitFor(find.byKey(ScreenKeys.petDetail));
       await reveal(find.text('보통 5주마다 와요 · 지난 방문에서 계산'));
-      soft(find.text('오늘 안내').evaluate().isNotEmpty, '안내한 날이 없다');
+      soft(find.text('오늘 안내했어요').evaluate().isNotEmpty, '안내한 날이 없다');
       await shot('R6-pet');
     });
 

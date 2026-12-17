@@ -95,7 +95,7 @@ void main() {
       soft(find.text('모카').evaluate().isNotEmpty, '고객 목록에 새 아이가 없다');
     });
 
-    await step('I3', '고객 등록의 첫 화면에서 [문진표 링크 보내기] — 공유 창에 주소만, 보낸 서류에 새 손님', () async {
+    await step('I3', '고객 등록의 첫 화면에서 [문진표 링크 보내기] — 공유 창에 주소만, 보낸 서류에 새 고객', () async {
       router.push('/customers/new');
       await waitFor(find.byKey(ScreenKeys.registerCustomer));
       await shot('I3-register');

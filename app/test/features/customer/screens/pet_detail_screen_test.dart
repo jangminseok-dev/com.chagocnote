@@ -709,7 +709,7 @@ void main() {
     await tester.pumpAndSettle();
     // 연결 줄이 화면 안에 오게 올린다.
     await tester.scrollUntilVisible(
-      find.text('보호자 계정 연결됨 · 11월 13일'),
+      find.text('11월 13일에 보호자 계정 연결됨'),
       200,
       scrollable: find.byType(Scrollable).first,
     );

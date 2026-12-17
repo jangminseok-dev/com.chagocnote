@@ -22,7 +22,7 @@ void main() {
     );
     expect(
       cycleSourceLine(source: CycleSource.none, weeks: 4, visited: true),
-      '아직 한 번 왔어요',
+      '한 번 왔어요',
     );
     expect(
       cycleSourceLine(source: CycleSource.none, weeks: 4, visited: false),

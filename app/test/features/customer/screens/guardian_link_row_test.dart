@@ -13,7 +13,7 @@ import '../../../support/customer_test_app.dart';
 import '../../../support/fake_http_client_adapter.dart';
 
 const _linkPath = '/v1/shops/3/customers/7/guardian-link';
-const _linkedText = '보호자 계정 연결됨 · 11월 13일';
+const _linkedText = '11월 13일에 보호자 계정 연결됨';
 
 /// 가짜 서버 — 연결 조회([link])와 끊기([onDelete])의 응답을 테스트가 바꾼다.
 class _Server {
@@ -102,7 +102,7 @@ void _expectOwnerTabIntact() {
 }
 
 void main() {
-  testWidgets('이어진 고객은 "보호자 계정 연결됨 · 11월 13일" 한 줄이 노쇼 횟수와 다가오는 예약 사이에 있다', (
+  testWidgets('이어진 고객은 "11월 13일에 보호자 계정 연결됨" 한 줄이 노쇼 횟수와 다가오는 예약 사이에 있다', (
     tester,
   ) async {
     await _openOwnerTab(tester, _Server());
@@ -195,7 +195,7 @@ void main() {
     await _openConfirm(tester);
     expect(
       find.text(
-        '보호자가 지난 기록을 더는 볼 수 없어요. 함께 보던 가족도 볼 수 없어요. 알림장을 다시 보내면 다시 이을 수 있어요.',
+        '보호자가 지난 기록을 더는 볼 수 없어요. 함께 보던 가족도 볼 수 없어요. 알림장을 다시 보내면 다시 연결할 수 있어요.',
       ),
       findsOneWidget,
     );
@@ -224,7 +224,7 @@ void main() {
 
     await _openConfirm(tester);
     expect(
-      find.text('보호자가 지난 기록을 더는 볼 수 없어요. 알림장을 다시 보내면 다시 이을 수 있어요.'),
+      find.text('보호자가 지난 기록을 더는 볼 수 없어요. 알림장을 다시 보내면 다시 연결할 수 있어요.'),
       findsOneWidget,
     );
     expect(_button(AppStrings.endGuardianLink), findsOneWidget);

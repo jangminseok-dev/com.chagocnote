@@ -134,7 +134,7 @@ class AppStrings {
   static const weightLabel = '몸무게';
   static const petMemoLabel = '특이사항';
   static const noKnownConditions = '질병 없음';
-  static const noKnownConditionsConfirmed = '질병 없음 — 확인함';
+  static const noKnownConditionsConfirmed = '질병 없음 확인함';
   static const siblingsLabel = '같은 보호자의 아이';
   static const ownerNameLabel = '이름';
   static const ownerPhoneLabel = '전화번호';
@@ -172,12 +172,12 @@ class AppStrings {
   static const speciesLabelText = '종류';
   static const breedLabel = '품종';
   static const sexLabelText = '성별';
-  static const neuteredYes = '중성화 했어요';
+  static const neuteredYes = '중성화했어요';
   static const neuteredNo = '안 했어요';
   static const ageLabel = '나이';
   static const ageByBirthDate = '생일';
   static const ageByBirthYear = '태어난 해';
-  static const birthDateHint = 'YYYY.MM.DD';
+  static const birthDateHint = '예: 2021.03.15';
   static const birthYearHint = '예: 2021';
   static const weightHint = '예: 3.2';
   static const weightUnit = 'kg';
@@ -187,17 +187,17 @@ class AppStrings {
   static const conditionNoteHint = '메모 (선택)';
   static const removeCondition = '이 질병 빼기';
   static const petMemoHint = '특이사항 (선택)';
-  static const petNameRequired = '이름을 입력해 주세요.';
+  static const petNameRequired = '이름을 적어 주세요.';
   static const speciesRequired = '종류를 골라 주세요.';
-  static const breedRequired = '품종을 입력해 주세요.';
+  static const breedRequired = '품종을 적어 주세요.';
   static const sexRequired = '성별을 골라 주세요.';
-  static const neuteredRequired = '중성화 여부를 골라 주세요.';
-  static const ageRequired = '생일·태어난 해·모름 중 하나를 골라 주세요.';
-  static const birthDateInvalid = '생일을 YYYY.MM.DD 로 입력해 주세요(오늘까지, 40년 전부터).';
-  static const birthYearInvalid = '태어난 해를 확인해 주세요(올해까지, 40년 전부터).';
+  static const neuteredRequired = '중성화했는지 골라 주세요.';
+  static const ageRequired = '생일, 태어난 해, 모름 중 하나를 골라 주세요.';
+  static const birthDateInvalid = '생일을 2021.03.15처럼 적어 주세요. 40년 전부터 오늘까지 돼요.';
+  static const birthYearInvalid = '태어난 해를 확인해 주세요. 40년 전부터 올해까지 돼요.';
   static const weightInvalid = '3.2처럼 숫자로 적어 주세요.';
   static const healthRequired = '질병을 고르거나 "질병 없음"을 눌러 주세요.';
-  static const otherLabelRequired = '기타 질병의 이름을 입력해 주세요.';
+  static const otherLabelRequired = '기타 질병의 이름을 적어 주세요.';
   static const addPetTitle = '반려동물 추가';
   static const editPetTitle = '반려동물 수정';
 
@@ -225,14 +225,14 @@ class AppStrings {
   static const phoneHint = '예: 010-1234-5678';
   static const phoneAltHint = '보조 연락처 (선택)';
   static const customerMemoHint = '메모 (선택)';
-  static const ownerNameRequired = '이름을 입력해 주세요.';
+  static const ownerNameRequired = '이름을 적어 주세요.';
   static const phoneInvalid = '전화번호를 확인해 주세요.';
   static const phoneAltInvalid = '보조 연락처를 확인해 주세요.';
   static const consentRequired = '마케팅 수신 동의 여부를 골라 주세요.';
   static const editOwnerTitle = '보호자 수정';
   static const deleteCustomer = '고객 삭제';
   static const deleteCustomerConfirm =
-      '고객을 삭제할까요? 보호자의 이름·전화번호·메모와 반려동물의 이름·질병 기록이 지워지고 되돌릴 수 없어요.';
+      '고객을 삭제할까요? 보호자의 이름, 전화번호, 메모와 반려동물의 이름, 질병 기록이 지워지고 되돌릴 수 없어요.';
 
   static const registerCustomer = '고객 등록';
   static const registerStepPhone = '전화번호';
@@ -244,8 +244,8 @@ class AppStrings {
   static String registerStepTitle(String step, int index) => '$step $index / 3';
   static String lookupFound(String name, List<String> petNames) =>
       petNames.isEmpty
-      ? '이미 등록된 번호예요 — $name'
-      : '이미 등록된 번호예요 — $name (${petNames.join(', ')})';
+      ? '이미 등록된 번호예요. $name'
+      : '이미 등록된 번호예요. $name (${petNames.join(', ')})';
 
   // 예약·방문
   static const weekdaysShort = ['월', '화', '수', '목', '금', '토', '일'];
@@ -306,8 +306,8 @@ class AppStrings {
   /// 다시 올 때라고 안내한 날 — 오늘이면 `오늘 안내`.
   static String revisitNudgedOn(DateTime day, DateTime today) =>
       day.year == today.year && day.month == today.month && day.day == today.day
-      ? '오늘 안내'
-      : '${day.month}월 ${day.day}일에 안내';
+      ? '오늘 안내했어요'
+      : '${day.month}월 ${day.day}일에 안내했어요';
 
   // ⑬ 다시 올 때가 된 아이(목록).
   static const revisitsTitle = '다시 올 때가 된 아이';
@@ -326,8 +326,8 @@ class AppStrings {
   static String revisitEstimatedLine(int weeksAgo) => '$weeksAgo주 전에 왔어요 · 어림';
   static const revisitNudgeTitle = '안내 글';
   static const revisitNudgeSend = '보내기';
-  static const revisitTemplateLink = '안내 글 템플릿 바꾸기';
-  static const revisitNudgeShareFailed = '공유 창을 열지 못했어요. 다시 해 주세요.';
+  static const revisitTemplateLink = '안내 글 바꾸기';
+  static const revisitNudgeShareFailed = '공유 창을 열지 못했어요. 다시 눌러 주세요.';
 
   // ⑬ 남은 일(하루 머리·달력 카드)과 하루 마무리.
   static String remainingUnresolved(int n) => '$markUnresolved $n';
@@ -349,8 +349,8 @@ class AppStrings {
   static String wrapUpSkipped(int n) => '$n개는 남겨 뒀어요';
   static const wrapUpReview = '다시 보기';
 
-  // ⑬ 안내 글 템플릿.
-  static const revisitMessageTitle = '안내 글 템플릿';
+  // ⑬ 안내 글.
+  static const revisitMessageTitle = '안내 글';
   static const revisitChipPet = '아이 이름';
   static const revisitChipWeeks = '지난 주 수';
   static const revisitChipShop = '매장 이름';
@@ -418,7 +418,7 @@ class AppStrings {
   static String cycleManual(int weeks) => '$weeks주마다 와요 · 직접 정함';
   static String cycleComputed(int weeks) => '보통 $weeks주마다 와요 · 지난 방문에서 계산';
   static String cycleSingle(int weeks) => '지난번에는 $weeks주 만에 왔어요';
-  static const cycleOnce = '아직 한 번 왔어요';
+  static const cycleOnce = '한 번 왔어요';
   static const cycleSet = '미용 주기 정하기';
   static String cycleEstimateNote(int defaultWeeks) => '다음은 매장 기본 간격($defaultWeeks주)으로 어림해요';
   static String cycleDue(DateTime due, {required bool estimated}) =>
@@ -531,9 +531,9 @@ class AppStrings {
   static const consentShareAgain = '다시 공유';
   static const consentSignHere = '여기서 서명';
   static const consentSendUpToDate =
-      '이미 받은 동의예요. 다시 받으려면 반려동물 화면에서 받은 기록을 지워 주세요.';
+      '이미 받은 동의예요. 다시 받으려면 반려동물 화면에서 받은 기록을 삭제해 주세요.';
   static const consentSendUpToDateHere =
-      '이미 받은 동의예요. 다시 받으려면 받은 기록을 먼저 지워 주세요.';
+      '이미 받은 동의예요. 다시 받으려면 받은 기록을 먼저 삭제해 주세요.';
   static const consentShareFailed = '공유 창을 열지 못했어요. 다시 눌러 주세요.';
   static String groomingConsentSignedOn(DateTime d) => '${fullDate(d)}에 서명 받음';
   static const consentViewSignatures = '서명 보기';
@@ -558,7 +558,7 @@ class AppStrings {
       '${owner == null || owner.isEmpty ? '' : '$owner · '}${sent.month}월 ${sent.day}일에 보냄 · ${expires.month}월 ${expires.day}일까지';
   // 문진표(⑪-C) — 보내기.
   static const intakeSendNew = '문진표 링크 보내기';
-  static const intakeSendNewHint = '보호자가 직접 적어 보내면 받은 문진표로 들어와요. 다시 치지 않고 등록할 수 있어요.';
+  static const intakeSendNewHint = '보호자가 적어 보내면 받은 문진표에서 바로 등록할 수 있어요.';
   static const intakeSendAddPet = '새 아이 문진표 보내기';
   static const intakeSendUpdate = '문진표 다시 받기';
   static const intakeSendFailed = '문진표 링크를 만들지 못했어요. 다시 눌러 주세요.';
@@ -617,39 +617,39 @@ class AppStrings {
   static const intakeSectionPet = '아이';
   static const intakeSectionHealth = '건강';
   static const intakeSectionMore = '미용할 때 알아 둘 것';
-  static const intakeDislikes = '싫어하는 것·조심할 것';
+  static const intakeDislikes = '싫어하거나 조심할 것';
   static const intakeStyle = '원하는 스타일';
   static const intakeNotAnswered = '적지 않았어요';
   static const intakeNoConditions = '지병 없음';
   static const intakeBirthUnknown = '나이 모름';
   static String intakeBirthYear(int year) => '$year년생';
   static String intakeTargetNew(String guardian) => '$guardian 님을 새 고객으로 등록해요.';
-  static String intakeTargetMatched(String customer) => '등록된 고객 · $customer 님의 새 아이로 등록해요.';
+  static String intakeTargetMatched(String customer) => '등록된 고객이에요. $customer 님의 새 아이로 등록해요.';
   static String intakeTargetUpdate(String pet) => '$pet의 정보에 반영해요. 적어 낸 것만 바뀌어요.';
   static String intakeMissing(String fields) => '$fields 칸이 비어 있어요. 등록할 때 채워 주세요.';
   static String intakeMemoOver(int over) => '메모가 $over자 넘쳐요. 등록할 때 줄여 주세요.';
   static const intakeRegisterNow = '이대로 등록';
   static const intakeRegisterEdit = '고쳐서 등록';
-  static const intakeFillAndRegister = '빈 칸 채우고 등록';
+  static const intakeFillAndRegister = '빈칸 채우고 등록';
   static const intakeApply = '반영하기';
-  static const intakeDelete = '지우기';
-  static const intakeDeleteAsk = '이 문진표를 지울까요? 보호자가 적은 내용이 사라져요.';
-  static const intakeDeleteConfirm = '지우기';
+  static const intakeDelete = '삭제';
+  static const intakeDeleteAsk = '이 문진표를 삭제할까요? 보호자가 적은 내용이 사라져요.';
+  static const intakeDeleteConfirm = '삭제';
   static const intakeKeep = '그대로 두기';
-  static const intakeGone = '이미 등록했거나 지운 문진표예요.';
+  static const intakeGone = '이미 등록했거나 삭제한 문진표예요.';
   static const intakeRegistered = '등록했어요.';
   static const intakeApplied = '반영했어요.';
-  static String intakePhoneTaken(String customer) => '이 번호의 고객이 이미 있어요. $customer 님의 새 아이로 더할까요?';
-  static const intakeAddToExisting = '새 아이로 더하기';
+  static String intakePhoneTaken(String customer) => '이 번호의 고객이 이미 있어요. $customer 님의 새 아이로 추가할까요?';
+  static const intakeAddToExisting = '새 아이로 추가';
   static const intakeRegisterTitle = '문진표로 등록';
   static const intakeApplyTitle = '문진표 반영';
-  static String intakeChangedFields(String fields) => '문진표에서 온 값: $fields';
+  static String intakeChangedFields(String fields) => '문진표에서 온 내용: $fields';
   static const intakeFieldLabels = {
     'name': '이름', 'species': '종류', 'breed': '품종', 'sex': '성별', 'neutered': '중성화', 'birth': '나이',
     'weight': '몸무게', 'conditions': '지병', 'memo': '메모', 'dislikes': '싫어하는 것', 'style': '원하는 스타일',
   };
   static const sentFormKindIntake = '문진표';
-  static const sentIntakeNew = '새 손님';
+  static const sentIntakeNew = '새 고객';
   static const sentIntakeAddPet = '새 아이';
   static const sentFormKind = '미용 동의서';
   static const sentFormRevoke = '링크 끊기';
@@ -661,9 +661,9 @@ class AppStrings {
   static const consentPartTitleSenior = '나이가 많은 아이';
   static const consentPartTitleCondition = '지병이 있는 아이';
   static String consentConditions(List<String> labels) =>
-      '알려 주신 지병: ${labels.join(' · ')}';
+      '알려 주신 지병: ${labels.join(', ')}';
   static String consentAppliesTo(List<String> names) =>
-      '해당: ${names.join(' · ')}';
+      '해당: ${names.join(', ')}';
   static String consentPartialNotice(DateTime previous) =>
       '지난번(${fullDate(previous)})에 동의하신 내용에 더해 바뀐 부분만 확인해 주세요';
   static const consentNameLabel = '이름';
@@ -680,7 +680,7 @@ class AppStrings {
   static const consentUpToDateTitle = '이미 받은 동의예요';
   static const consentUpToDateText = '지금은 더 받을 것이 없어요.';
   static const consentUpToDateHint =
-      '지금은 더 받을 것이 없어요. 손으로 적은 동의를 서명으로 바꾸려면 반려동물 화면에서 받은 기록을 지운 뒤 다시 받아 주세요.';
+      '지금은 더 받을 것이 없어요. 손으로 적은 동의를 서명으로 바꾸려면 반려동물 화면에서 받은 기록을 삭제한 뒤 다시 받아 주세요.';
   static const consentClose = '닫기';
   static const consentLeaveAsk = '서명을 그만둘까요?';
   static const consentLeave = '그만두기';
@@ -693,7 +693,7 @@ class AppStrings {
   static String groomingConsentOn(DateTime d) => '${fullDate(d)}에 받았어요';
   static const groomingConsentMore = '미용 동의서 더 보기';
   static const groomingConsentAgain = '오늘 다시 받았어요';
-  static const groomingConsentClear = '받은 기록 지우기';
+  static const groomingConsentClear = '받은 기록 삭제';
   static const cautionLabel = '주의 고객';
   static const cautionMark = '주의';
   static const cautionNone = '표시하지 않았어요';
@@ -709,21 +709,21 @@ class AppStrings {
   static const cautionReasonHint = '사유를 한 줄로 적어 주세요';
   static const cautionSheetNote = '우리 매장에서만 보여요. 1년 뒤에 저절로 지워져요.';
   static const noShowCountLabel = '노쇼 횟수';
-  static String timesCount(int count) => '$count회';
+  static String timesCount(int count) => '$count번';
 
   // 보호자 계정 연결(⑦-3) — 반려동물 상세의 보호자 탭
   static const guardianLinked = '보호자 계정 연결됨';
   static String guardianLinkedOn(int month, int day) =>
-      '보호자 계정 연결됨 · $month월 $day일';
+      '$month월 $day일에 보호자 계정 연결됨';
   static const guardianLinkMore = '보호자 연결 더 보기';
   static const endGuardianLink = '연결 끊기';
   static const endGuardianLinkConfirm =
-      '보호자가 지난 기록을 더는 볼 수 없어요. 알림장을 다시 보내면 다시 이을 수 있어요.';
+      '보호자가 지난 기록을 더는 볼 수 없어요. 알림장을 다시 보내면 다시 연결할 수 있어요.';
   static const guardianLinkEnded = '보호자 연결을 끊었어요.';
   // 함께 보는 가족(⑫) — 수만 온다.
   static String guardianFamilyCount(int count) => '가족 $count명';
   static const endGuardianLinkConfirmFamily =
-      '보호자가 지난 기록을 더는 볼 수 없어요. 함께 보던 가족도 볼 수 없어요. 알림장을 다시 보내면 다시 이을 수 있어요.';
+      '보호자가 지난 기록을 더는 볼 수 없어요. 함께 보던 가족도 볼 수 없어요. 알림장을 다시 보내면 다시 연결할 수 있어요.';
 
   // 매출(⑧) — 홈의 매출 탭. 비교·목표 문장은 features/sales/state/sales_rules.dart 가 만든다.
   static const salesOwnerOnly = '매출은 사장님만 볼 수 있어요.';
@@ -1189,11 +1189,11 @@ class AppStrings {
   static const searchExampleA = '예: 귀 만지면 싫어하는 아이';
   static const searchExampleB = '예: 발톱 짧게';
   static const searchEmpty = '찾은 기록이 없어요';
-  static const searchNearest = '가까운 기록부터 보여 드려요';
+  static const searchNearest = '비슷한 기록부터 보여 드려요';
   static String searchInPet(String name) => '$name의 기록에서';
   static const searchInThisPet = '이 아이의 기록에서';
   static const petRecordsSearch = '이 아이의 기록에서 찾기';
-  static const searchKindCareNote = '케어 노트';
+  static const searchKindCareNote = '케어 메모';
   static const searchKindInternalNote = '내부 메모';
   static const searchKindVisitMemo = '예약 메모';
   static const searchKindPetMemo = '특이사항';

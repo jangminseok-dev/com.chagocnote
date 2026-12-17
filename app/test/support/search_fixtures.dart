@@ -1,4 +1,4 @@
-// 기록 검색 응답(JSON). 기본값은 콩이(101)의 11월 3일 방문(7)의 케어 노트 한 줄이다.
+// 기록 검색 응답(JSON). 기본값은 콩이(101)의 11월 3일 방문(7)의 케어 메모 한 줄이다.
 
 Map<String, dynamic> searchItemJson({
   String kind = 'care_note',

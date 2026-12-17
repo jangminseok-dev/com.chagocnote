@@ -119,7 +119,7 @@ void main() {
       tester,
       _Server(petRevisitJson(cycleWeeks: 4, cycleSource: 'none', intervalCount: 0, lastIntervalWeeks: null)),
     );
-    expect(find.text('아직 한 번 왔어요'), findsOneWidget);
+    expect(find.text('한 번 왔어요'), findsOneWidget);
   });
 
   testWidgets('완료 방문이 없으면 "미용 주기 정하기" 한 줄이다', (tester) async {

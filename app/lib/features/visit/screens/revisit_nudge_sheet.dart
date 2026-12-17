@@ -79,7 +79,7 @@ class _NudgeSheetState extends ConsumerState<_NudgeSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          '${AppStrings.revisitNudgeTitle} · ${widget.item.petName}',
+          '${widget.item.petName} ${AppStrings.revisitNudgeTitle}',
           style: AppTypography.bodyStrong,
           textAlign: TextAlign.center,
         ),
