@@ -109,13 +109,13 @@ void main() {
     expect(find.text(AppStrings.revisitsDueTab(2)), findsOneWidget);
     expect(find.text(AppStrings.revisitsSoonTab(1)), findsOneWidget);
     expect(find.text('보리'), findsOneWidget);
-    expect(find.text('6주마다 · 5일 지남'), findsOneWidget);
+    expect(find.text('6주마다, 5일 지남'), findsOneWidget);
     expect(find.text('5주 전에 왔어요 · 예상'), findsOneWidget);
     expect(find.text('콩이'), findsNothing);
 
     await _tap(tester, find.text(AppStrings.revisitsSoonTab(1)));
     expect(find.text('콩이'), findsOneWidget);
-    expect(find.text('6주마다 · 3일 뒤쯤'), findsOneWidget);
+    expect(find.text('6주마다, 3일 뒤쯤'), findsOneWidget);
     expect(find.text(AppStrings.revisitSoonHeader(7)), findsOneWidget);
   });
 
@@ -205,7 +205,7 @@ void main() {
   testWidgets('줄의 주기 글을 누르면 그 아이의 주기 시트, 이름을 누르면 반려동물 상세', (tester) async {
     await _open(tester, _Server());
 
-    await _tap(tester, find.text('6주마다 · 5일 지남'));
+    await _tap(tester, find.text('6주마다, 5일 지남'));
     expect(find.byType(GroomingCycleRow), findsNothing);
     expect(find.text(AppStrings.cycleLabel), findsWidgets);
     await tester.tapAt(const Offset(10, 10));

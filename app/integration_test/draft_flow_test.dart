@@ -948,19 +948,19 @@ void main() {
       await shot('08d-preview-more');
       soft(more.contains(AppStrings.moreGroups(1)), '미리보기에 "외 1건"이 없다');
 
-      // 30분 블록 "이름 · 메뉴"
+      // 30분 블록 — 이름 옆에 메뉴
       await openPreviewDay(busyDay);
       await tap(
         p(AppStrings.viewAsTimeline),
         after: const Duration(seconds: 1),
       );
       final rich = find.byWidgetPredicate(
-        (w) => w is RichText && w.text.toPlainText() == '콩이 · 목욕',
+        (w) => w is RichText && w.text.toPlainText() == '콩이  목욕',
       );
       final hasBlock = rich.evaluate().isNotEmpty;
-      note('시간표 30분 블록 "콩이 · 목욕" 보임=$hasBlock');
+      note('시간표 30분 블록 "콩이  목욕" 보임=$hasBlock');
       await shot('08e-timeline-30min');
-      soft(hasBlock, '30분 블록에 "콩이 · 목욕"이 없다');
+      soft(hasBlock, '30분 블록에 이름과 메뉴가 없다');
       await tap(p(AppStrings.viewAsList), after: const Duration(seconds: 1));
 
       // 예약 ② 시간 칸 — 겹침(줄긋기·흰 바탕)과 휴무(옅은 바탕)

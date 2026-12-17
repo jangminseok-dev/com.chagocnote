@@ -22,6 +22,7 @@ import 'package:chagocnote/core/time/shop_time.dart';
 import 'package:chagocnote/design/bridge/glass_setup.dart';
 import 'package:chagocnote/design/widgets/app_switch.dart';
 import 'package:chagocnote/features/visit/screens/feed_view.dart';
+import 'package:chagocnote/features/visit/screens/visit_detail_who_card.dart';
 import 'package:chagocnote/features/visit/state/visit_providers.dart';
 import 'package:chagocnote/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
@@ -65,9 +66,10 @@ Future<void> bring(Finder f) async {
   await pumpFor(const Duration(milliseconds: 300));
 }
 
-// ⑬: 상태 칩은 낱말을 정한 차례로 잇는다(결제 완료 → 알림장 보냄). 준비한 방문은 결제를 적어 둔 방문이다.
-final sentChip = find.text(
-  '${AppStrings.statusCompleted} · ${AppStrings.paidMark} · ${AppStrings.reportSentMark}',
+// 끝낸 일은 이름 카드의 상태 아래에 한 줄씩이다(결제 완료 → 알림장 보냄).
+final sentChip = find.descendant(
+  of: find.byType(VisitWhoCard),
+  matching: find.text(AppStrings.reportSentMark),
 );
 
 final amountSwitch = find.byWidgetPredicate(

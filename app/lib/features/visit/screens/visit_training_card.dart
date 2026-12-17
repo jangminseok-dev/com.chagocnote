@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
 import '../../../design/widgets/app_card.dart';
+import '../../../design/widgets/app_name_note.dart';
 import '../../../l10n/app_strings.dart';
 import '../../auth/state/shop_selection.dart';
 import '../api/record_models.dart';
@@ -96,13 +97,6 @@ class VisitTrainingCard extends ConsumerWidget {
 
     final programTitle = training?.programTitle;
     final sessionNo = training?.sessionNo;
-    final head = StringBuffer(AppStrings.trainingTitle);
-    if (programTitle != null) {
-      head.write(' · $programTitle');
-      if (sessionNo != null) {
-        head.write(' ${AppStrings.trainingSession(sessionNo)}');
-      }
-    }
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: SizedBox(
@@ -112,7 +106,14 @@ class VisitTrainingCard extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (training != null)
-                Text(head.toString(), style: AppTypography.caption),
+                const Text(AppStrings.trainingTitle, style: AppTypography.caption),
+              if (programTitle != null) ...[
+                const SizedBox(height: AppSpacing.xs),
+                AppNameNote(
+                  programTitle,
+                  sessionNo == null ? null : AppStrings.trainingSession(sessionNo),
+                ),
+              ],
               for (final (label, value) in rows) ...[
                 const SizedBox(height: AppSpacing.xs),
                 Text(label, style: AppTypography.caption),

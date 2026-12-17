@@ -6,7 +6,10 @@ import 'package:chagocnote/core/time/grooming_cycle.dart';
 import 'package:chagocnote/core/storage/prefs_store.dart';
 import 'package:chagocnote/core/time/today_provider.dart';
 import 'package:chagocnote/design/widgets/app_button.dart';
+import 'package:chagocnote/design/widgets/app_card.dart';
 import 'package:chagocnote/design/widgets/app_photo_tile.dart';
+import 'package:chagocnote/design/widgets/app_words_line.dart';
+import 'package:chagocnote/design/widgets/pressable.dart';
 import 'package:chagocnote/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -139,6 +142,17 @@ Future<void> _open(WidgetTester tester, CustomerTestSetup setup) async {
 Finder _button(String label) =>
     find.byWidgetPredicate((w) => w is AppButton && w.label == label);
 
+/// [name] 이 든 목록 카드(또는 시간표 블록)의 글을 놓인 차례대로.
+List<String> _textsOf(String name, {Type within = AppCard}) => [
+  for (final e in find
+      .descendant(
+        of: find.ancestor(of: find.text(name), matching: find.byType(within)).first,
+        matching: find.byType(Text),
+      )
+      .evaluate())
+    (e.widget as Text).data ?? (e.widget as Text).textSpan!.toPlainText(),
+];
+
 void main() {
   testWidgets('묶음을 카드 하나로, 상태에 맞는 버튼과 빈 시간·겹침 표시를 보인다', (tester) async {
     final setup = CustomerTestSetup(_backend().call, overrides: _today);
@@ -152,16 +166,14 @@ void main() {
           .queryParameters,
       {'date': _date},
     );
-    expect(find.text('5마리 · 완료 1 · 미용 중 2 · 예약 2'), findsOneWidget);
+    expect(tester.widget<AppWordsLine>(find.byType(AppWordsLine)).words, ['5마리', '완료 1', '미용 중 2', '예약 2']);
     expect(find.text('두부, 보리'), findsOneWidget);
     expect(find.text('~14:30'), findsOneWidget);
-    expect(find.text('목욕 · 이수진'), findsOneWidget);
+    // 보호자는 이름 옆, 메뉴는 아랫줄, 살펴볼 것은 그 아래, 상태는 오른쪽이다.
+    expect(_textsOf('두부, 보리'), ['13:00', '~14:30', '두부, 보리', '이수진', '목욕', AppStrings.actionCompleteShort]);
     expect(find.text(AppStrings.gapText(60)), findsOneWidget);
-    expect(find.text('위생 · 박하늘 · ${AppStrings.markOverlap}'), findsOneWidget);
-    expect(
-      find.text('${AppStrings.noMenu} · 최유리 · ${AppStrings.markOverlap}'),
-      findsOneWidget,
-    );
+    expect(_textsOf('몽이').sublist(2, 6), ['몽이', '박하늘', '위생', AppStrings.markOverlap]);
+    expect(_textsOf('코코').sublist(2, 6), ['코코', '최유리', AppStrings.noMenu, AppStrings.markOverlap]);
     expect(_button(AppStrings.actionCompleteShort), findsOneWidget);
     expect(_button(AppStrings.actionStart), findsNWidgets(2));
     expect(find.text(AppStrings.statusCompleted), findsOneWidget);
@@ -450,13 +462,10 @@ void main() {
     addTearDown(setup.container.dispose);
     await _open(tester, setup);
 
-    expect(
-      find.text('목욕 · 김민지 · ${AppStrings.markUnresolved}'),
-      findsOneWidget,
-    );
+    expect(_textsOf('콩이').sublist(2, 6), ['콩이', '김민지', '목욕', AppStrings.markUnresolved]);
     expect(find.text(AppStrings.statusCanceled), findsOneWidget);
     expect(find.text(AppStrings.gapText(60)), findsOneWidget);
-    expect(find.text('2마리 · 예약 2 · 취소 1'), findsOneWidget);
+    expect(tester.widget<AppWordsLine>(find.byType(AppWordsLine)).words, ['2마리', '예약 2', '취소 1']);
   });
 
   /// 완료한 셋 — 콩이는 보냄, 두부·보리(가족)는 두부만 보냄, 몽이는 안 보냄.
@@ -506,13 +515,10 @@ void main() {
     addTearDown(setup.container.dispose);
     await _open(tester, setup);
 
-    expect(
-      find.text('목욕 · 김민지 · ${AppStrings.reportSentMark}'),
-      findsOneWidget,
-    );
+    expect(_textsOf('콩이').last, AppStrings.reportSentMark);
     // 가족은 한 아이만 보냈으면 적지 않는다.
-    expect(find.text('목욕 · 이수진'), findsOneWidget);
-    expect(find.text('목욕 · 박하늘'), findsOneWidget);
+    expect(_textsOf('두부, 보리'), isNot(contains(AppStrings.reportSentMark)));
+    expect(_textsOf('몽이'), isNot(contains(AppStrings.reportSentMark)));
   });
 
   testWidgets('결제한 방문의 카드와 시간표 블록에 "결제 완료"가 "알림장 보냄" 앞에 붙는다(⑬)', (tester) async {
@@ -528,11 +534,8 @@ void main() {
     addTearDown(setup.container.dispose);
     await _open(tester, setup);
 
-    expect(
-      find.text('목욕 · 김민지 · ${AppStrings.paidMark} · ${AppStrings.reportSentMark}'),
-      findsOneWidget,
-    );
-    expect(find.text('목욕 · 박하늘'), findsOneWidget);
+    expect(_textsOf('콩이').sublist(5), [AppStrings.statusCompleted, AppStrings.paidMark, AppStrings.reportSentMark]);
+    expect(_textsOf('몽이').sublist(5), [AppStrings.statusCompleted]);
   });
 
   testWidgets('시간표 블록에도 "결제 완료"를 적는다(⑬)', (tester) async {
@@ -548,10 +551,8 @@ void main() {
     await setup.prefs.write(PrefsKeys.dayViewMode, 'timeline');
     await _open(tester, setup);
     expect(
-      find.text(
-        '목욕 · 김민지 · ${AppStrings.statusCompleted} · ${AppStrings.paidMark} · ${AppStrings.reportSentMark}',
-      ),
-      findsOneWidget,
+      _textsOf('콩이, 김민지', within: Pressable),
+      ['콩이, 김민지', '목욕', AppStrings.statusCompleted, '${AppStrings.paidMark}, ${AppStrings.reportSentMark}'],
     );
   });
 
@@ -594,20 +595,9 @@ void main() {
     await setup.prefs.write(PrefsKeys.dayViewMode, 'timeline');
     await _open(tester, setup);
 
-    expect(
-      find.text(
-        '목욕 · 김민지 · ${AppStrings.statusCompleted} · ${AppStrings.reportSentMark}',
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.text('목욕 · 이수진 · ${AppStrings.statusCompleted}'),
-      findsOneWidget,
-    );
-    expect(
-      find.text('목욕 · 박하늘 · ${AppStrings.statusCompleted}'),
-      findsOneWidget,
-    );
+    expect(_textsOf('콩이, 김민지', within: Pressable).sublist(1), ['목욕', AppStrings.statusCompleted, AppStrings.reportSentMark]);
+    expect(_textsOf('두부, 보리, 이수진', within: Pressable).sublist(1), ['목욕', AppStrings.statusCompleted]);
+    expect(_textsOf('몽이, 박하늘', within: Pressable).sublist(1), ['목욕', AppStrings.statusCompleted]);
   });
 
   testWidgets('시간표로 바꾸면 기기에 기억하고 시간 줄 위에 묶음을 그린다(취소는 그리지 않는다)', (tester) async {
@@ -630,12 +620,12 @@ void main() {
     expect(find.text('10:00'), findsOneWidget);
     expect(find.text('19:00'), findsOneWidget);
     expect(find.text('Wednesday'), findsOneWidget);
-    expect(find.text('두부, 보리'), findsOneWidget);
-    expect(find.text('별이'), findsNothing);
+    expect(find.text('두부, 보리, 이수진'), findsOneWidget);
+    expect(find.textContaining('별이'), findsNothing);
     expect(_button(AppStrings.actionStart), findsNothing);
     // 겹치는 몽이·코코는 옆 칸이다.
-    final mong = tester.getRect(find.text('몽이'));
-    final coco = tester.getRect(find.text('코코'));
+    final mong = tester.getRect(find.text('몽이, 박하늘'));
+    final coco = tester.getRect(find.text('코코, 최유리'));
     expect(coco.left, greaterThan(mong.left));
   });
 
@@ -659,8 +649,8 @@ void main() {
     await _open(tester, setup);
 
     expect(tester.takeException(), isNull);
-    // 이름만으로는 아쉽다 — 메뉴를 같은 줄에 잇는다(A2 잔여).
-    expect(find.text('콩이 · 목욕', findRichText: true), findsOneWidget);
+    // 이름만으로는 아쉽다 — 메뉴를 이름 옆에 놓는다(A2 잔여).
+    expect(find.text('콩이, 목욕'), findsOneWidget);
     expect(find.text('콩이'), findsNothing);
   });
 
@@ -701,7 +691,8 @@ void main() {
     await tester.tap(find.text(AppStrings.markClosedDate));
     await settle(tester);
     expect(setup.calls, contains('POST /v1/shops/3/closed-dates'));
-    expect(find.text('${AppStrings.closedDayNote} · 0마리'), findsOneWidget);
+    expect(find.text(AppStrings.closedDayNote), findsOneWidget);
+    expect(find.text('0마리'), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel(AppStrings.more));
     await settle(tester);
@@ -734,7 +725,8 @@ void main() {
     await _open(tester, setup);
 
     expect(find.text(AppStrings.dayEmpty), findsOneWidget);
-    expect(find.text('${AppStrings.closedDayNote} · 0마리'), findsOneWidget);
+    expect(find.text(AppStrings.closedDayNote), findsOneWidget);
+    expect(find.text('0마리'), findsOneWidget);
   });
 
   testWidgets('+ 는 그 날짜로 예약 등록을 연다', (tester) async {

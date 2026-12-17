@@ -18,6 +18,7 @@ import 'package:chagocnote/app.dart';
 import 'package:chagocnote/core/proxy/share_sheet.dart';
 import 'package:chagocnote/core/router/screen_keys.dart';
 import 'package:chagocnote/design/bridge/glass_setup.dart';
+import 'package:chagocnote/design/widgets/app_end_line.dart';
 import 'package:chagocnote/design/widgets/app_sheet_action.dart';
 import 'package:chagocnote/design/widgets/app_switch.dart';
 import 'package:chagocnote/features/visit/state/visit_providers.dart';
@@ -66,11 +67,17 @@ Future<void> openNotificationSettings() async {
 
 /// 방문 상세의 알림톡 블록에 [text]가 든 줄이 뜰 때까지 상세를 다시 읽으며 기다린다 — 발송은 서버의
 /// 디스패처가 몇 초 뒤에 한다.
-Future<void> awaitRow(Pattern text) async {
+/// 두 값이 양 끝에 놓인 줄 — [end] 는 오른쪽 글의 모양.
+Finder endLine(String start, Pattern end) => find.ancestor(
+  of: find.textContaining(end),
+  matching: find.ancestor(of: find.text(start), matching: find.byType(AppEndLine)),
+);
+
+Future<void> awaitRow(String kind, Pattern state) async {
   final end = DateTime.now().add(const Duration(seconds: 40));
-  while (!shown(text)) {
+  while (endLine(kind, state).evaluate().isEmpty) {
     if (DateTime.now().isAfter(end)) {
-      throw TestFailure('알림톡 줄이 뜨지 않았다: $text');
+      throw TestFailure('알림톡 줄이 뜨지 않았다: $kind');
     }
     container.invalidate(visitDetailProvider);
     await pumpFor(const Duration(seconds: 2));
@@ -157,7 +164,8 @@ void main() {
     await step('3', '예약한 방문 — "예약 접수 · 보냄"과 전날 안내 예정', () async {
       await openVisit(visitOk);
       await awaitRow(
-        RegExp('^${AppStrings.notificationRowConfirm} · .+에 보냄'),
+        AppStrings.notificationRowConfirm,
+        RegExp('.+에 보냄'),
       );
       await bring(find.text(AppStrings.notificationBlockTitle));
       await shot('03-detail-sent');
@@ -169,7 +177,8 @@ void main() {
     await step('4', '못 받는 번호 — "못 보냈어요"와 [다른 방법으로 보내기]', () async {
       await openVisit(visitFail);
       await awaitRow(
-        '${AppStrings.notificationRowConfirm} · ${AppStrings.notificationFailed}. ${AppStrings.notificationFailedPermanent}',
+        AppStrings.notificationRowConfirm,
+        '${AppStrings.notificationFailed}. ${AppStrings.notificationFailedPermanent}',
       );
       await bring(btn(AppStrings.notificationShareInstead));
       await shot('04-detail-failed');
@@ -199,7 +208,8 @@ void main() {
       soft(share.shared.length == 1, '알림톡으로 나갔는데 공유 시트가 불렸다');
       await waitFor(find.byKey(ScreenKeys.visitDetail));
       await awaitRow(
-        RegExp('^${AppStrings.notificationRowReport} · .+에 보냄'),
+        AppStrings.notificationRowReport,
+        RegExp('.+에 보냄'),
       );
       await bring(find.text(AppStrings.notificationBlockTitle));
       await shot('05-detail-report');

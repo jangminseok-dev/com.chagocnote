@@ -9,6 +9,7 @@ import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_card.dart';
+import '../../../design/widgets/app_end_line.dart';
 import '../../../design/widgets/app_snack_bar.dart';
 import '../../../l10n/app_strings.dart';
 import '../api/notification_models.dart';
@@ -80,7 +81,15 @@ class _VisitNotificationsBlockState
               ),
               for (final row in rows) ...[
                 const SizedBox(height: AppSpacing.xs),
-                Text(_line(row, today), style: AppTypography.body),
+                AppEndLine(
+                  start: Text(_kind(row), style: AppTypography.body),
+                  end: Text(
+                    _state(row, today),
+                    style: row.status == NotificationStatus.failed
+                        ? AppTypography.body
+                        : AppTypography.caption.onLineOf(AppTypography.body),
+                  ),
+                ),
                 if (row.status == NotificationStatus.failed &&
                     isLatestOfKind(all, row))
                   ..._actions(row),
@@ -122,18 +131,19 @@ class _VisitNotificationsBlockState
   String _at(DateTime at, DateTime today) =>
       sameDay(at, today) ? hhmm(at) : '${dayLabel(at)} ${hhmm(at)}';
 
-  String _line(NotificationMessage row, DateTime today) {
-    final kind = switch (row.kind) {
-      NotificationKind.confirm => AppStrings.notificationRowConfirm,
-      NotificationKind.reminder => AppStrings.notificationRowReminder,
-      NotificationKind.report => AppStrings.notificationRowReport,
-      NotificationKind.change => AppStrings.notificationRowChange,
-      NotificationKind.cancel => AppStrings.notificationRowCancel,
-      NotificationKind.nextVisit => AppStrings.notificationRowNextVisit,
-    };
+  String _kind(NotificationMessage row) => switch (row.kind) {
+    NotificationKind.confirm => AppStrings.notificationRowConfirm,
+    NotificationKind.reminder => AppStrings.notificationRowReminder,
+    NotificationKind.report => AppStrings.notificationRowReport,
+    NotificationKind.change => AppStrings.notificationRowChange,
+    NotificationKind.cancel => AppStrings.notificationRowCancel,
+    NotificationKind.nextVisit => AppStrings.notificationRowNextVisit,
+  };
+
+  String _state(NotificationMessage row, DateTime today) {
     // 보낸 시각이 없으면(서버가 비워 준 경우) 보낼 시각으로 대신한다.
     final sentAt = _at((row.sentAt ?? row.scheduledAt).wall, today);
-    final state = switch (row.status) {
+    return switch (row.status) {
       NotificationStatus.scheduled => AppStrings.notificationScheduled(
         _at(row.scheduledAt.wall, today),
       ),
@@ -151,6 +161,5 @@ class _VisitNotificationsBlockState
       // 취소된 줄은 그리지 않는다(visibleRows 가 뺀다).
       NotificationStatus.canceled => '',
     };
-    return '$kind · $state';
   }
 }

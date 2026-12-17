@@ -16,6 +16,7 @@ import 'package:chagocnote/app.dart';
 import 'package:chagocnote/core/router/screen_keys.dart';
 import 'package:chagocnote/design/bridge/glass_setup.dart';
 import 'package:chagocnote/design/widgets/app_choice_chip.dart';
+import 'package:chagocnote/design/widgets/app_name_note.dart';
 import 'package:chagocnote/features/visit/api/record_models.dart';
 import 'package:chagocnote/features/visit/api/training_models.dart';
 import 'package:chagocnote/features/visit/state/visit_providers.dart';
@@ -251,8 +252,8 @@ void main() {
     await step('7', 'A 의 상세에 교육 카드(프로그램·회차, 한 것)', () async {
       await openVisit(visitA);
       await waitFor(
-        find.text(
-          '${AppStrings.trainingTitle} · $programName ${AppStrings.trainingSession(1)}',
+        find.byWidgetPredicate(
+          (w) => w is AppNameNote && w.name == programName && w.note == AppStrings.trainingSession(1),
         ),
       );
       await shot('07-detail-card');

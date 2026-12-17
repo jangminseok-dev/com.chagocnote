@@ -47,7 +47,7 @@ String? revisitMessageProblem(String text) {
   return null;
 }
 
-/// 다시 올 때 목록의 줄(⑬ 설계 3.3) — 지남 `6주마다 · 5일 지남`, 곧 `6주마다 · 3일 뒤쯤`(오늘이면 `오늘쯤`),
+/// 다시 올 때 목록의 줄(⑬ 설계 3.3) — 지남 `6주마다, 5일 지남`, 곧 `6주마다, 3일 뒤쯤`(오늘이면 `오늘쯤`),
 /// 어림이면 주기를 말하지 않고 지난 사실만 `5주 전에 왔어요 · 어림`.
 String revisitRowLine(RevisitItem item, DateTime today) {
   final day = DateTime(today.year, today.month, today.day);

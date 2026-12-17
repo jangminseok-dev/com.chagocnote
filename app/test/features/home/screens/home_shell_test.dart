@@ -65,7 +65,7 @@ void main() {
     await settle(tester);
     expect(find.byType(CalendarTab), findsNothing);
     expect(find.byType(CustomerListTab), findsOneWidget);
-    expect(find.text('이수진 · ··5678'), findsOneWidget);
+    expect(find.text('이수진'), findsOneWidget);
 
     await tester.tap(find.text(AppStrings.tabCalendar));
     await settle(tester);

@@ -204,7 +204,7 @@ class _RevisitsScreenState extends ConsumerState<RevisitsScreen> {
   }
 }
 
-/// '곧' 묶음 머리 — `7일 안`(사장이면 ` · 바꾸기`).
+/// '곧' 묶음 머리 — `7일 안`(사장이면 그 옆에 [바꾸기]).
 class _SoonHeader extends ConsumerWidget {
   const _SoonHeader({required this.shopId, required this.onChange});
 
@@ -224,13 +224,18 @@ class _SoonHeader extends ConsumerWidget {
         children: [
           Text(AppStrings.revisitSoonHeader(days), style: AppTypography.caption),
           if (isOwner) ...[
-            const Text(' · ', style: AppTypography.caption),
+            const SizedBox(width: AppSpacing.sm),
             Pressable(
               semanticLabel: AppStrings.revisitChange,
               onTap: () => onChange(shopId, days),
-              child: Text(
-                AppStrings.revisitChange,
-                style: AppTypography.caption.copyWith(decoration: TextDecoration.underline),
+              // 누름 영역(44)의 가운데에 — 옆의 `7일 안` 과 같은 높이에 놓인다.
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Text(
+                  AppStrings.revisitChange,
+                  style: AppTypography.caption.copyWith(decoration: TextDecoration.underline),
+                ),
               ),
             ),
           ],

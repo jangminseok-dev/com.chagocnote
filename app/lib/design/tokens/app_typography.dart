@@ -87,3 +87,9 @@ abstract final class AppTypography {
     color: AppColors.ink,
   );
 }
+
+extension TextStyleLine on TextStyle {
+  /// [other] 와 줄 높이를 맞춘 같은 글자 — 크기가 다른 글을 한 줄에 놓아도 글자 밑선이 어긋나지 않는다.
+  TextStyle onLineOf(TextStyle other) =>
+      copyWith(height: other.fontSize! * other.height! / fontSize!);
+}

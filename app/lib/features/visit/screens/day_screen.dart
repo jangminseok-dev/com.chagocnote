@@ -19,6 +19,7 @@ import '../../../design/widgets/app_card.dart';
 import '../../../design/widgets/app_chip.dart';
 import '../../../design/widgets/app_fab.dart';
 import '../../../design/widgets/app_icon_toggle.dart';
+import '../../../design/widgets/app_name_note.dart';
 import '../../../design/widgets/app_photo_tile.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/app_words_line.dart';
@@ -240,25 +241,33 @@ class _DayScreenState extends ConsumerState<DayScreen> {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      AppStrings.yearMonth(widget.date.year, widget.date.month),
-                      style: AppTypography.caption,
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      children: [
+                        Text(
+                          AppStrings.yearMonth(widget.date.year, widget.date.month),
+                          style: AppTypography.caption,
+                        ),
+                        if (data != null && data.closedDay)
+                          Text(
+                            AppStrings.closedDayNote,
+                            style: AppTypography.caption.copyWith(color: AppColors.ink),
+                          ),
+                      ],
                     ),
                     if (data != null) ...[
                       const SizedBox(height: AppSpacing.sm),
-                      Text(
-                        [
-                          if (data.closedDay) AppStrings.closedDayNote,
-                          AppStrings.dayCountsText(
-                            visits: data.counts.visitCount,
-                            completed: data.counts.completed,
-                            inProgress: data.counts.inProgress,
-                            reserved: data.counts.reserved,
-                            canceled: data.counts.canceled,
-                            noShow: data.counts.noShow,
-                          ),
-                        ].join(' · '),
-                        style: AppTypography.bodyStrong,
+                      AppWordsLine(
+                        AppStrings.dayCountWords(
+                          visits: data.counts.visitCount,
+                          completed: data.counts.completed,
+                          inProgress: data.counts.inProgress,
+                          reserved: data.counts.reserved,
+                          canceled: data.counts.canceled,
+                          noShow: data.counts.noShow,
+                        ),
+                        style: AppTypography.body,
+                        leadStyle: AppTypography.titleKo,
                       ),
                       // 남은 일(⑬) — 0 인 것은 없다. 누르면 그 종류부터 하루 마무리.
                       if (remainingWords(data.counts).isNotEmpty)
@@ -312,13 +321,12 @@ class _DayScreenState extends ConsumerState<DayScreen> {
   }
 }
 
-/// 줄의 표시 — 남은 일(확인 N·겹침·정리 안 됨)이 앞, 끝낸 일의 낱말(⑬)이 뒤. 넷을 넘으면 `+N` 으로 접는다.
-List<String> _groupWords(DayGroup group, {required bool unresolved, String overlap = AppStrings.markOverlap}) => foldWords([
+/// 살펴볼 것의 낱말 — 확인 N, 겹침, 정리 안 됨.
+List<String> _cautionWords(DayGroup group, {required bool unresolved, String overlap = AppStrings.markOverlap}) => [
   if (group.checkCount > 0) AppStrings.checkCount(group.checkCount),
   if (group.overlapping) overlap,
   if (unresolved && group.unresolved) AppStrings.markUnresolved,
-  for (final m in group.marks) markLabel(m),
-]);
+];
 
 void _openGroup(BuildContext context, DayGroup group) =>
     context.push('/visits/${group.first.visitId}');
@@ -402,8 +410,8 @@ class _DayList extends StatelessWidget {
   }
 }
 
-/// 목록 카드 — 시간·끝 시각, 사진 자리(가족은 겹친 자리), 이름, 메뉴·보호자,
-/// 겹침·정리 안 됨·알림장 보냄 표시, 상태 버튼.
+/// 목록 카드 — 시간·끝 시각, 사진 자리(가족은 겹친 자리), 이름과 그 옆의 보호자, 아랫줄에 메뉴와
+/// 살펴볼 것(확인 N·겹침·정리 안 됨). 오른쪽 끝에 상태(버튼이나 칩)와 끝낸 일(⑬ — 결제 완료·알림장 보냄 …).
 class _GroupCard extends StatelessWidget {
   const _GroupCard({
     required this.group,
@@ -420,7 +428,7 @@ class _GroupCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final first = group.first;
-    final marks = _groupWords(group, unresolved: true);
+    final cautions = _cautionWords(group, unresolved: true);
     final status = group.uniformStatus;
     // 상태가 섞였으면 아직 진행 가능한 아이들의 상태로 버튼을 정한다(A2 잔여).
     final mixed = status == null;
@@ -446,11 +454,6 @@ class _GroupCard extends StatelessWidget {
       VisitStatus.noShow ||
       VisitStatus.unknown => AppChip(label: statusLabel(status ?? first.status)),
     };
-    final caption = [
-      menusLabel(first.menus),
-      ownerLabel(first.customer),
-      ...marks,
-    ];
     return Opacity(
       opacity: group.occupiesTime ? 1 : 0.5,
       child: Pressable(
@@ -479,12 +482,13 @@ class _GroupCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      visitsTitle(group.visits),
-                      style: AppTypography.bodyStrong,
-                    ),
-                    // 줄이 넘어가도 "알림장 보냄" 같은 낱말 묶음은 쪼개지지 않는다.
-                    AppWordsLine(caption),
+                    AppNameNote(visitsTitle(group.visits), ownerLabel(first.customer)),
+                    Text(menusLabel(first.menus), style: AppTypography.caption),
+                    if (cautions.isNotEmpty)
+                      Text(
+                        cautions.join(', '),
+                        style: AppTypography.caption.copyWith(color: AppColors.ink),
+                      ),
                     if (mixed)
                       Text(
                         statusSummary(group.visits),
@@ -493,7 +497,16 @@ class _GroupCard extends StatelessWidget {
                   ],
                 ),
               ),
-              trailing,
+              const SizedBox(width: AppSpacing.sm),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  trailing,
+                  if (group.marks.isNotEmpty) const SizedBox(height: AppSpacing.xs),
+                  for (final m in group.marks)
+                    Text(markLabel(m), style: AppTypography.caption),
+                ],
+              ),
             ],
           ),
         ),
@@ -616,26 +629,56 @@ class _Block extends StatelessWidget {
 
   final DayGroup group;
 
-  /// 이름 + 메뉴·보호자·상태 두 줄을 담는 데 필요한 최소 블록 높이.
-  static const _twoLineMinHeight = 44.0;
+  /// 이름·보호자 줄과 메뉴·상태 줄 — 둘째 줄부터([captionLines])까지 담는 데 필요한 블록 높이(바깥 2, 안쪽 8, 테두리 3).
+  static double _heightFor(TextScaler scaler, int captionLines) =>
+      13 +
+      scaler.scale(AppTypography.bodyStrong.fontSize!) * AppTypography.bodyStrong.height! +
+      captionLines * scaler.scale(AppTypography.caption.fontSize!) * AppTypography.caption.height!;
+
+  /// 메뉴와 상태·표시가 한 줄에 함께 읽히는 폭.
+  static const _wideWidth = 200.0;
+
+  /// 이름과 그 옆의 덧붙는 값 — 좁으면 한 줄에서 잘린다.
+  static Widget _nameLine(String name, String note) => Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(text: name, style: AppTypography.bodyStrong),
+        TextSpan(text: '  $note', semanticsLabel: ', $note', style: AppTypography.caption),
+      ],
+    ),
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+  );
 
   @override
   Widget build(BuildContext context) {
     final inProgress = group.uniformStatus == VisitStatus.inProgress;
     final completed = group.uniformStatus == VisitStatus.completed;
+    final name = visitsTitle(group.visits);
+    final menus = menusLabel(group.first.menus);
+    final status = statusLabel(group.uniformStatus ?? group.first.status);
+    final words = foldWords([
+      ..._cautionWords(group, unresolved: false, overlap: AppStrings.markOverlapShort),
+      for (final m in group.marks) markLabel(m),
+    ]);
     return LayoutBuilder(
       builder: (context, constraints) {
-        // 30분처럼 짧은 블록은 둘째 줄(메뉴·보호자·상태)을 담을 높이가 없다
-        // — 그럴 때는 이름 한 줄만 그린다(넘침 방지).
-        final showCaption = constraints.maxHeight >= _twoLineMinHeight;
+        final scaler = MediaQuery.textScalerOf(context);
+        // 30분처럼 짧은 블록은 이름 한 줄뿐이다(넘침 방지) — 메뉴를 이름 옆에 놓는다.
+        final twoLines = constraints.maxHeight >= _heightFor(scaler, 1);
+        final threeLines = constraints.maxHeight >= _heightFor(scaler, 2);
+        Widget caption(String text) =>
+            Text(text, style: AppTypography.caption, maxLines: 1, overflow: TextOverflow.ellipsis);
         return Pressable(
-          semanticLabel: visitsTitle(group.visits),
+          semanticLabel: name,
           onTap: () => _openGroup(context, group),
           child: Container(
             margin: const EdgeInsets.only(left: 2, bottom: 2),
-            padding: const EdgeInsets.symmetric(
+            // 한 줄뿐인 블록은 위아래 여백 없이 가운데에 놓는다 — 큰 글자에서 30분 칸을 넘지 않는다.
+            alignment: twoLines ? null : Alignment.centerLeft,
+            padding: EdgeInsets.symmetric(
               horizontal: AppSpacing.sm,
-              vertical: AppSpacing.xs,
+              vertical: twoLines ? AppSpacing.xs : 0,
             ),
             clipBehavior: Clip.hardEdge,
             decoration: BoxDecoration(
@@ -651,41 +694,23 @@ class _Block extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                // 둘째 줄이 없으면 메뉴를 이름 뒤에 같은 줄로 잇는다(A2 잔여).
-                if (showCaption)
-                  Text(
-                    visitsTitle(group.visits),
-                    style: AppTypography.bodyStrong,
-                    overflow: TextOverflow.ellipsis,
-                  )
-                else
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: visitsTitle(group.visits),
-                          style: AppTypography.bodyStrong,
-                        ),
-                        TextSpan(
-                          text: ' · ${menusLabel(group.first.menus)}',
-                          style: AppTypography.caption,
-                        ),
-                      ],
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                if (!twoLines)
+                  _nameLine(name, menus)
+                else ...[
+                  _nameLine(name, ownerLabel(group.first.customer)),
+                  Row(
+                    children: [
+                      Expanded(child: caption(menus)),
+                      const SizedBox(width: AppSpacing.xs),
+                      // 셋째 줄이 들어가지 않으면 표시를 상태 뒤에 쉼표로 붙인다 — 좁은 칸이면 상태만.
+                      if (threeLines || words.isEmpty || constraints.maxWidth < _wideWidth)
+                        caption(status)
+                      else
+                        Flexible(child: caption([status, ...words].join(', '))),
+                    ],
                   ),
-                if (showCaption)
-                  Text(
-                    [
-                      menusLabel(group.first.menus),
-                      ownerLabel(group.first.customer),
-                      statusLabel(group.uniformStatus ?? group.first.status),
-                      ..._groupWords(group, unresolved: false, overlap: AppStrings.markOverlapShort),
-                    ].join(' · '),
-                    style: AppTypography.caption,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  if (threeLines && words.isNotEmpty) caption(words.join(', ')),
+                ],
               ],
             ),
           ),

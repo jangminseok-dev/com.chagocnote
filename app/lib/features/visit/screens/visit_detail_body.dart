@@ -148,7 +148,7 @@ class VisitDetailBody extends ConsumerWidget {
               VisitInfoCard(
                 label: AppStrings.visitDateLabel,
                 value:
-                    '${dayLabel(visit.startsAt.wall)} · ${hhmm(visit.startsAt.wall)} – ${hhmm(visit.endsAt.wall)}',
+                    '${dayLabel(visit.startsAt.wall)} ${hhmm(visit.startsAt.wall)} – ${hhmm(visit.endsAt.wall)}',
               ),
               VisitInfoCard(
                 label: AppStrings.menuLabel,
@@ -168,8 +168,8 @@ class VisitDetailBody extends ConsumerWidget {
                 ),
               VisitInfoCard(
                 label: AppStrings.previousVisitLabel,
-                value:
-                    '${previous == null ? AppStrings.none : dayLabel(previous.startsAt.wall)} · ${AppStrings.noShowCount(detail.noShowCount)}',
+                value: previous == null ? AppStrings.none : dayLabel(previous.startsAt.wall),
+                end: AppStrings.noShowCount(detail.noShowCount),
               ),
               // 하루 마무리에서 "보내지 않음"으로 넘긴 방문(⑬) — 여기서 되돌린다.
               if (visit.status == VisitStatus.completed &&

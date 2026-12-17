@@ -92,7 +92,7 @@ void main() {
       await shot('R1-due');
       await tap(find.text(AppStrings.revisitsSoonTab(1)));
       await waitFor(find.text('콩이'));
-      soft(find.text('5주마다 · 5일 뒤쯤').evaluate().isNotEmpty, '콩이의 줄이 다르다');
+      soft(find.text('5주마다, 5일 뒤쯤').evaluate().isNotEmpty, '콩이의 줄이 다르다');
       await shot('R1-soon');
     });
 
@@ -138,7 +138,7 @@ void main() {
       soft(find.text('두부').evaluate().isEmpty, '8주로 정했는데 두부가 지남에 남았다');
       await tap(find.text(AppStrings.revisitsSoonTab(2)));
       await waitFor(find.text('두부'));
-      soft(find.text('8주마다 · 6일 뒤쯤').evaluate().isNotEmpty, '두부의 줄이 다르다');
+      soft(find.text('8주마다, 6일 뒤쯤').evaluate().isNotEmpty, '두부의 줄이 다르다');
       await shot('R4-soon');
     });
 

@@ -320,9 +320,9 @@ class AppStrings {
   static const revisitsSoonEmpty = '곧 올 아이가 없어요';
   static const revisitBook = '예약';
   static const revisitNudge = '안내 보내기';
-  static String revisitDueLine(int weeks, int days) => '$weeks주마다 · $days일 지남';
+  static String revisitDueLine(int weeks, int days) => '$weeks주마다, $days일 지남';
   static String revisitSoonLine(int weeks, int days) =>
-      days == 0 ? '$weeks주마다 · 오늘쯤' : '$weeks주마다 · $days일 뒤쯤';
+      days == 0 ? '$weeks주마다, 오늘쯤' : '$weeks주마다, $days일 뒤쯤';
   static String revisitEstimatedLine(int weeksAgo) => '$weeksAgo주 전에 왔어요 · 예상';
   static const revisitNudgeTitle = '안내 글';
   static const revisitNudgeSend = '보내기';
@@ -694,6 +694,8 @@ class AppStrings {
   static const groomingConsentAgain = '오늘 다시 받았어요';
   static const groomingConsentClear = '받은 기록 삭제';
   static const cautionLabel = '주의 고객';
+  /// 가족 카드의 번호 `5678` 을 화면 읽기가 읽는 글.
+  static String phoneTailLabel(String tail) => '끝번호 $tail';
   static const cautionMark = '주의';
   static const cautionNone = '표시하지 않았어요';
   static String cautionSuggest(int noShows) => '노쇼가 $noShows번 있어요';
@@ -799,7 +801,7 @@ class AppStrings {
 
   static String yearMonth(int year, int month) => '$year년 $month월';
   static String gapText(int minutes) => '${durationText(minutes)} 비어요';
-  static String dayCountsText({
+  static List<String> dayCountWords({
     required int visits,
     required int completed,
     required int inProgress,
@@ -813,7 +815,7 @@ class AppStrings {
     if (reserved > 0) '예약 $reserved',
     if (canceled > 0) '취소 $canceled',
     if (noShow > 0) '노쇼 $noShow',
-  ].join(' · ');
+  ];
   static const weekdaysLong = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'];
   static const calendarWeekHeader = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
   static const prevMonth = '이전 달';

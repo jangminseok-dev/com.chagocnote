@@ -58,7 +58,7 @@ final _twoFamilies = pageJson(
 );
 
 void main() {
-  testWidgets('가족 카드를 목록으로 보인다 — 보호자와 가린 뒷자리, 아이들, 질병 표시, 반려동물 수', (
+  testWidgets('가족 카드를 목록으로 보인다 — 보호자와 끝번호, 아이들, 질병 표시, 반려동물 수', (
     tester,
   ) async {
     final setup = CustomerTestSetup(
@@ -69,11 +69,15 @@ void main() {
     await _openTab(tester, setup);
 
     expect(find.text(AppStrings.petCountText(3)), findsOneWidget);
-    expect(find.text('김민지 · ··5678'), findsOneWidget);
-    expect(find.text('박서준 · ··1122'), findsOneWidget);
+    expect(find.text('김민지'), findsOneWidget);
+    expect(find.text('5678'), findsOneWidget);
+    expect(find.text('박서준'), findsOneWidget);
+    expect(find.text('1122'), findsOneWidget);
+    // 화면 읽기는 이름과 끝번호를 한 번에 읽는다.
+    expect(find.bySemanticsLabel('김민지\n끝번호 5678'), findsOneWidget);
     expect(find.byKey(const Key('pet_row_11')), findsOneWidget);
-    expect(find.text('말티즈 · 5살'), findsOneWidget);
-    expect(find.text('푸들 · 3살'), findsOneWidget);
+    expect(find.text('말티즈, 5살'), findsOneWidget);
+    expect(find.text('푸들, 3살'), findsOneWidget);
     expect(find.text(AppStrings.conditionsBadge), findsOneWidget);
     expect(_listQueries(setup), [
       {'sort': 'recent', 'include_passed': false, 'hide_resting': true},
@@ -207,13 +211,13 @@ void main() {
     await tester.enterText(find.byType(TextField), '초코');
     await tester.pump(const Duration(milliseconds: 300));
     await _settle(tester);
-    expect(find.text('박서준 · ··1122'), findsOneWidget);
+    expect(find.text('박서준'), findsOneWidget);
 
     slow.complete(FakeResponse(statusCode: 200, data: _twoFamilies));
     await _settle(tester);
 
-    expect(find.text('김민지 · ··5678'), findsNothing);
-    expect(find.text('박서준 · ··1122'), findsOneWidget);
+    expect(find.text('김민지'), findsNothing);
+    expect(find.text('박서준'), findsOneWidget);
   });
 
   testWidgets('검색 결과가 없으면 그렇게 말하고, 목록이 비었으면 등록을 안내한다', (tester) async {
@@ -300,12 +304,12 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
-      find.text('마지막보호자 · ··5678'),
+      find.text('마지막보호자'),
       300,
       scrollable: list,
     );
 
-    expect(find.text('마지막보호자 · ··5678'), findsOneWidget);
+    expect(find.text('마지막보호자'), findsOneWidget);
     expect(_listQueries(setup).where((q) => q['cursor'] == 'c1'), hasLength(2));
   });
 
@@ -382,7 +386,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('김민지 · ··5678'), findsOneWidget);
+    expect(find.text('김민지'), findsOneWidget);
   });
 
   for (final grid in [false, true]) {
