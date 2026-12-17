@@ -12,5 +12,5 @@ const onServer = () => false
 export function KakaoNotice() {
   const show = useSyncExternalStore(subscribe, inKakaoTalk, onServer)
   if (!show) return null
-  return <p className={styles.notice}>저장이 안 되면 ⋯ → 다른 브라우저로 열기</p>
+  return <p className={styles.notice}>저장이 안 되면 ⋯에서 다른 브라우저로 열어 주세요</p>
 }

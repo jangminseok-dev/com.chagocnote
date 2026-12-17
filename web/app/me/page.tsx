@@ -4,7 +4,7 @@ import { MyPets } from '../../components/MyPets'
 import { getFamily, getLinks, getPets } from '../../lib/guardian'
 import { requireSession, screenFor } from '../../lib/me'
 
-export const metadata: Metadata = { title: '내 기록 — 차곡노트' }
+export const metadata: Metadata = { title: '차곡노트 내 기록' }
 
 type Props = { searchParams: Promise<{ notice?: string | string[] }> }
 

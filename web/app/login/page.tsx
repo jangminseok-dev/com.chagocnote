@@ -3,7 +3,7 @@ import { LoginScreen } from '../../components/LoginScreen'
 import { devLogin } from '../../lib/config'
 import { safeNext } from '../../lib/next-path'
 
-export const metadata: Metadata = { title: '로그인 — 차곡노트' }
+export const metadata: Metadata = { title: '차곡노트 로그인' }
 
 type Props = { searchParams: Promise<{ next?: string | string[]; error?: string | string[] }> }
 

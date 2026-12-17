@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 
 import { LoginScreen } from '../components/LoginScreen'
 
-const FAILED = '로그인하지 못했어요. 다시 시도해 주세요.'
+const FAILED = '로그인하지 못했어요. 다시 해 주세요.'
 
 test('제목과 설명이 있다', () => {
   render(<LoginScreen dev next="/me" failed={false} />)

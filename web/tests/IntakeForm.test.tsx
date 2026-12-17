@@ -166,9 +166,9 @@ test('지병을 고르면 한 줄 칸이 생기고 없어요를 누르면 고른
   render(<IntakeForm form={FORM} token={TOKEN} />)
   fill()
   pick('심장 질환')
-  type('심장 질환 — 알려 주실 것', '약 복용 중')
+  type('심장 질환에 대해 알려 주실 것', '약 복용 중')
   pick('기타')
-  type('기타 — 어떤 지병인가요', '슬개골')
+  type('기타, 어떤 지병인가요', '슬개골')
   signConsent()          // 지병을 고르면 끝의 동의서에 서명한다(⑪-C1b)
 
   await press(/^보내기$/)
@@ -184,11 +184,11 @@ test('지병을 고르면 한 줄 칸이 생기고 없어요를 누르면 고른
 test('없어요를 누르면 고른 지병이 풀린다', () => {
   render(<IntakeForm form={FORM} token={TOKEN} />)
   pick('심장 질환')
-  expect(screen.getByLabelText('심장 질환 — 알려 주실 것')).toBeInTheDocument()
+  expect(screen.getByLabelText('심장 질환에 대해 알려 주실 것')).toBeInTheDocument()
 
   pick('없어요')
 
-  expect(screen.queryByLabelText('심장 질환 — 알려 주실 것')).toBeNull()
+  expect(screen.queryByLabelText('심장 질환에 대해 알려 주실 것')).toBeNull()
   expect(screen.getByRole('button', { name: '없어요' })).toHaveAttribute('aria-pressed', 'true')
 })
 
@@ -265,7 +265,7 @@ test('422 면 화면을 다시 읽는다 — 매장이 그 사이 더한 필수 
 test('보내면 링크가 닫힌다고 버튼 곁에 적혀 있고, 글자 칸의 엔터는 보내지 않는다', async () => {
   respondWith(204)
   const { rerender } = render(<IntakeForm form={FORM} token={TOKEN} />)
-  expect(screen.getByText('보내면 이 링크는 닫혀요. 아이가 더 있으면 아래 버튼을 눌러 주세요.')).toBeInTheDocument()
+  expect(screen.getByText('보내면 더 적을 수 없어요. 아이가 더 있으면 아래 버튼을 눌러 주세요.')).toBeInTheDocument()
   fill()
 
   fireEvent.keyDown(screen.getByLabelText('아이 이름'), { key: 'Enter' })
@@ -274,13 +274,13 @@ test('보내면 링크가 닫힌다고 버튼 곁에 적혀 있고, 글자 칸�
   expect(fetchMock).not.toHaveBeenCalled()
 
   rerender(<IntakeForm form={{ ...FORM, mode: 'update', pet_name: '콩이', guardian_needed: false }} token={TOKEN} />)
-  expect(screen.queryByText(/보내면 이 링크는 닫혀요/)).toBeNull()     // 다시 받기는 한 번뿐이라 말이 필요 없다
+  expect(screen.queryByText(/보내면 더 적을 수 없어요/)).toBeNull()     // 다시 받기는 한 번뿐이라 말이 필요 없다
 })
 
 test('열 마리째에는 다른 아이도 적기가 없다', () => {
   render(<IntakeForm form={{ ...FORM, answered: 9, guardian_needed: false }} token={TOKEN} />)
   expect(screen.queryByRole('button', { name: /다른 아이도 적기/ })).toBeNull()
-  expect(screen.queryByText(/보내면 이 링크는 닫혀요/)).toBeNull()
+  expect(screen.queryByText(/보내면 더 적을 수 없어요/)).toBeNull()
 })
 
 test.each([
@@ -288,8 +288,8 @@ test.each([
   [404, null],
   [422, '적은 내용을 다시 확인해 주세요'],
   [413, '적은 내용을 다시 확인해 주세요'],
-  [429, '잠시 후 다시 보내 주세요'],
-  [503, '잠시 후 다시 보내 주세요'],
+  [429, '잠시 뒤 다시 보내 주세요'],
+  [503, '잠시 뒤 다시 보내 주세요'],
 ])('상태 코드 %i', async (status, notice) => {
   respondWith(status)
   render(<IntakeForm form={FORM} token={TOKEN} />)

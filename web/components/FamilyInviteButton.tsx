@@ -32,7 +32,7 @@ export function FamilyInviteButton({ linkId }: { linkId: number }) {
     const url = `${window.location.origin}${path}`
     try {
       if (navigator.share) {
-        await navigator.share({ title: '차곡노트 — 함께 보기', url })
+        await navigator.share({ title: '차곡노트 함께 보기', url })
         return setStatus('shared')
       }
       await navigator.clipboard.writeText(url)
@@ -57,7 +57,7 @@ export function FamilyInviteButton({ linkId }: { linkId: number }) {
         </p>
       )}
       {status === 'full' && <p role="status">함께 볼 수 있는 가족이 다 찼어요.</p>}
-      {status === 'failed' && <p role="status">초대를 만들지 못했어요. 잠시 후 다시 눌러 주세요.</p>}
+      {status === 'failed' && <p role="status">초대를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.</p>}
     </div>
   )
 }

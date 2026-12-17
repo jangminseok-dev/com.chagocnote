@@ -8,7 +8,7 @@ import styles from './Intake.module.css'
 import { SignaturePad } from './SignaturePad'
 
 const NOTICE_CHECK = '적은 내용을 다시 확인해 주세요'
-const NOTICE_LATER = '잠시 후 다시 보내 주세요'
+const NOTICE_LATER = '잠시 뒤 다시 보내 주세요'
 const NOTICE_CHANGED = '내용이 바뀌었어요. 다시 읽어 주세요'
 const OTHER = 'other'
 
@@ -204,7 +204,7 @@ export function IntakeForm({ form, token }: { form: OpenIntake; token: string })
         <input id={`${id}-pn`} className={styles.input} type="text" name="pet_name" data-field="petName" data-required-text={update ? undefined : 'true'} {...invalid('petName')}
           value={draft.petName} maxLength={50} placeholder={update ? (form.pet_name ?? '') : undefined} onChange={(e) => set({ petName: e.target.value })} />
         {shown('species') && (
-          <Choice label="종" field="species" options={[['dog', '강아지'], ['cat', '고양이']]} value={draft.species}
+          <Choice label="종류" field="species" options={[['dog', '강아지'], ['cat', '고양이']]} value={draft.species}
             onPick={(species) => { set({ species, breed: '' }); setCustomBreed(false) }} />
         )}
         {shown('breed') && (
@@ -290,10 +290,10 @@ export function IntakeForm({ form, token }: { form: OpenIntake; token: string })
             return (
               <div key={picked.code} className={styles.detail}>
                 {picked.code === OTHER && (
-                  <input className={styles.input} type="text" aria-label={`${label} — 어떤 지병인가요`} placeholder="어떤 지병인가요" maxLength={30}
+                  <input className={styles.input} type="text" aria-label={`${label}, 어떤 지병인가요`} placeholder="어떤 지병인가요" maxLength={30}
                     value={picked.customLabel} onChange={(e) => setCondition(picked.code, { customLabel: e.target.value })} />
                 )}
-                <input className={styles.input} type="text" aria-label={`${label} — 알려 주실 것`} placeholder={`${label} — 알려 주실 것 (예: 약 복용 중)`} maxLength={100}
+                <input className={styles.input} type="text" aria-label={`${label}에 대해 알려 주실 것`} placeholder={`${label}에 대해 알려 주실 것 (예: 약 복용 중)`} maxLength={100}
                   value={picked.note} onChange={(e) => setCondition(picked.code, { note: e.target.value })} />
               </div>
             )
@@ -306,7 +306,7 @@ export function IntakeForm({ form, token }: { form: OpenIntake; token: string })
           <h2>미용할 때 알아 둘 것</h2>
           {shown('dislikes') && (
             <>
-              <label className={styles.label} htmlFor={`${id}-d`}>싫어하는 것·조심할 것 <small>(예: 발 만지기, 드라이기 소리)</small></label>
+              <label className={styles.label} htmlFor={`${id}-d`}>싫어하거나 조심할 것 <small>(예: 발 만지기, 드라이기 소리)</small></label>
               <textarea id={`${id}-d`} className={styles.area} name="dislikes" rows={2} maxLength={200} value={draft.dislikes} onChange={(e) => set({ dislikes: e.target.value })} />
             </>
           )}
@@ -334,7 +334,7 @@ export function IntakeForm({ form, token }: { form: OpenIntake; token: string })
         <section className={styles.section} data-section="consent">
           <h2>미용 동의서</h2>
           <p className={styles.hint}>미용 전에 아래 내용을 읽고 서명해 주세요.</p>
-          {shownConditions.length > 0 && <p className={styles.facts}>알려 주신 지병: {shownConditions.join(' · ')}</p>}
+          {shownConditions.length > 0 && <p className={styles.facts}>알려 주신 지병: {shownConditions.join(', ')}</p>}
           {consentParts.map((part) => (
             <div key={part} className={styles.part} data-part={part}>
               <h3>{CONSENT_PART_TITLES[part]}</h3>
@@ -381,9 +381,9 @@ export function IntakeForm({ form, token }: { form: OpenIntake; token: string })
           {notice}
         </p>
       )}
-      {more && <p className={styles.closing}>보내면 이 링크는 닫혀요. 아이가 더 있으면 아래 버튼을 눌러 주세요.</p>}
+      {more && <p className={styles.closing}>보내면 더 적을 수 없어요. 아이가 더 있으면 아래 버튼을 눌러 주세요.</p>}
       <button className={styles.send} type="submit" disabled={!ready || sending}>
-        {sending ? '보내는 중…' : '보내기'}
+        {sending ? '보내는 중' : '보내기'}
       </button>
       {more && (
         <button className={styles.more} type="button" disabled={!ready || sending} onClick={() => void send(true)}>

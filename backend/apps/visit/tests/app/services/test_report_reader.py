@@ -344,7 +344,7 @@ async def test_매장_칸은_보이기를_켠_것만_단위와_함께():
               FieldValue(27), FieldValue(31, text="짧게"), FieldValue(32, text="SECRET-숨김"))
     view = await _trained(_training(), form=_form(fields_=fields_), values=values)
     assert view.training.extras == (
-        ReportExtraView("쉬는 시간", "10분"), ReportExtraView("클리퍼 소리 적응", "예"), ReportExtraView("물기", "아니오"),
+        ReportExtraView("쉬는 시간", "10분"), ReportExtraView("클리퍼 소리 적응", "예"), ReportExtraView("물기", "아니요"),
         ReportExtraView("횟수", "3"), ReportExtraView("거리", "10.5m"))
     assert view.extras == (ReportExtraView("발톱 길이", "짧게"),)
     assert "SECRET" not in repr(view)

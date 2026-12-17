@@ -69,7 +69,7 @@ test('아이를 누르면 지난 알림장이 한 장 있고, 누르면 알림�
   const items = page.locator('[data-section="item"]')
   await expect(items).toHaveCount(1)
   await expect(items.first()).toContainText('모카')
-  await expect(items.first()).toContainText('사진·영상 2')
+  await expect(items.first()).toContainText('사진과 영상 2개')
   const cover = items.first().locator('img')
   await expect.poll(() => cover.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true)
 
@@ -78,7 +78,7 @@ test('아이를 누르면 지난 알림장이 한 장 있고, 누르면 알림�
   await expect(page).toHaveTitle('모카의 미용 알림장')
   await expect(page.locator('[data-section="note"]')).toContainText('모카가 얌전히 잘 있었어요.')
   await expect(page.locator('[data-section="claim"]')).toHaveCount(0)
-  await expect(page.locator('[data-section="foot"]')).not.toContainText('까지 열려요')
+  await expect(page.locator('[data-section="foot"]')).not.toContainText('까지 볼 수 있어요')
   await page.waitForLoadState('networkidle')
   expect(viewed).toBe(0)
 
@@ -124,14 +124,14 @@ test('다른 계정이 같은 알림장으로 이으려 하면 안내가 보이�
   await signIn(page, links.guardianOther)
 
   await expect(page).toHaveURL('/me?notice=taken')
-  await expect(page.getByRole('status')).toHaveText('이 알림장은 이미 다른 계정에 이어져 있어요. 매장에 문의해 주세요.')
+  await expect(page.getByRole('status')).toHaveText('이 알림장은 이미 다른 계정에 연결돼 있어요. 매장에 말해 주세요.')
   await expect(page.locator('[data-section="shop"]')).toHaveCount(0)
-  await expect(page.locator('[data-section="empty"]')).toContainText('아직 이어진 기록이 없어요')
+  await expect(page.locator('[data-section="empty"]')).toContainText('아직 연결된 기록이 없어요')
 })
 
 test('닫힌 알림장의 링크는 로그인만 시키고, 이어진 계정이면 기록이 보인다', async ({ page, context }) => {
   await page.goto(links.guardianClosed)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('닫힌 알림장이에요')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('지금은 볼 수 없는 알림장이에요')
   await page.getByRole('link', { name: CLAIM }).click()
   await expect(page).toHaveURL('/login?next=%2Fme')
   // 닫힌 링크의 토큰은 쿠키에 맡기지 않는다.
@@ -203,7 +203,7 @@ test('연결 끊기를 거절하면 그대로이고, 확인하면 내 기록이 
 
   answer = true
   await page.getByRole('button', { name: '연결 끊기' }).click()
-  await expect(page.locator('[data-section="empty"]')).toContainText('아직 이어진 기록이 없어요')
+  await expect(page.locator('[data-section="empty"]')).toContainText('아직 연결된 기록이 없어요')
   await expect(page.locator('[data-section="shop"]')).toHaveCount(0)
 
   const gone = await page.goto(listPath!)

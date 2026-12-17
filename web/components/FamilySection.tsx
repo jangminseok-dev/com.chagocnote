@@ -23,7 +23,7 @@ export function FamilySection({ linkId, members, count, max }: { linkId: number;
         <ul>
           {members.map((member, index) => (
             <li key={member.family_id}>
-              가족 {index + 1} · {koreanDate(member.linked_at.slice(0, 10))}에 이음
+              가족 {index + 1} · {koreanDate(member.linked_at.slice(0, 10))}에 연결
               <form method="post" action={`/me/${linkId}/family-unlink`}>
                 <input type="hidden" name="family_id" value={member.family_id} />
                 <button className={styles.plain} type="submit">
@@ -44,7 +44,7 @@ export function FamilySection({ linkId, members, count, max }: { linkId: number;
       {Math.max(count, members.length) < max ? (
         <FamilyInviteButton linkId={linkId} />
       ) : (
-        <p className={styles.text}>함께 볼 수 있는 가족이 다 찼어요(최대 {max}명)</p>
+        <p className={styles.text}>함께 볼 수 있는 가족 {max}명이 다 찼어요</p>
       )}
       <p className={styles.text}>초대를 받은 가족이 로그인하면 같은 기록을 함께 봐요. 초대는 하루 동안, 한 사람만 쓸 수 있어요.</p>
     </section>

@@ -150,11 +150,11 @@ test('하나 저장을 누르면 내려받기가 시작된다', async ({ page })
   expect((await download).suggestedFilename()).toMatch(/^chagocnote-\d+\.jpg$/)
 })
 
-test('끊은 링크는 200 이고 "닫힌 알림장이에요" 이며 열람 신호가 나가지 않는다', async ({ page }) => {
+test('끊은 링크는 200 이고 "지금은 볼 수 없는 알림장이에요" 이며 열람 신호가 나가지 않는다', async ({ page }) => {
   const viewed = countViewed(page)
   const res = await page.goto(links.closed)
   expect(res?.status()).toBe(200)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('닫힌 알림장이에요')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('지금은 볼 수 없는 알림장이에요')
   await page.waitForLoadState('networkidle')
   expect(viewed()).toBe(0)
 })

@@ -84,7 +84,7 @@ class ReportReactionsView:
 
 @dataclass(frozen=True)
 class ReportExtraView:
-    """매장 칸 하나 — 값은 보여 줄 글이다(수는 단위를 붙이고 체크는 예/아니오)."""
+    """매장 칸 하나 — 값은 보여 줄 글이다(수는 단위를 붙이고 체크는 예/아니요)."""
 
     label: str
     value: str

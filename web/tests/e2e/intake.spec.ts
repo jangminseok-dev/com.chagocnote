@@ -131,7 +131,7 @@ test('새 손님이 아이 둘을 적어 낸다 — 둘째는 보호자 칸이 �
   await page.getByLabel('보호자 이름').fill('김새손님')
   await page.getByLabel('전화번호').fill(links.intakePhone)
   await fillPet(page, '모카')
-  await page.getByLabel(/싫어하는 것/).fill('드라이기 소리')
+  await page.getByLabel(/싫어하거나 조심할 것/).fill('드라이기 소리')
 
   await page.getByRole('button', { name: '보내고 다른 아이도 적기' }).click()
 

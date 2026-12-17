@@ -31,7 +31,7 @@ export function Training({ training }: { training: TrainingData }) {
           </p>
         )}
         {goal && <Stack line="goal" label={goal.label} text={goal.text} />}
-        {hasActivities && <Stack line="activities" label={activities.label} text={activities.items.join(' · ')} />}
+        {hasActivities && <Stack line="activities" label={activities.label} text={activities.items.join(', ')} />}
         {tension && (
           <div data-line="tension">
             <Pairs rows={[{ label: tension.label, value: `${tension.level} ${tension.name}` }]} />

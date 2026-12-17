@@ -6,7 +6,7 @@ import { getReports } from '../../../lib/guardian'
 import { requireSession, screenFor } from '../../../lib/me'
 import { cursorFrom, idFrom } from '../../../lib/next-path'
 
-export const metadata: Metadata = { title: '지난 알림장 — 차곡노트' }
+export const metadata: Metadata = { title: '차곡노트 지난 알림장' }
 
 type Props = {
   params: Promise<{ linkId: string }>

@@ -77,7 +77,7 @@ class PublicReactionsSchema(_Public):
 
 class PublicExtraSchema(_Public):
     label: str
-    value: str                # 보여 줄 글 — 수는 단위가 붙고 체크는 예/아니오
+    value: str                # 보여 줄 글 — 수는 단위가 붙고 체크는 예/아니요
 
 
 class PublicTrainingSchema(_Public):

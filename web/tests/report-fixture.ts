@@ -68,7 +68,7 @@ export function makeTraining(overrides: Partial<Training> = {}): Training {
   return {
     program: '입질 없는 미용 · 4회차',
     goal: { label: '오늘의 목표', text: '드라이 30초 버티기' },
-    activities: { label: '한 것', items: ['매트', '욕조', '놀이'] },
+    activities: { label: '오늘 한 교육', items: ['매트', '욕조', '놀이'] },
     tension: { label: '긴장 정도', level: 2, name: '긴장' },
     reactions: {
       label: '상황별 긴장 정도',

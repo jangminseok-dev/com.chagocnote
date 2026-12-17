@@ -24,8 +24,8 @@ test('교육 부분은 제목과 여덟 줄을 순서대로 그린다', () => {
   expect(line(container, 'program')).toHaveTextContent('입질 없는 미용 · 4회차')
   expect(line(container, 'goal')).toHaveTextContent('오늘의 목표')
   expect(line(container, 'goal')).toHaveTextContent('드라이 30초 버티기')
-  expect(line(container, 'activities')).toHaveTextContent('한 것')
-  expect(line(container, 'activities')).toHaveTextContent('매트 · 욕조 · 놀이')
+  expect(line(container, 'activities')).toHaveTextContent('오늘 한 교육')
+  expect(line(container, 'activities')).toHaveTextContent('매트, 욕조, 놀이')
   expect(line(container, 'tension')).toHaveTextContent('긴장 정도')
   expect(line(container, 'tension')).toHaveTextContent('2 긴장')
   for (const text of ['상황별 긴장 정도', '목욕', '3 많이 긴장', '드라이', '2 긴장']) {
@@ -64,7 +64,7 @@ test('빈 목록의 줄은 없다', () => {
   const { container } = render(
     <Training
       training={{
-        activities: { label: '한 것', items: [] },
+        activities: { label: '오늘 한 교육', items: [] },
         reactions: { label: '상황별 긴장 정도', items: [] },
         extras: [],
         goal,

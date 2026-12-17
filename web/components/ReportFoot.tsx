@@ -16,7 +16,7 @@ export function ReportFoot({ expiresAt, claimAction }: { expiresAt: string | nul
         </section>
       )}
       <footer className={styles.foot} data-section="foot">
-        {expiresAt !== null && <div>이 알림장은 {koreanDate(expiresAt)}까지 열려요</div>}
+        {expiresAt !== null && <div>{koreanDate(expiresAt)}까지 볼 수 있어요</div>}
         <i>차곡노트</i>
       </footer>
     </>

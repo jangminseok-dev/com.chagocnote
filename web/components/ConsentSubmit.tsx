@@ -7,7 +7,7 @@ import { SignaturePad } from './SignaturePad'
 
 const NOTICE_CHANGED = '내용이 바뀌었어요. 다시 읽어 주세요'
 const NOTICE_SIMPLER = '서명을 조금 간단하게 다시 적어 주세요'
-const NOTICE_LATER = '잠시 후 다시 보내 주세요'
+const NOTICE_LATER = '잠시 뒤 다시 보내 주세요'
 
 type Props = { token: string; digest: string; shopName: string }
 
@@ -154,7 +154,7 @@ export function ConsentSubmit({ token, digest, shopName }: Props) {
         </p>
       )}
       <button className={styles.send} type="submit" disabled={!ready || sending}>
-        {sending ? '보내는 중…' : '동의하고 보내기'}
+        {sending ? '보내는 중' : '동의하고 보내기'}
       </button>
     </form>
   )

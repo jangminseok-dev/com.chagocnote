@@ -6,7 +6,7 @@ import { getMedia, getWeights } from '../../../../lib/guardian'
 import { requireSession, screenFor } from '../../../../lib/me'
 import { cursorFrom, idFrom } from '../../../../lib/next-path'
 
-export const metadata: Metadata = { title: '사진 모아 보기 — 차곡노트' }
+export const metadata: Metadata = { title: '차곡노트 사진 모아 보기' }
 
 type Props = {
   params: Promise<{ linkId: string }>

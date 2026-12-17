@@ -27,7 +27,7 @@ export function ConsentView({ form, token }: { form: OpenForm; token: string }) 
           {form.pets.map((pet, index) => (
             <li key={index} className={styles.pet}>
               <b>{pet.name}</b>
-              {pet.conditions.length > 0 && <small>알려 주신 지병: {pet.conditions.join(' · ')}</small>}
+              {pet.conditions.length > 0 && <small>알려 주신 지병: {pet.conditions.join(', ')}</small>}
             </li>
           ))}
         </ul>
@@ -37,7 +37,7 @@ export function ConsentView({ form, token }: { form: OpenForm; token: string }) 
           <h2>{CONSENT_PART_TITLES[part]}</h2>
           {family && (
             <div className={styles.whom}>
-              해당: {form.pets.filter((pet) => pet.parts.includes(part)).map((pet) => pet.name).join(' · ')}
+              해당: {form.pets.filter((pet) => pet.parts.includes(part)).map((pet) => pet.name).join(', ')}
             </div>
           )}
           {(form.texts[part]?.body ?? '')

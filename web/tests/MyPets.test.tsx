@@ -3,10 +3,10 @@ import { expect, test, vi } from 'vitest'
 
 import { MyPets, type ShopPets } from '../components/MyPets'
 
-const EMPTY_TITLE = '아직 이어진 기록이 없어요'
+const EMPTY_TITLE = '아직 연결된 기록이 없어요'
 const EMPTY_TEXT =
-  '매장에서 받은 미용 알림장을 열고 [로그인하고 지난 기록 보기]를 눌러 주세요. 알림장이 닫혔다면 매장에 다시 보내 달라고 요청해 주세요.'
-const TAKEN = '이 알림장은 이미 다른 계정에 이어져 있어요. 매장에 문의해 주세요.'
+  '매장에서 받은 미용 알림장을 열고 [로그인하고 지난 기록 보기]를 눌러 주세요. 알림장을 볼 수 없으면 매장에 다시 보내 달라고 말해 주세요.'
+const TAKEN = '이 알림장은 이미 다른 계정에 연결돼 있어요. 매장에 말해 주세요.'
 
 const HISS: ShopPets = {
   link: { link_id: 11, shop_name: 'Hiss Haus', linked_at: '2026-11-01T10:00:00+09:00' },
@@ -130,7 +130,7 @@ test('기본 보호자에게는 한 사람에 한 줄(가족 N · 이은 날)과
   const family = all('family')[0]
   expect(family).toHaveTextContent('함께 보는 가족')
   const rows = within(family).getAllByRole('listitem')
-  expect(rows.map((row) => row.textContent?.replace('끊기', '').trim())).toEqual(['가족 1 · 11월 16일에 이음', '가족 2 · 11월 20일에 이음'])
+  expect(rows.map((row) => row.textContent?.replace('끊기', '').trim())).toEqual(['가족 1 · 11월 16일에 연결', '가족 2 · 11월 20일에 연결'])
   expect(rows[0].querySelector('form')).toHaveAttribute('action', '/me/11/family-unlink')
   expect(rows[0].querySelector('input[name="family_id"]')).toHaveAttribute('value', '21')
   expect(within(family).getByRole('button', { name: '가족 모두 끊기' })).toBeInTheDocument()
@@ -142,7 +142,7 @@ test('기본 보호자에게는 한 사람에 한 줄(가족 N · 이은 날)과
 test('가족이 다 찼으면 초대 단추 대신 다 찼다는 말이 있고, 매장이 0 명으로 정했으면 가족 구역이 없다', () => {
   const full = show([{ ...PRIMARY, link: { ...PRIMARY.link, family_count: 3, family_max: 3 } }])
   expect(within(full.all('family')[0]).queryByRole('button', { name: '가족과 함께 보기' })).toBeNull()
-  expect(full.all('family')[0]).toHaveTextContent('함께 볼 수 있는 가족이 다 찼어요')
+  expect(full.all('family')[0]).toHaveTextContent('함께 볼 수 있는 가족 3명이 다 찼어요')
   full.container.remove()
 
   const off = show([{ ...HISS, link: { ...HISS.link, role: 'primary', family_count: 0, family_max: 0 }, family: [] }])

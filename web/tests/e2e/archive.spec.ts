@@ -14,7 +14,7 @@ type Links = {
 const links: Links = JSON.parse(readFileSync('test-results/e2e-links.json', 'utf8'))
 const BASE = 'http://127.0.0.1:3010'
 const CLAIM = '로그인하고 지난 기록 보기'
-const SAVE_PAGE = '이 화면의 사진 · 영상 모두 저장'
+const SAVE_PAGE = '이 화면의 사진과 영상 모두 저장'
 
 async function signIn(page: Page, name: string) {
   await page.getByLabel('개발용 로그인 이름').fill(name)
@@ -198,7 +198,7 @@ test('목록에서 연 한 장의 [지난 알림장]은 그 목록의 그 줄로
 test('이 쪽 모두 저장은 공유를 못 하는 브라우저에서 이 쪽의 사진 수만큼 차례로 내려받는다', async ({ page }) => {
   await withoutShare(page)
   await openPhotos(page)
-  await expect(page.locator('[data-section="save-all"]')).toContainText('이 쪽의 3개를 받아요.')
+  await expect(page.locator('[data-section="save-all"]')).toContainText('지금 보이는 3개를 저장해요.')
   // 버튼은 알림장과 같은 검은 알약이다 — 스타일이 걸리지 않으면 브라우저 기본 버튼(아이폰은 회색 둥근 버튼)으로 보인다.
   const look = await page.locator('[data-section="save-all"]').getByRole('button', { name: SAVE_PAGE }).evaluate((el) => {
     const style = getComputedStyle(el)
@@ -241,7 +241,7 @@ test('가족 초대 → 다른 계정이 잇고 함께 본다 → 쓴 초대는 
   const family = page.locator('[data-section="family"]')
   await expect(family.getByText('가족 한 명이 함께 보기 시작했어요')).toHaveCount(1)
   await expect(family.getByRole('listitem')).toHaveCount(1)
-  await expect(family.getByRole('listitem').first()).toContainText(/^가족 1 · \d+월 \d+일에 이음/)
+  await expect(family.getByRole('listitem').first()).toContainText(/^가족 1 · \d+월 \d+일에 연결/)
   await page.reload()
   await expect(family.getByText('가족 한 명이 함께 보기 시작했어요')).toHaveCount(0)
 
@@ -264,7 +264,7 @@ test('가족 초대 → 다른 계정이 잇고 함께 본다 → 쓴 초대는 
   await expect(page.locator('[data-section="family"]').getByRole('listitem')).toHaveCount(1)
 
   await a.goto('/me')
-  await expect(a.locator('[data-section="empty"]')).toContainText('아직 이어진 기록이 없어요')
+  await expect(a.locator('[data-section="empty"]')).toContainText('아직 연결된 기록이 없어요')
   await b.goto('/me')
   await expect(b.locator('[data-section="shop"]')).toContainText('가족으로 함께 보는 기록이에요')
   await a.context().close()
