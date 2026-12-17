@@ -257,7 +257,7 @@ FIXES += [
 ]
 
 # ── 글 다듬기(2026-12-17) ─────────────────────────────────────────────────────
-COPY = ("b4c5311c", "fix/copy-tone")  # 글을 고치기 전의 main 과 고친 브랜치
+COPY = ("b4c5311c", "d90526d4")  # 글을 고치기 전의 main 과 고친 뒤(브랜치는 병합하고 지웠다)
 GOLDEN_DIR = "app/test/features/"
 
 
@@ -303,7 +303,7 @@ def r6(what, path):
 
 
 def named(what, path):
-    return (what, f"git:d90526d4:{path}", f"git:fix/copy-tone:{path}", None)
+    return (what, f"git:d90526d4:{path}", f"git:184cda70:{path}", None)
 
 
 FIXES += [
@@ -312,10 +312,10 @@ FIXES += [
       r6("알림장 미리 보기", "demo/11-report-preview"), named("기록 찾기", GOLDEN_DIR + "search/screens/goldens/search_results.png")]),
     ("fix6-2-web", "만든 말 2. 보호자 알림장(웹)", "매장에서 남긴 말은 매장에서 전하는 말로.",
      [r6("알림장 — 아이폰", "web/iphone/1-report"), r6("알림장 — Pixel 7", "web/pixel7/1-report")]),
-    ("fix6-3-kakao", "만든 말 3. 카톡으로 예약 만들기", "여는 단추와 화면의 제목.",
+    ("fix6-3-kakao", "만든 말 3. 카톡으로 예약 만들기", "화면의 제목만 바뀌었다. 여는 단추는 원래 글 그대로다.",
      [r6("여는 단추", "flow/draft/06a-clipboard-empty"), r6("화면의 제목", "flow/draft/01a-draft")]),
-    ("fix6-4-settings", "만든 말 4. 설정", "기록 칸, 미용 기록과 교육 기록, 교육 기록 사용.",
-     [r6("교육 기록", "flow/training_settings/01a-training-settings"), r6("이름 시트", "flow/training_settings/01b-name-sheet"),
+    ("fix6-4-settings", "만든 말 4. 설정", "기록 칸, 미용 기록 칸과 교육 기록 칸, 교육 기록 사용.",
+     [named("교육 기록 — 전체", SETTINGS + "training_settings_screen.png"), r6("이름 시트", "flow/training_settings/01b-name-sheet"),
       r6("기록 칸 추가 시트", "flow/training_settings/03a-number-sheet"), r6("교육 기록의 칸", "flow/training_settings/03b-training-fields"),
       r6("미용 기록의 칸", "flow/training_settings/03c-grooming-fields"), named("알림장 설정", SETTINGS + "report_settings.png"),
       named("알림장 설정 — 교육을 모두 끔", SETTINGS + "report_settings_review.png"), r6("메뉴 시트", "menu_sheet")]),
