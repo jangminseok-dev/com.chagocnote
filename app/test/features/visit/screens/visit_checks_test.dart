@@ -55,7 +55,7 @@ final _conditions = checkJson(
   },
 );
 
-const _consentLine = '미용 동의서를 받아 주세요 (노령 · 지병)';
+const _consentLine = '미용 동의서를 받아 주세요 (노령, 지병)';
 const _formsPath = 'POST /v1/shops/3/consent-forms';
 final _consentSent = checkJson(
   'consent',
@@ -74,7 +74,7 @@ Finder _button(String label) =>
     find.byWidgetPredicate((w) => w is AppButton && w.label == label);
 
 Finder _saveButton() => find.byWidgetPredicate(
-  (w) => w is AppButton && w.label.startsWith('예약 저장'),
+  (w) => w is AppButton && w.label.endsWith('0 예약하기'),
 );
 
 Future<void> _tapLabel(WidgetTester tester, String label) async {
@@ -161,7 +161,7 @@ void main() {
       );
 
       expect(find.text(AppStrings.checksTitle), findsOneWidget);
-      expect(find.text('주의 고객이에요 · 노쇼 3번'), findsOneWidget);
+      expect(find.text('주의 고객이에요. 노쇼 3번'), findsOneWidget);
       expect(find.text('지난 1년 동안 노쇼 2번'), findsOneWidget);
       expect(find.text('두부'), findsOneWidget);
       expect(find.text(AppStrings.checkFirstVisit), findsOneWidget);
@@ -215,17 +215,17 @@ void main() {
           ],
         ),
       );
-      expect(find.text('지병 · 심장병, 슬개골'), findsOneWidget);
-      expect(find.text('심장병 — 약 복용 중'), findsNothing);
+      expect(find.text('지병: 심장병, 슬개골'), findsOneWidget);
+      expect(find.text('심장병: 약 복용 중'), findsNothing);
 
-      await tester.tap(find.bySemanticsLabel('지병 · 심장병, 슬개골'));
+      await tester.tap(find.bySemanticsLabel('지병: 심장병, 슬개골'));
       await tester.pump();
-      expect(find.text('심장병 — 약 복용 중'), findsOneWidget);
+      expect(find.text('심장병: 약 복용 중'), findsOneWidget);
       expect(find.textContaining('슬개골 —'), findsNothing);
 
-      await tester.tap(find.bySemanticsLabel('지병 · 심장병, 슬개골'));
+      await tester.tap(find.bySemanticsLabel('지병: 심장병, 슬개골'));
       await tester.pump();
-      expect(find.text('심장병 — 약 복용 중'), findsNothing);
+      expect(find.text('심장병: 약 복용 중'), findsNothing);
     });
 
     testWidgets('메모가 하나도 없는 지병 줄은 눌리지 않는다', (tester) async {
@@ -252,7 +252,7 @@ void main() {
         ),
       );
 
-      expect(find.text('지병 · 슬개골, 피부'), findsOneWidget);
+      expect(find.text('지병: 슬개골, 피부'), findsOneWidget);
       expect(find.byIcon(Icons.expand_more), findsNothing);
     });
 
@@ -288,7 +288,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.bySemanticsLabel('지병 · 심장병, 슬개골'));
+      await tester.tap(find.bySemanticsLabel('지병: 심장병, 슬개골'));
       await tester.pump();
 
       await expectLater(
@@ -468,7 +468,7 @@ void main() {
       await _tapLabel(tester, AppStrings.ownerOnly);
 
       expect(_checkQueries(setup).last.containsKey('pet_ids'), isFalse);
-      expect(find.text('주의 고객이에요 · 노쇼 3번'), findsOneWidget);
+      expect(find.text('주의 고객이에요. 노쇼 3번'), findsOneWidget);
     });
 
     testWidgets('아이가 둘이면 아이 이름으로 나눈다', (tester) async {
@@ -538,8 +538,8 @@ void main() {
       expect(find.text(AppStrings.checksTitle), findsOneWidget);
       expect(find.text('지난 1년 동안 노쇼 2번'), findsOneWidget);
       expect(find.textContaining('주의 고객'), findsNothing);
-      await _tapLabel(tester, '지병 · 심장병, 슬개골');
-      expect(find.text('심장병 — 약 복용 중'), findsOneWidget);
+      await _tapLabel(tester, '지병: 심장병, 슬개골');
+      expect(find.text('심장병: 약 복용 중'), findsOneWidget);
     });
 
     testWidgets('[받았어요]는 연타해도 한 번만 적고, 다시 읽어 동의 줄이 사라진다', (tester) async {
@@ -592,7 +592,7 @@ void main() {
       setup.container.invalidate(visitDetailProvider);
       await settle(tester);
 
-      expect(find.text('$_consentLine · 11월 16일에 보냈어요'), findsOneWidget);
+      expect(find.text('$_consentLine. 11월 16일에 보냈어요'), findsOneWidget);
       expect(_button(AppStrings.consentShareAgain), findsOneWidget);
       expect(_button(AppStrings.consentSend), findsNothing);
     });

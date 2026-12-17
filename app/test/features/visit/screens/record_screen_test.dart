@@ -756,7 +756,7 @@ void main() {
     await _tap(tester, find.bySemanticsLabel(AppStrings.addPhoto));
     await _tap(tester, _button(AppStrings.pickVideo));
 
-    expect(find.text('60초까지만 올릴 수 있어 앞부분 60초를 올렸어요.'), findsOneWidget);
+    expect(find.text('앞 60초만 올렸어요.'), findsOneWidget);
   });
 
   testWidgets('올릴 수 없는 영상은 문구만 보이고 타일은 없다', (tester) async {

@@ -209,7 +209,7 @@ class _DraftScreenState extends ConsumerState<DraftScreen> {
           label: AppStrings.menuLabel,
           value: menuNames == null || menuNames.isEmpty
               ? null
-              : menuNames.join(' · '),
+              : menuNames.join(', '),
           guessed: draft.guessed.menu,
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -251,7 +251,7 @@ class _CandidateRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = candidate;
-    final pets = c.pets.map((p) => p.name).join(' · ');
+    final pets = c.pets.map((p) => p.name).join(', ');
     return Pressable(
       semanticLabel: '${c.name} $pets',
       selected: selected,

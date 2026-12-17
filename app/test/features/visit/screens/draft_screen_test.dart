@@ -37,7 +37,7 @@ Finder _guessChips() => find.byWidgetPredicate(
 
 void main() {
   testWidgets(
-    '후보가 하나면 고른 상태로 보이고 짐작한 칸에 표시가 붙으며, [예약 이어서]가 ②를 채워 열고 저장한 날짜를 돌려준다',
+    '후보가 하나면 고른 상태로 보이고 짐작한 칸에 표시가 붙으며, [이어서 예약하기]가 ②를 채워 열고 저장한 날짜를 돌려준다',
     (tester) async {
       final backend = VisitTestBackend();
       Map<String, dynamic>? draftBody;
@@ -84,7 +84,7 @@ void main() {
 
       await tester.tap(
         find.byWidgetPredicate(
-          (w) => w is AppButton && w.label.startsWith('예약 저장'),
+          (w) => w is AppButton && w.label.endsWith('0 예약하기'),
         ),
       );
       await settle(tester);
@@ -98,7 +98,7 @@ void main() {
     },
   );
 
-  testWidgets('메뉴표를 아직 못 읽었으면 [예약 이어서]가 메뉴표를 기다린 뒤 메뉴를 채워 연다', (tester) async {
+  testWidgets('메뉴표를 아직 못 읽었으면 [이어서 예약하기]가 메뉴표를 기다린 뒤 메뉴를 채워 연다', (tester) async {
     final backend = VisitTestBackend();
     final menus = Completer<FakeResponse>();
     backend.routes['GET /v1/shops/3/menus'] = (o, b) => menus.future;
@@ -121,7 +121,7 @@ void main() {
     expect(find.text(AppStrings.durationText(90)), findsOneWidget);
   });
 
-  testWidgets('후보가 여럿이면 골라야 [예약 이어서]가 열리고, 고른 보호자의 ②로 간다', (tester) async {
+  testWidgets('후보가 여럿이면 골라야 [이어서 예약하기]가 열리고, 고른 보호자의 ②로 간다', (tester) async {
     final backend = VisitTestBackend();
     backend.routes['POST /v1/shops/3/visit-drafts'] = (o, b) => FakeResponse(
       statusCode: 200,
@@ -303,7 +303,7 @@ void main() {
     await settle(tester);
     await tester.tap(
       find.byWidgetPredicate(
-        (w) => w is AppButton && w.label.startsWith('예약 저장'),
+        (w) => w is AppButton && w.label.endsWith('0 예약하기'),
       ),
     );
     await settle(tester);

@@ -17,7 +17,7 @@ void main() {
       expect(checkLine(_c('consent', scope: 'pet', d: d(['senior']))), '미용 동의서의 바뀐 부분만 다시 받아 주세요 (노령)');
       expect(
         checkLine(_c('consent', scope: 'pet', d: d(['senior', 'condition']))),
-        '미용 동의서의 바뀐 부분만 다시 받아 주세요 (노령 · 지병)',
+        '미용 동의서의 바뀐 부분만 다시 받아 주세요 (노령, 지병)',
       );
     });
 
@@ -25,7 +25,7 @@ void main() {
       final check = _c('consent', scope: 'pet', d: {
         'reasons': ['senior'], 'state': 'missing', 'received_on': null, 'form_sent_on': '2026-11-16',
       });
-      expect(checkLine(check), '미용 동의서를 받아 주세요 (노령) · 11월 16일에 보냈어요');
+      expect(checkLine(check), '미용 동의서를 받아 주세요 (노령). 11월 16일에 보냈어요');
       expect(consentSent(check), isTrue);
       expect(consentSent(_c('consent', scope: 'pet', d: {'reasons': ['senior'], 'state': 'missing', 'received_on': null})), isFalse);
     });
@@ -33,7 +33,7 @@ void main() {
     test('주의 고객', () {
       expect(
         checkLine(_c('caution', d: {'reason': '노쇼 3번', 'until': '2027-11-14'})),
-        '주의 고객이에요 · 노쇼 3번',
+        '주의 고객이에요. 노쇼 3번',
       );
     });
 
@@ -58,7 +58,7 @@ void main() {
             },
           ),
         ),
-        '미용 동의서를 받아 주세요 (노령 · 지병)',
+        '미용 동의서를 받아 주세요 (노령, 지병)',
       );
       expect(
         checkLine(
@@ -106,7 +106,7 @@ void main() {
             },
           ),
         ),
-        '미용 동의서를 다시 받아 주세요 · 지난번 2025년 11월 1일',
+        '미용 동의서를 다시 받아 주세요. 지난번은 2025년 11월 1일이에요',
       );
     });
 
@@ -124,7 +124,7 @@ void main() {
             },
           ),
         ),
-        '지병 · 심장병, 슬개골',
+        '지병: 심장병, 슬개골',
       );
     });
 
@@ -137,7 +137,7 @@ void main() {
             d: {'days': 200, 'last_visit_on': '2026-04-28'},
           ),
         ),
-        '200일 만에 와요 · 지난 방문 4월 28일',
+        '200일 만에 와요. 지난 방문은 4월 28일이에요',
       );
     });
   });

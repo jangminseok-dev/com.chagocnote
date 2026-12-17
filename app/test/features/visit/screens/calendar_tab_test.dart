@@ -571,7 +571,7 @@ void main() {
       expect(find.text('September'), findsNothing);
       expect(find.text('두부'), findsOneWidget);
       expect(find.text('말티푸 · 4.2kg'), findsOneWidget);
-      expect(find.text('10월 2일 금 · 전체 미용 · 발톱'), findsOneWidget);
+      expect(find.text('10월 2일 금 · 전체 미용, 발톱'), findsOneWidget);
       expect(find.text('귀 청소했어요'), findsOneWidget);
       expect(find.text(AppStrings.mediaCount(3)), findsOneWidget);
       expect(app.images.urls, contains(thumbUrl(51)));

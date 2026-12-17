@@ -154,14 +154,14 @@ void main() {
       soft(!shown('18:00'), '옛 시각이 남아 있다');
     });
 
-    await step('3', '예약한 방문 — "예약 접수 · 보냄"과 전날 리마인드 예정', () async {
+    await step('3', '예약한 방문 — "예약 접수 · 보냄"과 전날 안내 예정', () async {
       await openVisit(visitOk);
       await awaitRow(
         '${AppStrings.notificationRowConfirm} · ${AppStrings.notificationSent('')}',
       );
       await bring(find.text(AppStrings.notificationBlockTitle));
       await shot('03-detail-sent');
-      soft(shown(AppStrings.notificationRowReminder), '전날 리마인드 줄이 없다');
+      soft(shown(AppStrings.notificationRowReminder), '전날 안내 줄이 없다');
       soft(shown('09:30 예정'), '리마인드가 바꾼 시각으로 예정되지 않았다');
       soft(share.shared.isEmpty, '아무것도 누르지 않았는데 공유 시트가 불렸다');
     });

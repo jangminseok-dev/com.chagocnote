@@ -170,7 +170,7 @@ const _inputs = {
   'category_code': '00100010001',
 };
 
-const _kinds = ['예약 접수', '전날 리마인드', '예약 변경·취소', '알림장', '다음 예약 제안'];
+const _kinds = ['예약 접수', '전날 안내', '예약 변경·취소', '알림장', '다음 예약 제안'];
 
 void main() {
   group('연동 전', () {
@@ -342,7 +342,7 @@ void main() {
       final server = _Server();
       await _open(tester, server);
 
-      await _tap(tester, _switch('전날 리마인드'));
+      await _tap(tester, _switch('전날 안내'));
 
       expect(server.puts, [
         {
@@ -357,14 +357,14 @@ void main() {
           'next_visit_cooldown_days': 30,
         },
       ]);
-      expect(_on(tester, '전날 리마인드'), isFalse);
+      expect(_on(tester, '전날 안내'), isFalse);
     });
 
     testWidgets('보내는 중에는 다른 누름을 받지 않는다', (tester) async {
       final server = _Server()..putGate = Completer<void>();
       await _open(tester, server);
 
-      await tester.tap(_switch('전날 리마인드'));
+      await tester.tap(_switch('전날 안내'));
       await tester.pump();
       await tester.tap(_switch('알림장'));
       await tester.pump();
@@ -380,14 +380,14 @@ void main() {
 
       // PUT 은 끝났고 다시 읽기(GET)가 아직 오지 않았다 — 화면은 옛 값을 보이고 있다.
       server.getGate = Completer<void>();
-      await _tap(tester, _switch('전날 리마인드'));
+      await _tap(tester, _switch('전날 안내'));
       await _tap(tester, _switch('알림장'));
       expect(server.puts, hasLength(1));
 
       server.getGate!.complete();
       server.getGate = null;
       await settle(tester);
-      expect(_on(tester, '전날 리마인드'), isFalse);
+      expect(_on(tester, '전날 안내'), isFalse);
 
       // 다시 읽기가 실패해 "이전 내용"을 보이는 동안에도 눌리지 않는다 — [다시 시도]로 읽은 뒤에 눌린다.
       server.getError = _error(503, 'x');
@@ -407,10 +407,10 @@ void main() {
         ..putError = _error(409, 'NOTIFICATION_CHANNEL_NOT_LINKED');
       await _open(tester, server);
 
-      await _tap(tester, _switch('전날 리마인드'));
+      await _tap(tester, _switch('전날 안내'));
 
       expect(find.text('먼저 카카오톡 채널을 연동해 주세요.'), findsOneWidget);
-      expect(_on(tester, '전날 리마인드'), isTrue);
+      expect(_on(tester, '전날 안내'), isTrue);
     });
 
     for (final (status, text) in [
@@ -495,7 +495,7 @@ void main() {
       );
       expect(server.puts.length, 1);
 
-      await _tap(tester, _switch('전날 리마인드'));
+      await _tap(tester, _switch('전날 안내'));
       expect(find.text('보내는 시각'), findsNothing);
     });
 

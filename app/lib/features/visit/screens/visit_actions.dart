@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/error/api_exception.dart';
 import '../../../core/error/error_messages.dart';
 import '../../../core/time/grooming_cycle.dart';
 import '../../../design/tokens/app_spacing.dart';
@@ -344,6 +345,13 @@ Future<void> sendVisitAction(
       action: choice.action,
       cancelReason: choice.cancelReason,
     );
+
+/// 전이가 실패했을 때 보일 문구 한 줄. 서버는 이른 노쇼와 이른 시작·완료에 같은 코드를 준다 —
+/// 노쇼는 예약 시각이, 나머지는 예약한 날이 기준이라 누른 행동으로 가른다.
+String visitActionMessage(Object error, VisitAction action) =>
+    action == VisitAction.noShow && error is ApiException && error.code == 'VISIT_NOT_YET'
+    ? AppStrings.noShowNotYet
+    : messageFor(error);
 
 /// 아이의 미용 주기 시트(customer)를 연다 — 반려동물 상세를 읽어 지금 주기를 건넨다. 저장·되돌리기를 했으면 true.
 /// 상세를 못 읽으면 스낵바로 알리고 false. 완료 시트·다시 올 때 목록이 함께 쓴다.

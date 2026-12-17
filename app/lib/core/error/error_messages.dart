@@ -41,7 +41,7 @@ const Map<String, String> _messages = {
   'PET_PASSED_AWAY': '쉬는 아이예요. 되돌린 뒤에 할 수 있어요.',
   'VISIT_NOT_FOUND': '방문을 찾을 수 없어요. 이미 지워졌을 수 있어요.',
   'VISIT_STATE_CONFLICT': '다른 기기에서 먼저 바뀌었어요. 화면을 새로 불러왔어요.',
-  'VISIT_NOT_YET': '아직 할 수 없어요. 예약한 날(노쇼는 예약 시각)이 지나야 해요.',
+  'VISIT_NOT_YET': '예약한 날부터 할 수 있어요.',
   'VISIT_DUPLICATE': '이미 저장된 예약이에요.',
   'VISIT_CROSSES_MIDNIGHT': '끝나는 시각이 자정을 넘어요. 소요를 줄여 주세요.',
   'VISIT_GROUP_MISMATCH': '같은 보호자의 방문만 함께 바꿀 수 있어요.',

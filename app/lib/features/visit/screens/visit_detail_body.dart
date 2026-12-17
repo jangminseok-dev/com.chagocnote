@@ -148,7 +148,7 @@ class VisitDetailBody extends ConsumerWidget {
               VisitInfoCard(
                 label: AppStrings.visitDateLabel,
                 value:
-                    '${dayLabel(visit.startsAt.wall)} · ${hhmm(visit.startsAt.wall)} — ${hhmm(visit.endsAt.wall)}',
+                    '${dayLabel(visit.startsAt.wall)} · ${hhmm(visit.startsAt.wall)} – ${hhmm(visit.endsAt.wall)}',
               ),
               VisitInfoCard(
                 label: AppStrings.menuLabel,

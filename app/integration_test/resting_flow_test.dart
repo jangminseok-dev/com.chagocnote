@@ -194,7 +194,7 @@ void main() {
       await waitFor(kongPet);
       if (t.widget<Pressable>(kongPet.first).selected != true) await tap(kongPet);
       await tap(p('14:00'));
-      final save = btnWhere((l) => l.startsWith('예약 저장'));
+      final save = btnWhere((l) => l.endsWith('0 예약하기'));
       await waitEnabled(save);
       await shot('Z5-form');
       await tap(save);

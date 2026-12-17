@@ -45,8 +45,8 @@ Future<void> press(Finder f) async {
   await tap(f);
 }
 
-Finder labelStarts(String prefix) =>
-    find.byWidgetPredicate((w) => w is AppButton && w.label.startsWith(prefix));
+Finder labelEnds(String suffix) =>
+    find.byWidgetPredicate((w) => w is AppButton && w.label.endsWith(suffix));
 
 Future<void> openRevisits() async {
   router.go('/home');
@@ -110,15 +110,15 @@ void main() {
       await shot('R2-nudged');
     });
 
-    await step('R3', '보리 [예약] → [예약 저장] — 누르기 둘, 돌아오면 보리가 지남에서 빠진다', () async {
+    await step('R3', '보리 [예약] → [예약하기] — 누르기 둘, 돌아오면 보리가 지남에서 빠진다', () async {
       await openRevisits();
       await waitFor(find.text('보리'));
       taps = 0;
       await press(btn(AppStrings.revisitBook).first);
       await waitFor(find.byKey(ScreenKeys.registerVisit));
-      await waitFor(labelStarts('예약 저장'));
+      await waitFor(labelEnds('0 예약하기'));
       await shot('R3-register');
-      await press(labelStarts('예약 저장'));
+      await press(labelEnds('0 예약하기'));
       await closeBundle();
       await waitFor(find.byKey(ScreenKeys.revisits));
       await pumpFor(const Duration(seconds: 1));

@@ -406,7 +406,7 @@ Future<void> closeBundle() async {
   }
 }
 
-Finder saveReservationBtn() => btnWhere((l) => l.startsWith('예약 저장'));
+Finder saveReservationBtn() => btnWhere((l) => l.endsWith('0 예약하기'));
 
 /// 홈에서 [date]를 고르고 + → ① → ② → 저장까지.
 Future<void> reserve({
@@ -521,8 +521,8 @@ void main() {
       await waitFor(dashed);
       final count = t.widget<AppDashedTile>(dashed).count;
       note('${dayLabel(d1)} 칸 점선 수 = $count');
-      final names = find.text('콩이 · 두부').evaluate().isNotEmpty
-          ? '콩이 · 두부'
+      final names = find.text('콩이, 두부').evaluate().isNotEmpty
+          ? '콩이, 두부'
           : find.text('두부 · 콩이').evaluate().isNotEmpty
           ? '두부 · 콩이'
           : null;
@@ -578,7 +578,7 @@ void main() {
         at: hh(h3),
       );
       await openPreviewDay(today);
-      final card = cardAt(hh(h3), '콩이 · 두부');
+      final card = cardAt(hh(h3), '콩이, 두부');
       await waitFor(card);
       await tap(find.descendant(of: card, matching: btn(AppStrings.actionStart)));
       await waitFor(
@@ -621,7 +621,7 @@ void main() {
       nextOf3 = DateTime(today.year + (month < today.month ? 1 : 0), month, int.parse(m.group(2)!));
       note('다음 예약 ② 저장 버튼 = "$label" (시각 ${m.group(3)} — 완료한 시각 ${hh(h3)})');
       soft(m.group(3) == hh(h3), '다음 예약 시각이 같은 시각이 아니다');
-      final formWhen = label.replaceFirst('예약 저장 · ', '');
+      final formWhen = label.replaceFirst(' 예약하기', '');
       soft(weeks.any((w) => w.contains('주 뒤 $formWhen · ')), '② 날짜·시각("$formWhen")이 시트의 다음 예약 줄($weeks)과 다르다');
       await shot(run >= 3 ? '03c-rerun$run' : '03c-next-draft-form');
       soft(kong == true, '다음 예약 ②에 콩이가 골라져 있지 않다');
@@ -632,7 +632,7 @@ void main() {
       await pumpFor(const Duration(seconds: 1));
       await shot(run >= 3 ? '03d-rerun$run' : '03d-day-after-complete');
       router.push('/visits/day/${isoDay(nextOf3)}');
-      await waitFor(cardAt(hh(h3), '콩이 · 두부'));
+      await waitFor(cardAt(hh(h3), '콩이, 두부'));
       await shot(run >= 3 ? '03e-rerun$run' : '03e-next-reservation-day');
       if (run >= 3) return;
 
@@ -655,7 +655,7 @@ void main() {
             .transition(shopId, visitIds: [ids.first], action: VisitAction.revert);
         container.invalidate(dayVisitsProvider);
         await pumpFor(const Duration(seconds: 2));
-        final mixed = cardAt(hh(h3), '콩이 · 두부');
+        final mixed = cardAt(hh(h3), '콩이, 두부');
         final chips = find.descendant(of: mixed, matching: find.byType(AppChip)).evaluate().map((e) => (e.widget as AppChip).label).toList();
         final buttons = find.descendant(of: mixed, matching: find.byType(AppButton)).evaluate().map((e) => (e.widget as AppButton).label).toList();
         note('섞인 가족 카드(한 마리 되돌림) — 칩=$chips, 버튼=$buttons');
@@ -666,7 +666,7 @@ void main() {
     // ── 4 ──
     await step('4', '취소 → 사유 → 되돌리기', () async {
       router.push('/visits/day/${isoDay(nextOf3)}');
-      final card = cardAt(hh(h3), '콩이 · 두부');
+      final card = cardAt(hh(h3), '콩이, 두부');
       await tap(card);
       await waitFor(find.byKey(ScreenKeys.visitDetail));
       await tap(btn(AppStrings.actionCancelVisit));
@@ -702,7 +702,7 @@ void main() {
       // 시각 전 방문
       await goHome();
       router.push('/visits/day/${isoDay(nextOf3)}');
-      await tap(cardAt(hh(h3), '콩이 · 두부'));
+      await tap(cardAt(hh(h3), '콩이, 두부'));
       await waitFor(find.byKey(ScreenKeys.visitDetail));
       await tap(btn(AppStrings.actionNoShow));
       await waitFor(find.text(AppStrings.noShowConfirm));
@@ -846,7 +846,7 @@ void main() {
     await step('8', '묶음 방문 시간 수정 → 같이 옮기기', () async {
       await selectDate(d1);
       await openPreviewDay(d1);
-      await tap(cardAt('14:00', '콩이 · 두부'));
+      await tap(cardAt('14:00', '콩이, 두부'));
       await waitFor(find.byKey(ScreenKeys.visitDetail));
       await tap(p(AppStrings.more));
       await tap(p(AppStrings.edit));
@@ -863,9 +863,9 @@ void main() {
       await pumpFor(const Duration(seconds: 1));
       await shot('08c-detail-after-move');
       await tap(p(AppStrings.back));
-      await waitFor(cardAt('16:00', '콩이 · 두부'));
+      await waitFor(cardAt('16:00', '콩이, 두부'));
       await shot('08d-day-moved-together');
-      expect(cardAt('14:00', '콩이 · 두부'), findsNothing);
+      expect(cardAt('14:00', '콩이, 두부'), findsNothing);
     });
 
     // ── 9 ──
@@ -1122,7 +1122,7 @@ void main() {
     await step('M', '추가 — 섞인 가족 카드', () async {
       await selectDate(today);
       await openPreviewDay(today);
-      final card = cardAt(hh(h3), '콩이 · 두부');
+      final card = cardAt(hh(h3), '콩이, 두부');
       await waitFor(card);
       final chips = find.descendant(of: card, matching: find.byType(AppChip)).evaluate().map((e) => (e.widget as AppChip).label).toList();
       final buttons = find.descendant(of: card, matching: find.byType(AppButton)).evaluate().map((e) => (e.widget as AppButton).label).toList();

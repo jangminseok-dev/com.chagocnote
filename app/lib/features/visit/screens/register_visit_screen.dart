@@ -489,7 +489,7 @@ class _FamilyRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final names = card.pets.map((p) => p.name).join(' · ');
+    final names = card.pets.map((p) => p.name).join(', ');
     return Pressable(
       semanticLabel: '${card.name} $names',
       onTap: onTap,

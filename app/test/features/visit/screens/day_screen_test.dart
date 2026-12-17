@@ -153,7 +153,7 @@ void main() {
       {'date': _date},
     );
     expect(find.text('5마리 · 완료 1 · 미용 중 2 · 예약 2'), findsOneWidget);
-    expect(find.text('두부 · 보리'), findsOneWidget);
+    expect(find.text('두부, 보리'), findsOneWidget);
     expect(find.text('~14:30'), findsOneWidget);
     expect(find.text('목욕 · 이수진'), findsOneWidget);
     expect(find.text(AppStrings.gapText(60)), findsOneWidget);
@@ -242,9 +242,9 @@ void main() {
     addTearDown(setup.container.dispose);
     await _open(tester, setup);
 
-    expect(find.text('두부 완료 · 보리 미용 중'), findsOneWidget);
+    expect(find.text('두부 완료, 보리 미용 중'), findsOneWidget);
     // 진행 가능한 아이가 없는 묶음(취소·완료)은 칩만.
-    expect(find.text('몽이 취소 · 코코 완료'), findsOneWidget);
+    expect(find.text('몽이 취소, 코코 완료'), findsOneWidget);
     expect(_button(AppStrings.actionCompleteShort), findsOneWidget);
     expect(_button(AppStrings.actionStart), findsNothing);
 
@@ -430,7 +430,7 @@ void main() {
     addTearDown(setup.container.dispose);
     await _open(tester, setup);
 
-    await tester.tap(find.text('두부 · 보리'));
+    await tester.tap(find.text('두부, 보리'));
     await settle(tester);
 
     expect(find.byKey(ScreenKeys.visitDetail), findsOneWidget);
@@ -630,7 +630,7 @@ void main() {
     expect(find.text('10:00'), findsOneWidget);
     expect(find.text('19:00'), findsOneWidget);
     expect(find.text('Wednesday'), findsOneWidget);
-    expect(find.text('두부 · 보리'), findsOneWidget);
+    expect(find.text('두부, 보리'), findsOneWidget);
     expect(find.text('별이'), findsNothing);
     expect(_button(AppStrings.actionStart), findsNothing);
     // 겹치는 몽이·코코는 옆 칸이다.
@@ -770,7 +770,7 @@ void main() {
     await tester.tap(_button(AppStrings.retry));
     await settle(tester);
 
-    expect(find.text('두부 · 보리'), findsOneWidget);
+    expect(find.text('두부, 보리'), findsOneWidget);
   });
 
   testWidgets('당겨서 새로고침하면 다시 읽고, 실패하면 목록은 두고 위에 띠를 보인다 — 띠의 [다시 시도]로 다시 읽는다', (
@@ -790,10 +790,10 @@ void main() {
     expect(calls, 1);
 
     fail = true;
-    await tester.fling(find.text('두부 · 보리'), const Offset(0, 400), 1000);
+    await tester.fling(find.text('두부, 보리'), const Offset(0, 400), 1000);
     await settle(tester);
     expect(calls, 2);
-    expect(find.text('두부 · 보리'), findsOneWidget, reason: '받은 목록은 그대로');
+    expect(find.text('두부, 보리'), findsOneWidget, reason: '받은 목록은 그대로');
     expect(find.text('서버에 잠시 문제가 있어요. 잠시 뒤 다시 시도해 주세요.'), findsOneWidget);
 
     fail = false;

@@ -86,7 +86,7 @@ class _DayScreenState extends ConsumerState<DayScreen> {
     try {
       await sendVisitAction(ref, shopId: shopId, choice: choice, ids: ids);
     } catch (e) {
-      if (mounted) setState(() => _errorText = messageFor(e));
+      if (mounted) setState(() => _errorText = visitActionMessage(e, choice!.action));
     }
     if (mounted) setState(() => _busyVisitId = null);
   }
