@@ -254,13 +254,16 @@ void main() {
   });
 
   group('요약 공유 글', () {
-    test('진행 중인 달 — 설계 3.4 의 네 줄', () {
+    test('진행 중인 달 — 매장, 기간, 매출과 방문 수, 결제 수단, 메뉴마다 한 줄', () {
       expect(
         shareText('Hiss Haus', _s()),
-        'Hiss Haus · 2026년 11월 (14일까지)\n'
-        '매출 3,250,000원 · 방문 48건\n'
+        'Hiss Haus\n'
+        '2026년 11월 (14일까지)\n'
+        '매출 3,250,000원, 방문 48건\n'
         '카드 2,400,000원 / 현금 550,000원 / 계좌 300,000원\n'
-        '전체 미용 2,100,000원(30건) · 목욕 750,000원(15건) · 스파 400,000원(8건)',
+        '전체 미용 2,100,000원(30건)\n'
+        '목욕 750,000원(15건)\n'
+        '스파 400,000원(8건)',
       );
     });
 
@@ -272,34 +275,35 @@ void main() {
     });
 
     test('기간의 머리 — 지난 달, 일, 주, 달을 걸친 주, 연', () {
-      String head(SalesSummary s) => shareText('매장', s).split('\n').first;
+      // 첫 줄은 매장 이름, 둘째 줄이 기간이다.
+      String head(SalesSummary s) => shareText('매장', s).split('\n')[1];
       expect(
         head(_s(start: '2026-10-01', end: '2026-10-31', elapsedEnd: '2026-10-31')),
-        '매장 · 2026년 10월',
+        '2026년 10월',
       );
       expect(
         head(_s(asked: SalesSpan.day, span: 'day', start: '2026-11-14', end: '2026-11-14')),
-        '매장 · 2026년 11월 14일',
+        '2026년 11월 14일',
       );
       expect(
         head(_s(asked: SalesSpan.week, span: 'week', start: '2026-11-09', end: '2026-11-15')),
-        '매장 · 2026년 11월 9일~15일',
+        '2026년 11월 9일~15일',
       );
       expect(
         head(_s(asked: SalesSpan.week, span: 'week', start: '2026-10-26', end: '2026-11-01', elapsedEnd: '2026-11-01')),
-        '매장 · 2026년 10월 26일~11월 1일',
+        '2026년 10월 26일~11월 1일',
       );
       expect(
         head(_s(asked: SalesSpan.year, span: 'year', start: '2026-01-01', end: '2026-12-31')),
-        '매장 · 2026년 (11월 14일까지)',
+        '2026년 (11월 14일까지)',
       );
       expect(
         head(_s(asked: SalesSpan.year, span: 'year', start: '2025-01-01', end: '2025-12-31', elapsedEnd: '2025-12-31')),
-        '매장 · 2025년',
+        '2025년',
       );
       expect(
         head(_s(start: '2026-12-01', end: '2026-12-31', elapsedEnd: null)),
-        '매장 · 2026년 12월',
+        '2026년 12월',
         reason: '앞날의 기간',
       );
     });
@@ -320,17 +324,18 @@ void main() {
         ),
         SalesSpan.month,
       );
-      expect(shareText('매장', mixed).split('\n').sublist(1), [
-        '매출 90,000원 · 방문 2건',
+      expect(shareText('매장', mixed).split('\n').sublist(2), [
+        '매출 90,000원, 방문 2건',
         '안 고름 40,000원 / 기타 50,000원',
-        '목욕 100,000원(2건) · 할인이나 추가 금액 -10,000원',
+        '목욕 100,000원(2건)',
+        '할인이나 추가 금액 -10,000원',
       ]);
 
       final empty = SalesSummary.fromJson(
         salesSummaryJson(revenue: 0, visitCount: 0, payments: [], menus: []),
         SalesSpan.month,
       );
-      expect(shareText('매장', empty), '매장 · 2026년 11월 (14일까지)\n매출 0원 · 방문 0건');
+      expect(shareText('매장', empty), '매장\n2026년 11월 (14일까지)\n매출 0원, 방문 0건');
     });
   });
 

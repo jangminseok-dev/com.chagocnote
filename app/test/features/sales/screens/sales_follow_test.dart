@@ -481,10 +481,13 @@ void main() {
       final text = w.setup.shareSheet.shared.single;
       expect(
         text,
-        'Hiss Haus · 2026년 11월 (14일까지)\n'
-        '매출 3,250,000원 · 방문 48건\n'
+        'Hiss Haus\n'
+        '2026년 11월 (14일까지)\n'
+        '매출 3,250,000원, 방문 48건\n'
         '카드 2,400,000원 / 현금 550,000원 / 계좌 300,000원\n'
-        '전체 미용 2,100,000원(30건) · 목욕 750,000원(15건) · 스파 400,000원(8건)',
+        '전체 미용 2,100,000원(30건)\n'
+        '목욕 750,000원(15건)\n'
+        '스파 400,000원(8건)',
       );
       for (final name in ['보리', '코코', '두부', '몽이']) {
         expect(text.contains(name), isFalse, reason: name);
@@ -504,7 +507,7 @@ void main() {
       await tester.tap(find.text(AppStrings.salesShare));
       await settle(tester);
 
-      expect(w.setup.shareSheet.shared.single, startsWith('Hiss Haus · 2026년 10월\n매출 6,100,000원'));
+      expect(w.setup.shareSheet.shared.single, startsWith('Hiss Haus\n2026년 10월\n매출 6,100,000원'));
     });
 
     testWidgets('공유 시트가 실패하면 스낵바로 알린다', (tester) async {

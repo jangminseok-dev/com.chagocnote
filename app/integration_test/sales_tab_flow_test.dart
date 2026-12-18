@@ -238,7 +238,7 @@ void main() {
       await shot('S10-share');
       soft(share.shared.length == 1, '공유 시트가 한 번 불리지 않았다(${share.shared.length})');
       final text = share.shared.isEmpty ? '' : share.shared.first;
-      soft(text.contains('매출 ${won(monthRevenue)}원 · 방문 4건'), '글에 매출·방문 수가 없다');
+      soft(text.contains('매출 ${won(monthRevenue)}원, 방문 4건'), '글에 매출·방문 수가 없다');
       soft(text.contains('${AppStrings.paymentCard} 30,000원'), '글에 결제 수단이 없다');
       soft(text.contains('할인이나 추가 금액 25,000원'), '글에 조정 줄이 없다');
       for (final name in ['콩이', '두부', '보리', '김민지', '박두부', '최보리', '010']) {

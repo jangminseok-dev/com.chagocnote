@@ -13,9 +13,6 @@ const _mask = '전화번호 앞자리를 가리는 표시 — 글을 잇는 것�
 /// 남겨 둔 줄 — 까닭마다 (파일, 줄 그대로, 그 파일에 있는 수). 줄을 고치면 여기서도 고치거나 지운다.
 const _allowed = <String, List<(String, String, int)>>{
   _layout: [
-    ('features/sales/state/sales_rules.dart', r''''$shopName · ${_sharePeriod(s)}',''', 1),
-    ('features/sales/state/sales_rules.dart', r''''매출 ${won(s.revenue)}원 · 방문 ${s.visitCount}건',''', 1),
-    ('features/sales/state/sales_rules.dart', r'''].join(' · '),''', 1),
     ('features/visit/screens/calendar_tab.dart', r'''].join(' · '),''', 1),
     ('features/visit/screens/draft_screen.dart', r''''${c.name} · ${maskedTail(c.phoneMasked)}',''', 1),
     ('features/visit/screens/program_screen.dart', r"""? '${AppStrings.programActive} · ${AppStrings.programStartedOnLine(p.startedOn)}'""", 1),

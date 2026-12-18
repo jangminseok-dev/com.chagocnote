@@ -199,17 +199,16 @@ String _sharePeriod(SalesSummary s) {
 }
 
 /// 요약을 글로(설계 ⑧ 3.4). 기간·매출·방문 수·결제 수단별·메뉴별만 담는다 —
-/// 아이와 보호자의 이름·번호는 넣지 않는다.
+/// 아이와 보호자의 이름·번호는 넣지 않는다. 화면 밖으로 나가는 글이라 쉼표와 줄바꿈으로만 나눈다 —
+/// 매장 이름, 기간, 매출과 방문 수, 결제 수단, 그리고 메뉴마다 한 줄.
 String shareText(String shopName, SalesSummary s) => [
-  '$shopName · ${_sharePeriod(s)}',
-  '매출 ${won(s.revenue)}원 · 방문 ${s.visitCount}건',
+  shopName,
+  _sharePeriod(s),
+  '매출 ${won(s.revenue)}원, 방문 ${s.visitCount}건',
   if (s.payments.isNotEmpty)
     [for (final p in s.payments) '${paymentLabel(p.method)} ${won(p.amount)}원'].join(' / '),
-  if (s.menus.isNotEmpty)
-    [
-      for (final m in s.menus)
-        m.menuId == null ? '${m.name} ${won(m.amount)}원' : '${m.name} ${won(m.amount)}원(${m.count}건)',
-    ].join(' · '),
+  for (final m in s.menus)
+    m.menuId == null ? '${m.name} ${won(m.amount)}원' : '${m.name} ${won(m.amount)}원(${m.count}건)',
 ].join('\n');
 
 /// 방문 목록 화면의 조건.
