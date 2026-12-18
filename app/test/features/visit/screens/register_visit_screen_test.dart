@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:chagocnote/core/router/app_router.dart';
 import 'package:chagocnote/core/router/screen_keys.dart';
 import 'package:chagocnote/design/tokens/app_colors.dart';
+import 'package:chagocnote/design/widgets/app_bullet_line.dart';
 import 'package:chagocnote/design/widgets/app_button.dart';
 import 'package:chagocnote/core/time/today_provider.dart';
+import 'package:chagocnote/design/widgets/app_name_note.dart';
 import 'package:chagocnote/features/visit/api/visit_models.dart';
 import 'package:chagocnote/features/visit/state/visit_prefill.dart';
 import 'package:chagocnote/l10n/app_strings.dart';
@@ -143,7 +145,7 @@ void main() {
     await _pickCustomer(tester);
 
     expect(find.text(AppStrings.reserveWhenTitle), findsOneWidget);
-    expect(find.text('이수진 · ··5678'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is AppNameNote && w.name == '이수진' && w.note == '5678'), findsOneWidget);
     expect(setup.calls, contains('GET /v1/shops/3/visits/defaults'));
     expect(
       setup.adapter.requests
@@ -366,7 +368,8 @@ void main() {
     expect(tileColor('14:00'), AppColors.white);
 
     await _tapLabel(tester, '15:00');
-    expect(find.text('· ${AppStrings.warningOverlap}'), findsOneWidget);
+    // 경고는 글머리 점(그림)과 함께 — 글에는 기호가 없다.
+    expect(find.widgetWithText(AppBulletLine, AppStrings.warningOverlap), findsOneWidget);
     expect(tester.widget<AppButton>(_save()).onPressed, isNotNull);
   });
 
@@ -783,7 +786,7 @@ void main() {
     await settle(tester);
 
     expect(find.text(AppStrings.reserveWhenTitle), findsOneWidget);
-    expect(find.text('한지우 · ··1122'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is AppNameNote && w.name == '한지우' && w.note == '1122'), findsOneWidget);
   });
 
   testWidgets('다음 예약 초안으로 열면 ①을 건너뛰고 채워 열며, "지난번처럼"을 부르지 않는다', (tester) async {

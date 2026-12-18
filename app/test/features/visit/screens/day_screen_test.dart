@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:chagocnote/core/proxy/media_images.dart';
 import 'package:chagocnote/core/router/screen_keys.dart';
-import 'package:chagocnote/core/time/grooming_cycle.dart';
 import 'package:chagocnote/core/storage/prefs_store.dart';
 import 'package:chagocnote/core/time/today_provider.dart';
 import 'package:chagocnote/design/widgets/app_button.dart';
@@ -353,7 +352,7 @@ void main() {
       });
       expect(find.text(AppStrings.completeTitle), findsOneWidget);
       expect(
-        find.textContaining(AppStrings.nextDraftLine(4, '10월 21일 수 13:00', draftSourceLabel(CycleSource.none))),
+        find.text(AppStrings.nextDraftLine(4, '10월 21일 수 13:00')),
         findsOneWidget,
       );
       await tester.tap(_button(AppStrings.close));
@@ -736,7 +735,7 @@ void main() {
 
     await tester.tap(find.bySemanticsLabel(AppStrings.addReservation));
     await settle(tester);
-    await tester.tap(find.text('이수진 · 010-12··-5678'));
+    await tester.tap(find.text('010-12··-5678'));
     await settle(tester);
 
     expect(find.byKey(ScreenKeys.registerVisit), findsOneWidget);

@@ -225,7 +225,7 @@ void main() {
     await _tap(tester, _button(AppStrings.wrapUpSkip));
 
     expect(find.text(AppStrings.wrapUpDoneToday), findsOneWidget);
-    expect(find.text(AppStrings.wrapUpDoneCounts(2, 1)), findsOneWidget);
+    expect(find.bySemanticsLabel(AppStrings.wrapUpDoneCounts(2, 1).join(', ')), findsOneWidget);
     expect(find.text(AppStrings.wrapUpSkipped(2)), findsOneWidget);
     expect(find.textContaining('원'), findsNothing);
 

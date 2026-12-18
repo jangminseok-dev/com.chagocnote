@@ -22,6 +22,7 @@ import 'package:chagocnote/core/router/screen_keys.dart';
 import 'package:chagocnote/design/tokens/app_colors.dart';
 import 'package:chagocnote/design/widgets/app_button.dart';
 import 'package:chagocnote/design/widgets/app_chip.dart';
+import 'package:chagocnote/design/widgets/app_name_note.dart';
 import 'package:chagocnote/design/widgets/pressable.dart';
 import 'package:chagocnote/features/visit/api/visit_models.dart';
 import 'package:chagocnote/features/visit/screens/visit_labels.dart';
@@ -413,15 +414,14 @@ List<String> candidates() => find
     .map((w) => '${w.semanticLabel}${w.selected == true ? ' [고름]' : ''}')
     .toList();
 
-/// 후보 줄에 보이는 "이름 · 뒷자리" 글자. 메모에는 개수만 적는다 — 가짜 번호라도 번호를 로그에 남기지 않는다.
-List<String> candidateTexts() => find
+/// 후보 줄의 "이름  끝번호". 메모에는 개수만 적는다 — 가짜 번호라도 번호를 로그에 남기지 않는다.
+List<AppNameNote> candidateTexts() => find
     .descendant(
       of: find.byKey(ScreenKeys.visitDraft),
-      matching: find.byType(Text),
+      matching: find.byWidgetPredicate((w) => w is AppNameNote && (w.noteLabel ?? '').startsWith('끝번호')),
     )
     .evaluate()
-    .map((e) => (e.widget as Text).data ?? '')
-    .where((d) => d.contains(' · ··'))
+    .map((e) => e.widget as AppNameNote)
     .toList();
 
 bool ownerGuessedChip() {

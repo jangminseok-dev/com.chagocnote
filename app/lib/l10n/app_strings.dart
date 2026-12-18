@@ -346,7 +346,7 @@ class AppStrings {
   static const wrapUpStopCounting = '알림장은 앞으로 남은 일로 세지 않기';
   static const wrapUpDoneToday = '오늘 일을 다 마쳤어요';
   static const wrapUpDonePast = '이날 일을 다 마쳤어요';
-  static String wrapUpDoneCounts(int completed, int reports) => '완료 $completed · 알림장 $reports';
+  static List<String> wrapUpDoneCounts(int completed, int reports) => ['완료 $completed', '알림장 $reports'];
   static String wrapUpSkipped(int n) => '$n개는 남겨 뒀어요';
   static const wrapUpReview = '다시 보기';
 
@@ -412,8 +412,7 @@ class AppStrings {
   static const unmarkClosedDate = '휴무 취소';
 
   /// 완료 시트의 다음 예약 줄(⑬ 설계 3.4) — 간격의 출처([source] — `draftSourceLabel`)를 말한다.
-  static String nextDraftLine(int weeks, String when, String source) =>
-      '$weeks주 뒤 $when · $source';
+  static String nextDraftLine(int weeks, String when) => '$weeks주 뒤 $when';
 
   // ⑬ 미용 주기의 말(설계 3.1 의 표 — `core/time/grooming_cycle.dart` 가 고른다).
   static String cycleManual(int weeks) => '$weeks주마다 와요';
@@ -829,8 +828,8 @@ class AppStrings {
   static String unresolvedBanner(int count) => '정리 안 된 예약 $count건';
   static String dayHeading(int day, int weekday) =>
       '$day일 ${weekdaysLong[weekday - 1]}';
-  static String previewCounts(int visits, int completed) =>
-      completed > 0 ? '$visits마리 · $completed마리 완료' : '$visits마리';
+  static List<String> previewCounts(int visits, int completed) =>
+      ['$visits마리', if (completed > 0) '$completed마리 완료'];
   static const settingsSchedule = '일정';
   static const settingsMenus = '메뉴';
   static const opensAtLabel = '여는 시각';

@@ -32,7 +32,7 @@ void main() {
     ]);
     expect(remainingWords(counts(report: 3)), [(WrapUpKind.reportUnsent, AppStrings.remainingReportUnsent(3))]);
     expect(remainingWords(counts()), isEmpty);
-    expect(remainingLine(counts(unpaid: 2, report: 1)), '결제 안 적음 2 · 알림장 안 보냄 1');
+    expect(remainingLine(counts(unpaid: 2, report: 1)), '결제 안 적음 2, 알림장 안 보냄 1');
   });
 
   test('결제 장의 저장 — 기록이 없으면 총액·수단만, 있으면 다른 칸·사진 자리·버전 그대로', () {

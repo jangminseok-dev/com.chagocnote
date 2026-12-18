@@ -108,7 +108,11 @@ void main() {
     final closed = await _open(tester, setup);
 
     expect(find.byKey(ScreenKeys.visitEdit), findsOneWidget);
-    expect(find.text('이수진 · ${AppStrings.statusReserved}'), findsOneWidget);
+    // 보호자는 왼쪽, 상태는 같은 줄의 오른쪽 끝.
+    expect(
+      tester.getRect(find.text(AppStrings.statusReserved)).left,
+      greaterThan(tester.getRect(find.text('이수진')).right),
+    );
     expect(find.text(AppStrings.durationText(90)), findsOneWidget);
     await _tapLabel(tester, '15:00');
     await _tapLabel(tester, '보리');

@@ -284,8 +284,12 @@ void main() {
     expect(find.text(AppStrings.completeTitle), findsOneWidget);
     // 줄은 간격의 출처를 말한다(⑬) — 이 초안은 매장 기본 간격으로 어림했다.
     expect(
-      find.text(AppStrings.nextDraftLine(4, '10월 30일 금 14:00', draftSourceLabel(CycleSource.none))),
+      find.text(AppStrings.nextDraftLine(4, '10월 30일 금 14:00')),
       findsOneWidget,
+    );
+    expect(
+      tester.getTopLeft(find.text(draftSourceLabel(CycleSource.none))).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.text(AppStrings.nextDraftLine(4, '10월 30일 금 14:00'))).dy),
     );
     expect(find.text(AppStrings.nextDraftCaption), findsOneWidget);
     await _tap(tester, _button(AppStrings.close));
@@ -396,10 +400,11 @@ void main() {
         server([nextDraftJson(startsAt: '2026-11-13T14:00:00+09:00', cycleWeeks: 6, cycleSource: 'computed')]),
       );
       expect(
-        find.text(AppStrings.nextDraftLine(6, '11월 13일 금 14:00', draftSourceLabel(CycleSource.computed))),
+        find.text(AppStrings.nextDraftLine(6, '11월 13일 금 14:00')),
         findsOneWidget,
       );
-      expect(find.text('6주 뒤 11월 13일 금 14:00 · 보통 오는 간격'), findsOneWidget);
+      expect(find.text('6주 뒤 11월 13일 금 14:00'), findsOneWidget);
+      expect(find.text(draftSourceLabel(CycleSource.computed)), findsOneWidget);
       // 어림이 아니면 매장의 기본 간격을 바꾸는 줄이 없다.
       expect(find.text(AppStrings.changeDefaultInterval), findsNothing);
     });
@@ -417,7 +422,8 @@ void main() {
 
       expect(setup.calls, contains('PUT /v1/shops/3/pets/11/grooming-cycle'));
       expect(setup.calls.where((c) => c.endsWith('/next-draft')), hasLength(2));
-      expect(find.text('7주 뒤 11월 20일 금 14:00 · 직접 정한 간격'), findsOneWidget);
+      expect(find.text('7주 뒤 11월 20일 금 14:00'), findsOneWidget);
+      expect(find.text('직접 정한 간격'), findsOneWidget);
 
       await _tap(tester, _button(AppStrings.actionNextReservation));
       expect(find.byKey(ScreenKeys.registerVisit), findsOneWidget);
@@ -441,7 +447,8 @@ void main() {
       expect(s.settingsPuts, [
         {'default_cycle_weeks': 6},
       ]);
-      expect(find.text('6주 뒤 11월 13일 금 14:00 · 매장 기본 간격(예상)'), findsOneWidget);
+      expect(find.text('6주 뒤 11월 13일 금 14:00'), findsOneWidget);
+      expect(find.text('매장 기본 간격(예상)'), findsOneWidget);
     });
 
     testWidgets('직원에게는 [기본 간격 바꾸기]가 없고 [간격 바꾸기]는 있다', (tester) async {

@@ -1,3 +1,4 @@
+import 'package:chagocnote/design/widgets/app_bullet_line.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -326,10 +327,7 @@ class _VisitFormState extends ConsumerState<VisitForm> {
           for (final w in chosen.warnings)
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.xs),
-              child: Text(
-                '· ${warningLabel(w)}',
-                style: AppTypography.bodyStrong,
-              ),
+              child: AppBulletLine(warningLabel(w), style: AppTypography.bodyStrong),
             ),
         if (selection?.error != null)
           Padding(

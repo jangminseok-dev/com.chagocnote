@@ -5,6 +5,7 @@ import 'package:chagocnote/design/widgets/app_button.dart';
 import 'package:chagocnote/design/widgets/app_chip.dart';
 import 'package:chagocnote/core/proxy/clipboard.dart';
 import 'package:chagocnote/core/time/today_provider.dart';
+import 'package:chagocnote/design/widgets/app_name_note.dart';
 import 'package:chagocnote/l10n/app_strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -61,7 +62,7 @@ void main() {
       expect(find.byKey(ScreenKeys.visitDraft), findsOneWidget);
       expect(draftBody, {'text': _text});
       expect(find.text(_text), findsOneWidget);
-      expect(find.text('이수진 · ··5678'), findsOneWidget);
+      expect(find.byWidgetPredicate((w) => w is AppNameNote && w.name == '이수진' && w.note == '5678'), findsOneWidget);
       expect(find.text('두부'), findsOneWidget);
       expect(find.text('10월 2일 금'), findsOneWidget);
       expect(find.text('14:30'), findsOneWidget);
@@ -163,7 +164,7 @@ void main() {
     // 누구인지 짐작이라 보호자 줄에도 표시가 붙는다.
     expect(_guessChips(), findsOneWidget);
 
-    await tester.tap(find.text('김민지 · ··4321'));
+    await tester.tap(find.byWidgetPredicate((w) => w is AppNameNote && w.name == '김민지' && w.note == '4321'));
     await settle(tester);
     expect(
       tester.widget<AppButton>(_button(AppStrings.draftContinue)).onPressed,
@@ -173,7 +174,7 @@ void main() {
     await tester.tap(_button(AppStrings.draftContinue));
     await settle(tester);
     expect(find.text(AppStrings.reserveWhenTitle), findsOneWidget);
-    expect(find.text('김민지 · ··4321'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is AppNameNote && w.name == '김민지' && w.note == '4321'), findsOneWidget);
   });
 
   testWidgets('후보가 없으면 [고객 찾기]로 ①에 가고, 고른 뒤 ②가 초안의 날짜·시각·메뉴로 채워진다', (
@@ -236,7 +237,7 @@ void main() {
     await settle(tester);
 
     expect(calls, 2);
-    expect(find.text('이수진 · ··5678'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is AppNameNote && w.name == '이수진' && w.note == '5678'), findsOneWidget);
     expect(find.text(AppStrings.draftEmptyValue), findsNWidgets(3));
     expect(_guessChips(), findsNothing);
   });

@@ -111,7 +111,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel(AppStrings.addReservation));
     await settle(tester);
     expect(find.byKey(ScreenKeys.registerVisit), findsOneWidget);
-    await tester.tap(find.text('이수진 · 010-12··-5678'));
+    await tester.tap(find.text('010-12··-5678'));
     await settle(tester);
     expect(find.bySemanticsLabel('9월 25일 금'), findsOneWidget);
     // 다음 달의 날에 저장하면 달력도 그달로 옮겨 간다.

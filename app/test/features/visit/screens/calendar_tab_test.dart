@@ -186,7 +186,9 @@ void main() {
     await _pumpHome(tester, setup);
 
     expect(find.text(AppStrings.dayHeading(22, 2)), findsOneWidget);
-    expect(find.text(AppStrings.previewCounts(2, 1)), findsOneWidget);
+    expect(find.bySemanticsLabel(AppStrings.dayHeading(22, 2)), findsWidgets);
+    expect(find.text('2마리'), findsOneWidget);
+    expect(find.text('1마리 완료'), findsOneWidget);
     expect(find.text('두부'), findsOneWidget);
     expect(find.text('보리'), findsOneWidget);
 
@@ -442,18 +444,18 @@ void main() {
     addTearDown(setup.container.dispose);
     await _pumpHome(tester, setup);
 
-    final line = '${AppStrings.remainingUnpaid(2)} · ${AppStrings.remainingReportUnsent(1)}';
-    expect(find.text(line), findsOneWidget);
+    final line = '${AppStrings.remainingUnpaid(2)}, ${AppStrings.remainingReportUnsent(1)}';
+    expect(find.bySemanticsLabel(line), findsOneWidget);
 
     // 앞날(25일)을 고르면 확인할 것의 수.
     await tester.tap(find.bySemanticsLabel(RegExp('9월 25일')).first);
     await settle(tester);
     expect(find.text(AppStrings.checkCount(1)), findsOneWidget);
-    expect(find.text(line), findsNothing);
+    expect(find.bySemanticsLabel(line), findsNothing);
 
     await tester.tap(find.bySemanticsLabel(RegExp('9월 22일')).first);
     await settle(tester);
-    await tester.tap(find.text(line));
+    await tester.tap(find.bySemanticsLabel(line));
     await settle(tester);
     expect(find.byKey(ScreenKeys.wrapUp), findsOneWidget);
   });

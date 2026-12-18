@@ -13,23 +13,11 @@ const _mask = '전화번호 앞자리를 가리는 표시 — 글을 잇는 것�
 /// 남겨 둔 줄 — 까닭마다 (파일, 줄 그대로, 그 파일에 있는 수). 줄을 고치면 여기서도 고치거나 지운다.
 const _allowed = <String, List<(String, String, int)>>{
   _layout: [
-    ('features/visit/screens/calendar_tab.dart', r'''].join(' · '),''', 1),
-    ('features/visit/screens/draft_screen.dart', r''''${c.name} · ${maskedTail(c.phoneMasked)}',''', 1),
-    ('features/visit/screens/register_visit_screen.dart', r''': '${customer.name} · ${maskedTail(customer.phone)}',''', 1),
-    ('features/visit/screens/register_visit_screen.dart', r''''${card.name} · ${card.phoneMasked}',''', 1),
-    ('features/visit/screens/visit_edit_screen.dart', r''''${ownerLabel(visit.customer)} · ${statusLabel(visit.status)}',''', 1),
-    ('features/visit/screens/wrap_up_screen.dart', r''''${hhmm(visit.startsAt.wall)} · ${menusLabel(visit.menus)}',''', 1),
-    ('features/visit/state/wrap_up_rules.dart', r'''String remainingLine(DayCounts counts) => [for (final w in remainingWords(counts)) w.$2].join(' · ');''', 1),
-    ('l10n/app_strings.dart', r'''static String wrapUpDoneCounts(int completed, int reports) => '완료 $completed · 알림장 $reports';''', 1),
-    ('l10n/app_strings.dart', r''''$weeks주 뒤 $when · $source';''', 1),
-    ('l10n/app_strings.dart', r'''completed > 0 ? '$visits마리 · $completed마리 완료' : '$visits마리';''', 1),
     ('l10n/app_strings.dart', r'''static const reportTrainingSampleProgram = '입질 없는 미용 · 4회차';''', 1),
   ],
   _bullet: [
-    ('features/visit/screens/visit_form.dart', r''''· ${warningLabel(w)}',''', 1),
   ],
   _mask: [
-    ('features/customer/state/customer_input.dart', r'''return '··$last';''', 1),
   ],
 };
 

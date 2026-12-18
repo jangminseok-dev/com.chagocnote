@@ -12,11 +12,15 @@ class AppWordsLine extends StatelessWidget {
     super.key,
     this.style = AppTypography.caption,
     this.leadStyle,
+    this.alignment = WrapAlignment.start,
   });
 
   final List<String> words;
   final TextStyle style;
   final TextStyle? leadStyle;
+
+  /// 줄 안에서 값들을 어디에 모을지(가운데 놓인 글 아래라면 [WrapAlignment.center]).
+  final WrapAlignment alignment;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +29,7 @@ class AppWordsLine extends StatelessWidget {
       label: words.join(', '),
       child: ExcludeSemantics(
         child: Wrap(
+          alignment: alignment,
           spacing: AppSpacing.md,
           children: [
             for (var i = 0; i < words.length; i++)

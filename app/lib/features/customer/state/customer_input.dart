@@ -30,12 +30,6 @@ String phoneTail(String phoneMasked) => phoneMasked.length >= 4
     ? phoneMasked.substring(phoneMasked.length - 4)
     : phoneMasked;
 
-/// 끝번호 앞에 가린 표시를 붙인 `··5678`.
-String maskedTail(String phoneMasked) {
-  final last = phoneTail(phoneMasked);
-  return '··$last';
-}
-
 /// 몸무게(kg). 0 초과, 999.9 이하, 소수 한 자리까지. 아니면 null.
 double? parseWeight(String raw) {
   final text = raw.trim();

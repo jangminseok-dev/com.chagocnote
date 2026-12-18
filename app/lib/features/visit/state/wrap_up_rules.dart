@@ -28,8 +28,8 @@ List<(WrapUpKind, String)> remainingWords(DayCounts counts) => [
     (WrapUpKind.reportUnsent, AppStrings.remainingReportUnsent(counts.reportUnsent)),
 ];
 
-/// 달력의 고른 날 카드 — 남은 일을 한 줄로(없으면 빈 글).
-String remainingLine(DayCounts counts) => [for (final w in remainingWords(counts)) w.$2].join(' · ');
+/// 달력의 고른 날 카드 — 남은 일을 화면 읽기가 한 번에 읽는 글로(없으면 빈 글). 화면에는 간격을 두고 놓는다.
+String remainingLine(DayCounts counts) => [for (final w in remainingWords(counts)) w.$2].join(', ');
 
 /// 결제 장의 [저장] — 기록 전체 교체지만 총액·결제 수단만 바꾼다(다른 칸·사진 자리·버전은 읽은 기록 그대로).
 /// 기록이 없으면 총액·수단만 있는 새 기록이다.

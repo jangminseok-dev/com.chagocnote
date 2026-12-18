@@ -185,9 +185,13 @@ class _NextReservationSheetState extends ConsumerState<_NextReservationSheet> {
             AppStrings.nextDraftLine(
               draft.cycleWeeks,
               '${dayLabel(draft.startsAt.wall)} ${hhmm(draft.startsAt.wall)}',
-              draftSourceLabel(draft.cycleSource),
             ),
             style: AppTypography.bodyStrong,
+            textAlign: TextAlign.center,
+          ),
+          Text(
+            draftSourceLabel(draft.cycleSource),
+            style: AppTypography.caption,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.xs),

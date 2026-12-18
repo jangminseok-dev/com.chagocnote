@@ -1,3 +1,4 @@
+import 'package:chagocnote/design/widgets/app_words_line.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -272,11 +273,7 @@ class _Who extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(visitsTitle([visit]), style: AppTypography.titleKo, overflow: TextOverflow.ellipsis),
-                    Text(
-                      '${hhmm(visit.startsAt.wall)} · ${menusLabel(visit.menus)}',
-                      style: AppTypography.caption,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    AppWordsLine([hhmm(visit.startsAt.wall), menusLabel(visit.menus)]),
                   ],
                 ),
               ),
@@ -444,13 +441,13 @@ class _Done extends ConsumerWidget {
         ),
         if (day != null) ...[
           const SizedBox(height: AppSpacing.sm),
-          Text(
+          AppWordsLine(
             AppStrings.wrapUpDoneCounts(
               day.counts.completed,
               day.items.where((i) => i.marks.contains(VisitMark.reportSent)).length,
             ),
             style: AppTypography.body,
-            textAlign: TextAlign.center,
+            alignment: WrapAlignment.center,
           ),
         ],
         if (skipped > 0) ...[
