@@ -389,6 +389,12 @@
   font-size: 13px;
 }
 
+/* 이은 날은 가족 번호 옆에 회색으로 띄워 놓는다 — 가운뎃점으로 잇지 않는다(2026-12-17 사용자 결정). */
+.family .joined {
+  margin-left: 4px;
+  color: var(--mute);
+}
+
 .invite {
   margin: 12px 0 6px;
 }

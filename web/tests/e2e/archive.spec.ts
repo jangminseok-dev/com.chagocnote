@@ -241,7 +241,7 @@ test('가족 초대 → 다른 계정이 잇고 함께 본다 → 쓴 초대는 
   const family = page.locator('[data-section="family"]')
   await expect(family.getByText('가족 한 명이 함께 보기 시작했어요')).toHaveCount(1)
   await expect(family.getByRole('listitem')).toHaveCount(1)
-  await expect(family.getByRole('listitem').first()).toContainText(/^가족 1 · \d+월 \d+일에 연결/)
+  await expect(family.getByRole('listitem').first()).toContainText(/^가족 1 \d+월 \d+일에 연결/)
   await page.reload()
   await expect(family.getByText('가족 한 명이 함께 보기 시작했어요')).toHaveCount(0)
 

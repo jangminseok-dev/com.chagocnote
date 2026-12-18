@@ -4,7 +4,7 @@ import { FamilyInviteButton } from './FamilyInviteButton'
 import styles from './Member.module.css'
 
 /**
- * 함께 보는 가족(⑫ 설계 3.5) — 기본 보호자에게만. 한 사람에 한 줄(`가족 N · 이은 날`)과 [끊기], [가족 모두 끊기],
+ * 함께 보는 가족(⑫ 설계 3.5) — 기본 보호자에게만. 한 사람에 한 줄(`가족 N` 과 그 옆의 회색 `이은 날에 연결`)과 [끊기], [가족 모두 끊기],
  * 초대 단추와 한 줄 설명. 이름·계정은 없다 — 이은 날이 단서다(모르는 날에 이어진 줄이면 그 줄만 끊고 새 초대를 보낸다).
  * 매장이 가족 수를 0 으로 정했으면 그리지 않는다.
  */
@@ -23,7 +23,9 @@ export function FamilySection({ linkId, members, count, max }: { linkId: number;
         <ul>
           {members.map((member, index) => (
             <li key={member.family_id}>
-              가족 {index + 1} · {koreanDate(member.linked_at.slice(0, 10))}에 연결
+              <span>
+                가족 {index + 1} <span className={styles.joined}>{koreanDate(member.linked_at.slice(0, 10))}에 연결</span>
+              </span>
               <form method="post" action={`/me/${linkId}/family-unlink`}>
                 <input type="hidden" name="family_id" value={member.family_id} />
                 <button className={styles.plain} type="submit">

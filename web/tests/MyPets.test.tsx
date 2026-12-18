@@ -124,13 +124,14 @@ const PRIMARY: ShopPets = {
   ],
 }
 
-test('기본 보호자에게는 한 사람에 한 줄(가족 N · 이은 날)과 끊기, 모두 끊기, 초대 단추와 설명이 있다', () => {
+test('기본 보호자에게는 한 사람에 한 줄(가족 N 과 회색의 이은 날)과 끊기, 모두 끊기, 초대 단추와 설명이 있다', () => {
   const { all } = show([PRIMARY])
 
   const family = all('family')[0]
   expect(family).toHaveTextContent('함께 보는 가족')
   const rows = within(family).getAllByRole('listitem')
-  expect(rows.map((row) => row.textContent?.replace('끊기', '').trim())).toEqual(['가족 1 · 11월 16일에 연결', '가족 2 · 11월 20일에 연결'])
+  expect(rows.map((row) => row.textContent?.replace('끊기', '').trim())).toEqual(['가족 1 11월 16일에 연결', '가족 2 11월 20일에 연결'])
+  expect(within(rows[0]).getByText('11월 16일에 연결').className).toMatch(/joined/)
   expect(rows[0].querySelector('form')).toHaveAttribute('action', '/me/11/family-unlink')
   expect(rows[0].querySelector('input[name="family_id"]')).toHaveAttribute('value', '21')
   expect(within(family).getByRole('button', { name: '가족 모두 끊기' })).toBeInTheDocument()

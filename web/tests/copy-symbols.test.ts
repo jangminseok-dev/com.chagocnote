@@ -7,7 +7,6 @@ import { expect, test } from 'vitest'
 const SYMBOLS = /[·—→]/
 
 const LAW = '개인정보 수집과 이용을 알리는 법적인 글이라 고치지 않는다'
-const LAYOUT = '서로 다른 값을 이은 줄 — 배치를 바꾸는 묶음에서 고치고 여기서 지운다'
 
 /** 남겨 둔 줄 — [파일, 줄에 든 글, 까닭]. 고치면 여기서도 지운다(쓰이지 않는 것이 남아 있어도 실패한다). */
 const ALLOWED = [
@@ -16,7 +15,6 @@ const ALLOWED = [
   ['components/IntakeForm.tsx', '개인정보 수집·이용에 동의해요', LAW],
   ['lib/intake.ts', '개인정보 수집·이용 안내에 동의해 주세요', LAW],
   ['components/IntakeForm.tsx', "shownConditions.join('·')", '화면에 보이지 않는다 — 서명을 다시 받을지 견주는 값이다'],
-  ['components/FamilySection.tsx', '가족 {index + 1} · {koreanDate(', LAYOUT],
 ] as const
 
 /** 주석을 걷어 낸 줄. 주소의 `//` 는 앞에 `:` 가 있어 남는다. */
