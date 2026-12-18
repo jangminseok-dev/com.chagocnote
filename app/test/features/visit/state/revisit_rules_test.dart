@@ -49,8 +49,11 @@ void main() {
       // 어림이면 주기를 말하지 않고 지난 사실만 — 36일 전 → 5주 전.
       expect(
         revisitRowLine(item(source: 'none', estimated: true, last: '2026-10-12'), today),
-        '5주 전에 왔어요 · 예상',
+        '5주 전에 왔어요',
       );
+      // 어림한 까닭은 줄에 잇지 않고 아랫줄에 따로 적는다.
+      expect(revisitRowNote(item(source: 'none', estimated: true, last: '2026-10-12')), AppStrings.revisitEstimatedNote);
+      expect(revisitRowNote(item()), isNull);
     });
 
     NextVisitDraft draft(String startsAt) =>

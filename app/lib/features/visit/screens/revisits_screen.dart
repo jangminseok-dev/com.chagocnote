@@ -11,6 +11,7 @@ import '../../../design/app_theme.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
+import '../../../design/widgets/app_end_line.dart';
 import '../../../design/widgets/app_back_button.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_error_retry.dart';
@@ -269,40 +270,67 @@ class _Row extends StatelessWidget {
   final VoidCallback onBook;
   final VoidCallback onNudge;
 
+  static const _photo = 40.0;
+
   @override
   Widget build(BuildContext context) {
+    final notes = [?revisitRowNote(item), ?nudged];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Pressable(
-            semanticLabel: item.petName,
-            onTap: onOpen,
-            child: AppPhotoTile(image: photo, size: 40),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          // 단추 둘은 글과 한 줄에 들어가지 않을 때만 아랫줄로 간다(좁은 폰, 큰 글자).
+          AppEndLine(
+            centered: true,
+            start: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Pressable(
                   semanticLabel: item.petName,
                   onTap: onOpen,
-                  child: Text(item.petName, style: AppTypography.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  child: AppPhotoTile(image: photo, size: _photo),
                 ),
-                Pressable(
-                  semanticLabel: '${AppStrings.cycleLabel} $line',
-                  onTap: busy ? null : onCycle,
-                  child: Text(line, style: AppTypography.caption),
+                const SizedBox(width: AppSpacing.md),
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Pressable(
+                        semanticLabel: item.petName,
+                        onTap: onOpen,
+                        child: Text(
+                          item.petName,
+                          style: AppTypography.bodyStrong,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      Pressable(
+                        semanticLabel: '${AppStrings.cycleLabel} $line',
+                        onTap: busy ? null : onCycle,
+                        child: Text(line, style: AppTypography.caption),
+                      ),
+                    ],
+                  ),
                 ),
-                if (nudged != null) Text(nudged!, style: AppTypography.caption),
+              ],
+            ),
+            end: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppButton(label: AppStrings.revisitBook, onPressed: busy ? null : onBook),
+                const SizedBox(width: AppSpacing.xs),
+                AppButton(label: AppStrings.revisitNudge, onPressed: busy ? null : onNudge),
               ],
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
-          AppButton(label: AppStrings.revisitBook, onPressed: busy ? null : onBook),
-          const SizedBox(width: AppSpacing.xs),
-          AppButton(label: AppStrings.revisitNudge, onPressed: busy ? null : onNudge),
+          // 근거와 안내한 날은 줄 아래에 폭을 다 쓴다 — 단추와 자리를 다투지 않는다.
+          for (final note in notes)
+            Padding(
+              padding: const EdgeInsets.only(left: _photo + AppSpacing.md),
+              child: Text(note, style: AppTypography.caption),
+            ),
         ],
       ),
     );

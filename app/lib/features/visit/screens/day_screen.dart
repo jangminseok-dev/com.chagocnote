@@ -26,7 +26,6 @@ import '../../../design/widgets/app_words_line.dart';
 import '../../../design/widgets/pressable.dart';
 import '../../../l10n/app_strings.dart';
 import '../../auth/state/shop_selection.dart';
-import '../api/visit_marks.dart';
 import '../api/visit_models.dart';
 import '../api/wrap_up_models.dart';
 import '../state/day_layout.dart';
@@ -635,9 +634,6 @@ class _Block extends StatelessWidget {
       scaler.scale(AppTypography.bodyStrong.fontSize!) * AppTypography.bodyStrong.height! +
       captionLines * scaler.scale(AppTypography.caption.fontSize!) * AppTypography.caption.height!;
 
-  /// 메뉴와 상태·표시가 한 줄에 함께 읽히는 폭.
-  static const _wideWidth = 200.0;
-
   /// 이름과 그 옆의 덧붙는 값 — 좁으면 한 줄에서 잘린다.
   static Widget _nameLine(String name, String note) => Text.rich(
     TextSpan(
@@ -650,6 +646,34 @@ class _Block extends StatelessWidget {
     overflow: TextOverflow.ellipsis,
   );
 
+  static double _widthOf(String text, TextScaler scaler) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: AppTypography.caption),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
+  }
+
+  /// [width] 에 들어가는 가장 긴 것 — 자리가 모자라면 뒤의 낱말(끝낸 일 → 확인 N)부터 빠지고,
+  /// 그래도 모자라면 [lead](상태)가 빠진다. [keep](겹침)은 끝까지 남는다.
+  static String _fit({
+    String? lead,
+    String? keep,
+    required List<String> rest,
+    required double width,
+    required TextScaler scaler,
+  }) {
+    for (var n = rest.length; n >= 0; n--) {
+      final text = [?lead, ?keep, ...rest.take(n)].join(', ');
+      if (text.isNotEmpty && _widthOf(text, scaler) <= width) return text;
+    }
+    return keep ?? lead ?? rest.first;
+  }
+
   @override
   Widget build(BuildContext context) {
     final inProgress = group.uniformStatus == VisitStatus.inProgress;
@@ -657,16 +681,20 @@ class _Block extends StatelessWidget {
     final name = visitsTitle(group.visits);
     final menus = menusLabel(group.first.menus);
     final status = statusLabel(group.uniformStatus ?? group.first.status);
-    final words = foldWords([
-      ..._cautionWords(group, unresolved: false, overlap: AppStrings.markOverlapShort),
+    // 겹침은 놓치면 안 되는 경고라 따로 든다 — 자리가 모자라도 마지막까지 남긴다.
+    final overlap = group.overlapping ? AppStrings.markOverlapShort : null;
+    final rest = [
+      if (group.checkCount > 0) AppStrings.checkCount(group.checkCount),
       for (final m in group.marks) markLabel(m),
-    ]);
+    ];
     return LayoutBuilder(
       builder: (context, constraints) {
         final scaler = MediaQuery.textScalerOf(context);
         // 30분처럼 짧은 블록은 이름 한 줄뿐이다(넘침 방지) — 메뉴를 이름 옆에 놓는다.
         final twoLines = constraints.maxHeight >= _heightFor(scaler, 1);
         final threeLines = constraints.maxHeight >= _heightFor(scaler, 2);
+        // 글이 쓸 수 있는 폭(바깥 2, 안쪽 16, 테두리 3).
+        final inner = constraints.maxWidth - 21;
         Widget caption(String text) =>
             Text(text, style: AppTypography.caption, maxLines: 1, overflow: TextOverflow.ellipsis);
         return Pressable(
@@ -695,21 +723,32 @@ class _Block extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (!twoLines)
-                  _nameLine(name, menus)
+                  // 한 줄뿐이면 메뉴가 먼저 잘리고 겹침은 오른쪽에 남는다.
+                  Row(
+                    children: [
+                      Expanded(child: _nameLine(name, menus)),
+                      if (overlap != null) ...[const SizedBox(width: AppSpacing.xs), caption(overlap)],
+                    ],
+                  )
                 else ...[
                   _nameLine(name, ownerLabel(group.first.customer)),
                   Row(
                     children: [
                       Expanded(child: caption(menus)),
                       const SizedBox(width: AppSpacing.xs),
-                      // 셋째 줄이 들어가지 않으면 표시를 상태 뒤에 쉼표로 붙인다 — 좁은 칸이면 상태만.
-                      if (threeLines || words.isEmpty || constraints.maxWidth < _wideWidth)
-                        caption(status)
-                      else
-                        Flexible(child: caption([status, ...words].join(', '))),
+                      // 셋째 줄이 있으면 상태만, 없으면 상태 뒤에 표시를 붙인다 — 메뉴에 폭의 절반은 남긴다(겹침은 빼고).
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: inner),
+                        child: caption(
+                          threeLines
+                              ? status
+                              : _fit(lead: status, keep: overlap, rest: rest, width: inner / 2, scaler: scaler),
+                        ),
+                      ),
                     ],
                   ),
-                  if (threeLines && words.isNotEmpty) caption(words.join(', ')),
+                  if (threeLines && (overlap != null || rest.isNotEmpty))
+                    caption(_fit(keep: overlap, rest: rest, width: inner, scaler: scaler)),
                 ],
               ],
             ),

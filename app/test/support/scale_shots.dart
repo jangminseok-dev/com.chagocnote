@@ -116,12 +116,15 @@ const layoutSizes = {
 
 /// [layoutSizes] 마다 화면이 넘치지 않는다. `SHOOT_SCALES` 면 `build/screens/scale/<name>-<크기>.png` 와,
 /// 화면 읽기가 읽는 글을 차례대로 적은 `<name>.txt` 도 남긴다(자료는 전부 가짜 값이다).
-/// [height] 는 내용이 다 보이는 높이다.
+/// [height] 는 내용이 다 보이는 높이다. 화면 위에 뜬 시트처럼 [screen] 밖의 것을 찍으려면 [target] 을 준다.
+/// 크기마다 더 볼 것이 있으면 [check] 에 적는다(크기 이름은 [layoutSizes] 의 열쇠다).
 void layoutShots(
   String name,
   Key screen,
   Future<void> Function(WidgetTester tester) open, {
   required double height,
+  Finder Function()? target,
+  void Function(WidgetTester tester, String size)? check,
 }) {
   for (final MapEntry(key: size, value: (width, scale)) in layoutSizes.entries) {
     testWidgets('폭 ${width.toInt()}, 글자 배율 $scale 에서 넘치지 않는다 — $name', (tester) async {
@@ -141,7 +144,7 @@ void layoutShots(
         final comparator = goldenFileComparator;
         goldenFileComparator = _Writer();
         try {
-          await expectLater(find.byKey(screen), matchesGoldenFile('$name-$size.png'));
+          await expectLater(target?.call() ?? find.byKey(screen), matchesGoldenFile('$name-$size.png'));
         } finally {
           goldenFileComparator = comparator;
         }
@@ -156,6 +159,7 @@ void layoutShots(
       }
       handle.dispose();
       expect(overflow, isNull);
+      check?.call(tester, size);
     });
   }
 }

@@ -6,9 +6,11 @@ import 'package:chagocnote/core/time/today_provider.dart';
 import 'package:chagocnote/design/app_theme.dart';
 import 'package:chagocnote/design/text_scale_limit.dart';
 import 'package:chagocnote/design/tokens/app_spacing.dart';
+import 'package:chagocnote/design/widgets/app_button.dart';
 import 'package:chagocnote/features/customer/api/customer_models.dart';
 import 'package:chagocnote/features/customer/screens/family_card_view.dart';
 import 'package:chagocnote/features/customer/state/customer_view_mode.dart';
+import 'package:chagocnote/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -123,6 +125,43 @@ void main() {
     await pushOnHome<Object?>(tester, setup, '/visits/day/2026-10-02');
   });
 
+  // 겹친 예약만 — 칸이 둘·셋으로 갈려 좁아져도 겹침이 남는지 본다(30분 칸, 한 시간 칸, 두 시간 칸).
+  layoutShots(
+    'value-day-overlap',
+    ScreenKeys.day,
+    height: 760,
+    // 겹침은 놓치면 안 되는 경고다 — 칸이 아무리 좁아도 일곱 칸 모두에 남는다(2026-12-18 사용자 결정).
+    check: (tester, size) => expect(find.textContaining(AppStrings.markOverlapShort), findsNWidgets(7)),
+    (tester) async {
+      Map<String, dynamic> item(int id, String start, String pet, String owner, int minutes, {String status = 'reserved', List<String>? marks, int checks = 0}) =>
+          dayItemJson(
+            _v(id, start, pet: pet, owner: owner, menus: ['전체 미용'], minutes: minutes, status: status),
+            overlapping: true,
+            customerCheckCount: checks,
+            marks: marks,
+          );
+      final backend = VisitTestBackend({
+        'GET /v1/shops/3/visits': (o, b) => FakeResponse(
+          statusCode: 200,
+          data: dayJson(
+            items: [
+              item(1, '10:00', '콩이', '김민지', 30),
+              item(2, '10:00', '두부', '이수진', 30),
+              item(3, '11:00', '몽이', '박하늘', 60, status: 'completed', marks: ['paid', 'report_sent']),
+              item(4, '11:00', '보리', '최유리', 60, checks: 2),
+              item(5, '11:30', '프린세스코코', '남궁유리나', 60),
+              item(6, '13:00', '초코', '정다운', 120, status: 'completed', marks: ['paid', 'report_sent', 'pass_used'], checks: 1),
+              item(7, '13:30', '나비', '한서윤', 60, status: 'in_progress'),
+            ],
+          ),
+        ),
+      });
+      final setup = await _setup(backend.call);
+      await setup.prefs.write(PrefsKeys.dayViewMode, 'timeline');
+      await pushOnHome<Object?>(tester, setup, '/visits/day/2026-10-02');
+    },
+  );
+
   layoutShots('value-visit', ScreenKeys.visitDetail, height: 1500, (tester) async {
     final backend = VisitTestBackend({
       'GET /v1/shops/3/visits/101': (o, b) => FakeResponse(
@@ -194,27 +233,47 @@ void main() {
   }
 
   for (final bucket in ['due', 'soon']) {
-    layoutShots('value-revisits-$bucket', ScreenKeys.revisits, height: 420, (tester) async {
-      final items = [
-        revisitItemJson(petId: 101, name: '보리', cycleWeeks: 4, dueDate: bucket == 'due' ? '2026-09-29' : '2026-10-05'),
-        revisitItemJson(
-          petId: 102,
-          name: '두부',
-          cycleSource: 'none',
-          estimated: true,
-          lastVisitDate: '2026-08-28',
-          dueDate: '2026-09-25',
-          nudgedOn: '2026-10-02',
-        ),
-        revisitItemJson(petId: 103, name: '프린세스코코', cycleWeeks: 10, dueDate: bucket == 'due' ? '2026-05-20' : '2026-10-02'),
-      ];
-      final backend = VisitTestBackend({
-        'GET /v1/shops/3/revisits/counts': (o, b) => const FakeResponse(statusCode: 200, data: {'soon': 3, 'due': 3}),
-        'GET /v1/shops/3/revisits': (o, b) => FakeResponse(statusCode: 200, data: revisitPageJson(items: items)),
-        'GET /v1/shops/3/revisit-settings': (o, b) => FakeResponse(statusCode: 200, data: revisitSettingsJson()),
-      });
-      final setup = await _setup(backend.call);
-      await pushOnHome<Object?>(tester, setup, '/revisits?bucket=$bucket');
-    });
+    layoutShots(
+      'value-revisits-$bucket',
+      ScreenKeys.revisits,
+      height: 420,
+      // 단추 둘은 자리가 있으면 줄의 오른쪽에, 모자랄 때만 아랫줄의 오른쪽 끝에 놓인다(2026-12-18 사용자 결정).
+      check: (tester, size) {
+        final name = tester.getRect(find.text('보리'));
+        final line = tester.getRect(find.textContaining('4주마다'));
+        final book = tester.getRect(find.widgetWithText(AppButton, AppStrings.revisitBook).first);
+        final nudge = tester.getRect(find.widgetWithText(AppButton, AppStrings.revisitNudge).first);
+        if (size == 'normal') {
+          expect(book.center.dy, inInclusiveRange(name.top, line.bottom));
+        } else {
+          expect(book.top, greaterThanOrEqualTo(line.bottom));
+        }
+        expect(nudge.right, closeTo(tester.getSize(find.byKey(ScreenKeys.revisits)).width - AppSpacing.lg, 1));
+        // 어림한 까닭은 줄 아래에 따로 있고 단추와 자리를 다투지 않는다.
+        expect(find.text(AppStrings.revisitEstimatedNote), findsOneWidget);
+      },
+      (tester) async {
+        final items = [
+          revisitItemJson(petId: 101, name: '보리', cycleWeeks: 4, dueDate: bucket == 'due' ? '2026-09-29' : '2026-10-05'),
+          revisitItemJson(
+            petId: 102,
+            name: '두부',
+            cycleSource: 'none',
+            estimated: true,
+            lastVisitDate: '2026-08-28',
+            dueDate: '2026-09-25',
+            nudgedOn: '2026-10-02',
+          ),
+          revisitItemJson(petId: 103, name: '프린세스코코', cycleWeeks: 10, dueDate: bucket == 'due' ? '2026-05-20' : '2026-10-02'),
+        ];
+        final backend = VisitTestBackend({
+          'GET /v1/shops/3/revisits/counts': (o, b) => const FakeResponse(statusCode: 200, data: {'soon': 3, 'due': 3}),
+          'GET /v1/shops/3/revisits': (o, b) => FakeResponse(statusCode: 200, data: revisitPageJson(items: items)),
+          'GET /v1/shops/3/revisit-settings': (o, b) => FakeResponse(statusCode: 200, data: revisitSettingsJson()),
+        });
+        final setup = await _setup(backend.call);
+        await pushOnHome<Object?>(tester, setup, '/revisits?bucket=$bucket');
+      },
+    );
   }
 }

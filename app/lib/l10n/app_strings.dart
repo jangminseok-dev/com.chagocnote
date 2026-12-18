@@ -323,7 +323,8 @@ class AppStrings {
   static String revisitDueLine(int weeks, int days) => '$weeks주마다, $days일 지남';
   static String revisitSoonLine(int weeks, int days) =>
       days == 0 ? '$weeks주마다, 오늘쯤' : '$weeks주마다, $days일 뒤쯤';
-  static String revisitEstimatedLine(int weeksAgo) => '$weeksAgo주 전에 왔어요 · 예상';
+  static String revisitEstimatedLine(int weeksAgo) => '$weeksAgo주 전에 왔어요';
+  static const revisitEstimatedNote = '매장 기본 간격으로 예상했어요';
   static const revisitNudgeTitle = '안내 글';
   static const revisitNudgeSend = '보내기';
   static const revisitTemplateLink = '안내 글 바꾸기';

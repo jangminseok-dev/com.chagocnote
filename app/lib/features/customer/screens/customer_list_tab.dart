@@ -5,6 +5,7 @@ import '../../../core/error/async_body.dart';
 import '../../../core/error/error_messages.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
+import '../../../design/widgets/app_end_line.dart';
 import '../../../design/widgets/app_choice_chip.dart';
 import '../../../design/widgets/app_error_retry.dart';
 import '../../../design/widgets/app_fab.dart';
@@ -157,30 +158,29 @@ class _CustomerListTabState extends ConsumerState<CustomerListTab> {
         const ReceivedIntakeEntry(),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: Row(
-            children: [
-              AppSegment(
-                labels: const [
-                  AppStrings.sortRecent,
-                  AppStrings.sortName,
-                  AppStrings.sortLastVisit,
-                ],
-                currentIndex: _sorts.indexOf(_sort),
-                onChanged: (i) => setState(() {
-                  _sort = _sorts[i];
-                  _scrollToTop();
-                }),
-              ),
-              const Spacer(),
-              AppChoiceChip(
-                label: AppStrings.includeResting,
-                selected: _includePassed,
-                onTap: () => setState(() {
-                  _includePassed = !_includePassed;
-                  _scrollToTop();
-                }),
-              ),
-            ],
+          // 둘이 한 줄에 들어가지 않으면(좁은 폰, 큰 글자) 쉬는 아이 포함이 아랫줄로 간다.
+          child: AppEndLine(
+            centered: true,
+            start: AppSegment(
+              labels: const [
+                AppStrings.sortRecent,
+                AppStrings.sortName,
+                AppStrings.sortLastVisit,
+              ],
+              currentIndex: _sorts.indexOf(_sort),
+              onChanged: (i) => setState(() {
+                _sort = _sorts[i];
+                _scrollToTop();
+              }),
+            ),
+            end: AppChoiceChip(
+              label: AppStrings.includeResting,
+              selected: _includePassed,
+              onTap: () => setState(() {
+                _includePassed = !_includePassed;
+                _scrollToTop();
+              }),
+            ),
           ),
         ),
         Padding(

@@ -61,7 +61,7 @@ void main() {
   });
 
   testWidgets('양 끝에 놓은 두 값은 자리가 모자라면 뒤의 값이 아랫줄로 간다', (tester) async {
-    const line = AppEndLine(
+    final line = AppEndLine(
       start: Text('전체 미용', style: AppTypography.body),
       end: Text('55,000원', style: AppTypography.body),
     );
@@ -72,6 +72,29 @@ void main() {
 
     await _pump(tester, 80, line);
     expect(tester.getRect(find.text('55,000원')).top, greaterThanOrEqualTo(tester.getRect(find.text('전체 미용')).bottom));
+    expect(tester.getRect(find.text('55,000원')).right, closeTo(tester.getRect(find.byType(AppEndLine)).right, 0.5), reason: '내려가도 오른쪽 끝이다');
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('높이가 다른 두 값은 한 줄에 놓일 때 가운데를 맞출 수 있다', (tester) async {
+    final line = AppEndLine(
+      centered: true,
+      start: Text('최근순', style: AppTypography.caption),
+      end: const SizedBox(width: 80, height: 40, key: ValueKey('end')),
+    );
+    await _pump(tester, 300, line);
+    final end = tester.getRect(find.byKey(const ValueKey('end')));
+    expect(tester.getRect(find.text('최근순')).center.dy, closeTo(end.center.dy, 0.5));
+    expect(tester.getSize(find.byType(AppEndLine)).height, 40);
+
+    // 딱 들어가는 폭까지는 한 줄이고, 1 이 모자라면 내려간다.
+    final start = tester.getSize(find.text('최근순')).width;
+    await _pump(tester, start + 12 + 80, line);
+    expect(tester.getRect(find.byKey(const ValueKey('end'))).top, lessThan(tester.getRect(find.text('최근순')).bottom));
+    await _pump(tester, start + 12 + 79, line);
+    expect(
+      tester.getRect(find.byKey(const ValueKey('end'))).top,
+      greaterThanOrEqualTo(tester.getRect(find.text('최근순')).bottom),
+    );
   });
 }

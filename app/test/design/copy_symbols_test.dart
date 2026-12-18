@@ -40,7 +40,6 @@ const _allowed = <String, List<(String, String, int)>>{
     ('features/visit/state/program_rules.dart', r'''p.now == null ? '${p.first}' : '${p.first} → ${p.now}';''', 1),
     ('features/visit/state/program_rules.dart', r'''].join(' · ');''', 1),
     ('features/visit/state/wrap_up_rules.dart', r'''String remainingLine(DayCounts counts) => [for (final w in remainingWords(counts)) w.$2].join(' · ');''', 1),
-    ('l10n/app_strings.dart', r'''static String revisitEstimatedLine(int weeksAgo) => '$weeksAgo주 전에 왔어요 · 예상';''', 1),
     ('l10n/app_strings.dart', r'''static String wrapUpDoneCounts(int completed, int reports) => '완료 $completed · 알림장 $reports';''', 1),
     ('l10n/app_strings.dart', r''''$weeks주 뒤 $when · $source';''', 1),
     ('l10n/app_strings.dart', r'''static String cycleManual(int weeks) => '$weeks주마다 와요 · 직접 정함';''', 1),

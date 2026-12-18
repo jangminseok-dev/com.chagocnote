@@ -110,7 +110,13 @@ void main() {
     expect(find.text(AppStrings.revisitsSoonTab(1)), findsOneWidget);
     expect(find.text('보리'), findsOneWidget);
     expect(find.text('6주마다, 5일 지남'), findsOneWidget);
-    expect(find.text('5주 전에 왔어요 · 예상'), findsOneWidget);
+    expect(find.text('5주 전에 왔어요'), findsOneWidget);
+    // 어림한 까닭은 그 줄의 아래에 작은 글로 한 번만.
+    expect(find.text(AppStrings.revisitEstimatedNote), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text(AppStrings.revisitEstimatedNote)).dy,
+      greaterThan(tester.getBottomLeft(find.text('5주 전에 왔어요')).dy - 1),
+    );
     expect(find.text('콩이'), findsNothing);
 
     await _tap(tester, find.text(AppStrings.revisitsSoonTab(1)));

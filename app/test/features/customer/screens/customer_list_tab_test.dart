@@ -15,6 +15,7 @@ import '../../../support/customer_fixtures.dart';
 import '../../../support/customer_test_app.dart';
 import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/upload_fakes.dart';
+import '../../../support/scale_shots.dart';
 
 /// 홈을 띄우고 고객 탭으로 옮긴다.
 Future<void> _openTab(WidgetTester tester, CustomerTestSetup setup) async {
@@ -508,4 +509,32 @@ void main() {
       );
     });
   });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  for (final grid in [false, true]) {
+    layoutShots(
+      'value-customers-${grid ? 'grid' : 'list'}',
+      ScreenKeys.home,
+      height: 844,
+      // 정렬 줄이 넘치면 '쉬는 아이 포함'이 아랫줄로 내려간다 — 화면 밖으로 나가는 것이 없다(2026-12-18 사용자 결정).
+      check: (tester, size) {
+        final screen = tester.getSize(find.byKey(ScreenKeys.home)).width;
+        final sort = tester.getRect(find.text(AppStrings.sortLastVisit));
+        final chip = tester.getRect(find.text(AppStrings.includeResting));
+        expect(sort.right, lessThanOrEqualTo(screen));
+        expect(chip.right, lessThanOrEqualTo(screen));
+        if (size == 'normal') {
+          expect(chip.center.dy, inInclusiveRange(sort.top - 12, sort.bottom + 12));
+        } else {
+          expect(chip.top, greaterThanOrEqualTo(sort.bottom));
+        }
+      },
+      (tester) async {
+        final setup = CustomerTestSetup((options, body) => FakeResponse(statusCode: 200, data: _twoFamilies));
+        addTearDown(setup.container.dispose);
+        if (grid) await setup.prefs.write(PrefsKeys.customerViewMode, 'grid');
+        await _openTab(tester, setup);
+      },
+    );
+  }
 }
