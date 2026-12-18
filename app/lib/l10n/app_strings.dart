@@ -1362,10 +1362,15 @@ class AppStrings {
   static const repeatLonger = '간격 늘리기';
   static const repeatFewer = '횟수 줄이기';
   static const repeatMore = '횟수 늘리기';
-  static String repeatBasisCycle(String pet) => '$pet의 미용 주기에 맞췄어요';
+  /// 끝 글자에 받침이 있으면 '은', 없으면 '는' — `몽실은`, `콩이는`.
+  static String repeatBasisCycle(String pet, int weeks) {
+    final code = pet.codeUnitAt(pet.length - 1);
+    final hasFinal = code >= 0xAC00 && code <= 0xD7A3 && (code - 0xAC00) % 28 != 0;
+    return '$pet${hasFinal ? '은' : '는'} 보통 $weeks주마다 와요';
+  }
   static String repeatBasisCycleClipped(String pet, int weeks, int max) =>
       '$pet의 미용 주기 $weeks주는 길어서 $max주로 맞췄어요';
-  static const repeatBasisShop = '매장 기본 간격에 맞췄어요';
+  static const repeatBasisShop = '매장 기본 간격이에요';
   static const repeatTurnOff = '반복 안 함';
   static const repeatApply = '이대로 하기';
   static const repeatSkip = '빼기';

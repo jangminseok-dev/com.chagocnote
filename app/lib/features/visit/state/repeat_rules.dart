@@ -56,7 +56,7 @@ String? repeatBasisLine(RepeatDefaults defaults, String? petName) => switch (def
   RepeatSource.cycle
       when defaults.cycleWeeks != null && defaults.cycleWeeks! > maxRepeatInterval =>
     AppStrings.repeatBasisCycleClipped(petName!, defaults.cycleWeeks!, maxRepeatInterval),
-  RepeatSource.cycle => AppStrings.repeatBasisCycle(petName!),
+  RepeatSource.cycle => AppStrings.repeatBasisCycle(petName!, defaults.cycleWeeks ?? defaults.intervalWeeks),
 };
 
 /// 걸린 회차의 까닭.

@@ -91,7 +91,7 @@ void main() {
     await settle(tester);
     expect(find.text('5주마다'), findsOneWidget);
     expect(find.text('6번'), findsOneWidget);
-    expect(find.text('두부의 미용 주기에 맞췄어요'), findsOneWidget);
+    expect(find.text('두부는 보통 5주마다 와요'), findsOneWidget);
     expect(find.text(AppStrings.repeatCountNote), findsOneWidget);
     // 처음 켤 때는 끌 것이 없다.
     expect(find.text(AppStrings.repeatTurnOff), findsNothing);
@@ -100,7 +100,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel(AppStrings.repeatLonger));
     await settle(tester);
     expect(find.text('6주마다'), findsOneWidget);
-    expect(find.text('두부의 미용 주기에 맞췄어요'), findsNothing);
+    expect(find.text('두부는 보통 5주마다 와요'), findsNothing);
   });
 
   testWidgets('기본값을 읽지 못하면 4주, 6번이고 근거 줄이 없다', (tester) async {
@@ -263,23 +263,28 @@ void main() {
     await settle(tester);
   });
 
-  layoutShots(
-    'value-repeat-sheet',
-    ScreenKeys.registerVisit,
-    height: 844,
-    target: () => find.byType(BottomSheet),
-    (tester) async {
-      final server = _Server(
-        defaults: repeatDefaultsJson(intervalWeeks: 12, source: 'cycle', petId: 11, cycleWeeks: 14),
-      );
-      final setup = CustomerTestSetup(server.backend().call, overrides: _today);
-      addTearDown(setup.container.dispose);
-      useTallView(tester, height: 2600);
-      await pushOnHome<DateTime>(tester, setup, '/visits/new?date=2026-10-02');
-      await tester.tap(find.text('두부').first);
-      await settle(tester);
-      await tester.tap(find.byKey(RepeatLine.lineKey));
-      await settle(tester);
-    },
-  );
+  // 간격의 근거 셋 — 주기가 길어 자른 것, 주기, 매장 기본 간격.
+  for (final (name, defaults) in [
+    ('value-repeat-sheet', repeatDefaultsJson(intervalWeeks: 12, source: 'cycle', petId: 11, cycleWeeks: 14)),
+    ('value-repeat-sheet-cycle', repeatDefaultsJson(intervalWeeks: 5, source: 'cycle', petId: 11, cycleWeeks: 5)),
+    ('value-repeat-sheet-shop', repeatDefaultsJson(intervalWeeks: 4, source: 'shop')),
+  ]) {
+    layoutShots(
+      name,
+      ScreenKeys.registerVisit,
+      height: 844,
+      target: () => find.byType(BottomSheet),
+      (tester) async {
+        final server = _Server(defaults: defaults);
+        final setup = CustomerTestSetup(server.backend().call, overrides: _today);
+        addTearDown(setup.container.dispose);
+        useTallView(tester, height: 2600);
+        await pushOnHome<DateTime>(tester, setup, '/visits/new?date=2026-10-02');
+        await tester.tap(find.text('두부').first);
+        await settle(tester);
+        await tester.tap(find.byKey(RepeatLine.lineKey));
+        await settle(tester);
+      },
+    );
+  }
 }

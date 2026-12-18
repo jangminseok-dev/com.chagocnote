@@ -417,8 +417,10 @@ FIXES += [
      sizes("value-register-when", run="r11")),
     ("fix11-2-occurrences", "반복 예약 2. 회차 목록", "저장 단추 위. 쉬는 날·겹침은 그린 점, 뺀 회차는 줄을 긋고 되돌리기, "
      "이미 잡힌 회차는 처음부터 빠진다.", news("value-register-repeat")),
-    ("fix11-3-repeat-sheet", "반복 예약 3. 반복 시트", "간격과 횟수, 간격 아래 기본값의 근거(주기가 길어 12주로 자른 경우).",
-     news("value-repeat-sheet", top=380)),
+    ("fix11-3-repeat-sheet", "반복 예약 3. 반복 시트", "간격과 횟수, 간격 아래 기본값의 근거 — 주기(두부는 보통 5주마다 와요), "
+     "매장 기본 간격이에요, 주기가 길어 12주로 자른 경우.",
+     news("value-repeat-sheet-cycle", top=380) + news("value-repeat-sheet-shop", top=380)
+     + news("value-repeat-sheet", top=380)),
     ("fix11-4-series", "반복 예약 4. 방문 상세의 묶음 줄과 묶음 목록", "보호자 줄 아래 반복 예약과 회색 자리. 목록은 회차마다 한 줄.",
      news("value-visit-series-row") + news("value-visit-series")),
     ("fix11-5-scope", "반복 예약 5. 이 예약만, 이후 전부와 가족 고르기", "고치기와 취소가 같은 시트를 쓴다(취소는 묻는 글만 다르다).",

@@ -127,6 +127,19 @@ void main() {
     expect(server.writes.single.$2['scope'], 'following');
   });
 
+  testWidgets('이후 전부에 시각과 메모를 함께 바꾸면 고치기 하나에 새 시각을 싣는다', (tester) async {
+    final server = _Server();
+    final closed = await _open(tester, server);
+    await tester.enterText(find.byType(TextField), '앞발 조심');
+    await _moveTo16AndSave(tester);
+    await _tap(tester, _button(AppStrings.seriesFollowing));
+    expect(server.writes.single.$1, 'PUT');
+    expect(server.writes.single.$2['starts_at'], '2026-10-02T16:00:00+09:00');
+    expect(server.writes.single.$2['memo'], '앞발 조심');
+    expect(server.writes.single.$2['scope'], 'following');
+    expect(closed.closed, isTrue);
+  });
+
   testWidgets('아이를 바꾸면 범위를 묻지 않고 이 예약만 고친다', (tester) async {
     final server = _Server();
     await _open(tester, server);
