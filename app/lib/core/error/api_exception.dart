@@ -12,6 +12,7 @@ class ApiException implements Exception {
     required this.message,
     this.sessionEnded = false,
     this.timedOut = false,
+    this.details,
   });
 
   /// 네트워크 오류(연결 실패, 타임아웃)를 나타내는 [ApiException]을 만든다.
@@ -57,10 +58,12 @@ class ApiException implements Exception {
       final code = data['code'];
       final message = data['message'];
       if (code is String && message is String) {
+        final details = data['details'];
         return ApiException(
           statusCode: statusCode,
           code: code,
           message: message,
+          details: details is Map<String, dynamic> ? details : null,
         );
       }
     }
@@ -116,6 +119,10 @@ class ApiException implements Exception {
   /// 네트워크 오류 가운데 시간 초과인 것. 연결은 있으니 화면은 서버 문구와 [다시 시도]를 주고
   /// 인터넷 복귀를 기다리지 않는다(`kindOf`). 토큰 갱신·대기열은 [isNetwork]만 본다.
   final bool timedOut;
+
+  /// 오류의 덧붙은 값(예: 반복 예약의 걸린 회차 `conflicts`). 서버가 싣지 않으면 null.
+  /// 이름·글은 담기지 않는다 — 방문 ID·시각·사유 코드뿐이다.
+  final Map<String, dynamic>? details;
 
   bool get isNetwork => code == 'NETWORK';
 

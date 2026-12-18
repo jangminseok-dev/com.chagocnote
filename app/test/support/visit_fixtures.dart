@@ -219,6 +219,7 @@ Map<String, dynamic> visitDetailJson({
   List<Map<String, dynamic>> checks = const [],
   List<String> marks = const [],
   bool reportSkipped = false,
+  Map<String, dynamic>? series,
 }) {
   final v = visit ?? visitJson();
   return {
@@ -233,6 +234,7 @@ Map<String, dynamic> visitDetailJson({
     'checks': checks,
     'marks': marks,
     'report_skipped': reportSkipped,
+    'series': series,
   };
 }
 
@@ -695,6 +697,8 @@ Map<String, dynamic> nextDraftJson({
   int intervalWeeks = 4,
   int? cycleWeeks,
   String cycleSource = 'none',
+  String? upcomingStartsAt,
+  Map<String, dynamic>? repeat,
 }) => {
   'customer_id': customerId,
   'pet_ids': petIds,
@@ -704,7 +708,99 @@ Map<String, dynamic> nextDraftJson({
   'interval_weeks': cycleWeeks ?? intervalWeeks,
   'cycle_weeks': cycleWeeks ?? intervalWeeks,
   'cycle_source': cycleSource,
+  'upcoming_starts_at': upcomingStartsAt,
+  'repeat': repeat,
 };
+
+// ── 반복 예약(⑭) ──
+
+Map<String, dynamic> repeatDefaultsJson({
+  int intervalWeeks = 4,
+  String source = 'shop',
+  int? petId,
+  int? cycleWeeks,
+  int count = 6,
+}) => {
+  'interval_weeks': intervalWeeks,
+  'source': source,
+  'pet_id': petId,
+  'cycle_weeks': cycleWeeks,
+  'count': count,
+};
+
+Map<String, dynamic> occurrenceJson(
+  int index,
+  String date, {
+  String at = '14:00',
+  List<String> warnings = const [],
+  bool taken = false,
+}) => {
+  'index': index,
+  'starts_at': '${date}T$at:00+09:00',
+  'warnings': warnings,
+  'taken': taken,
+};
+
+/// [first] 부터 [weeks] 주마다 [count] 번 — 날짜만 만들고 경고·막힘은 [warnings]·[taken] 의 번호로 준다.
+Map<String, dynamic> repeatPreviewJson({
+  String first = '2026-10-02',
+  String at = '14:00',
+  int weeks = 4,
+  int count = 6,
+  Map<int, List<String>> warnings = const {},
+  Set<int> taken = const {},
+  int beyondHorizon = 0,
+}) {
+  final start = DateTime.parse(first);
+  String day(int i) {
+    final d = DateTime(start.year, start.month, start.day + 7 * weeks * (i - 1));
+    return '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+  }
+
+  return {
+    'interval_weeks': weeks,
+    'count': count,
+    'occurrences': [
+      for (var i = 1; i <= count - beyondHorizon; i++)
+        occurrenceJson(i, day(i), at: at, warnings: warnings[i] ?? const [], taken: taken.contains(i)),
+    ],
+    'beyond_horizon': beyondHorizon,
+  };
+}
+
+Map<String, dynamic> seriesBriefJson({
+  int id = 31,
+  int intervalWeeks = 4,
+  int position = 3,
+  int total = 6,
+  bool? isLast,
+}) => {
+  'id': id,
+  'interval_weeks': intervalWeeks,
+  'position': position,
+  'total': total,
+  'is_last': isLast ?? position == total,
+};
+
+Map<String, dynamic> visitSeriesJson({
+  int id = 31,
+  int intervalWeeks = 4,
+  required List<Map<String, dynamic>> visits,
+}) => {'id': id, 'interval_weeks': intervalWeeks, 'visits': visits};
+
+/// 409 `VISIT_SERIES_CONFLICT` 의 바디.
+Map<String, dynamic> seriesConflictJson(List<Map<String, dynamic>> conflicts) => {
+  'code': 'VISIT_SERIES_CONFLICT',
+  'message': '옮길 수 없는 회차가 있어요.',
+  'details': {'conflicts': conflicts},
+};
+
+Map<String, dynamic> conflictJson(
+  int visitId,
+  String startsAt, {
+  int? petId = 11,
+  String reason = 'taken',
+}) => {'visit_id': visitId, 'pet_id': petId, 'starts_at': startsAt, 'reason': reason};
 
 /// 다시 올 때가 된 아이 한 줄(⑬). 안내 글은 가짜다 — 진짜 글을 테스트에 옮겨 적지 않는다.
 Map<String, dynamic> revisitItemJson({

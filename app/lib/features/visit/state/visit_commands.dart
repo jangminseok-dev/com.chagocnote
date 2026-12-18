@@ -36,29 +36,68 @@ class VisitCommands {
   Future<SavedVisits> register(int shopId, VisitRequest request) =>
       _visitWrite(() => _api.register(shopId, request));
 
-  Future<SavedVisits> update(int shopId, int visitId, VisitUpdate update) =>
-      _visitWrite(() => _api.update(shopId, visitId, update));
+  Future<SavedVisits> update(
+    int shopId,
+    int visitId,
+    VisitUpdate update, {
+    SeriesScope scope = SeriesScope.thisOnly,
+    bool family = true,
+    List<int> skipVisitIds = const [],
+  }) => _visitWrite(
+    () => _api.update(
+      shopId,
+      visitId,
+      update,
+      scope: scope,
+      family: family,
+      skipVisitIds: skipVisitIds,
+    ),
+  );
 
   Future<SavedVisits> reschedule(
     int shopId, {
     required List<int> visitIds,
     required String startsAt,
+    SeriesScope scope = SeriesScope.thisOnly,
+    bool family = true,
+    List<int> skipVisitIds = const [],
   }) => _visitWrite(
-    () => _api.reschedule(shopId, visitIds: visitIds, startsAt: startsAt),
+    () => _api.reschedule(
+      shopId,
+      visitIds: visitIds,
+      startsAt: startsAt,
+      scope: scope,
+      family: family,
+      skipVisitIds: skipVisitIds,
+    ),
   );
 
-  Future<List<Visit>> transition(
+  Future<TransitionResult> transition(
     int shopId, {
     required List<int> visitIds,
     required VisitAction action,
     CancelReason? cancelReason,
+    SeriesScope scope = SeriesScope.thisOnly,
+    bool family = true,
   }) => _visitWrite(
     () => _api.transition(
       shopId,
       visitIds: visitIds,
       action: action,
       cancelReason: cancelReason,
+      scope: scope,
+      family: family,
     ),
+  );
+
+  /// 반복 시트의 처음 값(⑭).
+  Future<RepeatDefaults> repeatDefaults(
+    int shopId, {
+    required int customerId,
+    required List<int> petIds,
+  }) => runShopScoped(
+    _ref,
+    () => _api.repeatDefaults(shopId, customerId: customerId, petIds: petIds),
   );
 
   /// 기록 저장(전체 교체). 몸무게가 반려동물의 현재 몸무게로 넘어갈 수 있어 고객 쪽도 다시 부른다.
@@ -280,6 +319,9 @@ class VisitCommands {
       // reload() 한다(무효화하면 [더 보기]로 이어 읽은 줄이 첫 쪽으로 준다).
       _ref.invalidate(revisitCountsProvider);
       _ref.invalidate(visitDetailProvider);
+      // 반복 묶음의 목록(⑭) — 옮기기·취소가 회차의 시각과 상태를 바꾼다.
+      _ref.invalidate(visitSeriesProvider);
+      _ref.invalidate(repeatPreviewProvider);
       // 기록 쓰기는 프로그램의 회차·처음과 지금도 바꾼다(⑰-3b).
       _ref.invalidate(petProgramsProvider);
       _ref.invalidate(trainingProgramProvider);

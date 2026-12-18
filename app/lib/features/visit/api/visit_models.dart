@@ -9,10 +9,12 @@ import '../../../core/time/grooming_cycle.dart';
 import '../../../core/time/shop_time.dart';
 import 'check_models.dart';
 import 'record_models.dart';
+import 'repeat_models.dart';
 import 'report_models.dart';
 import 'visit_marks.dart';
 
 export '../../../core/time/shop_time.dart';
+export 'repeat_models.dart';
 
 /// 방문 상태. 서버 문자열은 `fromJson`에서 한 번만 enum 으로 바꾼다.
 ///
@@ -473,6 +475,7 @@ class VisitDetail {
     this.checks = const [],
     this.marks = const [],
     this.reportSkipped = false,
+    this.series,
   });
 
   factory VisitDetail.fromJson(Map<String, dynamic> json) => VisitDetail(
@@ -493,6 +496,7 @@ class VisitDetail {
     checks: parseChecks(json['checks']),
     marks: parseMarks(json['marks']),
     reportSkipped: json['report_skipped'] as bool? ?? false,
+    series: SeriesBrief.tryParse(json['series']),
   );
 
   final Visit visit;
@@ -525,6 +529,9 @@ class VisitDetail {
 
   /// 하루 마무리에서 "알림장을 보내지 않음"으로 넘겼다 — 방문 상세에서 되돌린다.
   final bool reportSkipped;
+
+  /// 반복 묶음(⑭) — 묶음에 속하지 않으면 null.
+  final SeriesBrief? series;
 }
 
 /// 다음 예약 초안. 저장하지 않은 값이다.
@@ -538,6 +545,8 @@ class NextVisitDraft {
     required this.intervalWeeks,
     int? cycleWeeks,
     this.cycleSource = CycleSource.none,
+    this.upcomingStartsAt,
+    this.repeat,
   }) : cycleWeeks = cycleWeeks ?? intervalWeeks;
 
   factory NextVisitDraft.fromJson(Map<String, dynamic> json) => NextVisitDraft(
@@ -549,6 +558,10 @@ class NextVisitDraft {
     intervalWeeks: json['interval_weeks'] as int,
     cycleWeeks: json['cycle_weeks'] as int?,
     cycleSource: CycleSource.parse(json['cycle_source']),
+    upcomingStartsAt: json['upcoming_starts_at'] is String
+        ? ShopTime.parse(json['upcoming_starts_at'] as String)
+        : null,
+    repeat: RepeatDraft.tryParse(json['repeat']),
   );
 
   final int customerId;
@@ -561,6 +574,12 @@ class NextVisitDraft {
   /// 날짜에 쓴 주(⑬) — 직접·계산이면 그 값, 어림이면 매장의 기본 간격. 옛 응답이면 [intervalWeeks].
   final int cycleWeeks;
   final CycleSource cycleSource;
+
+  /// 그 아이들의 이 방문 뒤 가장 이른 살아 있는 예약(⑭) — 있으면 완료 시트의 기본 단추가 [완료]다.
+  final ShopTime? upcomingStartsAt;
+
+  /// 이 방문이 반복 묶음의 마지막이면 같은 조건으로 이어 잡을 값(⑭).
+  final RepeatDraft? repeat;
 
   /// 같은 벽시계 시각의 [day] 로 옮긴 초안(다시 올 때 목록의 [예약] — 지난 날을 옮긴다).
   NextVisitDraft movedTo(DateTime day) {
@@ -583,17 +602,21 @@ class NextVisitDraft {
 
 /// 등록·수정·옮기기의 결과 — 방문들과 막지 않는 경고.
 class SavedVisits {
-  const SavedVisits({required this.visits, required this.warnings});
+  const SavedVisits({required this.visits, required this.warnings, this.notice = const []});
 
   factory SavedVisits.fromJson(Map<String, dynamic> json) => SavedVisits(
     visits: (json['visits'] as List)
         .map((e) => Visit.fromJson(e as Map<String, dynamic>))
         .toList(),
     warnings: (json['warnings'] as List).cast<String>(),
+    notice: noticeOf(json['notice']),
   );
 
   final List<Visit> visits;
   final List<String> warnings;
+
+  /// `이후 전부` 로 시각을 바꿨을 때 보호자에게 보낼 글(⑭) — 그 밖에는 빈 목록.
+  final List<BundlePart> notice;
 }
 
 /// 매장 일정. 영업시간은 `HH:MM`(10분 단위), 쉬는 요일은 월=0 … 일=6.
@@ -687,6 +710,7 @@ class VisitRequest {
     required this.menuIds,
     required this.memo,
     this.walkIn = false,
+    this.repeat,
   });
 
   final int customerId;
@@ -697,6 +721,9 @@ class VisitRequest {
   final String? memo;
   final bool walkIn;
 
+  /// 반복 예약(⑭). 없으면 요청에 키가 없다 — 예전 요청과 글자까지 같다.
+  final RepeatPlan? repeat;
+
   Map<String, dynamic> toJson() => {
     'customer_id': customerId,
     'pet_ids': petIds,
@@ -705,6 +732,7 @@ class VisitRequest {
     'menu_ids': menuIds,
     'memo': memo,
     'walk_in': walkIn,
+    if (repeat != null) 'repeat': repeat!.toJson(),
   };
 }
 
