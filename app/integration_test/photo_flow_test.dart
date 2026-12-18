@@ -128,7 +128,7 @@ void main() {
       await enter('careNote', '얼굴은 둥글게, 귀는 짧게.');
       await tap(btn(AppStrings.completeWithRecord));
       await waitFor(find.text(AppStrings.completeTitle));
-      await tap(btn(AppStrings.close));
+      await closeCompleteSheet();
       await tap(p(AppStrings.addPhoto));
       await tap(btn(AppStrings.pickFromAlbum));
       await waitForPhotos(4);

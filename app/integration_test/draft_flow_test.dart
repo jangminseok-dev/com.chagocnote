@@ -784,7 +784,6 @@ void main() {
       await tap(btn(AppStrings.draftFindCustomer));
       await pickCustomer('김민지', isKim);
       await pumpFor(const Duration(seconds: 1));
-      final label = saveLabel();
       final anySlot = find
           .byType(Pressable)
           .evaluate()
@@ -796,12 +795,14 @@ void main() {
           )
           .map((w) => w.semanticLabel)
           .toList();
-      note(
-        '② — 저장 버튼="$label", 오늘 칸 고름=${selected(dayLabel(today))}, 고른 시간 칸=$anySlot',
-      );
+      final todayPicked = selected(dayLabel(today));
       await shot('05b-form-today-no-time');
+      // 저장 단추는 반복 줄(⑭-2) 아래라 굴려야 그려진다 — 위의 칸을 먼저 읽고 내려간다.
+      await reveal(saveReservationBtn());
+      final label = saveLabel();
+      note('② — 저장 버튼="$label", 오늘 칸 고름=$todayPicked, 고른 시간 칸=$anySlot');
       soft(!label.endsWith('0 예약하기'), '시각이 비어 있지 않다');
-      soft(selected(dayLabel(today)), '날짜가 오늘이 아니다');
+      soft(todayPicked, '날짜가 오늘이 아니다');
       soft(anySlot.isEmpty, '골라진 시간 칸이 있다');
     });
 
@@ -921,7 +922,13 @@ void main() {
       await shot('08b-complete-record');
       await tap(btn(AppStrings.completeWithoutRecord));
       await waitFor(find.text(AppStrings.completeTitle));
-      await tap(btn(AppStrings.close));
+      // ⑭-2: 같은 아이의 뒤 예약이 있으면 [닫기] 대신 기본 단추 [완료]다 — 초안이 올 때까지 기다려 고른다.
+      final done = btn(AppStrings.completeDone);
+      final end = DateTime.now().add(const Duration(seconds: 3));
+      while (done.evaluate().isEmpty && find.textContaining('주 뒤').evaluate().isEmpty && DateTime.now().isBefore(end)) {
+        await pumpFor(const Duration(milliseconds: 100));
+      }
+      await tap(done.evaluate().isNotEmpty ? done : btn(AppStrings.close));
       await waitGone(find.text(AppStrings.completeTitle));
       await pumpFor(const Duration(seconds: 1));
       final after = (await dayItems(today))

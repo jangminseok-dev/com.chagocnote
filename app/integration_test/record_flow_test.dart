@@ -217,8 +217,11 @@ void main() {
       await waitFor(find.text(AppStrings.completeTitle));
       await shot('02c-next-sheet');
       // ⑬: 다음 예약 줄은 `N주 뒤 … · 출처` 다.
-      soft(find.textContaining('주 뒤').evaluate().isNotEmpty, '다음 예약 미리보기가 없다');
-      await tap(btn(AppStrings.close));
+      // ⑭-2: 같은 콩이의 뒤 방문(오늘 미용 중인 다른 방문)이 있으면 초안 줄 대신 `다음 예약이 있어요` 다.
+      await waitCompleteDraft();
+      soft(find.textContaining('주 뒤').evaluate().isNotEmpty || find.text(AppStrings.upcomingTitle).evaluate().isNotEmpty,
+          '다음 예약 미리보기가 없다');
+      await closeCompleteSheet();
       await waitFor(endLine('목욕', '30,000원'));
       await shot('02d-detail-care');
       soft(
@@ -281,7 +284,7 @@ void main() {
       await waitFor(find.byKey(ScreenKeys.visitRecord));
       await tap(btn(AppStrings.completeWithoutRecord));
       await waitFor(find.text(AppStrings.completeTitle));
-      await tap(btn(AppStrings.close));
+      await closeCompleteSheet();
       await waitFor(btn(AppStrings.writeRecord));
       await shot('05a-completed-without-record');
       await tap(btn(AppStrings.writeRecord));
