@@ -42,12 +42,13 @@ def message_pet_ids(message: NotificationMessage) -> list[int]:
 async def message_target(
     ctx: ShopContext, directory: CustomerDirectoryPort, message: NotificationMessage, contact: CustomerContact,
 ) -> str:
-    """`#{대상}` — variables 의 pet_ids(가족 묶음)의 아이 이름을 '·' 로 잇는다(이름 없는 아이는 뺀다). 하나도 없으면
-    보호자 이름에 '님'. pet_ids 가 없는 줄(이 칸이 생기기 전 것)은 자기 pet_id 로. 보낼 때와 share_text 가 같은 재료다."""
+    """`#{대상}` — variables 의 pet_ids(가족 묶음)의 아이 이름을 쉼표로 잇는다(`콩이, 두부` — 이름 없는 아이는 뺀다).
+    하나도 없으면 보호자 이름에 '님'. pet_ids 가 없는 줄(이 칸이 생기기 전 것)은 자기 pet_id 로. 보낼 때와 share_text 가
+    같은 재료다. 템플릿의 글이 아니라 변수의 값이라 이음표를 바꿔도 템플릿을 다시 심사받지 않는다(TEXT_VERSION 그대로)."""
     pet_ids = message_pet_ids(message)
     pets = (await directory.briefs(ctx, [], pet_ids)).pets if pet_ids else {}
     names = [pets[p].name for p in pet_ids if p in pets and pets[p].name]
-    return target_label("·".join(names), contact.name)
+    return target_label(", ".join(names), contact.name)
 
 
 async def message_views(

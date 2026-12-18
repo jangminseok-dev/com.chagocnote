@@ -186,7 +186,7 @@ async def test_가족_묶음은_pet_ids_의_아이_이름을_가운뎃점으로_
 
     await world.run()
 
-    assert [m.variables["대상"] for m in world.sent()] == ["콩이·두부", "두부·콩이", "콩이", f"{NAME}님", f"{NAME}님"]
+    assert [m.variables["대상"] for m in world.sent()] == ["콩이, 두부", "두부, 콩이", "콩이", f"{NAME}님", f"{NAME}님"]
 
 
 async def test_알림장은_주소가_버튼에_가고_다음_예약_제안은_지난일과_간격을_넣는다():

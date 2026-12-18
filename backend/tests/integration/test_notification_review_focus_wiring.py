@@ -116,7 +116,7 @@ async def test_두_마리_예약은_confirm_reminder_change_가_한_통이고_�
     assert await _rows(wired, kong) == [("confirm", "scheduled", None, both), ("reminder", "scheduled", None, both)]
     assert await _rows(wired, dubu) == []
     await _run_once(wired, gateway)
-    assert _targets(gateway, "confirm") == ["콩이·두부"]
+    assert _targets(gateway, "confirm") == ["콩이, 두부"]
 
     moved = await wired.api.post(f"/v1/shops/{shop_id}/visits/reschedule", headers=headers,
                                  json={"visit_ids": [kong, dubu], "starts_at": _at(4, 15).isoformat()})
@@ -124,7 +124,7 @@ async def test_두_마리_예약은_confirm_reminder_change_가_한_통이고_�
     changes = [r for v in (kong, dubu) for r in await _rows(wired, v) if r[0] == "change"]
     assert changes == [("change", "scheduled", None, both)]
     await _run_once(wired, gateway)
-    assert _targets(gateway, "change") == ["콩이·두부"]
+    assert _targets(gateway, "change") == ["콩이, 두부"]
 
     await _transition(wired, shop_id, headers, [dubu], "cancel", cancel_reason="shop_reason")
     assert [r for r in await _rows(wired, dubu) if r[0] == "cancel"] == [("cancel", "scheduled", None, str(pet_ids[1]))]
@@ -319,7 +319,7 @@ async def test_나중에_같은_시각에_따로_예약한_아이도_reminder_�
     await _run_once(wired, gateway)                                   # 두부의 접수 안내
     await _run_once(wired, gateway, now=_at(2, 18, 1))
     assert _targets(gateway, "confirm") == ["콩이", "두부"]
-    assert _targets(gateway, "reminder") == ["콩이·두부"]
+    assert _targets(gateway, "reminder") == ["콩이, 두부"]
 
 
 # --- 7. 새 판 심사 중에는 옛 판으로 계속 나간다 (설계 2026-11-10 3.2) ----------------------------------------------
