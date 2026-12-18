@@ -17,6 +17,7 @@ import '../state/record_rules.dart';
 import 'record_photos.dart';
 import 'visit_labels.dart';
 import 'visit_notifications_block.dart';
+import 'visit_series_screen.dart';
 import 'visit_training_card.dart';
 import 'visit_detail_care_card.dart';
 import 'visit_detail_checks.dart';
@@ -93,6 +94,8 @@ class VisitDetailBody extends ConsumerWidget {
                 AppStrings.ownerLine(ownerLabel(visit.customer)),
                 style: AppTypography.caption,
               ),
+              if (detail.series case final series?)
+                VisitSeriesRow(visitId: visit.visitId, series: series),
               if (detail.checks.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.md),
                 VisitDetailChecks(detail: detail),
