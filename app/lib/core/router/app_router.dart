@@ -244,6 +244,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           return RegisterVisitScreen(
             date: date == null ? null : parseDay(date),
             draft: extra is NextVisitDraft ? extra : null,
+            continued: extra is ContinueSeriesDraft ? extra : null,
             prefill: extra is VisitPrefill ? extra : null,
           );
         },

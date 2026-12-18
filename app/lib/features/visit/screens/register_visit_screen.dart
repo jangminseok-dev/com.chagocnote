@@ -43,10 +43,13 @@ import 'visit_labels.dart';
 ///
 /// 저장하면 저장한 날짜를 돌려주며 닫는다 — 부른 화면이 그 날로 옮겨 간다.
 class RegisterVisitScreen extends ConsumerStatefulWidget {
-  const RegisterVisitScreen({super.key, this.date, this.draft, this.prefill});
+  const RegisterVisitScreen({super.key, this.date, this.draft, this.prefill, this.continued});
 
   final DateTime? date;
   final NextVisitDraft? draft;
+
+  /// 마지막 회차를 마치고 같은 조건으로 이어 잡는다(⑭) — 반복이 켜진 채 첫 회차의 날짜·시각으로 연다.
+  final ContinueSeriesDraft? continued;
 
   /// 카톡 초안(③-A3). 보호자가 있으면 ①을 건너뛴다.
   final VisitPrefill? prefill;
@@ -58,7 +61,7 @@ class RegisterVisitScreen extends ConsumerStatefulWidget {
 
 class _RegisterVisitScreenState extends ConsumerState<RegisterVisitScreen> {
   late int? _customerId =
-      widget.draft?.customerId ?? widget.prefill?.customerId;
+      widget.draft?.customerId ?? widget.continued?.draft.customerId ?? widget.prefill?.customerId;
   bool _busy = false;
   bool _saved = false; // 저장이 끝났다 — 보낼 것 시트가 떠 있는 동안 다시 저장하지 않는다
   String? _errorText;
@@ -214,20 +217,23 @@ class _RegisterVisitScreenState extends ConsumerState<RegisterVisitScreen> {
 
   /// 다음 예약 초안이나 보호자가 있는 카톡 초안으로 열었으면 ①이 없었다.
   bool get _skippedSearch =>
-      widget.draft != null || widget.prefill?.customerId != null;
+      widget.draft != null || widget.continued != null || widget.prefill?.customerId != null;
 
   Widget _formFor(int shopId, int customerId) {
-    final draft = widget.draft;
+    final continued = widget.continued;
+    final draft = widget.draft ?? continued?.draft;
     final prefill = widget.prefill;
-    final initial = draft != null
+    final first = continued?.repeat.startsAt ?? draft?.startsAt;
+    final initial = draft != null && first != null
         ? VisitFormInitial(
-            date: draft.startsAt.day,
+            date: first.day,
             petIds: {...draft.petIds},
             ownerOnly: draft.petIds.isEmpty,
-            at: hhmm(draft.startsAt.wall),
+            at: hhmm(first.wall),
             durationMinutes: draft.durationMinutes,
             menus: draft.menus,
             prefilled: true,
+            repeat: continued?.plan,
           )
         : prefill != null
         ? VisitFormInitial(

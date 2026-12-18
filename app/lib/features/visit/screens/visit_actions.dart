@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/error/api_exception.dart';
 import '../../../core/error/error_messages.dart';
 import '../../../core/time/grooming_cycle.dart';
+import '../../../core/time/today_provider.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
 import '../../../design/widgets/app_button.dart';
@@ -17,6 +18,7 @@ import '../../customer/api/customer_models.dart';
 import '../../customer/screens/grooming_cycle_row.dart';
 import '../../customer/state/customer_providers.dart';
 import '../api/visit_models.dart';
+import '../state/repeat_rules.dart';
 import '../state/visit_commands.dart';
 import '../state/visit_providers.dart';
 import 'series_sheets.dart';
@@ -95,10 +97,12 @@ abstract final class VisitSheets {
 }
 
 /// 완료 시트에서 [다음 예약 잡기]를 눌렀다 — [draft] 는 그때 보이던 초안(못 읽었으면 null).
+/// [continueSeries] 면 [같은 조건으로 N번 더 잡기]다 — 초안의 반복으로 예약 화면을 연다(⑭).
 class NextReservationChoice {
-  const NextReservationChoice(this.draft);
+  const NextReservationChoice(this.draft, {this.continueSeries = false});
 
   final NextVisitDraft? draft;
+  final bool continueSeries;
 }
 
 class _NextReservationSheet extends ConsumerStatefulWidget {
@@ -168,20 +172,53 @@ class _NextReservationSheetState extends ConsumerState<_NextReservationSheet> {
     final draft = _draft;
     final isOwner = ref.watch(isOwnerProvider);
     final petIds = [...?draft?.petIds]..sort();
+    // 다음 예약이 이미 있으면 그 날짜를 보이고 기본 단추는 [완료]다. 없고 마지막 회차면 [같은 조건으로 N번 더 잡기].
+    final upcoming = draft?.upcomingStartsAt;
+    final repeat = upcoming == null ? draft?.repeat : null;
+    final today = ref.watch(todayProvider);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         const Text(AppStrings.completeTitle, style: AppTypography.titleKo),
         const SizedBox(height: AppSpacing.lg),
+        if (upcoming != null) ...[
+          const Text(AppStrings.upcomingTitle, style: AppTypography.body, textAlign: TextAlign.center),
+          Text(slotLabel(upcoming.wall, today), style: AppTypography.bodyStrong, textAlign: TextAlign.center),
+          const SizedBox(height: AppSpacing.md),
+          AppButton(
+            label: AppStrings.completeDone,
+            filled: true,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+        if (repeat != null) ...[
+          AppButton(
+            label: AppStrings.continueSeries(repeat.count),
+            filled: true,
+            icon: Icons.arrow_forward,
+            onPressed: _busy
+                ? null
+                : () => Navigator.of(context).pop(NextReservationChoice(draft, continueSeries: true)),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            AppStrings.continueSeriesNote(repeat.intervalWeeks, slotLabel(repeat.startsAt.wall, today)),
+            style: AppTypography.caption,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
         AppButton(
           label: AppStrings.actionNextReservation,
-          filled: true,
-          icon: Icons.arrow_forward,
+          filled: upcoming == null && repeat == null,
+          icon: upcoming == null && repeat == null ? Icons.arrow_forward : null,
           onPressed: _busy
               ? null
               : () => Navigator.of(context).pop(NextReservationChoice(draft)),
         ),
-        if (draft != null) ...[
+        // 다음 예약이 이미 있으면 초안의 날짜 줄은 없다 — 같은 날을 두 번 읽지 않게.
+        if (draft != null && upcoming == null) ...[
           const SizedBox(height: AppSpacing.sm),
           Text(
             AppStrings.nextDraftLine(
@@ -220,11 +257,14 @@ class _NextReservationSheetState extends ConsumerState<_NextReservationSheet> {
             ],
           ),
         ],
-        const SizedBox(height: AppSpacing.sm),
-        AppButton(
-          label: AppStrings.close,
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        // 다음 예약이 있으면 [완료]가 닫는다.
+        if (upcoming == null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            label: AppStrings.close,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
       ],
     );
   }
@@ -373,6 +413,14 @@ Future<void> completeVisit(
     draft: draft,
   );
   if (next == null || !context.mounted) return;
+  // 이어 잡기는 시트에 보이던 초안의 반복 그대로다 — 다시 읽지 않는다.
+  if (next.continueSeries) {
+    final shown = next.draft;
+    if (shown?.repeat case final repeat?) {
+      context.push('/visits/new', extra: ContinueSeriesDraft(shown!, repeat));
+    }
+    return;
+  }
   NextVisitDraft chosen;
   try {
     // 시트에서 간격을 바꿨으면 그 초안이다 — 다시 읽지 않는다.

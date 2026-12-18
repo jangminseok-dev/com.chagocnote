@@ -191,6 +191,17 @@ class RepeatDraft {
   final ShopTime startsAt;
 }
 
+/// 완료 시트의 [같은 조건으로 N번 더 잡기] — 예약 화면을 [draft] 의 아이·메뉴·소요와 [repeat] 의 간격·횟수로
+/// 연다. 첫 회차는 [RepeatDraft.startsAt] 이다(초안의 날짜가 아니다).
+class ContinueSeriesDraft {
+  const ContinueSeriesDraft(this.draft, this.repeat);
+
+  final NextVisitDraft draft;
+  final RepeatDraft repeat;
+
+  RepeatPlan get plan => RepeatPlan(intervalWeeks: repeat.intervalWeeks, count: repeat.count);
+}
+
 /// 묶음 예약을 바꿀 때의 범위. [thisOnly] 면 요청에 범위 칸을 싣지 않는다(예전 요청과 같다).
 enum SeriesScope { thisOnly, following }
 
