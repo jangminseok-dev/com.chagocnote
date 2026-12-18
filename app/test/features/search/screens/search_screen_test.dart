@@ -18,6 +18,7 @@ import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/search_fixtures.dart';
 import '../../../support/upload_fakes.dart';
 import '../../../support/visit_test_backend.dart';
+import '../../../support/scale_shots.dart';
 
 const _search = '/v1/shops/3/search';
 const _pause = Duration(milliseconds: 500);
@@ -326,5 +327,22 @@ void main() {
     await settle(tester);
 
     await expectLater(find.byKey(ScreenKeys.search), matchesGoldenFile('goldens/search_results.png'));
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-search', ScreenKeys.search, height: 844, (tester) async {
+    final w = _World(
+      (_) => _ok([
+        searchItemJson(photo: 'https://media.test/51.jpg'),
+        searchPetItemJson(pet: '두부', petId: 102, snippet: '드라이기 소리를 무서워해서 타월 드라이 위주로 말려요. 간식으로 달래면 얌전해져요.'),
+        searchPetItemJson(kind: 'condition_note', snippet: '심장 질환: 약 복용 중'),
+        searchOwnerItemJson(),
+        searchItemJson(kind: 'visit_memo', petId: null, pet: null, visitId: 9, date: '2026-10-28', snippet: '상담만 하고 가심'),
+      ]),
+    );
+    await w.open(tester);
+    await w.type(tester, '예민한 아이');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settle(tester);
   });
 }

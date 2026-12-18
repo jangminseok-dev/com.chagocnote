@@ -13,6 +13,8 @@ import '../../../support/customer_fixtures.dart';
 import '../../../support/customer_test_app.dart';
 import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/load_fonts.dart';
+import '../../../support/scale_shots.dart';
+import 'package:chagocnote/core/router/screen_keys.dart';
 
 const _cyclePath = '/v1/shops/3/pets/11/grooming-cycle';
 
@@ -183,5 +185,13 @@ void main() {
     await _openPet(tester, server);
 
     expect(find.textContaining('주마다'), findsNothing);
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-pet', ScreenKeys.petDetail, height: 1500, (tester) async {
+    await _openPet(tester, _Server(petRevisitJson(nudgedOn: '2026-11-10')));
+  });
+  layoutShots('value-pet-cycle-manual', ScreenKeys.petDetail, height: 1500, (tester) async {
+    await _openPet(tester, _Server(petRevisitJson(cycleWeeks: 8, cycleSource: 'manual')));
   });
 }

@@ -13,6 +13,7 @@ import '../../../support/customer_test_app.dart';
 import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/load_fonts.dart';
 import '../../../support/visit_test_backend.dart';
+import '../../../support/scale_shots.dart';
 
 // 1×1 흰 PNG — 실제로 그려지는 그림이면 된다.
 final _png = Uint8List.fromList([
@@ -244,5 +245,14 @@ void main() {
       final query = world.setup.adapter.requests.lastWhere((r) => r.path == '/v1/shops/3/consent-document').uri.queryParametersAll;
       expect(query, {'pet_ids': ['11']});
     });
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-sent-forms', ScreenKeys.sentForms, height: 500, (tester) async {
+    final world = _World(forms: [sentFormJson(pets: const [(11, '콩이'), (12, '보리')])]);
+    await world.open(tester, '/forms');
+  });
+  layoutShots('value-signatures', ScreenKeys.consentSignatures, height: 600, (tester) async {
+    await _World(pet: _signedPet()).open(tester, '/pets/11/signatures');
   });
 }

@@ -1844,4 +1844,20 @@ void main() {
     addTearDown(setup.container.dispose);
     await _open(tester, setup);
   });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots(
+    'value-complete-sheet',
+    ScreenKeys.visitDetail,
+    height: 844,
+    target: () => find.ancestor(of: find.text(AppStrings.completeTitle), matching: find.byType(AppCard)).first,
+    (tester) async {
+      final server = _Server(status: 'in_progress');
+      final setup = CustomerTestSetup(server.backend.call, overrides: _today);
+      addTearDown(setup.container.dispose);
+      await _open(tester, setup);
+      await _tap(tester, _button(AppStrings.actionComplete));
+      await _tap(tester, _button(AppStrings.completeWithoutRecord));
+    },
+  );
 }

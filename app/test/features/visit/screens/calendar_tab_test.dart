@@ -20,6 +20,7 @@ import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/upload_fakes.dart';
 import '../../../support/visit_fixtures.dart';
 import '../../../support/visit_test_backend.dart';
+import '../../../support/scale_shots.dart';
 
 final _today = [todayProvider.overrideWithValue(DateTime(2026, 9, 22))];
 
@@ -776,6 +777,16 @@ void main() {
       expect(find.text(AppStrings.feedEmpty), findsOneWidget);
     });
 
+    // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+    layoutShots('value-feed', ScreenKeys.home, height: 1100, (tester) async {
+      final app = build(feedBackend(sent: true));
+      await app.setup.prefs.write(PrefsKeys.calendarViewMode, 'feed');
+      await _pumpHome(tester, app.setup);
+      await tester.runAsync(() => precacheImage(app.images.image, tester.element(find.byType(ListView))));
+      await tester.pumpAndSettle();
+    });
+
+
     testWidgets('피드 골든', (tester) async {
       final app = build(feedBackend(sent: true));
       await app.setup.prefs.write(PrefsKeys.calendarViewMode, 'feed');
@@ -793,5 +804,27 @@ void main() {
         matchesGoldenFile('goldens/feed.png'),
       );
     });
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-calendar', ScreenKeys.home, height: 1000, (tester) async {
+    final backend = _backend();
+    final base = backend.routes['GET /v1/shops/3/visits']!;
+    // 그날의 줄은 그대로 두고 남은 일의 수와 겹침만 더한다.
+    backend.routes['GET /v1/shops/3/visits'] = (o, b) async {
+      final day = Map<String, dynamic>.from((await base(o, b)).data as Map);
+      final items = [for (final i in day['items'] as List) {...i as Map<String, dynamic>, 'overlapping': true}];
+      return FakeResponse(
+        statusCode: 200,
+        data: {
+          ...day,
+          'items': items,
+          'counts': {...day['counts'] as Map<String, dynamic>, 'unpaid': 2, 'report_unsent': 1},
+        },
+      );
+    };
+    final setup = CustomerTestSetup(backend.call, overrides: _today);
+    addTearDown(setup.container.dispose);
+    await _pumpHome(tester, setup);
   });
 }

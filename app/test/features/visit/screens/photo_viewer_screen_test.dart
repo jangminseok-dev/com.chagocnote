@@ -20,6 +20,7 @@ import '../../../support/fake_video_playback.dart';
 import '../../../support/upload_fakes.dart';
 import '../../../support/visit_fixtures.dart';
 import '../../../support/visit_test_backend.dart';
+import '../../../support/scale_shots.dart';
 
 /// 방문 101 의 기록을 쥔 서버. 전체 교체를 받으면 보낸 자리대로 기록을 바꾸고 버전을 올린다.
 /// [conflicts]번까지는 교체에 409 를 주며 그사이 대기열이 사진 53·54…(전)을 붙인 것처럼 한다.
@@ -465,5 +466,11 @@ void main() {
     expect(find.text('후 · 1 / 2'), findsOneWidget);
     expect(video.calls, contains('pause'));
     expect(video.calls.last, 'dispose', reason: '보이지 않는 페이지는 해제한다');
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-photo-viewer', ScreenKeys.photoViewer, height: 700, (tester) async {
+    final app = _build(tester, _Server());
+    await pushOnHome<Object?>(tester, app.setup, '/visits/101/photos/62');
   });
 }

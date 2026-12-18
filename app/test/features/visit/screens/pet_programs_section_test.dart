@@ -13,6 +13,8 @@ import '../../../support/customer_test_app.dart';
 import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/visit_fixtures.dart';
 import '../../../support/visit_test_backend.dart';
+import '../../../support/scale_shots.dart';
+import 'package:chagocnote/core/router/screen_keys.dart';
 
 const _listPath = '/v1/shops/3/pets/11/training-programs';
 
@@ -245,5 +247,22 @@ void main() {
 
     expect(find.text(AppStrings.programCreate), findsNothing);
     await tester.pump(const Duration(seconds: 31));
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-pet-programs', ScreenKeys.petDetail, height: 900, (tester) async {
+    await _open(
+      tester,
+      list: FakeResponse(
+        statusCode: 200,
+        data: programListJson(
+          programs: [
+            programSummaryJson(id: 31, title: '입질 없는 미용', sessionCount: 4),
+            programSummaryJson(id: 33, title: '드라이기 소리에 익숙해지기', sessionCount: 12),
+            programSummaryJson(id: 34, title: '산책 교정', sessionCount: 0),
+          ],
+        ),
+      ),
+    );
   });
 }

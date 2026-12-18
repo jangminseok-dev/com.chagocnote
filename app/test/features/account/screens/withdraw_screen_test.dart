@@ -24,6 +24,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/fake_session_gateway.dart';
+import '../../../support/scale_shots.dart';
 
 Me _me(List<String> identities) => Me(
       id: 1,
@@ -404,6 +405,14 @@ void main() {
 
     expect(withdrawCallCount, 2);
     expect(find.byKey(ScreenKeys.login), findsOneWidget);
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-withdraw', ScreenKeys.settingsAccountWithdraw, height: 844, (tester) async {
+    final gateway = FakeSessionGateway()..meOnRestore = _me(['apple']);
+    final setup = _setUp(gateway, (options, body) => fail('예상하지 못한 요청: ${options.path}'));
+    addTearDown(setup.container.dispose);
+    await _openWithdrawScreen(tester, setup.container);
   });
 }
 

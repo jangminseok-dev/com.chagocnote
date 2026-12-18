@@ -14,6 +14,7 @@ import '../../../support/fake_clipboard.dart';
 import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/visit_fixtures.dart';
 import '../../../support/visit_test_backend.dart';
+import '../../../support/scale_shots.dart';
 
 final _today = [todayProvider.overrideWithValue(DateTime(2026, 9, 23))];
 const _text = '안녕하세요 내일 2시반에 두부 부분미용 될까요?';
@@ -310,5 +311,30 @@ void main() {
     expect(result.closed, isTrue);
     expect(result.value, DateTime(2026, 10, 2));
     expect(find.byKey(ScreenKeys.registerVisit), findsNothing);
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-draft', ScreenKeys.visitDraft, height: 900, (tester) async {
+    final backend = VisitTestBackend();
+    backend.routes['POST /v1/shops/3/visit-drafts'] = (o, b) => FakeResponse(
+      statusCode: 200,
+      data: visitDraftJson(
+        guessedWho: true,
+        petIds: [],
+        candidates: [
+          draftCandidateJson(),
+          draftCandidateJson(
+            customerId: 8,
+            name: '김민지',
+            phoneMasked: '010-98··-4321',
+            pets: [draftPetJson(petId: 21, name: '콩이')],
+            matchedPetIds: [],
+          ),
+        ],
+      ),
+    );
+    final setup = CustomerTestSetup(backend.call, overrides: _today);
+    addTearDown(setup.container.dispose);
+    await _open(tester, setup);
   });
 }

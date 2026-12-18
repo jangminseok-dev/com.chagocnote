@@ -11,6 +11,7 @@ import '../../../../support/customer_test_app.dart';
 import '../../../../support/fake_http_client_adapter.dart';
 import '../../../../support/visit_fixtures.dart';
 import '../../../../support/visit_test_backend.dart';
+import '../../../../support/scale_shots.dart';
 
 const _formPath = '/v1/shops/3/training-form';
 
@@ -365,6 +366,20 @@ void main() {
     await expectLater(
       find.byKey(ScreenKeys.trainingSettings),
       matchesGoldenFile('goldens/training_settings_screen.png'),
+    );
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-training-settings', ScreenKeys.trainingSettings, height: 1500, (tester) async {
+    await _open(
+      tester,
+      _Server(
+        fields: _fields(change: {
+          'goal': {'label': '이번 목표'},
+          'stopped': {'hidden': true},
+        }),
+        grooming: [recordFieldJson()],
+      ),
     );
   });
 }

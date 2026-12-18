@@ -915,4 +915,21 @@ void main() {
     addTearDown(setup.container.dispose);
     await _openPet(tester, setup, 11);
   });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-pet-owner', ScreenKeys.petDetail, height: 1400, (tester) async {
+    final setup = CustomerTestSetup((options, body) {
+      switch ('${options.method} ${options.path}') {
+        case 'GET /v1/shops/3/customers/7':
+          return FakeResponse(statusCode: 200, data: customerDetailJson());
+        case 'GET /v1/shops/3/customers/7/guardian-link':
+          return FakeResponse(statusCode: 200, data: guardianLinkJson(familyCount: 2));
+      }
+      return FakeResponse(statusCode: 200, data: petDetailJson());
+    });
+    addTearDown(setup.container.dispose);
+    await _openPet(tester, setup, 11);
+    await tester.tap(find.text(AppStrings.petTabOwner));
+    await tester.pumpAndSettle();
+  });
 }

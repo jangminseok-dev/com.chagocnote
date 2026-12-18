@@ -12,6 +12,7 @@ import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/leave_guard_checks.dart';
 import '../../../support/visit_fixtures.dart';
 import '../../../support/visit_test_backend.dart';
+import '../../../support/scale_shots.dart';
 
 final _today = [todayProvider.overrideWithValue(DateTime(2026, 10, 2))];
 const _wrapUp = '/v1/shops/3/days/2026-10-02/wrap-up';
@@ -276,5 +277,15 @@ void main() {
       matchesGoldenFile('goldens/wrap_up_unpaid.png'),
     );
     expect(find.byType(AppCard), findsWidgets);
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-wrap-up', ScreenKeys.wrapUp, height: 844, (tester) async {
+    await _open(tester, _Server([_unpaid(), _report()]));
+  });
+  layoutShots('value-wrap-up-done', ScreenKeys.wrapUp, height: 844, (tester) async {
+    await _open(tester, _Server([_unpaid(), _report()]));
+    await _tap(tester, _button(AppStrings.wrapUpSkip));
+    await _tap(tester, _button(AppStrings.wrapUpSkip));
   });
 }

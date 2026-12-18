@@ -10,6 +10,7 @@ import '../../../../support/customer_test_app.dart';
 import '../../../../support/fake_http_client_adapter.dart';
 import '../../../../support/visit_fixtures.dart';
 import '../../../../support/visit_test_backend.dart';
+import '../../../../support/scale_shots.dart';
 
 final _today = [todayProvider.overrideWithValue(DateTime(2026, 9, 23))];
 
@@ -393,5 +394,15 @@ void main() {
     expect(AppStrings.wonText(999), '999원');
     expect(AppStrings.wonText(1000), '1,000원');
     expect(AppStrings.wonText(100000000), '100,000,000원');
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-menus', ScreenKeys.settingsMenus, height: 700, (tester) async {
+    final server = _Server();
+    server.menus[0] = {...server.menus[0], 'price': 30000};
+    server.menus.add(
+      menuJson(menuId: 9, name: '입질 줄이기 교육', defaultDurationMinutes: 90, sortOrder: 6, price: 50000, isTraining: true),
+    );
+    await _open(tester, server);
   });
 }

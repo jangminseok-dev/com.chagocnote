@@ -1009,4 +1009,33 @@ void main() {
     await _tapLabel(tester, '두부');
     await _tapLabel(tester, '14:00');
   });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-register-who', ScreenKeys.registerVisit, height: 844, (tester) async {
+    final setup = CustomerTestSetup(VisitTestBackend().call, overrides: _today);
+    addTearDown(setup.container.dispose);
+    await _open(tester, setup);
+  });
+  layoutShots('value-register-when', ScreenKeys.registerVisit, height: 1300, (tester) async {
+    final backend = VisitTestBackend();
+    backend.routes['GET /v1/shops/3/visits/slots'] = (o, b) {
+      final at = o.queryParameters['at'] as String?;
+      return FakeResponse(
+        statusCode: 200,
+        data: at == null
+            ? slotsJson(
+                warnings: {
+                  15: ['overlap'],
+                  16: ['overlap', 'outside_hours'],
+                },
+              )
+            : slotAtJson(at: at, warnings: const ['overlap', 'outside_hours']),
+      );
+    };
+    final setup = CustomerTestSetup(backend.call, overrides: _today);
+    addTearDown(setup.container.dispose);
+    await _open(tester, setup);
+    await _pickCustomer(tester);
+    await _tapLabel(tester, '16:00');
+  });
 }

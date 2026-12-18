@@ -21,6 +21,7 @@ import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/leave_guard_checks.dart';
 import '../../../support/visit_fixtures.dart';
 import '../../../support/visit_test_backend.dart';
+import '../../../support/scale_shots.dart';
 
 final _today = [todayProvider.overrideWithValue(DateTime(2026, 12, 10))];
 
@@ -910,7 +911,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('프로그램 화면 골든', (tester) async {
+  _Server filledServer() {
     final server = _Server(
       program: programJson(
         goal: '드라이기 소리에 3분 동안 편하게 있기',
@@ -940,6 +941,11 @@ void main() {
         ],
       ),
     );
+    return server;
+  }
+
+  testWidgets('프로그램 화면 골든', (tester) async {
+    final server = filledServer();
     await _open(tester, server);
     tester.view.physicalSize = const Size(390, 1100);
     await tester.pumpAndSettle();
@@ -948,5 +954,10 @@ void main() {
       find.byType(ProgramScreen),
       matchesGoldenFile('goldens/program_screen.png'),
     );
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-program', ScreenKeys.home, height: 1100, target: () => find.byType(ProgramScreen), (tester) async {
+    await _open(tester, filledServer());
   });
 }

@@ -2244,7 +2244,7 @@ void main() {
       await settle(tester);
     });
 
-    testWidgets('교육 부분이 열린 기록 화면 골든', (tester) async {
+    _Server trainingServer() {
       final server = _Server(
         record: savedWithTraining(
           programId: 31,
@@ -2265,6 +2265,17 @@ void main() {
         final m = f as Map<String, dynamic>;
         if (m['code'] == 'goal') m['report_visible'] = true;
       }
+      return server;
+    }
+
+    // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+    layoutShots('value-record-training', ScreenKeys.visitRecord, height: 2200, (tester) async {
+      await _open(tester, trainingServer(), height: 2000);
+    });
+
+
+    testWidgets('교육 부분이 열린 기록 화면 골든', (tester) async {
+      final server = trainingServer();
       await _open(tester, server, height: 2000);
       tester.view.physicalSize = const Size(390, 2000);
       await tester.pumpAndSettle();

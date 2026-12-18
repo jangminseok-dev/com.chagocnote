@@ -19,6 +19,7 @@ import '../../../../support/fake_http_client_adapter.dart';
 import '../../../../support/leave_guard_checks.dart';
 import '../../../../support/visit_fixtures.dart';
 import '../../../../support/visit_test_backend.dart';
+import '../../../../support/scale_shots.dart';
 
 const _path = '/v1/shops/3/report-settings';
 const _familyPath = '/v1/shops/3/guardian-settings';
@@ -692,7 +693,7 @@ void main() {
     );
   });
 
-  testWidgets('알림장 설정 골든 — 교육 구역(켠 줄과 보호자가 받는 모습)', (tester) async {
+  _Server trainingServer() {
     final server = _Server();
     // 교육 구역이 보이게 알림장에 켠 줄 몇 개와 켠 매장 칸이 있는 양식을 꽂는다.
     server.backend.routes['GET /v1/shops/3/training-form'] = (o, b) {
@@ -719,6 +720,11 @@ void main() {
         ),
       );
     };
+    return server;
+  }
+
+  testWidgets('알림장 설정 골든 — 교육 구역(켠 줄과 보호자가 받는 모습)', (tester) async {
+    final server = trainingServer();
     await _open(tester, server, height: 1900);
 
     await expectLater(
@@ -736,5 +742,10 @@ void main() {
       find.byKey(ScreenKeys.reportSettings),
       matchesGoldenFile('goldens/report_settings_review.png'),
     );
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-report-settings', ScreenKeys.reportSettings, height: 1900, (tester) async {
+    await _open(tester, trainingServer(), height: 1900);
   });
 }
