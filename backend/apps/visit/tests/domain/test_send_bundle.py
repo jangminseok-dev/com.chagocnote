@@ -101,7 +101,7 @@ def test_반복_묶음이면_예약_토막_끝에_회차를_전부_적는다():
     assert [p.kind for p in parts] == ["reservation"]
     assert parts[0].text == (
         "[차곡 살롱] 예약이 접수됐어요.\n11월 17일(화) 오후 2:30\n초코\n목욕, 위생미용"
-        "\n\n4주마다 2번 예약했어요\n· 11월 17일(화) 오후 2:30\n· 12월 15일(화) 오후 2:30")
+        "\n\n4주마다 2번 예약했어요\n11월 17일(화) 오후 2:30\n12월 15일(화) 오후 2:30")
 
 
 def test_회차가_하나면_목록을_붙이지_않는다():
@@ -115,6 +115,6 @@ def test_이후_전부의_안내_글은_바뀐_회차를_전부_적는다():
     part = series_notice(SERIES_CANCEL, shop_name="Hiss Haus", pet_names=["콩이", "두부"], starts=[second, first, first])
 
     assert part == BundlePart(
-        "series_cancel", "[Hiss Haus] 예약을 취소했어요.\n콩이, 두부\n· 12월 18일(금) 오후 2:00\n· 1월 15일(금) 오후 2:00")
+        "series_cancel", "[Hiss Haus] 예약을 취소했어요.\n콩이, 두부\n12월 18일(금) 오후 2:00\n1월 15일(금) 오후 2:00")
     change = series_notice(SERIES_CHANGE, shop_name="Hiss Haus", pet_names=[], starts=[first])
-    assert change == BundlePart("series_change", "[Hiss Haus] 예약 날짜를 바꿨어요.\n· 12월 18일(금) 오후 2:00")
+    assert change == BundlePart("series_change", "[Hiss Haus] 예약 날짜를 바꿨어요.\n12월 18일(금) 오후 2:00")

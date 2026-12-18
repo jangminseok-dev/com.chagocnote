@@ -157,6 +157,14 @@ async def test_그_아이에게_뒤_예약이_있으면_upcoming_starts_at():
     assert draft.upcoming_starts_at.isoformat() == "2026-10-21T14:00:00+09:00"
 
 
+async def test_미용_중인_뒤_방문은_다음_예약이_아니다():
+    visits, _, _, _, interactor = _setup()
+    now_visit = visits.seed(pet_id=101, starts_at=kst(9, 23, 14), status="in_progress", started_at=kst(9, 23, 14))
+    visits.seed(pet_id=101, starts_at=kst(9, 23, 16), status="in_progress", started_at=kst(9, 23, 16))
+    draft = await _draft(interactor, now_visit.id)
+    assert draft.upcoming_starts_at is None
+
+
 async def test_뒤_예약이_없으면_None():
     visits, _, _, _, interactor = _setup()
     now_visit = visits.seed(pet_id=101, starts_at=kst(9, 23, 14))

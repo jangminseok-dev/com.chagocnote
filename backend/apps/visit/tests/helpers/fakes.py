@@ -521,9 +521,9 @@ class FakeVisits(
         return {v.pet_id for v in self._mine(ctx) if v.pet_id is not None and v.status in COUNTED_STATUSES
                 and v.starts_at >= since and (pet_ids is None or v.pet_id in pet_ids)}
 
-    async def next_active_after(self, ctx, customer_id, pet_ids, after):
+    async def next_reserved_after(self, ctx, customer_id, pet_ids, after):
         found = [v.starts_at for v in self._mine(ctx)
-                 if v.customer_id == customer_id and v.status in ACTIVE_STATUSES and v.starts_at > after
+                 if v.customer_id == customer_id and v.status == "reserved" and v.starts_at > after
                  and (v.pet_id in pet_ids if pet_ids else v.pet_id is None)]
         return min(found, default=None)
 

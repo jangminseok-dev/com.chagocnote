@@ -224,7 +224,7 @@ async def test_방문마다_검색_이벤트와_notice_에_옮긴_회차가_전�
     assert sorted(ref for _, ref in events.changed) == sorted(rows[(at, 101)].id for at in WEEKLY[1:])
     assert result.notice == [BundlePartView(
         kind="series_change",
-        text="[Hiss Haus] 예약 날짜를 바꿨어요.\n아이101\n· 10월 10일(토) 오후 3:00\n· 10월 17일(토) 오후 3:00")]
+        text="[Hiss Haus] 예약 날짜를 바꿨어요.\n아이101\n10월 10일(토) 오후 3:00\n10월 17일(토) 오후 3:00")]
 
 
 async def test_scope_없는_예전_요청은_지금처럼():

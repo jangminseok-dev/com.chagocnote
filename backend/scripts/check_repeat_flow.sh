@@ -75,7 +75,7 @@ expect "4 리마인드는 회차마다 한 통" "$(kinds reminder)" "6"
 
 # 5. 보낼 것 묶음 — 접수 안내 한 토막에 회차 여섯이 다 있다(글은 찍지 않고 줄 수만)
 expect "5 예약 토막 하나에 회차 여섯 줄" \
-  "$(call POST "$S/visits/${ids[0]}/send-bundle" "$owner" | calc "(d['parts'][0]['kind'], d['parts'][0]['text'].count('\n· '))")" "('reservation', 6)"
+  "$(call POST "$S/visits/${ids[0]}/send-bundle" "$owner" | calc "(d['parts'][0]['kind'], len(d['parts'][0]['text'].split('예약했어요\n')[1].split('\n')))")" "('reservation', 6)"
 expect "5 방문 상세는 6번 중 2번째" \
   "$(call GET "$S/visits/${ids[1]}" "$owner" | calc "(d['series']['position'], d['series']['total'], d['series']['is_last'])")" "(2, 6, False)"
 
@@ -94,7 +94,7 @@ expect "6 뺀 회차는 그대로" "$(call GET "$S/visits/${ids[2]}" "$owner" | 
 # 7. 이후 전부 취소 — 콩이의 5회차(6 에서 15시로 옮김)부터 가족 함께. 두부의 5회차(14시)는 그보다 앞이라 남는다.
 cancel_req="{\"visit_ids\":[${ids[4]}],\"action\":\"cancel\",\"cancel_reason\":\"shop_reason\",\"scope\":\"following\"}"
 canceled=$(call POST "$S/visits/transitions" "$owner" "$cancel_req")
-expect "7 콩이 5·6회차와 두부 6회차를 취소하고 글에 그 시각 셋" "$(echo "$canceled" | calc "(len(d['visits']), d['notice'][0]['kind'], d['notice'][0]['text'].count('\n· '))")" "(3, 'series_cancel', 3)"
+expect "7 콩이 5·6회차와 두부 6회차를 취소하고 글에 그 시각 셋" "$(echo "$canceled" | calc "(len(d['visits']), d['notice'][0]['kind'], d['notice'][0]['text'].count('일('))")" "(3, 'series_cancel', 3)"
 expect "7 묶음 목록은 상태와 상관없이 열두 줄(따로 잡은 예약은 묶음 밖)" "$(call GET "$S/visit-series/$series_id" "$owner" | calc "len(d['visits'])")" "12"
 
 # 8. 지난 회차로 시작한 짧은 묶음(2주 전·1주 전·오늘 11시) — 마지막 회차를 마치면 이어 잡기 초안

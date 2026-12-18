@@ -401,7 +401,7 @@ async def test_notice_에_취소한_회차가_전부():
         _act([rows[(WEEKLY[2], 101)].id], "cancel", "customer_request", scope="following", family=False))
     [part] = result.notice
     assert part.kind == "series_cancel"
-    assert part.text == "[Hiss Haus] 예약을 취소했어요.\n아이101\n· 10월 16일(금) 오후 2:00\n· 10월 23일(금) 오후 2:00"
+    assert part.text == "[Hiss Haus] 예약을 취소했어요.\n아이101\n10월 16일(금) 오후 2:00\n10월 23일(금) 오후 2:00"
     assert visits.rows[rows[(WEEKLY[2], 102)].id].status == "reserved"
 
 
