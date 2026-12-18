@@ -265,7 +265,7 @@ class _SearchRow extends StatelessWidget {
                     if (item.date case final date?)
                       AppEndLine(
                         start: Text(kindLabel(item.kind), style: AppTypography.caption),
-                        end: Text(AppStrings.searchDay(date), style: AppTypography.caption),
+                        end: Text(AppStrings.monthDay(date), style: AppTypography.caption),
                       )
                     else
                       Text(meta, style: AppTypography.caption),

@@ -1,3 +1,4 @@
+import 'package:chagocnote/design/widgets/app_name_note.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -56,7 +57,8 @@ class PetProgramsSection extends ConsumerWidget {
             children: [
               for (final p in ended)
                 AppSheetAction(
-                  label: programLine(p),
+                  label: p.title,
+                  note: programSessionNote(p),
                   onTap: () => Navigator.of(sheet).pop(p.id),
                 ),
             ],
@@ -85,7 +87,8 @@ class PetProgramsSection extends ConsumerWidget {
         for (final p in list.activePrograms)
           _Line(
             key: ValueKey('program-row-${p.id}'),
-            text: programLine(p),
+            text: p.title,
+            note: programSessionNote(p),
             onTap: () => context.push('/training-programs/${p.id}'),
           ),
         if (ended.isNotEmpty)
@@ -112,18 +115,22 @@ class _Line extends StatelessWidget {
   const _Line({
     super.key,
     required this.text,
+    this.note,
     required this.onTap,
     this.muted = false,
   });
 
   final String text;
+
+  /// 제목 옆에 회색으로 띄워 놓는 회차.
+  final String? note;
   final VoidCallback onTap;
   final bool muted;
 
   @override
   Widget build(BuildContext context) {
     return Pressable(
-      semanticLabel: text,
+      semanticLabel: note == null ? text : '$text, $note',
       onTap: onTap,
       child: ExcludeSemantics(
         child: ConstrainedBox(
@@ -133,10 +140,7 @@ class _Line extends StatelessWidget {
               const Icon(Icons.school_outlined, size: 18, color: AppColors.muted),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: Text(
-                  text,
-                  style: muted ? AppTypography.caption : AppTypography.body,
-                ),
+                child: AppNameNote(text, note, nameStyle: muted ? AppTypography.caption : AppTypography.body),
               ),
             ],
           ),

@@ -224,7 +224,7 @@ void main() {
     });
 
     await step('2', '한 것 — 항목 더하기 → 새 항목을 ▲ 로 한 칸 → 기본 항목 하나를 끈다 → 차례·끄기가 같다', () async {
-      await tap(pressStarts('${AppStrings.trainingListActivity} · '));
+      await tap(pressStarts('${AppStrings.trainingListActivity} '));
       await waitFor(find.byKey(ScreenKeys.trainingOptions));
       await waitFor(find.byKey(ValueKey('option-${defaults.last.id}')));
       await tap(btn(AppStrings.trainingOptionAdd));
@@ -552,7 +552,7 @@ void main() {
       await pumpFor(const Duration(milliseconds: 500));
       soft(find.byType(TextField).evaluate().isEmpty, '직원에게 이름 시트가 열렸다');
       await shot('08a-staff-settings');
-      await tap(pressStarts('${AppStrings.trainingListActivity} · '));
+      await tap(pressStarts('${AppStrings.trainingListActivity} '));
       final options = find.byKey(ScreenKeys.trainingOptions);
       await waitFor(options);
       await waitFor(find.byKey(ValueKey('option-$newOptionId')));

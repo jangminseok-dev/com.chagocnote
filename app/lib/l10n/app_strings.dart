@@ -687,6 +687,7 @@ class AppStrings {
   static const consentLeave = '그만두기';
   static const consentStay = '계속 서명하기';
   static String fullDate(DateTime d) => '${d.year}년 ${d.month}월 ${d.day}일';
+  static String monthDay(DateTime d) => '${d.month}월 ${d.day}일';
 
   // 미용 동의서·주의 고객(③-B) — 반려동물 상세.
   static const groomingConsentLabel = '미용 동의서';
@@ -1204,8 +1205,7 @@ class AppStrings {
   static const searchKindCustomerMemo = '보호자 메모';
   static const searchKindTrainingNote = '교육 기록';
   static const searchKindProgramNote = '교육 프로그램';
-  static String searchMeta(String kind, DateTime date) => '$kind, ${searchDay(date)}';
-  static String searchDay(DateTime date) => '${date.month}월 ${date.day}일';
+  static String searchMeta(String kind, DateTime date) => '$kind, ${monthDay(date)}';
   static String searchRowLabel(String title, String meta, String snippet) => '$title, $meta, $snippet';
 
   // 교육 기록(⑰)
@@ -1258,11 +1258,12 @@ class AppStrings {
   static const programBackgroundLabel = '시작할 때 상태';
   static const programStartedOnLabel = '시작한 날';
   static const programBaselineLabel = '처음 긴장 정도';
-  static const programProgressTitle = '처음 → 지금';
+  static const programProgressTitle = '처음과 지금';
+  static String programProgressLine(int first, int? now) => now == null ? '처음 $first' : '처음 $first, 지금 $now';
   static const programSessionsTitle = '회차';
   static const programSessionsEmpty = '아직 연결된 회차가 없어요.';
   static const programSessionsEmptyNote = '기록할 때 이 프로그램을 고르면 회차로 연결돼요.';
-  static String programSessionLine(int n, DateTime d) => '${trainingSession(n)} · ${d.month}월 ${d.day}일';
+  static String programSessionLine(int n, DateTime d) => '${trainingSession(n)}, ${monthDay(d)}';
   static const programFillPrompt = '목표와 시작할 때 상태 적기';
   static const programMore = '더 보기';
   static const programLess = '접기';
@@ -1294,7 +1295,7 @@ class AppStrings {
   static const trainingListsSection = '고르는 목록';
   static const trainingListActivity = '오늘 한 교육';
   static const trainingListSituation = '상황';
-  static String trainingCountLine(String name, int n) => '$name · $n개';
+  static String trainingCountLine(String name, int n) => '$name $n개';
   static const trainingRecordFieldsSection = '매장이 추가한 기록 칸';
   static const recordSectionGrooming = '미용 기록';
   static const recordSectionTraining = '교육 기록';

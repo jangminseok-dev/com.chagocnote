@@ -93,15 +93,15 @@ void main() {
       ),
     );
 
-    expect(find.text('입질 없는 미용 · 4회차'), findsOneWidget);
+    expect(find.bySemanticsLabel('입질 없는 미용, 4회차'), findsOneWidget);
     expect(find.text('산책 교정'), findsOneWidget);
     // 진행 중 줄이 위, 만들기가 맨 아래다.
     expect(
-      tester.getTopLeft(find.text('입질 없는 미용 · 4회차')).dy,
+      tester.getTopLeft(find.bySemanticsLabel('입질 없는 미용, 4회차')).dy,
       lessThan(tester.getTopLeft(find.text(AppStrings.programCreate)).dy),
     );
 
-    await tester.tap(find.text('입질 없는 미용 · 4회차'));
+    await tester.tap(find.bySemanticsLabel('입질 없는 미용, 4회차'));
     await settle(tester);
 
     expect(_path(setup), '/training-programs/31');
@@ -122,14 +122,14 @@ void main() {
     );
 
     expect(find.text(AppStrings.programEndedCount(2)), findsOneWidget);
-    expect(find.text('옛 프로그램 · 2회차'), findsNothing);
+    expect(find.bySemanticsLabel('옛 프로그램, 2회차'), findsNothing);
 
     await tester.tap(find.text(AppStrings.programEndedCount(2)));
     await settle(tester);
-    expect(find.text('옛 프로그램 · 2회차'), findsOneWidget);
+    expect(find.bySemanticsLabel('옛 프로그램, 2회차'), findsOneWidget);
     expect(find.text('더 옛 프로그램'), findsOneWidget);
 
-    await tester.tap(find.text('옛 프로그램 · 2회차'));
+    await tester.tap(find.bySemanticsLabel('옛 프로그램, 2회차'));
     await settle(tester);
 
     expect(_path(setup), '/training-programs/32');
@@ -197,7 +197,7 @@ void main() {
       ),
     );
 
-    expect(find.text('입질 없는 미용 · 1회차'), findsOneWidget);
+    expect(find.bySemanticsLabel('입질 없는 미용, 1회차'), findsOneWidget);
     expect(find.text(AppStrings.programCreate), findsNothing);
   });
 
