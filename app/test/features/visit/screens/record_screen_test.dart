@@ -1267,11 +1267,11 @@ void main() {
       await _open(tester, server, height: tall);
 
       expect(
-        find.text('교육 기록 추가 · 입질 없는 미용 5회차'),
+        find.bySemanticsLabel('교육 기록 추가, 입질 없는 미용 5회차'),
         findsOneWidget,
       );
       await _tap(tester, closedRow());
-      expect(find.text('입질 없는 미용 · 5회차'), findsOneWidget);
+      expect(find.bySemanticsLabel('입질 없는 미용, 5회차'), findsOneWidget);
       await _tap(tester, _button(AppStrings.save));
 
       expect(trainingOf(server)['program_id'], 31);
@@ -1910,7 +1910,7 @@ void main() {
         ),
       );
       await settle(tester);
-      expect(find.text('산책 교정 · 1회차'), findsOneWidget);
+      expect(find.bySemanticsLabel('산책 교정, 1회차'), findsOneWidget);
 
       await _tap(tester, _button(AppStrings.save));
       expect(trainingOf(server)['program_id'], 40);
@@ -1962,7 +1962,7 @@ void main() {
       await _tap(tester, closedRow());
       await tester.enterText(_field('training-goal'), '적던 목표');
 
-      await _tap(tester, find.text('입질 없는 미용 · 5회차'));
+      await _tap(tester, find.bySemanticsLabel('입질 없는 미용, 5회차'));
       await _tap(tester, find.text(AppStrings.programView));
 
       expect(find.byType(ProgramScreen), findsOneWidget);
@@ -1978,7 +1978,7 @@ void main() {
       expect(find.byType(ProgramScreen), findsNothing);
       expect(closed.closed, isFalse);
       expect(_text(tester, 'training-goal'), '적던 목표');
-      expect(find.text('입질 없는 미용 · 5회차'), findsOneWidget);
+      expect(find.bySemanticsLabel('입질 없는 미용, 5회차'), findsOneWidget);
     });
 
     testWidgets('프로그램 보기로 연 프로그램을 지우고 돌아오면 이음이 풀리고 저장에 program_id 가 없다', (
@@ -2049,7 +2049,7 @@ void main() {
 
         expect(find.byType(ProgramScreen), findsNothing);
         expect(server.draftReads, greaterThan(reads));
-        expect(sectionText('입질 없는 미용 · 5회차'), findsNothing);
+        expect(find.descendant(of: find.byType(RecordTrainingSection), matching: find.bySemanticsLabel('입질 없는 미용, 5회차')), findsNothing);
         expect(sectionText(AppStrings.trainingProgramNone), findsOneWidget);
         await _tap(tester, _button(AppStrings.save));
         expect(trainingOf(server)['program_id'], isNull);
@@ -2112,7 +2112,7 @@ void main() {
         await _tap(tester, programBack);
 
         expect(find.byType(ProgramScreen), findsNothing);
-        expect(sectionText('입질 없는 미용 · 5회차'), findsOneWidget);
+        expect(find.descendant(of: find.byType(RecordTrainingSection), matching: find.bySemanticsLabel('입질 없는 미용, 5회차')), findsOneWidget);
         await _tap(tester, _button(AppStrings.save));
         expect(trainingOf(server)['program_id'], 31);
       });
@@ -2139,8 +2139,8 @@ void main() {
         await _tap(tester, programLine());
 
         expect(server.draftReads, 2, reason: '시트를 열기 전에 초안을 다시 읽었다');
-        expect(find.text('산책 교육 · 2회차'), findsOneWidget);
-        await _tap(tester, find.text('산책 교육 · 2회차'));
+        expect(find.bySemanticsLabel('산책 교육, 2회차'), findsOneWidget);
+        await _tap(tester, find.bySemanticsLabel('산책 교육, 2회차'));
         await _tap(tester, _button(AppStrings.save));
         expect(trainingOf(server)['program_id'], 32);
       });
@@ -2187,7 +2187,7 @@ void main() {
       await _tap(tester, programLine());
 
       expect(find.byType(ProgramCreateSheet), findsNothing);
-      await _tap(tester, find.text('입질 없는 미용 · 5회차'));
+      await _tap(tester, find.bySemanticsLabel('입질 없는 미용, 5회차'));
       await _tap(tester, _button(AppStrings.save));
       expect(trainingOf(server)['program_id'], 31);
     });
@@ -2213,7 +2213,7 @@ void main() {
 
       expect(find.byType(ProgramCreateSheet), findsNothing);
       expect(
-        find.text('입질 없는 미용 · 5회차'),
+        find.bySemanticsLabel('입질 없는 미용, 5회차'),
         findsOneWidget,
         reason: '고르기 시트가 한 번만 떴다',
       );

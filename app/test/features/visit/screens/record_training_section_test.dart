@@ -151,7 +151,7 @@ List<String> _sheetRows(WidgetTester tester) => [
   for (final a in tester.widgetList<AppSheetAction>(
     find.byType(AppSheetAction),
   ))
-    a.label,
+    a.note == null ? a.label : '${a.label}, ${a.note}',
 ];
 
 TrainingForm _formWith({
@@ -341,11 +341,11 @@ void main() {
       onOpenProgram: opened.add,
     );
 
-    await tester.tap(find.text('입질 없는 미용 · 5회차'));
+    await tester.tap(find.bySemanticsLabel('입질 없는 미용, 5회차'));
     await tester.pumpAndSettle();
     expect(_sheetRows(tester), [
-      '입질 없는 미용 · 5회차',
-      '산책 교육 · 2회차',
+      '입질 없는 미용, 5회차',
+      '산책 교육, 2회차',
       AppStrings.trainingProgramNone,
       AppStrings.programView,
       AppStrings.programCreateShort,
@@ -355,7 +355,7 @@ void main() {
     expect(opened, [31]);
     expect(find.byType(AppSheetAction), findsNothing);
 
-    await tester.tap(find.text('입질 없는 미용 · 5회차'));
+    await tester.tap(find.bySemanticsLabel('입질 없는 미용, 5회차'));
     await tester.pumpAndSettle();
     await tester.tap(find.text(AppStrings.programCreateShort));
     await tester.pumpAndSettle();
@@ -363,15 +363,15 @@ void main() {
     expect(find.byType(AppSheetAction), findsNothing);
 
     // 이어져 있지 않으면 프로그램 보기가 없다.
-    await tester.tap(find.text('입질 없는 미용 · 5회차'));
+    await tester.tap(find.bySemanticsLabel('입질 없는 미용, 5회차'));
     await tester.pumpAndSettle();
     await tester.tap(find.text(AppStrings.trainingProgramNone));
     await tester.pumpAndSettle();
     await tester.tap(find.text(AppStrings.trainingProgramNone));
     await tester.pumpAndSettle();
     expect(_sheetRows(tester), [
-      '입질 없는 미용 · 5회차',
-      '산책 교육 · 2회차',
+      '입질 없는 미용, 5회차',
+      '산책 교육, 2회차',
       AppStrings.trainingProgramNone,
       AppStrings.programCreateShort,
     ]);
@@ -392,9 +392,9 @@ void main() {
       edit: editOfSaved(saved),
       changes: changes,
     );
-    expect(find.text('산책 교육 · 3회차'), findsOneWidget);
+    expect(find.bySemanticsLabel('산책 교육, 3회차'), findsOneWidget);
 
-    await tester.tap(find.text('산책 교육 · 3회차'));
+    await tester.tap(find.bySemanticsLabel('산책 교육, 3회차'));
     await tester.pumpAndSettle();
     await tester.tap(find.text(AppStrings.trainingProgramNone));
     await tester.pumpAndSettle();
@@ -403,7 +403,7 @@ void main() {
     await tester.tap(find.text(AppStrings.trainingProgramNone));
     await tester.pumpAndSettle();
     expect(_sheetRows(tester), [
-      '입질 없는 미용 · 5회차',
+      '입질 없는 미용, 5회차',
       '산책 교육',
       AppStrings.trainingProgramNone,
       AppStrings.programCreateShort,
@@ -412,7 +412,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(changes.last.programId, 32);
-    expect(find.text('산책 교육 · 3회차'), findsOneWidget);
+    expect(find.bySemanticsLabel('산책 교육, 3회차'), findsOneWidget);
   });
 
   testWidgets('만든 프로그램은 초안에 없어도 제목이 보인다', (tester) async {
@@ -453,7 +453,7 @@ void main() {
       createdPrograms: const {40: '산책 교정'},
     );
 
-    await tester.tap(find.text('산책 교정 · 1회차'));
+    await tester.tap(find.bySemanticsLabel('산책 교정, 1회차'));
     await tester.pumpAndSettle();
     expect(_sheetRows(tester), [
       '산책 교정',
@@ -513,7 +513,7 @@ void main() {
     await tester.tap(find.text(AppStrings.trainingProgramNone));
     await tester.pumpAndSettle();
     expect(_sheetRows(tester), [
-      '입질 없는 미용 · 5회차',
+      '입질 없는 미용, 5회차',
       AppStrings.trainingProgramNone,
       AppStrings.programCreateShort,
     ]);
@@ -550,7 +550,7 @@ void main() {
     );
 
     // 받지 못했다 — 낡은 줄들로 시트를 열지 않는다.
-    await tester.tap(find.text('입질 없는 미용 · 4회차'));
+    await tester.tap(find.bySemanticsLabel('입질 없는 미용, 4회차'));
     await tester.pumpAndSettle();
     expect(loads, 1);
     expect(find.byType(AppSheetAction), findsNothing);
@@ -561,12 +561,12 @@ void main() {
         draftProgramJson(id: 32, title: '산책 교육', nextSessionNo: 2),
       ],
     );
-    await tester.tap(find.text('입질 없는 미용 · 4회차'));
+    await tester.tap(find.bySemanticsLabel('입질 없는 미용, 4회차'));
     await tester.pumpAndSettle();
     expect(loads, 2);
     expect(_sheetRows(tester), [
-      '입질 없는 미용 · 5회차',
-      '산책 교육 · 2회차',
+      '입질 없는 미용, 5회차',
+      '산책 교육, 2회차',
       '산책 교정',
       AppStrings.trainingProgramNone,
       AppStrings.programView,
@@ -592,10 +592,10 @@ void main() {
       changes: changes,
     );
 
-    await tester.ensureVisible(find.text('프로그램 0 · 1회차'));
-    await tester.tap(find.text('프로그램 0 · 1회차'));
+    await tester.ensureVisible(find.bySemanticsLabel('프로그램 0, 1회차'));
+    await tester.tap(find.bySemanticsLabel('프로그램 0, 1회차'));
     await tester.pumpAndSettle();
-    final last = find.text('프로그램 11 · 1회차');
+    final last = find.bySemanticsLabel('프로그램 11, 1회차');
     await tester.ensureVisible(last);
     await tester.pumpAndSettle();
     await tester.tap(last);
@@ -614,7 +614,7 @@ void main() {
       changes: changes,
     );
 
-    await tester.tap(find.text('입질 없는 미용 · 5회차'));
+    await tester.tap(find.bySemanticsLabel('입질 없는 미용, 5회차'));
     await tester.pumpAndSettle();
     await tester.tap(find.text(AppStrings.trainingProgramNone));
     await tester.pumpAndSettle();
@@ -638,15 +638,15 @@ void main() {
       saved: saved,
       edit: editOfSaved(saved),
     );
-    expect(find.text('입질 없는 미용 · 4회차'), findsOneWidget);
+    expect(find.bySemanticsLabel('입질 없는 미용, 4회차'), findsOneWidget);
 
-    await tester.tap(find.text('입질 없는 미용 · 4회차'));
+    await tester.tap(find.bySemanticsLabel('입질 없는 미용, 4회차'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('산책 교육 · 2회차'));
+    await tester.tap(find.bySemanticsLabel('산책 교육, 2회차'));
     await tester.pumpAndSettle();
 
-    expect(find.text('산책 교육 · 2회차'), findsOneWidget);
-    expect(find.text('입질 없는 미용 · 4회차'), findsNothing);
+    expect(find.bySemanticsLabel('산책 교육, 2회차'), findsOneWidget);
+    expect(find.bySemanticsLabel('입질 없는 미용, 4회차'), findsNothing);
   });
 
   testWidgets('지난 회차에 고른 항목이 앞에 온다', (tester) async {
@@ -743,7 +743,7 @@ void main() {
     await tester.tap(_level('11', 2));
     await tester.tap(_level('tension', 2));
     await tester.tap(find.byType(AppSwitch));
-    await tester.tap(find.text('입질 없는 미용 · 5회차'));
+    await tester.tap(find.bySemanticsLabel('입질 없는 미용, 5회차'));
     await tester.tap(find.byKey(const ValueKey('add-activity')));
     await tester.pumpAndSettle();
 
@@ -804,7 +804,12 @@ void main() {
     expect(taps, 1);
 
     await show(busy: true, line: '입질 없는 미용 5회차');
-    expect(find.text(AppStrings.trainingAddFor('입질 없는 미용 5회차')), findsOneWidget);
+    // 단추에는 하는 일만, 이어질 프로그램은 그 아래에 작게 — 화면 읽기는 둘을 이어 읽는다.
+    expect(find.bySemanticsLabel(AppStrings.trainingAddFor('입질 없는 미용 5회차')), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('입질 없는 미용 5회차')).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.text(AppStrings.trainingAdd)).dy),
+    );
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     await tester.tap(find.byType(TrainingClosedRow));
     expect(taps, 1);

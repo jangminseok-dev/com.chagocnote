@@ -77,7 +77,8 @@ void main() {
   ) async {
     final setup = await _open(tester, _backend());
 
-    expect(find.text('10월 2일 금 · 전체 미용'), findsOneWidget);
+    expect(find.text('10월 2일 금'), findsOneWidget);
+    expect(find.text('전체 미용'), findsOneWidget);
     expect(
       [
         for (final r in setup.adapter.requests)
@@ -94,10 +95,10 @@ void main() {
       ),
     );
     await settle(tester);
-    expect(find.text('9월 2일 수 · 목욕'), findsOneWidget);
+    expect(find.text('9월 2일 수'), findsOneWidget);
     expect(find.text(AppStrings.loadMore), findsNothing, reason: '마지막 쪽');
 
-    await tester.tap(find.text('10월 2일 금 · 전체 미용'));
+    await tester.tap(find.text('10월 2일 금'));
     await settle(tester);
     expect(find.byKey(ScreenKeys.visitDetail), findsOneWidget);
   });
@@ -113,7 +114,7 @@ void main() {
 
     // 화면이 길어(2400) 새로고침이 걸리려면 화면 높이의 4분의 1보다 더 당겨야 한다.
     await tester.fling(
-      find.text('10월 2일 금 · 전체 미용'),
+      find.text('10월 2일 금'),
       const Offset(0, 800),
       1000,
     );

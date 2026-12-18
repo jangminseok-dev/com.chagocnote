@@ -1,3 +1,4 @@
+import 'package:chagocnote/design/widgets/app_end_line.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -256,7 +257,7 @@ class FeedCard extends ConsumerWidget {
                           // 실제 글래스는 비쳐 보여 사진 위의 옅은 글자가 묻힌다 — 잉크색으로.
                           if (pet != null)
                             Text(
-                              '${pet.breed} · ${formatWeight(pet.weightKg)}',
+                              '${pet.breed}, ${formatWeight(pet.weightKg)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.caption.copyWith(
@@ -276,13 +277,17 @@ class FeedCard extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    [
-                      dayLabel(item.completedAt.wall),
-                      if (item.menus.isNotEmpty) item.menus.join(', '),
-                    ].join(' · '),
-                    style: AppTypography.bodyStrong,
-                  ),
+                  // 한 것이 앞, 날짜는 오른쪽 끝이다. 메뉴가 없으면 날짜만 앞에 놓는다.
+                  if (item.menus.isEmpty)
+                    Text(dayLabel(item.completedAt.wall), style: AppTypography.bodyStrong)
+                  else
+                    AppEndLine(
+                      start: Text(item.menus.join(', '), style: AppTypography.bodyStrong),
+                      end: Text(
+                        dayLabel(item.completedAt.wall),
+                        style: AppTypography.caption.onLineOf(AppTypography.bodyStrong),
+                      ),
+                    ),
                   if (item.careNote != null) ...[
                     const SizedBox(height: AppSpacing.xs),
                     Text(
@@ -294,7 +299,7 @@ class FeedCard extends ConsumerWidget {
                   ],
                   if (marks.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.xs),
-                    Text(marks.join(' · '), style: AppTypography.caption),
+                    Text(marks.join(', '), style: AppTypography.caption),
                   ],
                 ],
               ),

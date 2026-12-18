@@ -1203,12 +1203,13 @@ class AppStrings {
   static const searchKindCustomerMemo = '보호자 메모';
   static const searchKindTrainingNote = '교육 기록';
   static const searchKindProgramNote = '교육 프로그램';
-  static String searchMeta(String kind, DateTime date) => '$kind · ${date.month}월 ${date.day}일';
+  static String searchMeta(String kind, DateTime date) => '$kind, ${searchDay(date)}';
+  static String searchDay(DateTime date) => '${date.month}월 ${date.day}일';
   static String searchRowLabel(String title, String meta, String snippet) => '$title, $meta, $snippet';
 
   // 교육 기록(⑰)
   static const trainingAdd = '교육 기록 추가';
-  static String trainingAddFor(String line) => '교육 기록 추가 · $line';
+  static String trainingAddFor(String line) => '$trainingAdd, $line';
   static const trainingTitle = '교육';
   static const trainingRemove = '빼기';
   static const trainingRemoveAsk = '교육 기록을 뺄까요?';

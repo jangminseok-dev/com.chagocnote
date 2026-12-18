@@ -28,7 +28,10 @@ class FieldName extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         ),
       ),
-      if (mark != null) Text(' · $mark', style: AppTypography.caption),
+      if (mark case final mark?) ...[
+        const SizedBox(width: AppSpacing.sm),
+        Text(mark, style: AppTypography.caption),
+      ],
     ],
   );
 }

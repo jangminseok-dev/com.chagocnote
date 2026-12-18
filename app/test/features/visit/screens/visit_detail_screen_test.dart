@@ -874,7 +874,7 @@ void main() {
       );
 
       expect(find.byKey(ScreenKeys.photoViewer), findsOneWidget);
-      expect(find.text('후 · 1 / 2'), findsOneWidget);
+      expect(find.bySemanticsLabel('후, 1 / 2'), findsOneWidget);
 
       // 옆 사진(전)은 한 번 누르면 넘어가고, 다시 누르면 그 사진부터 연다.
       await _tap(tester, find.bySemanticsLabel(AppStrings.back));
@@ -882,7 +882,7 @@ void main() {
       await _tap(tester, before);
       expect(find.text('02 / 02'), findsOneWidget);
       await _tap(tester, before);
-      expect(find.text('전 · 2 / 2'), findsOneWidget);
+      expect(find.bySemanticsLabel('전, 2 / 2'), findsOneWidget);
     });
 
     testWidgets('미용 중이면 기록이 없어도 사진 줄과 [기록 쓰기]가 있고, 사진 추가는 전 사진으로 대기열에 넣는다', (

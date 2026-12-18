@@ -571,8 +571,12 @@ void main() {
       expect(find.text(AppStrings.feedTitleEn), findsOneWidget);
       expect(find.text('September'), findsNothing);
       expect(find.text('두부'), findsOneWidget);
-      expect(find.text('말티푸 · 4.2kg'), findsOneWidget);
-      expect(find.text('10월 2일 금 · 전체 미용, 발톱'), findsOneWidget);
+      expect(find.text('말티푸, 4.2kg'), findsOneWidget);
+      // 한 것이 앞, 날짜는 같은 줄의 오른쪽 끝이다.
+      expect(
+        tester.getRect(find.text('10월 2일 금')).left,
+        greaterThan(tester.getRect(find.text('전체 미용, 발톱')).right),
+      );
       expect(find.text('귀 청소했어요'), findsOneWidget);
       expect(find.text(AppStrings.mediaCount(3)), findsOneWidget);
       expect(app.images.urls, contains(thumbUrl(51)));
@@ -603,7 +607,7 @@ void main() {
       expect(find.text(AppStrings.reportSentMark), findsOneWidget);
       expect(
         find.text(
-          '${AppStrings.mediaCount(3)} · ${AppStrings.reportSentMark}',
+          '${AppStrings.mediaCount(3)}, ${AppStrings.reportSentMark}',
         ),
         findsOneWidget,
       );
@@ -624,7 +628,7 @@ void main() {
       await _pumpHome(tester, app.setup);
 
       expect(
-        find.text('${AppStrings.paidMark} · ${AppStrings.reportSentMark}'),
+        find.text('${AppStrings.paidMark}, ${AppStrings.reportSentMark}'),
         findsOneWidget,
       );
     });
@@ -760,7 +764,7 @@ void main() {
       );
       expect(card.right, lessThanOrEqualTo(photo.right - AppSpacing.md));
       // 줄바꿈하지 않고 한 줄에서 말줄임한다.
-      for (final text in [name, '$breed · 4.2kg']) {
+      for (final text in [name, '$breed, 4.2kg']) {
         final paragraph = tester.renderObject<RenderParagraph>(find.text(text));
         expect(paragraph.didExceedMaxLines, isTrue, reason: text);
       }

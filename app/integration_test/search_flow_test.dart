@@ -111,7 +111,8 @@ void main() {
       await ask('귀 청소할 때', first: true);
       soft(inRow(row(0), '콩이').evaluate().isNotEmpty, '맨 위 줄이 그 아이가 아니다');
       soft(
-        find.descendant(of: row(0), matching: find.textContaining('${AppStrings.searchKindCareNote} · ')).evaluate().isNotEmpty,
+        find.descendant(of: row(0), matching: find.text(AppStrings.searchKindCareNote)).evaluate().isNotEmpty &&
+            find.descendant(of: row(0), matching: find.textContaining(RegExp(r'^\d+월 \d+일$'))).evaluate().isNotEmpty,
         '맨 위 줄이 날짜가 붙은 케어 메모가 아니다',
       );
       soft(find.text(AppStrings.searchNearest).evaluate().isNotEmpty, '"비슷한 기록부터" 줄이 없다');

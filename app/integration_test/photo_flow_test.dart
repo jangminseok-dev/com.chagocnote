@@ -150,7 +150,7 @@ void main() {
       soft(find.text('01 / 04').evaluate().isNotEmpty, '페이저가 01 / 04 가 아니다');
       await openViewerAt(AppStrings.openPhotoLabel('후', 1));
       await shot('02b-viewer');
-      soft(find.text('후 · 1 / 4').evaluate().isNotEmpty, '크게 보기가 대표 사진부터가 아니다');
+      soft(find.bySemanticsLabel('후, 1 / 4').evaluate().isNotEmpty, '크게 보기가 대표 사진부터가 아니다');
     });
 
     await step('3', '원본 저장 → 앨범', () async {
@@ -169,11 +169,11 @@ void main() {
       // 둘째 후 사진의 크게 보기를 경로로 연다 — 안드로이드는 테스트가 만든 가짜 밀기를 확대 영역(InteractiveViewer)이
       // 받지 않는다(진짜 터치로는 넘어간다 — 2026-09-26 에뮬레이터에서 확인). 넘기기 자체는 위젯 테스트가 본다.
       router.push('/visits/$visitA/photos/${before[1].mediaId}');
-      await waitFor(find.text('후 · 2 / 4'));
+      await waitFor(find.bySemanticsLabel('후, 2 / 4'));
       await pumpFor(const Duration(seconds: 1));
-      soft(find.text('후 · 2 / 4').evaluate().isNotEmpty, '둘째 후 사진으로 넘어가지 않았다');
+      soft(find.bySemanticsLabel('후, 2 / 4').evaluate().isNotEmpty, '둘째 후 사진으로 넘어가지 않았다');
       await tap(p(AppStrings.makeCover));
-      await waitFor(find.text('후 · 1 / 4'));
+      await waitFor(find.bySemanticsLabel('후, 1 / 4'));
       final covered = await gallery();
       note('대표로 뒤 ${shape(covered)}');
       soft(covered.first.mediaId == before[1].mediaId, '둘째 후 사진이 대표가 되지 않았다');

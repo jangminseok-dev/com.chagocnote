@@ -309,7 +309,7 @@ void main() {
 
       await openRecord(visitB);
       await waitFor(find.byKey(const ValueKey('training-goal')));
-      final linked = inTraining(p('$firstName · ${AppStrings.trainingSession(2)}'));
+      final linked = inTraining(p('$firstName, ${AppStrings.trainingSession(2)}'));
       await waitFor(linked);
       await tap(linked);
       await waitFor(sheetAction(AppStrings.trainingProgramNone));
@@ -352,7 +352,7 @@ void main() {
       await waitFor(closed);
       await tap(closed);
       await waitFor(find.byKey(const ValueKey('training-goal')));
-      final line = inTraining(p('$firstName · ${AppStrings.trainingSession(3)}'));
+      final line = inTraining(p('$firstName, ${AppStrings.trainingSession(3)}'));
       await waitFor(line);
       await tap(line);
       await waitFor(sheetAction(AppStrings.programCreateShort));

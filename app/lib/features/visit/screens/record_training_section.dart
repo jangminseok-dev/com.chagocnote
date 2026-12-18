@@ -1,3 +1,4 @@
+import 'package:chagocnote/design/widgets/app_name_note.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -72,11 +73,13 @@ class TrainingClosedRow extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: ExcludeSemantics(
-                    child: Text(
-                      line == null
-                          ? AppStrings.trainingAdd
-                          : AppStrings.trainingAddFor(line),
-                      style: AppTypography.body,
+                    // 단추에는 하는 일만 — 이어질 프로그램은 그 아래에 작게 적는다.
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(AppStrings.trainingAdd, style: AppTypography.body),
+                        if (line != null) Text(line, style: AppTypography.caption),
+                      ],
                     ),
                   ),
                 ),
@@ -404,9 +407,9 @@ class RecordTrainingSection extends StatelessWidget {
 
   /// 프로그램 줄의 글자. 이어져 있지 않으면 `잇지 않음`. 제목은 초안 → 이 화면에서 만든 것 →
   /// 저장된 것 차례로 찾는다(초안이 먼저라 다른 화면에서 고친 이름이 보인다).
-  String _programText(List<DraftProgram> programs) {
+  (String, String?) _programText(List<DraftProgram> programs) {
     final id = edit.programId;
-    if (id == null) return AppStrings.trainingProgramNone;
+    if (id == null) return (AppStrings.trainingProgramNone, null);
     final s = saved;
     final fromSaved = s != null && s.programId == id;
     DraftProgram? program;
@@ -421,13 +424,13 @@ class RecordTrainingSection extends StatelessWidget {
     final no = fromSaved && s.sessionNo != null
         ? s.sessionNo
         : program?.nextSessionNo;
-    return no == null ? title : '$title · ${AppStrings.trainingSession(no)}';
+    return (title, no == null ? null : AppStrings.trainingSession(no));
   }
 
   /// 고르기 시트의 프로그램 줄 — 초안의 진행 중 프로그램, 이 화면에서 만들었는데 초안에 아직 없는 것,
   /// 저장된 기록이 이어진 끝낸 프로그램 차례다. 끝낸 프로그램은 지금 고른 것과 상관없이 남는다
   /// (`잇지 않음` 을 골랐다가 되돌릴 수 있게).
-  List<({int id, String label})> _choices(List<DraftProgram> programs) {
+  List<({int id, String label, String? note})> _choices(List<DraftProgram> programs) {
     final listed = {for (final p in programs) p.id};
     final s = saved;
     final endedId = s?.programId;
@@ -436,15 +439,16 @@ class RecordTrainingSection extends StatelessWidget {
       for (final p in programs)
         (
           id: p.id,
-          label: '${p.title} · ${AppStrings.trainingSession(p.nextSessionNo)}',
+          label: p.title,
+          note: AppStrings.trainingSession(p.nextSessionNo),
         ),
       for (final c in createdPrograms.entries)
-        if (!listed.contains(c.key)) (id: c.key, label: c.value),
+        if (!listed.contains(c.key)) (id: c.key, label: c.value, note: null),
       if (endedId != null &&
           endedTitle != null &&
           !listed.contains(endedId) &&
           !createdPrograms.containsKey(endedId))
-        (id: endedId, label: endedTitle),
+        (id: endedId, label: endedTitle, note: null),
     ];
   }
 
@@ -456,8 +460,9 @@ class RecordTrainingSection extends StatelessWidget {
     final choices = _choices(programs);
     final none = choices.isEmpty && edit.programId == null;
     final create = none && draft != null;
-    final text = create
-        ? AppStrings.programCreateShort
+    // 제목과 그 옆의 회차 — 회차는 덧붙는 값이라 회색으로 띄워 놓는다.
+    final (text, note) = create
+        ? (AppStrings.programCreateShort, null)
         : _programText(programs);
     return Pressable(
       onTap: !_enabled
@@ -467,7 +472,7 @@ class RecordTrainingSection extends StatelessWidget {
           : draft == null
           ? () => _loadThenChoose(context)
           : () => _pickProgram(context, choices),
-      semanticLabel: text,
+      semanticLabel: note == null ? text : '$text, $note',
       child: SizedBox(
         width: double.infinity,
         child: Padding(
@@ -475,7 +480,7 @@ class RecordTrainingSection extends StatelessWidget {
           child: ExcludeSemantics(
             child: Row(
               children: [
-                Expanded(child: Text(text, style: AppTypography.body)),
+                Expanded(child: AppNameNote(text, note, nameStyle: AppTypography.body)),
                 if (_enabled)
                   const Icon(
                     Icons.chevron_right,
@@ -511,7 +516,7 @@ class RecordTrainingSection extends StatelessWidget {
   /// 고르기 시트 — 프로그램 줄들 → `잇지 않음` → `프로그램 보기`(이어져 있을 때) → `프로그램 만들기`.
   Future<void> _pickProgram(
     BuildContext context,
-    List<({int id, String label})> choices,
+    List<({int id, String label, String? note})> choices,
   ) {
     final id = edit.programId;
     return AppSheet.show<void>(
@@ -542,7 +547,7 @@ class RecordTrainingSection extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     for (final c in choices)
-                      AppSheetAction(label: c.label, onTap: () => choose(c.id)),
+                      AppSheetAction(label: c.label, note: c.note, onTap: () => choose(c.id)),
                   ],
                 ),
               ),
