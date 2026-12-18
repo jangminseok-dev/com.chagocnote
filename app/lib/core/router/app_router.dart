@@ -52,6 +52,7 @@ import '../../features/visit/screens/settings/revisit_message_screen.dart';
 import '../../features/visit/screens/settings/schedule_settings_screen.dart';
 import '../../features/visit/screens/visit_detail_screen.dart';
 import '../../features/visit/screens/visit_edit_screen.dart';
+import '../../features/visit/screens/visit_series_screen.dart';
 import '../../features/visit/state/visit_prefill.dart';
 import 'screen_page.dart';
 
@@ -243,6 +244,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           return RegisterVisitScreen(
             date: date == null ? null : parseDay(date),
             draft: extra is NextVisitDraft ? extra : null,
+            continued: extra is ContinueSeriesDraft ? extra : null,
             prefill: extra is VisitPrefill ? extra : null,
           );
         },
@@ -334,6 +336,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/visits/:visitId',
         builder: (context, state) => VisitDetailScreen(
           visitId: int.parse(state.pathParameters['visitId']!),
+        ),
+      ),
+      // 반복 예약의 묶음(⑭). visit 은 지금 보던 방문 — 그 회차를 굵게 보인다.
+      screenRoute(
+        path: '/visit-series/:seriesId',
+        builder: (context, state) => VisitSeriesScreen(
+          seriesId: int.parse(state.pathParameters['seriesId']!),
+          visitId: int.tryParse(state.uri.queryParameters['visit'] ?? ''),
         ),
       ),
       screenRoute(

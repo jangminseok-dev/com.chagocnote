@@ -159,7 +159,8 @@ async def _series(wired, shop_id, headers, customer_id, pet_id, count=3):
 
 
 def _series_lines(text: str) -> list[str]:
-    return [line for line in text.split("\n") if line.startswith("· ")]
+    """예약 토막 끝의 회차 목록 — `N주마다 M번 예약했어요` 아래 날짜와 시각의 줄들."""
+    return text.split("예약했어요\n", 1)[1].split("\n") if "예약했어요\n" in text else []
 
 
 async def test_반복_묶음의_첫_회차로_부르면_예약_토막에_회차가_전부_있다(wired):

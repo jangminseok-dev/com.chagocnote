@@ -295,19 +295,20 @@ async def test_active_at_은_그_보호자의_살아_있는_방문만(db_session
     assert await repo.active_at(B, 1, [kst(12, 4, 14)]) == []
 
 
-async def test_next_active_after_는_그_아이들의_뒤_예약_가운데_가장_이른_것(db_session):
+async def test_next_reserved_after_는_그_아이들의_뒤_예약됨_가운데_가장_이른_것(db_session):
     repo = VisitPgRepository(db_session)
     await insert_visit(db_session, kst(12, 4, 14), pet_id=101)
     await insert_visit(db_session, kst(12, 1, 14), pet_id=102)
     await insert_visit(db_session, kst(11, 30, 14), status="canceled", pet_id=101)
+    await insert_visit(db_session, kst(11, 28, 16), status="in_progress", pet_id=101)   # 미용 중은 다음 예약이 아니다
     await insert_visit(db_session, kst(11, 29, 14), pet_id=103)
     await insert_visit(db_session, kst(11, 28, 14), pet_id=None)
     after = kst(11, 27, 14)
-    assert await repo.next_active_after(A, 1, [101, 102], after) == kst(12, 1, 14)
-    assert await repo.next_active_after(A, 1, [101], after) == kst(12, 4, 14)
-    assert await repo.next_active_after(A, 1, [], after) == kst(11, 28, 14)   # 보호자만의 방문
-    assert await repo.next_active_after(A, 1, [101], kst(12, 4, 14)) is None
-    assert await repo.next_active_after(B, 1, [101, 102], after) is None
+    assert await repo.next_reserved_after(A, 1, [101, 102], after) == kst(12, 1, 14)
+    assert await repo.next_reserved_after(A, 1, [101], after) == kst(12, 4, 14)
+    assert await repo.next_reserved_after(A, 1, [], after) == kst(11, 28, 14)   # 보호자만의 방문
+    assert await repo.next_reserved_after(A, 1, [101], kst(12, 4, 14)) is None
+    assert await repo.next_reserved_after(B, 1, [101, 102], after) is None
 
 
 async def test_pets_active_since_는_기준일_0시_정각부터_세고_취소_노쇼_다른_매장은_세지_않는다(db_session):

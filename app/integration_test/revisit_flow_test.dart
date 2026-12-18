@@ -116,7 +116,8 @@ void main() {
       taps = 0;
       await press(btn(AppStrings.revisitBook).first);
       await waitFor(find.byKey(ScreenKeys.registerVisit));
-      await waitFor(labelEnds('0 예약하기'));
+      // 반복 줄(⑭-2) 아래라 저장 단추는 굴려야 그려진다.
+      await reveal(labelEnds('0 예약하기'));
       await shot('R3-register');
       await press(labelEnds('0 예약하기'));
       await closeBundle();

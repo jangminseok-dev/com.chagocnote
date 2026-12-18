@@ -98,7 +98,7 @@ void main() {
 
     await step('C2', '방문 상세 — 묶음에 첫 방문·동의·지병, 지병을 누르면 메모', () async {
       await openVisit(visitId);
-      await waitFor(block);
+      // 등록 화면에서는 반복 줄(⑭-2) 아래라 굴려야 그려진다 — bring 이 찾으며 내려간다.
       await bring(block);
       soft(
         find.text(AppStrings.checkFirstVisit).evaluate().isNotEmpty,
@@ -165,7 +165,7 @@ void main() {
       await waitFor(find.byKey(ScreenKeys.registerVisit));
       // 아래에 깔린 홈의 고객 목록에도 같은 이름이 있다 — 등록 화면 안의 줄을 누른다.
       await tap(find.descendant(of: find.byKey(ScreenKeys.registerVisit), matching: find.text('노을')));
-      await waitFor(block);
+      // 등록 화면에서는 반복 줄(⑭-2) 아래라 굴려야 그려진다 — bring 이 찾으며 내려간다.
       await bring(block);
       soft(
         find.text(AppStrings.checkCaution(reason)).evaluate().isNotEmpty,

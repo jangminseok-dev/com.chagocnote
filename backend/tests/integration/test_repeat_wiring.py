@@ -118,7 +118,7 @@ async def test_이후_전부_취소는_뒤의_예약됨만이고_취소_안내_�
     assert sorted(v["visit_id"] for v in response.json()["visits"]) == [ids[1], ids[3]]
     assert [status for _, _, status in await _starts(wired, ids)] == ["reserved", "canceled", "canceled", "canceled"]
     [part] = response.json()["notice"]
-    assert part["kind"] == "series_cancel" and part["text"].count("\n· ") == 2
+    assert part["kind"] == "series_cancel" and part["text"].count("\n· ") == 0 and part["text"].count("일(") == 2
     assert (await _kinds(wired, customer_id)).get("cancel") == 1
 
 

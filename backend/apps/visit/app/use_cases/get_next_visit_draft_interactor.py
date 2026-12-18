@@ -62,7 +62,7 @@ class GetNextVisitDraftInteractor(GetNextVisitDraftUseCase):
         weeks, source = shortest(cycles, settings)
         active = {m.id: m for m in await self._menus.list_active_by_ids(ctx, list(visit.menu_ids))}
         zone = ZoneInfo(ctx.timezone)
-        upcoming = await self._history.next_active_after(ctx, visit.customer_id, pet_ids, visit.starts_at)
+        upcoming = await self._history.next_reserved_after(ctx, visit.customer_id, pet_ids, visit.starts_at)
         return NextVisitDraftView(
             customer_id=visit.customer_id,
             pet_ids=pet_ids,

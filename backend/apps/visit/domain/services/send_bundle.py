@@ -60,7 +60,8 @@ def fill(template: str, values: dict[str, str]) -> str:
 
 
 def _slot_lines(starts: Sequence[datetime]) -> list[str]:
-    return [f"· {day_label(at)} {time_label(at)}" for at in sorted(set(starts))]
+    """회차마다 날짜와 시각 한 줄 — 줄 머리에 점을 붙이지 않는다(화면 밖으로 나가는 글은 줄바꿈으로 나눈다)."""
+    return [f"{day_label(at)} {time_label(at)}" for at in sorted(set(starts))]
 
 
 def series_lines(starts: Sequence[datetime], interval_weeks: int) -> str:

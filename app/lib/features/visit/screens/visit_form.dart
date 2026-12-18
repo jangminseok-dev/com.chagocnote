@@ -22,7 +22,9 @@ import '../../customer/state/customer_providers.dart';
 import '../api/visit_models.dart';
 import '../state/visit_commands.dart';
 import '../state/visit_form_draft.dart';
+import '../state/repeat_rules.dart';
 import '../state/visit_providers.dart';
+import 'repeat_section.dart';
 import 'visit_labels.dart';
 
 // 폼의 값·처음 값은 state/visit_form_draft 에 있다. 이 화면을 import 하던 곳이 그대로 쓰게 다시 내보낸다.
@@ -50,6 +52,7 @@ class VisitForm extends ConsumerStatefulWidget {
     this.scheduleLocked = false,
     this.excludeVisitIds = const [],
     this.aboveSubmit,
+    this.repeatEnabled = false,
   });
 
   final int shopId;
@@ -77,6 +80,9 @@ class VisitForm extends ConsumerStatefulWidget {
 
   /// 저장 버튼 위에 둘 것(예약 등록의 "확인할 것"). 아이나 '보호자만'을 고른 뒤에만 부른다.
   final Widget Function(Set<int> petIds, DateTime date)? aboveSubmit;
+
+  /// 예약 등록 — 시간 아래 `반복` 줄과 저장 단추 위 회차 목록을 보인다(⑭).
+  final bool repeatEnabled;
 
   @override
   ConsumerState<VisitForm> createState() => _VisitFormState();
@@ -142,7 +148,20 @@ class _VisitFormState extends ConsumerState<VisitForm> {
   }) =>
       setState(() => _draft.stepDuration(settings, longer: longer, long: long));
 
-  void _pickDate(DateTime date) => setState(() => _draft.date = date);
+  void _pickDate(DateTime date) => setState(() => _draft.pickDate(date));
+
+  /// 반복 시트를 열고 고른 대로 둔다. 닫으면 그대로다.
+  Future<void> _openRepeat(List<Pet> pets) async {
+    final result = await showRepeatSheet(
+      context,
+      shopId: widget.shopId,
+      customerId: widget.customerId,
+      petIds: _draft.ownerOnly ? const [] : [..._draft.petIds],
+      petNames: {for (final p in pets) p.petId: p.name},
+      current: _draft.repeat,
+    );
+    if (result != null && mounted) setState(() => _draft.setRepeat(result.plan));
+  }
 
   Future<void> _pickMinute(DateTime hour) async {
     final picked = await AppSheet.show<String>(
@@ -227,6 +246,7 @@ class _VisitFormState extends ConsumerState<VisitForm> {
       filled || _draft.menusTouched ? [..._draft.menuIds] : null,
       filled || _draft.durationTouched ? _draft.duration : null,
       _memo.text,
+      _draft.repeat,
     ];
   }
 
@@ -254,8 +274,31 @@ class _VisitFormState extends ConsumerState<VisitForm> {
           );
     final chosen = selection?.value?.slots.firstOrNull;
     final petsChosen = _draft.petsChosen;
+    final repeat = widget.repeatEnabled ? _draft.repeat : null;
+    // 회차는 서버가 준 첫 시각으로 묻는다 — 걸린 회차를 모른 채 보내지 않게 미리 보기가 있어야 저장한다.
+    final previewKey = repeat == null || chosen == null || !petsChosen
+        ? null
+        : (
+            shopId: widget.shopId,
+            customerId: widget.customerId,
+            petIds: _draft.ownerOnly ? '' : (_draft.petIds.toList()..sort()).join(','),
+            startsAt: chosen.startsAt.iso,
+            duration: duration,
+            menuIds: _draft.menuIds.join(','),
+            interval: repeat.intervalWeeks,
+            count: repeat.count,
+          );
+    final preview = previewKey == null ? null : ref.watch(repeatPreviewProvider(previewKey));
+    final previewData = preview == null || preview.hasError || preview.isLoading ? null : preview.value;
+    final repeatValue = repeat == null || previewData == null
+        ? null
+        : repeat.copyWith(skip: effectiveSkip(previewData, repeat.skip));
     final canSubmit =
-        petsChosen && chosen != null && !widget.busy && _draft.at != null;
+        petsChosen &&
+        chosen != null &&
+        !widget.busy &&
+        _draft.at != null &&
+        (repeat == null || repeatValue != null);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(
@@ -337,6 +380,10 @@ class _VisitFormState extends ConsumerState<VisitForm> {
               style: AppTypography.caption,
             ),
           ),
+        if (widget.repeatEnabled && !widget.scheduleLocked) ...[
+          const SizedBox(height: AppSpacing.md),
+          RepeatLine(plan: repeat, onTap: () => _openRepeat(pets)),
+        ],
         const SizedBox(height: AppSpacing.lg),
         _MenuSection(
           menus: menus,
@@ -367,6 +414,15 @@ class _VisitFormState extends ConsumerState<VisitForm> {
         const SizedBox(height: AppSpacing.lg),
         if (widget.aboveSubmit != null && petsChosen)
           widget.aboveSubmit!({..._draft.petIds}, _draft.date),
+        if (repeat != null && previewKey != null) ...[
+          RepeatOccurrenceList(
+            preview: preview!,
+            skip: repeat.skip,
+            onToggle: (index) => setState(() => _draft.toggleSkip(index)),
+            onRetry: () => ref.invalidate(repeatPreviewProvider(previewKey)),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
         if (widget.errorText != null)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -377,15 +433,22 @@ class _VisitFormState extends ConsumerState<VisitForm> {
               ? AppStrings.pickPetFirst
               : _draft.at == null
               ? AppStrings.pickTimeFirst
+              : repeat != null
+              ? AppStrings.repeatSave(
+                  previewData == null ? repeat.count : keptCount(previewData, repeat.skip),
+                )
               : widget.submitLabel(_draft.date, _draft.at!),
           filled: true,
           busy: widget.busy,
           onPressed: canSubmit
-              ? () => widget.onSubmit(_value(settings, chosen.startsAt.iso))
+              ? () => widget.onSubmit(
+                  _draft.value(settings, chosen.startsAt.iso, _memo.text, repeat: repeatValue),
+                )
               : null,
         ),
         // 예약 없이 온 손님은 어느 날을 보고 있든 지금 시작한다 — 시각은 서버가 지금으로 놓는다.
-        if (widget.onWalkIn != null) ...[
+        // 반복은 예약에만 싣는다(설계 3.7) — 반복을 켜면 [지금 시작]이 없다.
+        if (widget.onWalkIn != null && repeat == null) ...[
           const SizedBox(height: AppSpacing.sm),
           AppButton(
             label: AppStrings.startNow,

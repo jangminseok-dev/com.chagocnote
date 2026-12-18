@@ -92,6 +92,25 @@ Future<void> waitFor(
   }
 }
 
+/// 완료 시트를 닫는다 — 그 아이의 뒤 예약이 있으면 [닫기] 대신 기본 단추 [완료]가 있다(⑭-2).
+/// 초안을 읽기 전에는 [닫기]가 보이니, 초안이 오거나(줄 또는 [완료]) 3초가 지날 때까지 기다린다.
+Future<void> closeCompleteSheet() async {
+  await waitCompleteDraft();
+  final done = btn(AppStrings.completeDone);
+  await tap(done.evaluate().isNotEmpty ? done : btn(AppStrings.close));
+}
+
+/// 완료 시트가 초안을 읽을 때까지(줄 또는 [완료]) 기다린다 — 3초까지.
+Future<void> waitCompleteDraft() async {
+  final end = DateTime.now().add(const Duration(seconds: 3));
+  while (btn(AppStrings.completeDone).evaluate().isEmpty &&
+      find.textContaining('주 뒤').evaluate().isEmpty &&
+      DateTime.now().isBefore(end)) {
+    await t.pump(const Duration(milliseconds: 100));
+    drain();
+  }
+}
+
 /// 찾을 때까지 기다리고(목록이 게을러 아래는 안 그려지므로 없으면 조금씩 내려 본다), 보이게 옮긴다.
 Future<void> reveal(Finder f) async {
   final end = DateTime.now().add(const Duration(seconds: 20));

@@ -599,9 +599,12 @@ void main() {
       final weeks = find.textContaining('주 뒤').evaluate().map((e) => (e.widget as Text).data!).toList();
       note('완료 시트의 다음 예약 줄 = $weeks');
       await shot(run >= 3 ? '03b-rerun$run' : '03b-complete-sheet');
+      // ⑭-2: 1단계가 잡은 같은 가족의 뒤 예약이 있으면 초안 줄 대신 `다음 예약이 있어요` 와 그 날짜다.
+      final upcoming = find.text(AppStrings.upcomingTitle).evaluate().isNotEmpty;
+      note('완료 시트의 다음 예약이 있어요 = $upcoming');
       soft(
-        weeks.any((w) => RegExp(r'^\d+주 뒤 \d+월 \d+일 . \d\d:\d\d$').hasMatch(w)),
-        '완료 시트에 다음 예약 줄("N주 뒤 …")이 없다',
+        upcoming || weeks.any((w) => RegExp(r'^\d+주 뒤 \d+월 \d+일 . \d\d:\d\d$').hasMatch(w)),
+        '완료 시트에 다음 예약 줄("N주 뒤 …")도 다음 예약이 있어요도 없다',
       );
       await tap(btn(AppStrings.actionNextReservation));
       await waitFor(find.byKey(ScreenKeys.registerVisit));
@@ -624,7 +627,9 @@ void main() {
       note('다음 예약 ② 저장 버튼 = "$label" (시각 ${m.group(3)} — 완료한 시각 ${hh(h3)})');
       soft(m.group(3) == hh(h3), '다음 예약 시각이 같은 시각이 아니다');
       final formWhen = label.replaceFirst(' 예약하기', '');
-      soft(weeks.any((w) => w.endsWith('주 뒤 $formWhen')), '② 날짜·시각("$formWhen")이 시트의 다음 예약 줄($weeks)과 다르다');
+      if (!upcoming) {
+        soft(weeks.any((w) => w.endsWith('주 뒤 $formWhen')), '② 날짜·시각("$formWhen")이 시트의 다음 예약 줄($weeks)과 다르다');
+      }
       await shot(run >= 3 ? '03c-rerun$run' : '03c-next-draft-form');
       soft(kong == true, '다음 예약 ②에 콩이가 골라져 있지 않다');
       soft(dubu == true, '다음 예약 ②에 두부가 골라져 있지 않다');

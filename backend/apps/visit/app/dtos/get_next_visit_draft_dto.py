@@ -34,5 +34,5 @@ class NextVisitDraftView:
     interval_weeks: int          # (예전 앱이 읽는 칸 — cycle_weeks 와 같다)
     cycle_weeks: int             # 날짜에 쓴 주(⑬)
     cycle_source: str            # manual · computed · single · none — 완료 시트가 "보통 오는 간격"·"어림"을 가른다
-    upcoming_starts_at: datetime | None = None   # 그 아이들의 이 방문 뒤 가장 이른 살아 있는 예약(매장 시간대, ⑭)
+    upcoming_starts_at: datetime | None = None   # 그 아이들의 이 방문 뒤 가장 이른 예약됨 방문(매장 시간대, ⑭)
     repeat: RepeatDraftView | None = None        # 이 방문이 반복 묶음의 마지막 회차면(⑭)

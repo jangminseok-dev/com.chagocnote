@@ -11,6 +11,7 @@ class VisitFormValue {
     required this.durationMinutes,
     required this.menuIds,
     required this.memo,
+    this.repeat,
   });
 
   final List<int> petIds;
@@ -21,6 +22,9 @@ class VisitFormValue {
   final int durationMinutes;
   final List<int> menuIds;
   final String? memo;
+
+  /// 반복 예약(⑭) — 뺀 회차에는 서버가 막은 회차까지 들어 있다. 없으면 한 번이다.
+  final RepeatPlan? repeat;
 }
 
 /// 폼의 처음 값. [prefilled]면 반려동물을 골라도 "지난번처럼"으로 덮어쓰지
@@ -35,6 +39,7 @@ class VisitFormInitial {
     this.menus = const [],
     this.memo,
     this.prefilled = false,
+    this.repeat,
   });
 
   final DateTime date;
@@ -47,6 +52,9 @@ class VisitFormInitial {
   final List<MenuBrief> menus;
   final String? memo;
   final bool prefilled;
+
+  /// 반복으로 연다(⑭ — 마지막 회차의 이어 잡기).
+  final RepeatPlan? repeat;
 }
 
 /// 예약 폼의 상태와 규칙 — 위젯의 `State`가 쥐던 것을 뺀 순수 객체.
@@ -62,7 +70,8 @@ class VisitFormDraft {
       at = initial.at,
       duration = initial.durationMinutes,
       menuIds = [for (final m in initial.menus) m.menuId],
-      knownMenus = [...initial.menus];
+      knownMenus = [...initial.menus],
+      repeat = initial.repeat;
 
   final VisitFormInitial initial;
 
@@ -76,6 +85,9 @@ class VisitFormDraft {
   /// null 이면 매장 기본 소요.
   int? duration;
   List<int> menuIds;
+
+  /// 반복 예약(⑭). null 이면 한 번이다.
+  RepeatPlan? repeat;
 
   /// 보관돼 메뉴표에 없지만 이 방문에 붙어 있는 메뉴(이름을 보이려고 둔다).
   List<MenuBrief> knownMenus;
@@ -117,6 +129,24 @@ class VisitFormDraft {
       petIds.add(petId);
     }
     return petIds.length == 1 ? petIds.single : null;
+  }
+
+  /// 날짜를 고른다. 날짜가 바뀌면 뺀 회차를 지운다 — 회차가 다른 날이 된다.
+  void pickDate(DateTime day) {
+    if (day != date && repeat != null) repeat = repeat!.copyWith(skip: const {});
+    date = day;
+  }
+
+  /// 반복 시트의 결과. 간격·횟수가 그대로면 시트가 뺀 회차를 남겨 준다.
+  void setRepeat(RepeatPlan? plan) => repeat = plan;
+
+  /// 회차를 빼거나 되살린다.
+  void toggleSkip(int index) {
+    final plan = repeat;
+    if (plan == null) return;
+    final skip = {...plan.skip};
+    if (!skip.remove(index)) skip.add(index);
+    repeat = plan.copyWith(skip: skip);
   }
 
   void chooseOwnerOnly() {
@@ -177,7 +207,13 @@ class VisitFormDraft {
     ], settings.defaultDurationMinutes);
   }
 
-  VisitFormValue value(VisitSettings settings, String? startsAt, String memo) {
+  /// [repeat] 는 등록에 실을 반복(서버가 막은 회차까지 뺀 것) — 부르는 쪽이 미리 보기로 만든다.
+  VisitFormValue value(
+    VisitSettings settings,
+    String? startsAt,
+    String memo, {
+    RepeatPlan? repeat,
+  }) {
     final trimmed = memo.trim();
     return VisitFormValue(
       petIds: ownerOnly ? const [] : petIds.toList(),
@@ -186,6 +222,7 @@ class VisitFormDraft {
       durationMinutes: effectiveDuration(settings),
       menuIds: [...menuIds],
       memo: trimmed.isEmpty ? null : trimmed,
+      repeat: repeat,
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/error/api_exception.dart';
 import '../../../core/error/error_messages.dart';
 import '../../../core/time/grooming_cycle.dart';
+import '../../../core/time/today_provider.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
 import '../../../design/widgets/app_button.dart';
@@ -17,7 +18,10 @@ import '../../customer/api/customer_models.dart';
 import '../../customer/screens/grooming_cycle_row.dart';
 import '../../customer/state/customer_providers.dart';
 import '../api/visit_models.dart';
+import '../state/repeat_rules.dart';
 import '../state/visit_commands.dart';
+import '../state/visit_providers.dart';
+import 'series_sheets.dart';
 import 'settings/revisit_sheets.dart';
 import 'visit_labels.dart';
 
@@ -93,10 +97,12 @@ abstract final class VisitSheets {
 }
 
 /// 완료 시트에서 [다음 예약 잡기]를 눌렀다 — [draft] 는 그때 보이던 초안(못 읽었으면 null).
+/// [continueSeries] 면 [같은 조건으로 N번 더 잡기]다 — 초안의 반복으로 예약 화면을 연다(⑭).
 class NextReservationChoice {
-  const NextReservationChoice(this.draft);
+  const NextReservationChoice(this.draft, {this.continueSeries = false});
 
   final NextVisitDraft? draft;
+  final bool continueSeries;
 }
 
 class _NextReservationSheet extends ConsumerStatefulWidget {
@@ -166,20 +172,53 @@ class _NextReservationSheetState extends ConsumerState<_NextReservationSheet> {
     final draft = _draft;
     final isOwner = ref.watch(isOwnerProvider);
     final petIds = [...?draft?.petIds]..sort();
+    // 다음 예약이 이미 있으면 그 날짜를 보이고 기본 단추는 [완료]다. 없고 마지막 회차면 [같은 조건으로 N번 더 잡기].
+    final upcoming = draft?.upcomingStartsAt;
+    final repeat = upcoming == null ? draft?.repeat : null;
+    final today = ref.watch(todayProvider);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         const Text(AppStrings.completeTitle, style: AppTypography.titleKo),
         const SizedBox(height: AppSpacing.lg),
+        if (upcoming != null) ...[
+          const Text(AppStrings.upcomingTitle, style: AppTypography.body, textAlign: TextAlign.center),
+          Text(slotLabel(upcoming.wall, today), style: AppTypography.bodyStrong, textAlign: TextAlign.center),
+          const SizedBox(height: AppSpacing.md),
+          AppButton(
+            label: AppStrings.completeDone,
+            filled: true,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+        if (repeat != null) ...[
+          AppButton(
+            label: AppStrings.continueSeries(repeat.count),
+            filled: true,
+            icon: Icons.arrow_forward,
+            onPressed: _busy
+                ? null
+                : () => Navigator.of(context).pop(NextReservationChoice(draft, continueSeries: true)),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            AppStrings.continueSeriesNote(repeat.intervalWeeks, slotLabel(repeat.startsAt.wall, today)),
+            style: AppTypography.caption,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
         AppButton(
           label: AppStrings.actionNextReservation,
-          filled: true,
-          icon: Icons.arrow_forward,
+          filled: upcoming == null && repeat == null,
+          icon: upcoming == null && repeat == null ? Icons.arrow_forward : null,
           onPressed: _busy
               ? null
               : () => Navigator.of(context).pop(NextReservationChoice(draft)),
         ),
-        if (draft != null) ...[
+        // 다음 예약이 이미 있으면 초안의 날짜 줄은 없다 — 같은 날을 두 번 읽지 않게.
+        if (draft != null && upcoming == null) ...[
           const SizedBox(height: AppSpacing.sm),
           Text(
             AppStrings.nextDraftLine(
@@ -218,11 +257,14 @@ class _NextReservationSheetState extends ConsumerState<_NextReservationSheet> {
             ],
           ),
         ],
-        const SizedBox(height: AppSpacing.sm),
-        AppButton(
-          label: AppStrings.close,
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        // 다음 예약이 있으면 [완료]가 닫는다.
+        if (upcoming == null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            label: AppStrings.close,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
       ],
     );
   }
@@ -251,10 +293,21 @@ class _Link extends StatelessWidget {
 
 /// 시트에서 고른 상태 전이. [cancelReason]은 취소일 때만.
 class VisitChoice {
-  const VisitChoice(this.action, {this.cancelReason});
+  const VisitChoice(
+    this.action, {
+    this.cancelReason,
+    this.scope = SeriesScope.thisOnly,
+    this.family = true,
+    this.anchorVisitId,
+  });
 
   final VisitAction action;
   final CancelReason? cancelReason;
+
+  /// 반복 예약의 범위(⑭) — 이후 전부면 [anchorVisitId] 하나를 보내고 같은 회차의 아이는 [family] 가 정한다.
+  final SeriesScope scope;
+  final bool family;
+  final int? anchorVisitId;
 }
 
 /// 전이에 필요한 것을 시트로 묻는다(취소 사유, 노쇼 확인). 묻지 않는 전이(시작·되돌리기)는 그대로
@@ -277,8 +330,19 @@ Future<VisitChoice?> askVisitAction(
     case VisitAction.revert:
       return VisitChoice(action);
     case VisitAction.cancel:
+      // 반복 예약이면 범위를 먼저 묻는다. 상세를 읽지 못하면 묻지 않는다 — 이 예약만 취소한다.
+      final series = await _askCancelScope(context, ref, shopId: shopId, anchorVisitId: anchorVisitId);
+      if (series == null || !context.mounted) return null;
       final reason = await VisitSheets.cancelReason(context);
-      return reason == null ? null : VisitChoice(action, cancelReason: reason);
+      return reason == null
+          ? null
+          : VisitChoice(
+              action,
+              cancelReason: reason,
+              scope: series.scope,
+              family: series.family,
+              anchorVisitId: anchorVisitId,
+            );
     case VisitAction.noShow:
       final ok = await VisitSheets.confirmNoShow(context);
       return ok == true ? const VisitChoice(VisitAction.noShow) : null;
@@ -291,6 +355,34 @@ Future<VisitChoice?> askVisitAction(
       );
       return null;
   }
+}
+
+/// 취소의 범위. 묶음이 아니거나 예약됨이 아니거나 상세를 읽지 못하면 묻지 않고 이 예약만이다. 닫으면 null.
+Future<SeriesChoice?> _askCancelScope(
+  BuildContext context,
+  WidgetRef ref, {
+  required int shopId,
+  required int anchorVisitId,
+}) async {
+  VisitDetail detail;
+  try {
+    detail = await ref.read(visitDetailProvider((shopId: shopId, visitId: anchorVisitId)).future);
+  } catch (_) {
+    return const SeriesChoice(SeriesScope.thisOnly);
+  }
+  final visit = detail.visit;
+  if (detail.series == null || visit.status != VisitStatus.reserved || !context.mounted) {
+    return const SeriesChoice(SeriesScope.thisOnly);
+  }
+  return askSeriesScope(
+    context,
+    action: SeriesAction.cancel,
+    familyNames: [
+      ?visit.pet?.name,
+      for (final v in detail.group)
+        if (v.status == VisitStatus.reserved) ?v.pet?.name,
+    ],
+  );
 }
 
 /// 완료 흐름(설계 10.1 ④) — 기록 화면을 완료 모드로 열고, 완료했으면 다음 예약 시트를 띄운다.
@@ -321,6 +413,14 @@ Future<void> completeVisit(
     draft: draft,
   );
   if (next == null || !context.mounted) return;
+  // 이어 잡기는 시트에 보이던 초안의 반복 그대로다 — 다시 읽지 않는다.
+  if (next.continueSeries) {
+    final shown = next.draft;
+    if (shown?.repeat case final repeat?) {
+      context.push('/visits/new', extra: ContinueSeriesDraft(shown!, repeat));
+    }
+    return;
+  }
   NextVisitDraft chosen;
   try {
     // 시트에서 간격을 바꿨으면 그 초안이다 — 다시 읽지 않는다.
@@ -336,19 +436,27 @@ Future<void> completeVisit(
 
 /// 고른 전이를 묶음 한 번에 보낸다. [ids]는 같은 보호자·같은 상태의 방문들이다
 /// (설계 6.2 — 가족 한 번에).
-Future<void> sendVisitAction(
+/// 이후 전부면 [VisitChoice.anchorVisitId] 하나만 보낸다(같은 회차의 아이는 서버가 family 로 고른다).
+/// 서버가 써 준 보낼 글(취소 안내)을 돌려준다 — 부른 화면이 [showSeriesNotice] 로 띄운다.
+Future<List<BundlePart>> sendVisitAction(
   WidgetRef ref, {
   required int shopId,
   required VisitChoice choice,
   required List<int> ids,
-}) => ref
-    .read(visitCommandsProvider)
-    .transition(
-      shopId,
-      visitIds: ids,
-      action: choice.action,
-      cancelReason: choice.cancelReason,
-    );
+}) async {
+  final following = choice.scope == SeriesScope.following && choice.anchorVisitId != null;
+  final result = await ref
+      .read(visitCommandsProvider)
+      .transition(
+        shopId,
+        visitIds: following ? [choice.anchorVisitId!] : ids,
+        action: choice.action,
+        cancelReason: choice.cancelReason,
+        scope: choice.scope,
+        family: choice.family,
+      );
+  return result.notice;
+}
 
 /// 전이가 실패했을 때 보일 문구 한 줄. 서버는 이른 노쇼와 이른 시작·완료에 같은 코드를 준다 —
 /// 노쇼는 예약 시각이, 나머지는 예약한 날이 기준이라 누른 행동으로 가른다.

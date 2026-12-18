@@ -65,8 +65,9 @@ class VisitHistoryRepository(ABC):
         취소·노쇼는 세지 않는다. 아이 수와 상관없이 질의 하나다."""
 
     @abstractmethod
-    async def next_active_after(
+    async def next_reserved_after(
         self, ctx: ShopContext, customer_id: int, pet_ids: Sequence[int], after: datetime,
     ) -> datetime | None:
-        """그 아이들(빈 목록이면 그 보호자의 아이 없는 방문)의 살아 있는 방문 가운데 starts_at > after 인 가장 이른 시각(⑭).
+        """그 아이들(빈 목록이면 그 보호자의 아이 없는 방문)의 예약됨 방문 가운데 starts_at > after 인 가장 이른 시각(⑭).
+        미용 중인 방문은 다음 예약이 아니다.
         완료 시트가 "다음 예약 12월 18일"을 보이는 데 쓴다."""

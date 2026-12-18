@@ -195,6 +195,20 @@ async def test_시각을_바꾸면_같은_차이만큼_밀고_안내는_한_통(
     assert [p.kind for p in result.notice] == ["series_change"]
 
 
+async def test_시각과_메뉴를_함께_바꾸면_한_번에_둘_다_바뀐다():
+    _, visits, menus, interactor, events = _setup()
+    bath = menus.seed("목욕")
+    rows = _weekly(visits)
+    second = rows[(WEEKLY[1], 101)]
+    result = await interactor.update_visit(_command(second, starts_at=kst(10, 9, 16), menu_ids=(bath.id,),
+                                                    scope="following"))
+    later = [visits.rows[rows[(at, 101)].id] for at in WEEKLY]
+    assert [(v.starts_at, v.menu_ids) for v in later] == [
+        (kst(10, 2, 14), ()), (kst(10, 9, 16), (bath.id,)), (kst(10, 16, 16), (bath.id,))]
+    assert len([e for e in events.published if isinstance(e, VisitRescheduled)]) == 2
+    assert [p.kind for p in result.notice] == ["series_change"]
+
+
 async def test_이후_전부_고치기도_걸린_회차는_409():
     _, visits, _, interactor, _ = _setup()
     rows = _weekly(visits)

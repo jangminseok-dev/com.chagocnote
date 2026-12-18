@@ -23,6 +23,7 @@
 찍은 것 — before 는 고치기 전 커밋의 작업 폴더에서 찍었다). r8/overlap-{a,b}/ 는 겹침 표시의 안, r8/web/ 은 보호자 웹의 그림이다.
 정한 안 둘(시간표의 겹침 줄, 알림장의 프로그램 줄)은 r9/{before,after,web}/… 와 fix9-… 이다.
 시간표의 겹침 글을 줄과 함께 되살린 것(2026-12-18)은 r10/{before,after}/… 와 fix10-… 이다.
+반복 예약(⑭-2, 2026-12-18)은 r11/{before,after}/… 와 fix11-… 이다. 새 화면은 전이 없어 후만 놓는다(before 는 main 70dbe49f 의 작업 폴더에서 찍었다).
 """
 import io
 import os
@@ -404,6 +405,30 @@ FIXES += [
 FIXES += [
     ("fix10-1-overlap", "시간표의 겹침 글", "왼쪽 줄은 그대로 두고, 글이 들어갈 자리가 있는 칸에는 '겹침' 글도 보인다. "
      "자리가 모자라면 끝낸 일과 상태가 먼저 빠진다.", sizes("value-day-overlap", run="r10")),
+]
+
+def news(name, top=None):
+    """새 화면 — 전이 없다. 네 크기의 후만 놓는다. top 은 위의 빈 바탕을 자르는 자리(떠 있는 시트)."""
+    return [(label, [("새 화면", f"r11/after/{name}-{size}.png")], top and (0, top, 0, 0)) for size, label in SIZES]
+
+
+FIXES += [
+    ("fix11-1-register", "반복 예약 1. 예약 등록 ②", "시간 아래 반복 줄(처음은 안 함). 그 밖은 그대로다.",
+     sizes("value-register-when", run="r11")),
+    ("fix11-2-occurrences", "반복 예약 2. 회차 목록", "저장 단추 위. 쉬는 날·겹침은 그린 점, 뺀 회차는 줄을 긋고 되돌리기, "
+     "이미 잡힌 회차는 처음부터 빠진다.", news("value-register-repeat")),
+    ("fix11-3-repeat-sheet", "반복 예약 3. 반복 시트", "간격과 횟수, 간격 아래 기본값의 근거 — 주기(두부는 보통 5주마다 와요), "
+     "매장 기본 간격이에요, 주기가 길어 12주로 자른 경우.",
+     news("value-repeat-sheet-cycle", top=380) + news("value-repeat-sheet-shop", top=380)
+     + news("value-repeat-sheet", top=380)),
+    ("fix11-4-series", "반복 예약 4. 방문 상세의 묶음 줄과 묶음 목록", "보호자 줄 아래 반복 예약과 회색 자리. 목록은 회차마다 한 줄.",
+     news("value-visit-series-row") + news("value-visit-series")),
+    ("fix11-5-scope", "반복 예약 5. 이 예약만, 이후 전부와 가족 고르기", "고치기와 취소가 같은 시트를 쓴다(취소는 묻는 글만 다르다).",
+     news("value-series-scope-sheet", top=380) + news("value-series-family-sheet", top=380)),
+    ("fix11-6-conflict", "반복 예약 6. 옮길 수 없는 회차", "옮겨 갈 날짜, 가족이면 아이 이름, 그 아래 까닭. 올해가 아니면 연도.",
+     news("value-series-conflict-sheet", top=380)),
+    ("fix11-7-complete", "반복 예약 7. 완료 시트", "마지막 회차면 같은 조건으로 이어 잡기, 다음 예약이 있으면 그 날짜와 완료.",
+     news("value-complete-sheet-series", top=300) + news("value-complete-sheet-upcoming", top=300)),
 ]
 
 if __name__ == "__main__":

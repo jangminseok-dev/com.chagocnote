@@ -196,3 +196,49 @@ final revisitSettingsProvider = FutureProvider.autoDispose
         () => ref.read(visitApiProvider).revisitSettings(shopId),
       ),
     );
+
+/// 반복 회차 미리 보기의 조건(⑭). 목록은 `petIdsKey` 처럼 쉼표로 이은 글자다(값으로 비교되게).
+typedef RepeatPreviewKey = ({
+  int shopId,
+  int customerId,
+  String petIds,
+  String startsAt,
+  int? duration,
+  String menuIds,
+  int interval,
+  int count,
+});
+
+List<int> _ids(String joined) => [
+  for (final id in joined.split(','))
+    if (id.isNotEmpty) int.parse(id),
+];
+
+/// 반복 회차 미리 보기(⑭) — 첫 시각·간격·횟수·소요가 바뀌면 키가 바뀐다.
+final repeatPreviewProvider = FutureProvider.autoDispose
+    .family<RepeatPreview, RepeatPreviewKey>(
+      (ref, key) => runShopScoped(
+        ref,
+        () => ref
+            .read(visitApiProvider)
+            .repeatPreview(
+              key.shopId,
+              customerId: key.customerId,
+              petIds: _ids(key.petIds),
+              startsAt: key.startsAt,
+              durationMinutes: key.duration,
+              menuIds: _ids(key.menuIds),
+              intervalWeeks: key.interval,
+              count: key.count,
+            ),
+      ),
+    );
+
+/// 반복 묶음의 예약 목록(⑭).
+final visitSeriesProvider = FutureProvider.autoDispose
+    .family<VisitSeries, ({int shopId, int seriesId})>(
+      (ref, key) => runShopScoped(
+        ref,
+        () => ref.read(visitApiProvider).visitSeries(key.shopId, key.seriesId),
+      ),
+    );

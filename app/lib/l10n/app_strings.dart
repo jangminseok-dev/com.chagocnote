@@ -1347,4 +1347,69 @@ class AppStrings {
   static const reportTrainingSampleText = '적은 글';
   static const reportTrainingSampleNumber = '3';
   static const reportTrainingSampleCheck = '예';
+
+  // ── 반복 예약(⑭-2) ──
+  static const repeatLabel = '반복';
+  static const repeatOff = '안 함';
+  static String repeatValue(int weeks, int count) => '$weeks주마다, $count번';
+  static const repeatSheetTitle = '반복';
+  static const repeatInterval = '간격';
+  static String repeatEvery(int weeks) => '$weeks주마다';
+  static const repeatCount = '횟수';
+  static String repeatTimes(int count) => '$count번';
+  static const repeatCountNote = '첫 예약까지 세요';
+  static const repeatShorter = '간격 줄이기';
+  static const repeatLonger = '간격 늘리기';
+  static const repeatFewer = '횟수 줄이기';
+  static const repeatMore = '횟수 늘리기';
+  /// 끝 글자에 받침이 있으면 '은', 없으면 '는' — `몽실은`, `콩이는`.
+  static String repeatBasisCycle(String pet, int weeks) {
+    final code = pet.codeUnitAt(pet.length - 1);
+    final hasFinal = code >= 0xAC00 && code <= 0xD7A3 && (code - 0xAC00) % 28 != 0;
+    return '$pet${hasFinal ? '은' : '는'} 보통 $weeks주마다 와요';
+  }
+  static String repeatBasisCycleClipped(String pet, int weeks, int max) =>
+      '$pet의 미용 주기 $weeks주는 길어서 $max주로 맞췄어요';
+  static const repeatBasisShop = '매장 기본 간격이에요';
+  static const repeatTurnOff = '반복 안 함';
+  static const repeatApply = '이대로 하기';
+  static const repeatSkip = '빼기';
+  static const repeatRestore = '되돌리기';
+  static const repeatTaken = '이미 잡힌 예약이 있어서 뺐어요';
+  static String repeatBeyond(int kept) => '1년 안의 $kept번만 잡을 수 있어요';
+  static String repeatSave(int count) => '$count번 예약하기';
+  static const repeatPreviewFailed = '회차를 불러오지 못했어요.';
+  static String repeatSkippedLabel(String when) => '$when, 뺐어요';
+  static String withYear(int year, String day) => '$year년 $day';
+
+  static const seriesTitle = '반복 예약';
+  static String seriesLine(int weeks, int position, int total) => '$weeks주마다, $total번 중 $position번째';
+  static const seriesHere = '지금 보는 예약';
+
+  static const seriesChangeQuestion = '뒤 예약도 함께 바꿀까요?';
+  static const seriesCancelQuestion = '뒤 예약도 함께 취소할까요?';
+  static const seriesChangeNote = '이후 전부를 고르면 이 예약부터 뒤의 예약이 함께 바뀌어요.';
+  static const seriesCancelNote = '이후 전부를 고르면 이 예약부터 뒤의 예약이 함께 취소돼요.';
+  static const seriesThisOnly = '이 예약만';
+  static const seriesFollowing = '이후 전부';
+  static const seriesFamilyChange = '누구의 예약을 바꿀까요?';
+  static const seriesFamilyCancel = '누구의 예약을 취소할까요?';
+  static String seriesFamilyAll(String names) => '$names 함께';
+  static String seriesFamilyOne(String name) => '$name만';
+
+  static const seriesConflictTitle = '옮길 수 없는 예약이 있어요';
+  static const seriesConflictTaken = '이미 예약이 있어요';
+  static const seriesConflictOutOfRange = '1년 뒤라 잡을 수 없어요';
+  static const seriesConflictMidnight = '끝나는 시간이 자정을 넘어요';
+  static const seriesConflictOther = '옮길 수 없어요';
+  static const seriesSkipOne = '그 회차만 빼고 옮기기';
+  static String seriesSkipMany(int n) => '걸린 $n개를 빼고 옮기기';
+
+  static const bundlePartSeriesChange = '바뀐 예약 안내';
+  static const bundlePartSeriesCancel = '취소 안내';
+
+  static const upcomingTitle = '다음 예약이 있어요';
+  static const completeDone = '완료';
+  static String continueSeries(int count) => '같은 조건으로 $count번 더 잡기';
+  static String continueSeriesNote(int weeks, String from) => '$weeks주마다, $from부터';
 }

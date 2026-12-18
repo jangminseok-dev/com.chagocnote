@@ -345,7 +345,8 @@ void main() {
       'action': 'cancel',
       'cancel_reason': 'shop_reason',
     });
-    expect(visits.single.status, VisitStatus.canceled);
+    expect(visits.visits.single.status, VisitStatus.canceled);
+    expect(visits.notice, isEmpty);
   });
 
   test('옮기기·다음 예약 초안', () async {

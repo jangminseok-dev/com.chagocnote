@@ -20,6 +20,8 @@ import '../state/visit_commands.dart';
 String? bundlePartLabel(String kind) => switch (kind) {
   'reservation' => AppStrings.bundlePartReservation,
   'consent' => AppStrings.bundlePartConsent,
+  'series_change' => AppStrings.bundlePartSeriesChange,
+  'series_cancel' => AppStrings.bundlePartSeriesCancel,
   _ => null,
 };
 

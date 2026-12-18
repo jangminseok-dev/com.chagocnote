@@ -118,30 +118,40 @@ class VisitApi {
     await _client.delete('/v1/shops/$shopId/visits/$visitId/record');
   }
 
-  /// 방문 하나 수정. 응답은 `{visit, warnings}` — 방문 하나를 [SavedVisits]로 감싼다.
+  /// 방문 하나 수정. 응답은 `{visit, warnings, notice}` — 방문 하나를 [SavedVisits]로 감싼다.
+  /// [scope] 가 `이후 전부` 면 같은 묶음의 뒤 예약도 메뉴·소요·메모를 같게 하고 시각 차이만큼 민다(⑭).
   Future<SavedVisits> update(
     int shopId,
     int visitId,
-    VisitUpdate update,
-  ) async {
+    VisitUpdate update, {
+    SeriesScope scope = SeriesScope.thisOnly,
+    bool family = true,
+    List<int> skipVisitIds = const [],
+  }) async {
     final data =
         await _client.put(
               '/v1/shops/$shopId/visits/$visitId',
-              data: update.toJson(),
+              data: {
+                ...update.toJson(),
+                ...seriesScopeJson(scope, family: family, skipVisitIds: skipVisitIds),
+              },
             )
             as Map<String, dynamic>;
     return SavedVisits(
       visits: [Visit.fromJson(data['visit'] as Map<String, dynamic>)],
       warnings: (data['warnings'] as List).cast<String>(),
+      notice: noticeOf(data['notice']),
     );
   }
 
-  /// 묶음 한 번에 상태 전이. [cancelReason]은 취소일 때만.
-  Future<List<Visit>> transition(
+  /// 묶음 한 번에 상태 전이. [cancelReason]은 취소일 때만. [scope] 의 `이후 전부` 는 취소에만 쓴다(⑭).
+  Future<TransitionResult> transition(
     int shopId, {
     required List<int> visitIds,
     required VisitAction action,
     CancelReason? cancelReason,
+    SeriesScope scope = SeriesScope.thisOnly,
+    bool family = true,
   }) async {
     final data =
         await _client.post(
@@ -150,26 +160,76 @@ class VisitApi {
                 'visit_ids': visitIds,
                 'action': action.code,
                 'cancel_reason': ?cancelReason?.code,
+                ...seriesScopeJson(scope, family: family),
               },
             )
             as Map<String, dynamic>;
-    return (data['visits'] as List)
-        .map((e) => Visit.fromJson(e as Map<String, dynamic>))
-        .toList();
+    return TransitionResult(
+      visits: (data['visits'] as List)
+          .map((e) => Visit.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      notice: noticeOf(data['notice']),
+    );
   }
 
-  /// 묶음 한 번에 옮기기. [startsAt]은 서버가 준 시각 문자열 그대로.
+  /// 묶음 한 번에 옮기기. [startsAt]은 서버가 준 시각 문자열 그대로. [scope] 가 `이후 전부` 면 같은 묶음의
+  /// 뒤 예약도 같은 차이만큼 민다 — 걸린 회차가 있으면 409 `VISIT_SERIES_CONFLICT`(⑭).
   Future<SavedVisits> reschedule(
     int shopId, {
     required List<int> visitIds,
     required String startsAt,
+    SeriesScope scope = SeriesScope.thisOnly,
+    bool family = true,
+    List<int> skipVisitIds = const [],
   }) async => SavedVisits.fromJson(
     await _client.post(
           '/v1/shops/$shopId/visits/reschedule',
-          data: {'visit_ids': visitIds, 'starts_at': startsAt},
+          data: {
+            'visit_ids': visitIds,
+            'starts_at': startsAt,
+            ...seriesScopeJson(scope, family: family, skipVisitIds: skipVisitIds),
+          },
         )
         as Map<String, dynamic>,
   );
+
+  /// 반복 시트의 처음 값(⑭) — 간격과 그 근거, 횟수.
+  Future<RepeatDefaults> repeatDefaults(
+    int shopId, {
+    required int customerId,
+    required List<int> petIds,
+  }) async => RepeatDefaults.fromJson(
+    await _get('/v1/shops/$shopId/visits/repeat-defaults', {
+      'customer_id': customerId,
+      if (petIds.isNotEmpty) 'pet_ids': petIds,
+    }),
+  );
+
+  /// 반복 회차 미리 보기(⑭) — 저장하지 않는다.
+  Future<RepeatPreview> repeatPreview(
+    int shopId, {
+    required int customerId,
+    required List<int> petIds,
+    required String startsAt,
+    required int? durationMinutes,
+    required List<int> menuIds,
+    required int intervalWeeks,
+    required int count,
+  }) async => RepeatPreview.fromJson(
+    await _get('/v1/shops/$shopId/visits/repeat-preview', {
+      'customer_id': customerId,
+      if (petIds.isNotEmpty) 'pet_ids': petIds,
+      'starts_at': startsAt,
+      'duration_minutes': ?durationMinutes,
+      if (menuIds.isNotEmpty) 'menu_ids': menuIds,
+      'interval_weeks': intervalWeeks,
+      'count': count,
+    }),
+  );
+
+  /// 반복 묶음의 예약 목록(⑭).
+  Future<VisitSeries> visitSeries(int shopId, int seriesId) async =>
+      VisitSeries.fromJson(await _get('/v1/shops/$shopId/visit-series/$seriesId'));
 
   /// 완료한 방문의 다음 예약 초안(저장하지 않는다).
   /// 그 예약에 보호자에게 보낼 글의 토막들(⑪-B) — 예약 안내와, 필요하면 동의서 링크. 링크가 없으면 이때

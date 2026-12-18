@@ -53,6 +53,7 @@ notification|notification|auto|
 photo|record|photos|
 program|program|auto|
 record|record|auto|
+repeat|repeat|auto|
 report|report|web|
 resting|resting|auto|
 revisit|revisit|auto|

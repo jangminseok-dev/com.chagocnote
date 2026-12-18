@@ -33,6 +33,7 @@ import '../state/visit_providers.dart';
 import '../state/wrap_up_controller.dart';
 import '../state/wrap_up_rules.dart';
 import 'visit_actions.dart';
+import 'series_sheets.dart';
 import 'visit_labels.dart';
 
 /// 하루 마무리(⑬ 설계 3.6) — 그날의 남은 일을 한 장씩 넘기며 끝낸다(방문을 하나씩 찾아 들어가지 않는다).
@@ -87,7 +88,8 @@ class _WrapUpScreenState extends ConsumerState<WrapUpScreen> {
     // 완료는 완료 흐름(기록 화면 → 다음 예약 시트)이 끝까지 돌았다 — 다시 읽어 본다.
     if (action == VisitAction.complete) return true;
     if (choice == null) return false;
-    await sendVisitAction(ref, shopId: shopId, choice: choice, ids: [visit.visitId]);
+    final notice = await sendVisitAction(ref, shopId: shopId, choice: choice, ids: [visit.visitId]);
+    if (mounted) await showSeriesNotice(context, notice);
     return true;
   }, messageOf: (e) => visitActionMessage(e, action));
 
