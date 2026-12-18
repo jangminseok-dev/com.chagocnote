@@ -1318,22 +1318,14 @@ class AppStrings {
   static const recordFieldUnitHint = '예: 분, 회';
   static const recordFieldReportVisible = '알림장에 넣기';
 
-  /// 매장 칸 한 줄의 설명. [kindCode] 는 서버 글자(`text`·`number`·`check`)다.
-  static String recordFieldMeta(
-    String kindCode, {
-    String? unit,
-    required bool reportVisible,
-  }) {
-    final kind = switch (kindCode) {
-      'text' => '$recordFieldKindText · 200자까지',
-      'number' =>
-        unit == null || unit.isEmpty
-            ? recordFieldKindNumber
-            : '$recordFieldKindNumber · $unit',
-      _ => recordFieldKindCheck,
-    };
-    return reportVisible ? '$kind · 알림장에 나가요' : kind;
-  }
+  /// 매장 칸 한 줄의 설명 — 종류와 그 덧말. [kindCode] 는 서버 글자(`text`·`number`·`check`)다.
+  /// 알림장에 나가는지는 다른 종류의 값이라 [recordFieldReportShown] 으로 줄을 나눠 적는다.
+  static String recordFieldMeta(String kindCode, {String? unit}) => switch (kindCode) {
+    'text' => '$recordFieldKindText, 200자까지',
+    'number' => unit == null || unit.isEmpty ? recordFieldKindNumber : '$recordFieldKindNumber, $unit',
+    _ => recordFieldKindCheck,
+  };
+  static const recordFieldReportShown = '알림장에 나가요';
 
   static const recordFieldRemoveConfirm =
       '이 칸을 삭제할까요? 새 기록과 알림장에서 빠지고, 지난 기록에 적은 값은 남아요.';

@@ -1,3 +1,5 @@
+import 'package:chagocnote/design/widgets/app_end_line.dart';
+import 'package:chagocnote/design/widgets/app_name_note.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -318,12 +320,17 @@ class _MenuRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(menu.name, style: AppTypography.bodyStrong),
-                Text(
-                  '${duration == null ? AppStrings.useShopDefault : AppStrings.durationText(duration)}'
-                  ' · ${price == null ? AppStrings.priceUnset : AppStrings.wonText(price)}'
-                  '${menu.isTraining ? ' · ${AppStrings.trainingMenuMark}' : ''}',
-                  style: AppTypography.caption,
+                // 교육 메뉴 표시는 이름 옆에, 소요 시간과 값은 아랫줄의 양 끝에 놓는다.
+                AppNameNote(menu.name, menu.isTraining ? AppStrings.trainingMenuMark : null),
+                AppEndLine(
+                  start: Text(
+                    duration == null ? AppStrings.useShopDefault : AppStrings.durationText(duration),
+                    style: AppTypography.caption,
+                  ),
+                  end: Text(
+                    price == null ? AppStrings.priceUnset : AppStrings.wonText(price),
+                    style: AppTypography.caption,
+                  ),
                 ),
               ],
             ),

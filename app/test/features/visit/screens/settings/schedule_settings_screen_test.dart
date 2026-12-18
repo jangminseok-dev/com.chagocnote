@@ -151,7 +151,9 @@ void main() {
       find.byWidgetPredicate((w) => w is AppChoiceChip && w.label == '월'),
     );
     expect(monday.selected, isTrue);
-    expect(find.text('10월 9일 금 · 한글날'), findsOneWidget);
+    // 날짜 옆에 메모가 회색으로 띄워 놓인다.
+    expect(find.text('10월 9일 금'), findsOneWidget);
+    expect(find.text('한글날'), findsOneWidget);
   });
 
   testWidgets('시각을 시트에서 고르고 요일·소요를 바꿔 저장하면 전체를 PUT 으로 보낸다', (tester) async {

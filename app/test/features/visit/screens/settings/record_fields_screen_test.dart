@@ -66,12 +66,15 @@ void main() {
     expect(find.text(AppStrings.recordFieldsGrooming), findsOneWidget);
     expect(_shown(tester, [7, 8, 9]), [7, 8, 9]);
     expect(
-      find.text(AppStrings.recordFieldMeta('number', unit: 'mm', reportVisible: false)),
+      find.text(AppStrings.recordFieldMeta('number', unit: 'mm')),
       findsOneWidget,
     );
+    expect(find.text(AppStrings.recordFieldMeta('text')), findsOneWidget);
+    // 알림장에 나가는 칸만 그 아랫줄에 따로 적는다.
+    expect(find.text(AppStrings.recordFieldReportShown), findsOneWidget);
     expect(
-      find.text(AppStrings.recordFieldMeta('text', reportVisible: true)),
-      findsOneWidget,
+      tester.getTopLeft(find.text(AppStrings.recordFieldReportShown)).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.text(AppStrings.recordFieldMeta('text'))).dy),
     );
   });
 
