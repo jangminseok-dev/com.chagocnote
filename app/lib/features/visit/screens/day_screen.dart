@@ -646,9 +646,9 @@ class _Block extends StatelessWidget {
     overflow: TextOverflow.ellipsis,
   );
 
-  static double _widthOf(String text, TextScaler scaler) {
+  static double _widthOf(String text, TextScaler scaler, {TextStyle style = AppTypography.caption}) {
     final painter = TextPainter(
-      text: TextSpan(text: text, style: AppTypography.caption),
+      text: TextSpan(text: text, style: style),
       textDirection: TextDirection.ltr,
       textScaler: scaler,
       maxLines: 1,
@@ -659,22 +659,25 @@ class _Block extends StatelessWidget {
   }
 
   /// [width] 에 들어가는 가장 긴 것 — 자리가 모자라면 뒤의 낱말(끝낸 일 → 확인 N)부터 빠지고,
-  /// 그래도 모자라면 [lead](상태)가 빠진다.
+  /// 그래도 모자라면 [lead](상태)가 빠진다. [keep](겹침)은 마지막까지 남고, 그것도 들어가지 않으면
+  /// 글 없이 칸 왼쪽의 줄만 남는다(2026-12-18 사용자 결정).
   static String _fit({
     String? lead,
+    String? keep,
     required List<String> rest,
     required double width,
     required TextScaler scaler,
   }) {
     for (var n = rest.length; n >= 0; n--) {
-      final text = [?lead, ...rest.take(n)].join(', ');
+      final text = [?lead, ?keep, ...rest.take(n)].join(', ');
       if (text.isNotEmpty && _widthOf(text, scaler) <= width) return text;
     }
-    return lead ?? rest.first;
+    if (keep != null && _widthOf(keep, scaler) <= width) return keep;
+    return lead ?? rest.firstOrNull ?? '';
   }
 
-  /// 겹친 칸의 왼쪽 굵은 잉크색 줄 — 좁은 칸에서도 글 없이 겹친 것을 알린다(2026-12-18 사용자 결정).
-  /// 화면 읽기는 칸의 이름표가 '겹침'을 읽는다.
+  /// 겹친 칸의 왼쪽 굵은 잉크색 줄 — 좁은 칸에서도 겹친 것을 알린다. 글이 들어갈 자리가 있으면
+  /// '겹침' 글도 함께 보인다(2026-12-18 사용자 결정). 화면 읽기는 칸의 이름표가 '겹침'을 읽는다.
   static const _overlapBar = BoxDecoration(
     border: Border(left: BorderSide(color: AppColors.ink, width: 4)),
   );
@@ -686,8 +689,9 @@ class _Block extends StatelessWidget {
     final name = visitsTitle(group.visits);
     final menus = menusLabel(group.first.menus);
     final status = statusLabel(group.uniformStatus ?? group.first.status);
-    // 겹침은 글이 아니라 칸 왼쪽의 굵은 줄로 보인다 — 칸이 좁아도 빠지지 않는다.
+    // 겹침은 칸 왼쪽의 굵은 줄로 늘 보이고, 자리가 있으면 글로도 보인다 — 다른 낱말보다 늦게 빠진다.
     final overlapping = group.overlapping;
+    final overlap = overlapping ? AppStrings.markOverlapShort : null;
     final rest = [
       if (group.checkCount > 0) AppStrings.checkCount(group.checkCount),
       for (final m in group.marks) markLabel(m),
@@ -729,7 +733,19 @@ class _Block extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (!twoLines)
-                  _nameLine(name, menus)
+                  // 한 줄뿐이면 메뉴가 먼저 잘리고, 이름이 다 들어가는 칸에만 겹침이 오른쪽에 남는다
+                  // (잘린 메뉴의 말줄임표 자리까지 잰다).
+                  Row(
+                    children: [
+                      Expanded(child: _nameLine(name, menus)),
+                      if (overlap != null &&
+                          _widthOf(name, scaler, style: AppTypography.bodyStrong) +
+                                  _widthOf('  \u2026', scaler) +
+                                  AppSpacing.xs +
+                                  _widthOf(overlap, scaler) <=
+                              inner) ...[const SizedBox(width: AppSpacing.xs), caption(overlap)],
+                    ],
+                  )
                 else ...[
                   _nameLine(name, ownerLabel(group.first.customer)),
                   Row(
@@ -742,13 +758,13 @@ class _Block extends StatelessWidget {
                         child: caption(
                           threeLines
                               ? status
-                              : _fit(lead: status, rest: rest, width: inner / 2, scaler: scaler),
+                              : _fit(lead: status, keep: overlap, rest: rest, width: inner / 2, scaler: scaler),
                         ),
                       ),
                     ],
                   ),
-                  if (threeLines && rest.isNotEmpty)
-                    caption(_fit(rest: rest, width: inner, scaler: scaler)),
+                  if (threeLines && (overlap != null || rest.isNotEmpty))
+                    caption(_fit(keep: overlap, rest: rest, width: inner, scaler: scaler)),
                 ],
               ],
             ),

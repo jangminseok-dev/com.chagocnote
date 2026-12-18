@@ -132,8 +132,9 @@ void main() {
     'value-day-overlap',
     ScreenKeys.day,
     height: 760,
-    // 겹침은 놓치면 안 되는 경고다 — 칸이 아무리 좁아도 일곱 칸 모두 왼쪽에 굵은 잉크색 줄이 있고(글은 없다),
-    // 화면 읽기는 '겹침'을 읽는다(2026-12-18 사용자 결정).
+    // 겹침은 놓치면 안 되는 경고다 — 칸이 아무리 좁아도 일곱 칸 모두 왼쪽에 굵은 잉크색 줄이 있고,
+    // 화면 읽기는 '겹침'을 읽는다. 글이 들어갈 자리가 있는 칸에는 '겹침' 글도 보인다 — 폭 320 의
+    // 30분 칸 둘은 이름을 남기려고 글을 뺀다(2026-12-18 사용자 결정).
     check: (tester, size) {
       final bars = find.byWidgetPredicate(
         (w) =>
@@ -149,7 +150,7 @@ void main() {
         ),
         findsNWidgets(7),
       );
-      expect(find.textContaining(AppStrings.markOverlapShort), findsNothing);
+      expect(find.textContaining(AppStrings.markOverlapShort), findsNWidgets(size.startsWith('narrow') ? 5 : 7));
     },
     (tester) async {
       Map<String, dynamic> item(int id, String start, String pet, String owner, int minutes, {String status = 'reserved', List<String>? marks, int checks = 0}) =>
