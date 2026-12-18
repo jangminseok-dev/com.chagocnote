@@ -19,6 +19,8 @@
 글 다듬기(2026-12-17)는 r5/{before,after}/… 와 fix5-… 이고, 설정과 오류는 화면 비교 이미지로 견준다.
 만든 말 다섯(2026-12-17)은 r6/{before,after}/… 와 fix6-… 이다. flow/ 는 시뮬레이터 흐름이 찍은 그림이다.
 값의 배치(2026-12-17)는 r7/{before,after}/… 와 fix7-… 이다(test/features/visit/screens/value_layout_test.dart 를 SHOOT_SCALES 로 찍은 것).
+나머지 화면의 값의 배치(2026-12-18)는 r8/{before,after}/… 와 fix8-… 이다(화면마다의 테스트에 있는 layoutShots 를 SHOOT_SCALES 로
+찍은 것 — before 는 고치기 전 커밋의 작업 폴더에서 찍었다). r8/overlap-{a,b}/ 는 겹침 표시의 안, r8/web/ 은 보호자 웹의 그림이다.
 """
 import io
 import os
@@ -325,10 +327,10 @@ FIXES += [
 SIZES = (("normal", "보통"), ("narrow", "좁은 폰"), ("large", "글자 1.3배"), ("narrow-large", "좁은 폰, 글자 1.3배"))
 
 
-def sizes(name, what=None, bottom=None):
+def sizes(name, what=None, bottom=None, run="r7"):
     """한 화면을 네 크기로 — bottom 은 아래의 빈 바탕을 자르는 자리(왼쪽 위부터의 픽셀)."""
     head = f"{what} — " if what else ""
-    return [(head + label, f"r7/before/{name}-{size}.png", f"r7/after/{name}-{size}.png",
+    return [(head + label, f"{run}/before/{name}-{size}.png", f"{run}/after/{name}-{size}.png",
              bottom and (0, 0, 320 if size.startswith("narrow") else 390, bottom)) for size, label in SIZES]
 
 
@@ -350,6 +352,44 @@ FIXES += [
                          ("07-visit-remaining", "방문 상세 — 남은 일"), ("12-customers", "고객 목록"), ("20-revisits", "다시 올 때가 된 아이"))]),
     ("fix7-6-options", "값의 배치 6. 정할 것 — '예상'이 붙는 줄", "두부의 줄을 본다. 가는 이름 옆에, 나는 아랫줄에.",
      [("두부의 줄", [("지금 그대로", due("after")), ("가. 이름 옆", due("option-a")), ("나. 아랫줄", due("option-b"))], None)]),
+]
+
+
+def r8(*screens):
+    """(테스트의 이름, 설명) 여럿을 네 크기씩."""
+    return [pair for name, what in screens for pair in sizes(name, what, run="r8")]
+
+
+def overlap(size):
+    return [(f"r8/{folder}/value-day-overlap-{size}.png") for folder in ("after", "overlap-a", "overlap-b")]
+
+
+FIXES += [
+    ("fix8-0-decisions", "나머지 화면 0. 정한 넷", "다시 올 때의 근거는 아랫줄, 단추는 자리가 모자랄 때만 아랫줄, 정렬 줄의 칩은 넘치면 다음 줄, 시간표의 겹침은 끝까지.",
+     r8(("value-revisits-due", "다시 올 때 — 지남"), ("value-revisits-soon", "다시 올 때 — 곧"),
+        ("value-customers-list", "고객 목록"), ("value-customers-grid", "고객 격자"), ("value-day-overlap", "시간표의 겹침"))),
+    ("fix8-0-overlap-options", "나머지 화면 0. 안 — 글이 들어가지 않는 칸의 겹침 표시", "가는 칸 왼쪽의 굵은 잉크 줄, 나는 칸 오른쪽 위의 작은 점. 고치지 않았다.",
+     [(label, list(zip(("지금", "가. 왼쪽 줄", "나. 오른쪽 위 점"), overlap(size))), None) for size, label in SIZES]),
+    ("fix8-1-records", "나머지 화면 1. 기록과 알림장", "",
+     r8(("value-feed", "기록 피드"), ("value-photo-viewer", "사진 크게 보기"), ("value-record-training", "기록의 교육 부분"),
+        ("value-search", "기록 찾기"))),
+    ("fix8-2-customers", "나머지 화면 2. 고객과 반려동물", "",
+     r8(("value-pet", "반려동물 상세"), ("value-pet-cycle-manual", "주기 — 직접 정함"), ("value-pet-owner", "보호자 탭"),
+        ("value-sent-forms", "보낸 서류"), ("value-signatures", "서명"), ("value-received-intake", "받은 문진표"))),
+    ("fix8-4-training", "나머지 화면 4. 교육과 프로그램", "",
+     r8(("value-program", "프로그램 화면"), ("value-pet-programs", "반려동물 상세의 프로그램"),
+        ("value-training-settings", "교육 설정"), ("value-report-settings", "알림장 설정"))),
+    ("fix8-5-settings", "나머지 화면 5. 설정", "",
+     r8(("value-menus", "메뉴"), ("value-schedule", "임시 휴무"), ("value-record-fields", "기록 칸"), ("value-withdraw", "회원 탈퇴"))),
+    ("fix8-6-day", "나머지 화면 6. 하루 마무리와 예약", "",
+     r8(("value-calendar", "달력의 고른 날"), ("value-draft", "카톡 초안"), ("value-register-who", "예약 ① 고객"),
+        ("value-register-when", "예약 ② 경고"), ("value-visit-edit", "예약 수정"), ("value-wrap-up", "하루 마무리"),
+        ("value-wrap-up-done", "하루 마무리 끝"), ("value-complete-sheet", "완료 시트"))),
+    ("fix8-7-web", "나머지 화면 7. 보호자 웹", "함께 보는 가족 — 폭 390 과 320.",
+     [(f"폭 {w}", f"r8/web/family-before-{w}.png", f"r8/web/family-after-{w}.png", None) for w in (390, 320)]),
+    ("fix8-8-program-options", "나머지 화면 8. 안 — 알림장의 프로그램 줄", "백엔드가 쓰는 글이라 고치지 않았다. 가는 회차를 회색으로 따로, 나는 띄어쓰기로.",
+     [(f"폭 {w}", [("지금", f"r8/web/program-before-{w}.png"), ("가. 회차를 회색으로", f"r8/web/program-ga-{w}.png"),
+                  ("나. 띄어쓰기", f"r8/web/program-na-{w}.png")], None) for w in (390, 320)]),
 ]
 
 if __name__ == "__main__":

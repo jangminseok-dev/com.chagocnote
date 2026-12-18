@@ -20,6 +20,7 @@ import 'package:chagocnote/core/proxy/providers.dart';
 import 'package:chagocnote/core/router/app_router.dart';
 import 'package:chagocnote/core/router/screen_keys.dart';
 import 'package:chagocnote/design/tokens/app_colors.dart';
+import 'package:chagocnote/design/widgets/app_bullet_line.dart';
 import 'package:chagocnote/design/widgets/app_button.dart';
 import 'package:chagocnote/design/widgets/app_chip.dart';
 import 'package:chagocnote/design/widgets/app_name_note.dart';
@@ -995,7 +996,7 @@ void main() {
       // 경고 줄은 시각을 고른 뒤에 보인다 — 11:00 을 고르고 휴무일로 옮긴다.
       await tap(p('11:00'));
       await tap(p(dayLabel(nextMonday)), after: const Duration(seconds: 1));
-      await waitFor(find.text('· ${AppStrings.warningClosedDay}'));
+      await waitFor(find.widgetWithText(AppBulletLine, AppStrings.warningClosedDay));
       final f = slotText('15:00');
       final fBg = slotBg('15:00');
       note(

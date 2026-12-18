@@ -15,6 +15,7 @@ import 'package:chagocnote/core/router/app_router.dart';
 import 'package:chagocnote/core/router/screen_keys.dart';
 import 'package:chagocnote/core/storage/prefs_store.dart';
 import 'package:chagocnote/design/tokens/app_colors.dart';
+import 'package:chagocnote/design/widgets/app_bullet_line.dart';
 import 'package:chagocnote/design/widgets/app_button.dart';
 import 'package:chagocnote/design/widgets/app_chip.dart';
 import 'package:chagocnote/design/widgets/app_dashed_tile.dart';
@@ -802,12 +803,12 @@ void main() {
       await shot('06a-grid-overlap-strike');
       soft(s14.style?.decoration == TextDecoration.lineThrough, '겹침 칸 14:00 에 줄이 없다');
       await tap(p('14:00'));
-      await waitFor(find.text('· ${AppStrings.warningOverlap}'));
+      await waitFor(find.widgetWithText(AppBulletLine, AppStrings.warningOverlap));
       await shot('06b-overlap-warning');
       // 쉬는 요일(월)
       final mon = DateTime(d1.year, d1.month, d1.day - (d1.weekday - 1));
       await tap(p(dayLabel(mon)), after: const Duration(seconds: 1));
-      await waitFor(find.text('· ${AppStrings.warningClosedDay}'));
+      await waitFor(find.widgetWithText(AppBulletLine, AppStrings.warningClosedDay));
       final f10 = slotText('10:00');
       note('쉬는 날 칸 10:00 color=${f10.style?.color} (muted=${AppColors.muted}), decoration=${f10.style?.decoration}');
       await shot('06c-closed-day-faint');
@@ -831,7 +832,7 @@ void main() {
       // 겹치는 칸으로 되돌아가 저장 — 막지 않는다
       await tap(p(dayLabel(d1)), after: const Duration(seconds: 1));
       await tap(p('14:00'));
-      await waitFor(find.text('· ${AppStrings.warningOverlap}'));
+      await waitFor(find.widgetWithText(AppBulletLine, AppStrings.warningOverlap));
       final save = btn(AppStrings.saveReservation('${dayLabel(d1)} 14:00'));
       await waitEnabled(save);
       await tap(save);
