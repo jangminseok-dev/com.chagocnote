@@ -1136,6 +1136,15 @@ class AppStrings {
   /// 링크 기간 칩 — '7일'·'30일', 기간이 없으면(null) '계속'.
   static String reportLinkDays(int? days) => days == null ? '계속' : '$days일';
 
+  /// 이름 뒤에 받침을 타는 조사를 붙인다 — 끝 글자에 받침이 있으면 [afterFinal], 없으면 [afterVowel].
+  /// `withParticle('몽실', '은', '는')` → `몽실은`. 한글이 아닌 글자(영문, 숫자)로 끝나면 받침을 알 수 없어
+  /// 받침이 없는 쪽을 붙인다(`Coco는`, `3와`). 조사를 고르는 곳은 여기 하나다.
+  static String withParticle(String word, String afterFinal, String afterVowel) {
+    final code = word.codeUnitAt(word.length - 1);
+    final hasFinal = code >= 0xAC00 && code <= 0xD7A3 && (code - 0xAC00) % 28 != 0;
+    return '$word${hasFinal ? afterFinal : afterVowel}';
+  }
+
   /// 숫자 글자를 세 자리마다 쉼표로 끊는다(`3250000` → `3,250,000`). 금액의 쉼표는 모두 여기서 온다 —
   /// [wonText], 매출 탭의 `won`(`sales_rules.dart`), 금액 칸의 `groupDigits`(`amount_input_formatter.dart`).
   static String groupThousands(String digits) {
@@ -1362,14 +1371,9 @@ class AppStrings {
   static const repeatLonger = '간격 늘리기';
   static const repeatFewer = '횟수 줄이기';
   static const repeatMore = '횟수 늘리기';
-  /// 끝 글자에 받침이 있으면 '은', 없으면 '는' — `몽실은`, `콩이는`.
-  static String repeatBasisCycle(String pet, int weeks) {
-    final code = pet.codeUnitAt(pet.length - 1);
-    final hasFinal = code >= 0xAC00 && code <= 0xD7A3 && (code - 0xAC00) % 28 != 0;
-    return '$pet${hasFinal ? '은' : '는'} 보통 $weeks주마다 와요';
-  }
+  static String repeatBasisCycle(String pet, int weeks) => '${withParticle(pet, '은', '는')} 보통 $weeks주마다 와요';
   static String repeatBasisCycleClipped(String pet, int weeks, int max) =>
-      '$pet의 미용 주기 $weeks주는 길어서 $max주로 맞췄어요';
+      '${repeatBasisCycle(pet, weeks)}. 반복은 $max주까지라 $max주로 맞췄어요';
   static const repeatBasisShop = '매장 기본 간격이에요';
   static const repeatTurnOff = '반복 안 함';
   static const repeatApply = '이대로 하기';
