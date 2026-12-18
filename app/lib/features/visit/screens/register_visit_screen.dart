@@ -91,6 +91,7 @@ class _RegisterVisitScreenState extends ConsumerState<RegisterVisitScreen> {
               menuIds: value.menuIds,
               memo: value.memo,
               walkIn: walkIn,
+              repeat: walkIn ? null : value.repeat,
             ),
           );
       // 예약이면 보호자에게 보낼 글이 준비돼 있다(⑪-B) — 시트에서 한 번에 보낸다. 보내지 않고 닫아도,
@@ -253,6 +254,7 @@ class _RegisterVisitScreenState extends ConsumerState<RegisterVisitScreen> {
           AppStrings.saveReservation('${dayLabel(date)} $at'),
       onSubmit: _save,
       onWalkIn: (value) => _save(value, walkIn: true),
+      repeatEnabled: true,
       busy: _busy,
       errorText: _errorText,
       aboveSubmit: (petIds, date) => _PreviewChecks(
