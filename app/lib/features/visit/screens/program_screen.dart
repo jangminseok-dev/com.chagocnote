@@ -1,3 +1,4 @@
+import 'package:chagocnote/design/widgets/app_end_line.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -233,7 +234,7 @@ class _ProgramScreenState extends ConsumerState<ProgramScreen> {
         const SizedBox(height: AppSpacing.xs),
         Text(
           ended == null
-              ? '${AppStrings.programActive} · ${AppStrings.programStartedOnLine(p.startedOn)}'
+              ? '${AppStrings.programActive}, ${AppStrings.programStartedOnLine(p.startedOn)}'
               : AppStrings.programEndedLine(ended),
           style: AppTypography.caption,
         ),
@@ -478,12 +479,12 @@ class _FoldedTextState extends State<_FoldedText> {
   );
 }
 
-/// 회차 한 줄 — `N회차 · M월 D일`, 한 것·긴장 정도·멈춤, 메모 앞부분(흐린 글 두 줄까지). 누르면 방문 상세.
+/// 회차 한 줄 — 회차와 오른쪽 끝의 날짜, 한 것, 긴장 정도와 멈춤, 메모 앞부분(흐린 글 두 줄까지). 누르면 방문 상세.
 class _SessionRow extends StatelessWidget {
   const _SessionRow({required this.session, required this.meta});
 
   final ProgramSession session;
-  final String meta;
+  final List<String> meta;
 
   @override
   Widget build(BuildContext context) {
@@ -493,7 +494,7 @@ class _SessionRow extends StatelessWidget {
     return Pressable(
       onTap: () => context.push('/visits/${session.visitId}'),
       // 줄 안의 글은 한 번씩만 읽게 이름표에 모으고 글자는 뺀다.
-      semanticLabel: [head, if (meta.isNotEmpty) meta, ?note].join(', '),
+      semanticLabel: [head, ...meta, ?note].join(', '),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         child: ExcludeSemantics(
@@ -503,8 +504,14 @@ class _SessionRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(head, style: AppTypography.bodyStrong),
-                    if (meta.isNotEmpty) Text(meta, style: AppTypography.body),
+                    AppEndLine(
+                      start: Text(AppStrings.trainingSession(session.sessionNo), style: AppTypography.bodyStrong),
+                      end: Text(
+                        AppStrings.monthDay(session.date),
+                        style: AppTypography.caption.onLineOf(AppTypography.bodyStrong),
+                      ),
+                    ),
+                    for (final line in meta) Text(line, style: AppTypography.body),
                     if (note != null)
                       Text(
                         note,

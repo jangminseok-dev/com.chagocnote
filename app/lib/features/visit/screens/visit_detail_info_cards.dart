@@ -5,16 +5,20 @@ import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
 import '../../../design/widgets/app_card.dart';
 import '../../../design/widgets/app_chip.dart';
+import '../../../design/widgets/app_end_line.dart';
 import '../../../design/widgets/pressable.dart';
 import '../../../l10n/app_strings.dart';
 import '../api/visit_models.dart';
 import 'visit_labels.dart';
 
 class VisitInfoCard extends StatelessWidget {
-  const VisitInfoCard({super.key, required this.label, required this.value});
+  const VisitInfoCard({super.key, required this.label, required this.value, this.end});
 
   final String label;
   final String value;
+
+  /// 종류가 다른 값 — 오른쪽 끝에 놓는다(지난 방문의 노쇼 횟수).
+  final String? end;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +32,13 @@ class VisitInfoCard extends StatelessWidget {
             children: [
               Text(label, style: AppTypography.caption),
               const SizedBox(height: AppSpacing.xs),
-              Text(value, style: AppTypography.body),
+              if (end case final end?)
+                AppEndLine(
+                  start: Text(value, style: AppTypography.body),
+                  end: Text(end, style: AppTypography.body),
+                )
+              else
+                Text(value, style: AppTypography.body),
             ],
           ),
         ),

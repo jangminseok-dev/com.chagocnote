@@ -27,7 +27,8 @@ String kindLabel(SearchKind kind) => switch (kind) {
 /// 줄의 제목 — 아이 이름, 아이가 없는 줄(보호자 메모·보호자만의 방문)은 보호자 이름.
 String titleOf(SearchItem item) => item.petName ?? item.ownerName;
 
-/// 줄의 둘째 줄 — 종류와 방문 날(`케어 노트 · 11월 3일`). 날짜가 없으면 종류만.
+/// 줄의 둘째 줄을 화면 읽기가 읽는 글 — 종류와 방문 날(`케어 노트, 11월 3일`). 날짜가 없으면 종류만.
+/// 화면에는 종류가 왼쪽, 날짜가 오른쪽 끝에 따로 놓인다.
 String metaLine(SearchItem item) {
   final date = item.date;
   return date == null ? kindLabel(item.kind) : AppStrings.searchMeta(kindLabel(item.kind), date);

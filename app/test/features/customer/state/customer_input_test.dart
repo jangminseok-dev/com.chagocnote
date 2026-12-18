@@ -38,10 +38,6 @@ void main() {
       expect(formatPhone('0311234567'), '031-123-4567');
       expect(formatPhone('123'), '123');
     });
-
-    test('가린 번호의 뒷자리를 줄여 보인다', () {
-      expect(maskedTail('010-12··-5678'), '··5678');
-    });
   });
 
   group('몸무게', () {

@@ -1,3 +1,4 @@
+import 'package:chagocnote/design/widgets/app_bullet_line.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -201,6 +202,6 @@ class _NoticeLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-        child: Text('· $text', style: AppTypography.body),
+        child: AppBulletLine(text),
       );
 }

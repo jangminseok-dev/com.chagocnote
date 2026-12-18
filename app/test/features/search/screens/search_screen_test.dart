@@ -18,6 +18,7 @@ import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/search_fixtures.dart';
 import '../../../support/upload_fakes.dart';
 import '../../../support/visit_test_backend.dart';
+import '../../../support/scale_shots.dart';
 
 const _search = '/v1/shops/3/search';
 const _pause = Duration(milliseconds: 500);
@@ -114,7 +115,11 @@ void main() {
 
     expect(find.text(AppStrings.searchNearest), findsOneWidget);
     expect(find.descendant(of: _row(0), matching: find.text('콩이')), findsOneWidget);
-    expect(find.descendant(of: _row(0), matching: find.text('보호자에게 전할 말 · 11월 3일')), findsOneWidget);
+    // 종류는 왼쪽, 날짜는 같은 줄의 오른쪽 끝이다.
+    final kind = find.descendant(of: _row(0), matching: find.text('보호자에게 전할 말'));
+    final day = find.descendant(of: _row(0), matching: find.text('11월 3일'));
+    expect(tester.getCenter(day).dy, closeTo(tester.getCenter(kind).dy, 1));
+    expect(tester.getRect(day).left, greaterThan(tester.getRect(kind).right));
     expect(find.descendant(of: _row(0), matching: find.text('귀 청소할 때 예민하게 반응했어요')), findsOneWidget);
     expect(find.descendant(of: _row(1), matching: find.text('두부')), findsOneWidget);
     expect(find.descendant(of: _row(1), matching: find.text('지병')), findsOneWidget);
@@ -182,7 +187,7 @@ void main() {
     await w.open(tester);
     await w.type(tester, '귀 청소');
 
-    expect(tester.getSemantics(_row(0)).label, '콩이, 보호자에게 전할 말 · 11월 3일, 귀 청소할 때 예민하게 반응했어요');
+    expect(tester.getSemantics(_row(0)).label, '콩이, 보호자에게 전할 말, 11월 3일, 귀 청소할 때 예민하게 반응했어요');
     // 갈 곳이 없는 줄도 같은 모양으로 읽힌다.
     expect(tester.getSemantics(_row(1)).label, '김민지, 보호자 메모, 미용이 끝나면 전화를 달라고 하심');
     handle.dispose();
@@ -326,5 +331,22 @@ void main() {
     await settle(tester);
 
     await expectLater(find.byKey(ScreenKeys.search), matchesGoldenFile('goldens/search_results.png'));
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-search', ScreenKeys.search, height: 844, (tester) async {
+    final w = _World(
+      (_) => _ok([
+        searchItemJson(photo: 'https://media.test/51.jpg'),
+        searchPetItemJson(pet: '두부', petId: 102, snippet: '드라이기 소리를 무서워해서 타월 드라이 위주로 말려요. 간식으로 달래면 얌전해져요.'),
+        searchPetItemJson(kind: 'condition_note', snippet: '심장 질환: 약 복용 중'),
+        searchOwnerItemJson(),
+        searchItemJson(kind: 'visit_memo', petId: null, pet: null, visitId: 9, date: '2026-10-28', snippet: '상담만 하고 가심'),
+      ]),
+    );
+    await w.open(tester);
+    await w.type(tester, '예민한 아이');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settle(tester);
   });
 }

@@ -460,13 +460,18 @@ void main() {
     testWidgets('주의 표시가 살아 있는 가족의 줄에 "주의"가 붙는다', (tester) async {
       await openList(tester, _Server(caution: cautionJson()));
 
-      expect(find.text('김민지 · ··5678 · 주의'), findsOneWidget);
+      // 오른쪽 끝에 놓인다.
+      expect(find.text(AppStrings.cautionMark), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text(AppStrings.cautionMark)).dx,
+        greaterThan(tester.getTopRight(find.text('5678')).dx),
+      );
     });
 
     testWidgets('표시가 없으면 붙지 않는다', (tester) async {
       await openList(tester, _Server());
 
-      expect(find.text('김민지 · ··5678'), findsOneWidget);
+      expect(find.text('김민지'), findsOneWidget);
       expect(find.textContaining('주의'), findsNothing);
     });
   });

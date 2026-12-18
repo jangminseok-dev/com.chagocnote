@@ -36,6 +36,13 @@ String cycleSourceLine({
   CycleSource.none => visited ? AppStrings.cycleOnce : AppStrings.cycleSet,
 };
 
+/// 주기가 어디서 나왔는지 — 주기 글 아랫줄에 작게 적는다. 어림이면 없다([estimateNote] 가 말한다).
+String? cycleSourceNote(CycleSource source) => switch (source) {
+  CycleSource.manual => AppStrings.cycleManualNote,
+  CycleSource.computed => AppStrings.cycleComputedNote,
+  CycleSource.single || CycleSource.none => null,
+};
+
 /// 어림인 아이의 날짜가 무엇으로 정해졌는지.
 String estimateNote(int defaultWeeks) => AppStrings.cycleEstimateNote(defaultWeeks);
 

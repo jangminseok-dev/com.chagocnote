@@ -1,3 +1,4 @@
+import 'package:chagocnote/design/widgets/app_words_line.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -643,12 +644,11 @@ class _DayPreview extends ConsumerWidget {
                       ),
                       const Spacer(),
                       if (data != null)
-                        Text(
+                        AppWordsLine(
                           AppStrings.previewCounts(
                             data.counts.visitCount,
                             data.counts.completed,
                           ),
-                          style: AppTypography.caption,
                         ),
                     ],
                   ),
@@ -696,7 +696,7 @@ class _DayPreview extends ConsumerWidget {
                               [
                                 statusLabel(g.uniformStatus ?? g.first.status),
                                 if (g.overlapping) AppStrings.markOverlap,
-                              ].join(' · '),
+                              ].join(', '),
                               style: AppTypography.caption,
                             ),
                           ],
@@ -731,7 +731,13 @@ class _DayPreview extends ConsumerWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(remaining, style: AppTypography.bodyStrong),
+                      // 이름표가 이미 읽는다 — 안의 글은 한 번 더 읽히지 않게 뺀다.
+                      child: ExcludeSemantics(
+                        child: AppWordsLine(
+                          [for (final w in remainingWords(data!.counts)) w.$2],
+                          style: AppTypography.bodyStrong,
+                        ),
+                      ),
                     ),
                     const Icon(Icons.chevron_right, size: 18),
                   ],

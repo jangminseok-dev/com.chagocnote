@@ -11,6 +11,7 @@ import '../../../../support/fake_http_client_adapter.dart';
 import '../../../../support/leave_guard_checks.dart';
 import '../../../../support/visit_fixtures.dart';
 import '../../../../support/visit_test_backend.dart';
+import '../../../../support/scale_shots.dart';
 
 final _today = [todayProvider.overrideWithValue(DateTime(2026, 9, 23))];
 
@@ -150,7 +151,9 @@ void main() {
       find.byWidgetPredicate((w) => w is AppChoiceChip && w.label == '월'),
     );
     expect(monday.selected, isTrue);
-    expect(find.text('10월 9일 금 · 한글날'), findsOneWidget);
+    // 날짜 옆에 메모가 회색으로 띄워 놓인다.
+    expect(find.text('10월 9일 금'), findsOneWidget);
+    expect(find.text('한글날'), findsOneWidget);
   });
 
   testWidgets('시각을 시트에서 고르고 요일·소요를 바꿔 저장하면 전체를 PUT 으로 보낸다', (tester) async {
@@ -265,5 +268,10 @@ void main() {
     await _tap(tester, _button(AppStrings.retry));
 
     expect(find.text('10:00'), findsOneWidget);
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-schedule', ScreenKeys.settingsSchedule, height: 1300, (tester) async {
+    await _open(tester);
   });
 }

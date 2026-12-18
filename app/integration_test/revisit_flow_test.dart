@@ -88,11 +88,11 @@ void main() {
       await waitFor(find.text('보리'));
       soft(find.text('두부').evaluate().isNotEmpty, '지남에 두부가 없다');
       soft(find.text('콩이').evaluate().isEmpty, '지남에 콩이가 있다');
-      soft(find.textContaining('예상').evaluate().isNotEmpty, '보리의 줄이 어림이 아니다');
+      soft(find.text(AppStrings.revisitEstimatedNote).evaluate().isNotEmpty, '보리의 줄이 어림이 아니다');
       await shot('R1-due');
       await tap(find.text(AppStrings.revisitsSoonTab(1)));
       await waitFor(find.text('콩이'));
-      soft(find.text('5주마다 · 5일 뒤쯤').evaluate().isNotEmpty, '콩이의 줄이 다르다');
+      soft(find.text('5주마다, 5일 뒤쯤').evaluate().isNotEmpty, '콩이의 줄이 다르다');
       await shot('R1-soon');
     });
 
@@ -138,7 +138,7 @@ void main() {
       soft(find.text('두부').evaluate().isEmpty, '8주로 정했는데 두부가 지남에 남았다');
       await tap(find.text(AppStrings.revisitsSoonTab(2)));
       await waitFor(find.text('두부'));
-      soft(find.text('8주마다 · 6일 뒤쯤').evaluate().isNotEmpty, '두부의 줄이 다르다');
+      soft(find.text('8주마다, 6일 뒤쯤').evaluate().isNotEmpty, '두부의 줄이 다르다');
       await shot('R4-soon');
     });
 
@@ -180,7 +180,8 @@ void main() {
       await pumpFor(const Duration(milliseconds: 500));
       router.push('/pets/$kong');
       await waitFor(find.byKey(ScreenKeys.petDetail));
-      await reveal(find.text('보통 5주마다 와요 · 지난 방문에서 계산'));
+      await reveal(find.text('보통 5주마다 와요'));
+      soft(find.text(AppStrings.cycleComputedNote).evaluate().isNotEmpty, '주기를 계산했다는 글이 없다');
       soft(find.text('오늘 안내했어요').evaluate().isNotEmpty, '안내한 날이 없다');
       await shot('R6-pet');
     });

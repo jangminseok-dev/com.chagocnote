@@ -753,7 +753,7 @@ const loginChecks = [
       assert.match(html, /<form[^>]*action="\/me\/11\/unlink"/)
       assert.ok(!html.includes('아직 연결된 기록이 없어요'), '연결이 있는데 빈 안내가 있다')
       // 함께 보는 가족(⑫) — 기본 연결(11)에만. 가족으로 이은 연결(12)에는 그 한 줄이다.
-      assert.ok(html.includes('가족 1 · 11월 15일에 연결'), '가족 줄이 없다')
+      assert.match(html, /가족 1 <span[^>]*>11월 15일에 연결<\/span>/, '가족 줄이 없다')
       assert.ok(html.includes('11월 15일에 가족 한 명이 함께 보기 시작했어요'), '새 가족 알림이 없다')
       assert.match(html, /<form[^>]*action="\/me\/11\/family-unlink"/)
       assert.ok(html.includes('value="21"'), '끊을 가족의 번호가 없다')
@@ -988,7 +988,7 @@ const loginChecks = [
       assert.equal(res.status, 200)
       const html = (await res.text()).replaceAll('<!-- -->', '')
       assert.ok(html.includes('오늘의 교육'), '교육 구역의 제목이 없다')
-      assert.ok(html.includes('입질 없는 미용 · 4회차'), '프로그램 줄이 없다')
+      assert.ok(html.includes('입질 없는 미용 4회차'), '프로그램 줄이 없다')
       assert.ok(!html.includes('data-section="claim"'), '잇기 구역이 있다')
     },
   },
@@ -1574,7 +1574,7 @@ const checks = [
       const html = (await res.text()).replaceAll('<!-- -->', '')
       for (const text of [
         '오늘의 교육',
-        '입질 없는 미용 · 4회차',
+        '입질 없는 미용 4회차',
         '드라이 30초 버티기',
         '매트, 욕조',
         '2 긴장',

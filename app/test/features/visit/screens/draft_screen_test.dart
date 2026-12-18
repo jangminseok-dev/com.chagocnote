@@ -5,6 +5,7 @@ import 'package:chagocnote/design/widgets/app_button.dart';
 import 'package:chagocnote/design/widgets/app_chip.dart';
 import 'package:chagocnote/core/proxy/clipboard.dart';
 import 'package:chagocnote/core/time/today_provider.dart';
+import 'package:chagocnote/design/widgets/app_name_note.dart';
 import 'package:chagocnote/l10n/app_strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,6 +15,7 @@ import '../../../support/fake_clipboard.dart';
 import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/visit_fixtures.dart';
 import '../../../support/visit_test_backend.dart';
+import '../../../support/scale_shots.dart';
 
 final _today = [todayProvider.overrideWithValue(DateTime(2026, 9, 23))];
 const _text = '안녕하세요 내일 2시반에 두부 부분미용 될까요?';
@@ -60,7 +62,7 @@ void main() {
       expect(find.byKey(ScreenKeys.visitDraft), findsOneWidget);
       expect(draftBody, {'text': _text});
       expect(find.text(_text), findsOneWidget);
-      expect(find.text('이수진 · ··5678'), findsOneWidget);
+      expect(find.byWidgetPredicate((w) => w is AppNameNote && w.name == '이수진' && w.note == '5678'), findsOneWidget);
       expect(find.text('두부'), findsOneWidget);
       expect(find.text('10월 2일 금'), findsOneWidget);
       expect(find.text('14:30'), findsOneWidget);
@@ -162,7 +164,7 @@ void main() {
     // 누구인지 짐작이라 보호자 줄에도 표시가 붙는다.
     expect(_guessChips(), findsOneWidget);
 
-    await tester.tap(find.text('김민지 · ··4321'));
+    await tester.tap(find.byWidgetPredicate((w) => w is AppNameNote && w.name == '김민지' && w.note == '4321'));
     await settle(tester);
     expect(
       tester.widget<AppButton>(_button(AppStrings.draftContinue)).onPressed,
@@ -172,7 +174,7 @@ void main() {
     await tester.tap(_button(AppStrings.draftContinue));
     await settle(tester);
     expect(find.text(AppStrings.reserveWhenTitle), findsOneWidget);
-    expect(find.text('김민지 · ··4321'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is AppNameNote && w.name == '김민지' && w.note == '4321'), findsOneWidget);
   });
 
   testWidgets('후보가 없으면 [고객 찾기]로 ①에 가고, 고른 뒤 ②가 초안의 날짜·시각·메뉴로 채워진다', (
@@ -235,7 +237,7 @@ void main() {
     await settle(tester);
 
     expect(calls, 2);
-    expect(find.text('이수진 · ··5678'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is AppNameNote && w.name == '이수진' && w.note == '5678'), findsOneWidget);
     expect(find.text(AppStrings.draftEmptyValue), findsNWidgets(3));
     expect(_guessChips(), findsNothing);
   });
@@ -310,5 +312,30 @@ void main() {
     expect(result.closed, isTrue);
     expect(result.value, DateTime(2026, 10, 2));
     expect(find.byKey(ScreenKeys.registerVisit), findsNothing);
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-draft', ScreenKeys.visitDraft, height: 900, (tester) async {
+    final backend = VisitTestBackend();
+    backend.routes['POST /v1/shops/3/visit-drafts'] = (o, b) => FakeResponse(
+      statusCode: 200,
+      data: visitDraftJson(
+        guessedWho: true,
+        petIds: [],
+        candidates: [
+          draftCandidateJson(),
+          draftCandidateJson(
+            customerId: 8,
+            name: '김민지',
+            phoneMasked: '010-98··-4321',
+            pets: [draftPetJson(petId: 21, name: '콩이')],
+            matchedPetIds: [],
+          ),
+        ],
+      ),
+    );
+    final setup = CustomerTestSetup(backend.call, overrides: _today);
+    addTearDown(setup.container.dispose);
+    await _open(tester, setup);
   });
 }

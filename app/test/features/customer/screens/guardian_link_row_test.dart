@@ -183,7 +183,7 @@ void main() {
   });
 
   // ⑫ — 보호자와 함께 보는 가족의 수만 온다(누구인지는 없다).
-  testWidgets('가족이 함께 보면 줄에 "· 가족 N명" 이 붙고, 끊기 확인에 가족도 볼 수 없다고 적는다', (tester) async {
+  testWidgets('가족이 함께 보면 이은 날 아랫줄에 "가족 N명" 이 있고, 끊기 확인에 가족도 볼 수 없다고 적는다', (tester) async {
     final server = _Server()
       ..link = () => FakeResponse(
         statusCode: 200,
@@ -191,7 +191,10 @@ void main() {
       );
     await _openOwnerTab(tester, server);
 
-    expect(find.text('$_linkedText · 가족 2명'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('가족 2명')).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.text(_linkedText)).dy),
+    );
     await _openConfirm(tester);
     expect(
       find.text(

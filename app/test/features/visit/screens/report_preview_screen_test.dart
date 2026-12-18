@@ -219,7 +219,7 @@ void main() {
     expect(find.text('수정'), findsOneWidget);
 
     expect(find.text('함께 보이는 항목'), findsOneWidget);
-    expect(find.text('설정에서 바꿔요'), findsOneWidget);
+    expect(find.text('설정에서 바꿀 수 있어요'), findsOneWidget);
     for (final label in ['메뉴 이름', '매장 정보', '금액 안 보임', '몸무게 안 보임']) {
       expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
     }
@@ -800,7 +800,7 @@ void main() {
       await send(tester);
       await settle(tester);
 
-      expect(find.text('알림톡을 못 보내서 다른 방법으로 보내요.'), findsOneWidget);
+      expect(find.text('알림톡을 못 보냈어요. 다른 방법으로 보낼 수 있어요.'), findsOneWidget);
       expect(app.setup.shareSheet.shared, ['[Hiss Haus] 가짜 문안']);
       expect(app.setup.shareSheet.origins.single.isEmpty, isFalse);
       expect(closed.value, isTrue);

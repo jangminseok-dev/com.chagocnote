@@ -47,8 +47,8 @@ String? revisitMessageProblem(String text) {
   return null;
 }
 
-/// 다시 올 때 목록의 줄(⑬ 설계 3.3) — 지남 `6주마다 · 5일 지남`, 곧 `6주마다 · 3일 뒤쯤`(오늘이면 `오늘쯤`),
-/// 어림이면 주기를 말하지 않고 지난 사실만 `5주 전에 왔어요 · 어림`.
+/// 다시 올 때 목록의 줄(⑬ 설계 3.3) — 지남 `6주마다, 5일 지남`, 곧 `6주마다, 3일 뒤쯤`(오늘이면 `오늘쯤`),
+/// 어림이면 주기를 말하지 않고 지난 사실만 `5주 전에 왔어요` — 근거는 아랫줄의 [revisitRowNote].
 String revisitRowLine(RevisitItem item, DateTime today) {
   final day = DateTime(today.year, today.month, today.day);
   if (item.estimated) {
@@ -62,6 +62,9 @@ String revisitRowLine(RevisitItem item, DateTime today) {
       ? AppStrings.revisitDueLine(item.cycleWeeks, -gap)
       : AppStrings.revisitSoonLine(item.cycleWeeks, gap);
 }
+
+/// 줄의 근거 — 어림일 때만 `매장 기본 간격으로 예상했어요`.
+String? revisitRowNote(RevisitItem item) => item.estimated ? AppStrings.revisitEstimatedNote : null;
 
 /// [예약]이 여는 초안 — 날이 오늘이거나 지났으면 **내일 이후**의 가장 가까운 같은 요일로(오늘 지난 시각에 잡지
 /// 않는다), 시각은 그대로. 앞날이면 그대로다.

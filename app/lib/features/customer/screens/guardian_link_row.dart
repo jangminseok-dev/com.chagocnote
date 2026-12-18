@@ -119,11 +119,14 @@ class _GuardianLinkRowState extends ConsumerState<GuardianLinkRow> {
           child: Row(
             children: [
               Expanded(
-                child: Text(
-                  link.familyCount > 0
-                      ? '${_label(link.linkedAt)} · ${AppStrings.guardianFamilyCount(link.familyCount)}'
-                      : _label(link.linkedAt),
-                  style: AppTypography.body,
+                // 이은 날과 가족 수는 다른 종류의 값이라 줄을 나눈다.
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(_label(link.linkedAt), style: AppTypography.body),
+                    if (link.familyCount > 0)
+                      Text(AppStrings.guardianFamilyCount(link.familyCount), style: AppTypography.caption),
+                  ],
                 ),
               ),
               Pressable(

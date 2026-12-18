@@ -43,14 +43,17 @@ void main() {
     )!;
 
     test('지남·곧·오늘·어림의 줄', () {
-      expect(revisitRowLine(item(), today), '6주마다 · 5일 지남');
-      expect(revisitRowLine(item(due: '2026-11-20'), today), '6주마다 · 3일 뒤쯤');
-      expect(revisitRowLine(item(due: '2026-11-17'), today), '6주마다 · 오늘쯤');
+      expect(revisitRowLine(item(), today), '6주마다, 5일 지남');
+      expect(revisitRowLine(item(due: '2026-11-20'), today), '6주마다, 3일 뒤쯤');
+      expect(revisitRowLine(item(due: '2026-11-17'), today), '6주마다, 오늘쯤');
       // 어림이면 주기를 말하지 않고 지난 사실만 — 36일 전 → 5주 전.
       expect(
         revisitRowLine(item(source: 'none', estimated: true, last: '2026-10-12'), today),
-        '5주 전에 왔어요 · 예상',
+        '5주 전에 왔어요',
       );
+      // 어림한 까닭은 줄에 잇지 않고 아랫줄에 따로 적는다.
+      expect(revisitRowNote(item(source: 'none', estimated: true, last: '2026-10-12')), AppStrings.revisitEstimatedNote);
+      expect(revisitRowNote(item()), isNull);
     });
 
     NextVisitDraft draft(String startsAt) =>

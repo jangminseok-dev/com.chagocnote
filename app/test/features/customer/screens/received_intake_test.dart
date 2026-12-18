@@ -14,6 +14,7 @@ import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/intake_fixtures.dart';
 import '../../../support/leave_guard_checks.dart';
 import '../../../support/visit_test_backend.dart';
+import '../../../support/scale_shots.dart';
 
 const _taken = FakeResponse(statusCode: 409, data: {'code': 'CUSTOMER_PHONE_TAKEN', 'message': 'x'});
 const _gone = FakeResponse(statusCode: 404, data: {'code': 'INTAKE_ANSWER_NOT_FOUND', 'message': 'x'});
@@ -102,7 +103,9 @@ void main() {
     expect(find.byKey(ScreenKeys.receivedIntake), findsOneWidget);
     expect(find.text('모카'), findsOneWidget);
     expect(find.text('라떼'), findsOneWidget);
-    expect(find.text(AppStrings.receivedIntakeMeta('박새롬', DateTime(2026, 11, 16))), findsNWidgets(2));
+    expect(find.text(AppStrings.receivedIntakeMeta(DateTime(2026, 11, 16))), findsNWidgets(2));
+    // 보호자 이름은 아이 이름 옆에 따로 놓인다.
+    expect(find.text('박새롬'), findsNWidgets(2));
   });
 
   testWidgets('받은 문진표가 없거나 읽지 못하면 고객 탭에 줄이 없다', (tester) async {
@@ -328,5 +331,13 @@ void main() {
     await world.open(tester, '/intake-answers/51');
 
     expect(find.text(AppStrings.intakeSectionConsent), findsNothing);
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-received-intake', ScreenKeys.receivedIntake, height: 500, (tester) async {
+    final world = _World(answers: [intakeAnswerJson(), intakeAnswerJson(answerId: 52, petName: '라떼')]);
+    await world.open(tester, '/home');
+    await _tap(tester, find.text(AppStrings.tabCustomers));
+    await _tap(tester, find.text(AppStrings.receivedIntakeEntry(2)));
   });
 }

@@ -1,3 +1,4 @@
+import 'package:chagocnote/design/widgets/app_name_note.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -180,12 +181,9 @@ class _SentFormsScreenState extends ConsumerState<SentFormsScreen> {
             style: AppTypography.caption,
           ),
           const SizedBox(height: AppSpacing.xs),
-          Text(sentFormTitle(form), style: AppTypography.bodyStrong),
+          AppNameNote(sentFormTitle(form), (form.customerName ?? '').isEmpty ? null : form.customerName),
           const SizedBox(height: AppSpacing.xs),
-          Text(
-            AppStrings.sentFormMeta(form.customerName, form.sentOn, form.expiresOn),
-            style: AppTypography.caption,
-          ),
+          Text(AppStrings.sentFormMeta(form.sentOn, form.expiresOn), style: AppTypography.caption),
           const SizedBox(height: AppSpacing.md),
           Wrap(
             spacing: AppSpacing.sm,

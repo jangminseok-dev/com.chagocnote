@@ -71,25 +71,26 @@ DateTime? parseStartedOn(String raw, DateTime today) {
 String startedOnText(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}.${d.month.toString().padLeft(2, '0')}.${d.day.toString().padLeft(2, '0')}';
 
-/// 목록 줄 — `제목 · N회차`, 회차가 없으면 제목만.
-String programLine(ProgramSummary p) => p.sessionCount == 0
-    ? p.title
-    : '${p.title} · ${AppStrings.trainingSession(p.sessionCount)}';
+/// 목록 줄의 제목 옆에 회색으로 놓는 회차(`4회차`). 회차가 없으면 null — 제목만 보인다.
+String? programSessionNote(ProgramSummary p) =>
+    p.sessionCount == 0 ? null : AppStrings.trainingSession(p.sessionCount);
 
-/// 처음 → 지금의 수. 이름은 따로 그린다.
-String progressText(ProgramProgress p) =>
-    p.now == null ? '${p.first}' : '${p.first} → ${p.now}';
+/// 처음과 지금의 수를 말로(`처음 5, 지금 3`). 지금이 없으면 처음만. 이름은 따로 그린다.
+String progressText(ProgramProgress p) => AppStrings.programProgressLine(p.first, p.now);
 
-/// 회차 줄의 둘째 줄 — 한 교육(쉼표로 잇는다)·긴장 정도·멈춤을 ` · ` 로 잇는다. 없으면 `''`.
-String sessionMeta(
+/// 회차 줄의 아랫줄들 — 한 교육(쉼표로 잇는다)이 한 줄, 긴장 정도와 멈춤(쉼표로 잇는다)이 한 줄. 없는 줄은 빠진다.
+List<String> sessionMeta(
   ProgramSession s, {
   required String tensionLabel,
   required String stoppedLabel,
 }) => [
   if (s.activities.isNotEmpty) s.activities.join(', '),
-  if (s.tension != null) '$tensionLabel ${s.tension}',
-  if (s.stopped) stoppedLabel,
-].join(' · ');
+  if (s.tension != null || s.stopped)
+    [
+      if (s.tension != null) '$tensionLabel ${s.tension}',
+      if (s.stopped) stoppedLabel,
+    ].join(', '),
+];
 
 /// 수가 없는 상황 줄을 뺀다.
 List<({int optionId, int level})> levelRows(

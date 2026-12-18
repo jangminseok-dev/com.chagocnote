@@ -169,16 +169,15 @@ void main() {
       soft(!t.widget<AppSwitch>(review).value, '다시 연 고르기에서 리뷰 줄이 켜져 있다');
     });
 
-    await step('A6', '반려동물 상세 [보호자] 탭 — 연결 줄에 "· 가족 1명"', () async {
+    await step('A6', '반려동물 상세 [보호자] 탭 — 연결 줄 아래에 "가족 1명"', () async {
       router.go('/home');
       await pumpFor(const Duration(milliseconds: 300));
       router.push('/pets/$petId');
       await waitFor(find.byKey(ScreenKeys.petDetail));
       await tap(find.text(AppStrings.petTabOwner));
-      final line = find.text(
-        '${AppStrings.guardianLinkedOn(month, day)} · ${AppStrings.guardianFamilyCount(1)}',
-      );
+      final line = find.text(AppStrings.guardianFamilyCount(1));
       await reveal(line);
+      soft(find.text(AppStrings.guardianLinkedOn(month, day)).evaluate().isNotEmpty, '이은 날의 줄이 없다');
       await t.ensureVisible(line);
       await shot('A6-family-count');
     });

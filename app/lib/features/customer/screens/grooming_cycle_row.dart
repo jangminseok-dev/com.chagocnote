@@ -37,6 +37,7 @@ class GroomingCycleRow extends ConsumerWidget {
     );
     final today = ref.watch(todayProvider);
     final lines = [
+      cycleSourceNote(r.cycleSource),
       if (visited && r.estimated) estimateNote(r.cycleWeeks),
       if (visited)
         r.hasUpcoming
@@ -148,6 +149,8 @@ class _CycleSheetState extends ConsumerState<_CycleSheet> {
           style: AppTypography.caption,
           textAlign: TextAlign.center,
         ),
+        if (cycleSourceNote(r.cycleSource) case final note?)
+          Text(note, style: AppTypography.caption, textAlign: TextAlign.center),
         const SizedBox(height: AppSpacing.lg),
         AppStepper(
           value: _weeks,

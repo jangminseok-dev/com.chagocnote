@@ -182,9 +182,9 @@ void main() {
 
       expect(find.byKey(ScreenKeys.notificationSettings), findsOneWidget);
       expect(find.text('알림톡 설정'), findsOneWidget);
-      expect(find.text('카카오톡 채널을 만들어요.'), findsOneWidget);
-      expect(find.text('채널의 비즈니스 인증을 받아요. 며칠 걸려요.'), findsOneWidget);
-      expect(find.text('채널 관리자센터에서 "관리자 추가 인증"을 꺼요.'), findsOneWidget);
+      expect(find.text('카카오톡 채널을 만들어 주세요.'), findsOneWidget);
+      expect(find.text('채널의 비즈니스 인증을 받아 주세요. 며칠 걸려요.'), findsOneWidget);
+      expect(find.text('채널 관리자센터에서 "관리자 추가 인증"을 꺼 주세요.'), findsOneWidget);
       expect(find.byType(TextField), findsNWidgets(3));
       expect(find.byType(AppSwitch), findsNothing);
       expect(_field('notification_token'), findsNothing);

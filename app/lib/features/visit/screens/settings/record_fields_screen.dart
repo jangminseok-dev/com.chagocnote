@@ -266,13 +266,11 @@ class _RecordFieldsScreenState extends ConsumerState<RecordFieldsScreen> {
                 children: [
                   Text(f.label, style: AppTypography.body),
                   Text(
-                    AppStrings.recordFieldMeta(
-                      f.kind.name,
-                      unit: f.unit,
-                      reportVisible: f.reportVisible,
-                    ),
+                    AppStrings.recordFieldMeta(f.kind.name, unit: f.unit),
                     style: AppTypography.caption,
                   ),
+                  if (f.reportVisible)
+                    const Text(AppStrings.recordFieldReportShown, style: AppTypography.caption),
                 ],
               ),
             ),

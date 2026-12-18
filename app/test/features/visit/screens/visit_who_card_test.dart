@@ -2,6 +2,7 @@ import 'package:chagocnote/design/widgets/app_chip.dart';
 import 'package:chagocnote/features/visit/api/visit_marks.dart';
 import 'package:chagocnote/features/visit/api/visit_models.dart';
 import 'package:chagocnote/features/visit/screens/visit_detail_who_card.dart';
+import 'package:chagocnote/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -25,9 +26,9 @@ Future<void> _pump(
 );
 
 void main() {
-  const breedLine = '말티푸 · 4.2kg';
+  const breedLine = '말티푸, 4.2kg';
 
-  testWidgets('상태 칩이 짧으면 이름 옆 오른쪽에 있다', (tester) async {
+  testWidgets('이름·품종은 왼쪽, 상태는 오른쪽 위다', (tester) async {
     await _pump(tester, status: 'reserved');
 
     final words = tester.getRect(find.text(breedLine));
@@ -37,7 +38,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('상태 칩이 길면 칩이 아랫줄로 간다 — 품종과 몸무게는 한 줄 그대로다', (tester) async {
+  testWidgets('끝낸 일은 상태 아래에 한 줄씩 놓인다 — 품종과 몸무게는 한 줄 그대로다', (tester) async {
     await _pump(tester, status: 'reserved');
     final oneLine = tester.getSize(find.text(breedLine));
 
@@ -47,10 +48,13 @@ void main() {
       marks: const [VisitMark.paid, VisitMark.reportSent],
     );
 
-    final words = tester.getRect(find.text(breedLine));
     final chip = tester.getRect(find.byType(AppChip));
-    expect(words.size, oneLine, reason: '품종 · 몸무게가 두 줄로 갈리지 않는다');
-    expect(chip.top, greaterThanOrEqualTo(words.bottom), reason: '칩이 아랫줄에 있다');
+    final paid = tester.getRect(find.text(AppStrings.paidMark));
+    final sent = tester.getRect(find.text(AppStrings.reportSentMark));
+    expect(tester.getSize(find.text(breedLine)), oneLine, reason: '품종과 몸무게가 두 줄로 갈리지 않는다');
+    expect(paid.top, greaterThanOrEqualTo(chip.bottom));
+    expect(sent.top, greaterThanOrEqualTo(paid.bottom));
+    expect([paid.right, sent.right], everyElement(closeTo(chip.right, 0.5)), reason: '오른쪽 끝을 맞춘다');
     expect(tester.takeException(), isNull, reason: '넘치지 않는다');
   });
 }

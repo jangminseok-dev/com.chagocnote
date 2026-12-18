@@ -20,6 +20,7 @@ import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/upload_fakes.dart';
 import '../../../support/visit_fixtures.dart';
 import '../../../support/visit_test_backend.dart';
+import '../../../support/scale_shots.dart';
 
 final _today = [todayProvider.overrideWithValue(DateTime(2026, 9, 22))];
 
@@ -185,7 +186,9 @@ void main() {
     await _pumpHome(tester, setup);
 
     expect(find.text(AppStrings.dayHeading(22, 2)), findsOneWidget);
-    expect(find.text(AppStrings.previewCounts(2, 1)), findsOneWidget);
+    expect(find.bySemanticsLabel(AppStrings.dayHeading(22, 2)), findsWidgets);
+    expect(find.text('2마리'), findsOneWidget);
+    expect(find.text('1마리 완료'), findsOneWidget);
     expect(find.text('두부'), findsOneWidget);
     expect(find.text('보리'), findsOneWidget);
 
@@ -441,18 +444,18 @@ void main() {
     addTearDown(setup.container.dispose);
     await _pumpHome(tester, setup);
 
-    final line = '${AppStrings.remainingUnpaid(2)} · ${AppStrings.remainingReportUnsent(1)}';
-    expect(find.text(line), findsOneWidget);
+    final line = '${AppStrings.remainingUnpaid(2)}, ${AppStrings.remainingReportUnsent(1)}';
+    expect(find.bySemanticsLabel(line), findsOneWidget);
 
     // 앞날(25일)을 고르면 확인할 것의 수.
     await tester.tap(find.bySemanticsLabel(RegExp('9월 25일')).first);
     await settle(tester);
     expect(find.text(AppStrings.checkCount(1)), findsOneWidget);
-    expect(find.text(line), findsNothing);
+    expect(find.bySemanticsLabel(line), findsNothing);
 
     await tester.tap(find.bySemanticsLabel(RegExp('9월 22일')).first);
     await settle(tester);
-    await tester.tap(find.text(line));
+    await tester.tap(find.bySemanticsLabel(line));
     await settle(tester);
     expect(find.byKey(ScreenKeys.wrapUp), findsOneWidget);
   });
@@ -570,8 +573,12 @@ void main() {
       expect(find.text(AppStrings.feedTitleEn), findsOneWidget);
       expect(find.text('September'), findsNothing);
       expect(find.text('두부'), findsOneWidget);
-      expect(find.text('말티푸 · 4.2kg'), findsOneWidget);
-      expect(find.text('10월 2일 금 · 전체 미용, 발톱'), findsOneWidget);
+      expect(find.text('말티푸, 4.2kg'), findsOneWidget);
+      // 한 것이 앞, 날짜는 같은 줄의 오른쪽 끝이다.
+      expect(
+        tester.getRect(find.text('10월 2일 금')).left,
+        greaterThan(tester.getRect(find.text('전체 미용, 발톱')).right),
+      );
       expect(find.text('귀 청소했어요'), findsOneWidget);
       expect(find.text(AppStrings.mediaCount(3)), findsOneWidget);
       expect(app.images.urls, contains(thumbUrl(51)));
@@ -602,7 +609,7 @@ void main() {
       expect(find.text(AppStrings.reportSentMark), findsOneWidget);
       expect(
         find.text(
-          '${AppStrings.mediaCount(3)} · ${AppStrings.reportSentMark}',
+          '${AppStrings.mediaCount(3)}, ${AppStrings.reportSentMark}',
         ),
         findsOneWidget,
       );
@@ -623,7 +630,7 @@ void main() {
       await _pumpHome(tester, app.setup);
 
       expect(
-        find.text('${AppStrings.paidMark} · ${AppStrings.reportSentMark}'),
+        find.text('${AppStrings.paidMark}, ${AppStrings.reportSentMark}'),
         findsOneWidget,
       );
     });
@@ -759,7 +766,7 @@ void main() {
       );
       expect(card.right, lessThanOrEqualTo(photo.right - AppSpacing.md));
       // 줄바꿈하지 않고 한 줄에서 말줄임한다.
-      for (final text in [name, '$breed · 4.2kg']) {
+      for (final text in [name, '$breed, 4.2kg']) {
         final paragraph = tester.renderObject<RenderParagraph>(find.text(text));
         expect(paragraph.didExceedMaxLines, isTrue, reason: text);
       }
@@ -775,6 +782,16 @@ void main() {
 
       expect(find.text(AppStrings.feedEmpty), findsOneWidget);
     });
+
+    // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+    layoutShots('value-feed', ScreenKeys.home, height: 1100, (tester) async {
+      final app = build(feedBackend(sent: true));
+      await app.setup.prefs.write(PrefsKeys.calendarViewMode, 'feed');
+      await _pumpHome(tester, app.setup);
+      await tester.runAsync(() => precacheImage(app.images.image, tester.element(find.byType(ListView))));
+      await tester.pumpAndSettle();
+    });
+
 
     testWidgets('피드 골든', (tester) async {
       final app = build(feedBackend(sent: true));
@@ -793,5 +810,27 @@ void main() {
         matchesGoldenFile('goldens/feed.png'),
       );
     });
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-calendar', ScreenKeys.home, height: 1000, (tester) async {
+    final backend = _backend();
+    final base = backend.routes['GET /v1/shops/3/visits']!;
+    // 그날의 줄은 그대로 두고 남은 일의 수와 겹침만 더한다.
+    backend.routes['GET /v1/shops/3/visits'] = (o, b) async {
+      final day = Map<String, dynamic>.from((await base(o, b)).data as Map);
+      final items = [for (final i in day['items'] as List) {...i as Map<String, dynamic>, 'overlapping': true}];
+      return FakeResponse(
+        statusCode: 200,
+        data: {
+          ...day,
+          'items': items,
+          'counts': {...day['counts'] as Map<String, dynamic>, 'unpaid': 2, 'report_unsent': 1},
+        },
+      );
+    };
+    final setup = CustomerTestSetup(backend.call, overrides: _today);
+    addTearDown(setup.container.dispose);
+    await _pumpHome(tester, setup);
   });
 }

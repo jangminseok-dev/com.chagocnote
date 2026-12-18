@@ -9,6 +9,8 @@ import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
 import '../../../design/widgets/app_card.dart';
 import '../../../design/widgets/app_chip.dart';
+import '../../../design/widgets/app_end_line.dart';
+import '../../../design/widgets/app_name_note.dart';
 import '../../../design/widgets/app_photo_tile.dart';
 import '../../../design/widgets/pressable.dart';
 import '../../../l10n/app_strings.dart';
@@ -16,7 +18,7 @@ import '../api/customer_models.dart';
 import '../state/customer_input.dart';
 import '../state/customer_view_mode.dart';
 
-/// 가족 카드 — 머리에 보호자 이름과 가린 번호 뒷자리, 안에 아이들을
+/// 가족 카드 — 머리에 보호자 이름과 그 옆의 끝번호, 안에 아이들을
 /// 줄(목록) 또는 2열 타일(격자)로 보인다. 아이를 누르면 반려동물 상세로 간다.
 class FamilyCardView extends StatelessWidget {
   const FamilyCardView({super.key, required this.card, required this.mode});
@@ -26,6 +28,13 @@ class FamilyCardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tail = phoneTail(card.phoneMasked);
+    final owner = AppNameNote(
+      card.name,
+      tail,
+      nameStyle: AppTypography.caption.copyWith(color: AppColors.ink),
+      noteLabel: AppStrings.phoneTailLabel(tail),
+    );
     return AppCard(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
@@ -36,24 +45,20 @@ class FamilyCardView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text.rich(
-            TextSpan(
-              text: '${card.name} · ${maskedTail(card.phoneMasked)}',
-              children: [
-                // 주의 표시가 살아 있는 가족(③-B) — 색 딱지 없이 잉크색 두 글자. 사유는 상세에서 본다.
-                if (card.caution) ...[
-                  const TextSpan(text: ' · '),
-                  TextSpan(
-                    text: AppStrings.cautionMark,
-                    style: AppTypography.caption.copyWith(
-                      color: AppColors.ink,
-                      fontWeight: FontWeight.w700,
+          MergeSemantics(
+            child: card.caution
+                ? AppEndLine(
+                    start: owner,
+                    // 주의 표시가 살아 있는 가족(③-B) — 색 딱지 없이 잉크색 두 글자. 사유는 상세에서 본다.
+                    end: Text(
+                      AppStrings.cautionMark,
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.ink,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                  ),
-                ],
-              ],
-            ),
-            style: AppTypography.caption,
+                  )
+                : owner,
           ),
           const SizedBox(height: AppSpacing.xs),
           if (mode == CustomerViewMode.list)
@@ -127,7 +132,7 @@ class _PetRow extends ConsumerWidget {
                     ],
                   ),
                   Text(
-                    '${pet.breed} · ${pet.ageLabel}',
+                    '${pet.breed}, ${pet.ageLabel}',
                     style: AppTypography.caption,
                   ),
                 ],
@@ -207,7 +212,7 @@ class _PetTile extends ConsumerWidget {
             ],
           ),
           Text(
-            '${pet.breed} · ${pet.ageLabel}',
+            '${pet.breed}, ${pet.ageLabel}',
             style: AppTypography.caption,
             overflow: TextOverflow.ellipsis,
           ),

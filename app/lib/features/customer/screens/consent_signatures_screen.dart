@@ -1,3 +1,5 @@
+import 'package:chagocnote/design/widgets/app_end_line.dart';
+import 'package:chagocnote/design/widgets/app_name_note.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -99,7 +101,13 @@ class ConsentSignaturesScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(line, style: AppTypography.body),
+                    AppEndLine(
+                      start: AppNameNote(item.signerName, _via(item.channel), nameStyle: AppTypography.body),
+                      end: Text(
+                        AppStrings.fullDate(item.signedAt.toLocal()),
+                        style: AppTypography.caption.onLineOf(AppTypography.body),
+                      ),
+                    ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(parts, style: AppTypography.caption),
                   ],

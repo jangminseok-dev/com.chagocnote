@@ -21,6 +21,7 @@ import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/leave_guard_checks.dart';
 import '../../../support/visit_fixtures.dart';
 import '../../../support/visit_test_backend.dart';
+import '../../../support/scale_shots.dart';
 
 final _today = [todayProvider.overrideWithValue(DateTime(2026, 12, 10))];
 
@@ -168,7 +169,7 @@ void main() {
       );
 
       expect(find.text('입질 없는 미용'), findsOneWidget);
-      expect(find.text('진행 중 · 11월 1일 시작'), findsOneWidget);
+      expect(find.text('진행 중, 11월 1일 시작'), findsOneWidget);
       expect(find.text(AppStrings.programGoalLabel), findsOneWidget);
       expect(find.text('드라이기 소리에 3분'), findsOneWidget);
       expect(find.text(AppStrings.programBackgroundLabel), findsOneWidget);
@@ -212,9 +213,9 @@ void main() {
 
       expect(find.text(AppStrings.programProgressTitle), findsOneWidget);
       expect(find.text('목욕'), findsOneWidget);
-      expect(find.text('5 → 3'), findsOneWidget);
+      expect(find.text('처음 5, 지금 3'), findsOneWidget);
       expect(find.text('드라이'), findsOneWidget);
-      expect(find.text('5'), findsOneWidget);
+      expect(find.text('처음 5'), findsOneWidget);
       // 판정하는 글이 없다.
       for (final word in ['좋아', '나빠', '나아', '줄었', '늘었']) {
         expect(find.textContaining(word), findsNothing, reason: word);
@@ -252,16 +253,22 @@ void main() {
       final (setup, _) = await _open(tester, server);
 
       expect(find.text(AppStrings.programSessionsTitle), findsOneWidget);
-      expect(find.text('2회차 · 11월 12일'), findsOneWidget);
-      expect(find.text('매트, 욕조 · 떨림 3 · 멈춤'), findsOneWidget);
+      // 회차는 왼쪽, 날짜는 같은 줄의 오른쪽 끝 — 화면 읽기는 이어 읽는다.
+      expect(find.bySemanticsLabel(RegExp('^2회차, 11월 12일, 매트, 욕조, 떨림 3, 멈춤')), findsOneWidget);
+      expect(tester.getRect(find.text('11월 12일')).left, greaterThan(tester.getRect(find.text('2회차')).right));
+      // 한 것과 상태는 줄을 나눈다.
+      expect(
+        tester.getTopLeft(find.text('떨림 3, 멈춤')).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.text('매트, 욕조')).dy),
+      );
       expect(find.text('처음보다 덜 떨었어요'), findsOneWidget);
       // 한 것도 수도 없는 회차는 둘째 줄이 없다.
-      expect(find.text('1회차 · 11월 5일'), findsOneWidget);
-      final first = tester.getTopLeft(find.text('2회차 · 11월 12일'));
-      final second = tester.getTopLeft(find.text('1회차 · 11월 5일'));
+      expect(find.bySemanticsLabel('1회차, 11월 5일'), findsOneWidget);
+      final first = tester.getTopLeft(find.text('2회차'));
+      final second = tester.getTopLeft(find.text('1회차'));
       expect(first.dy, lessThan(second.dy), reason: '최근 회차가 위');
 
-      await _tap(tester, find.text('2회차 · 11월 12일'));
+      await _tap(tester, find.text('2회차'));
       expect(find.byKey(ScreenKeys.visitDetail), findsOneWidget);
       expect(setup.calls, contains('GET /v1/shops/3/visits/101'));
     });
@@ -344,7 +351,7 @@ void main() {
       final sent = server.puts.single;
       expect(sent['ended'], isFalse);
       expect(sent['end_note'], isNull);
-      expect(find.text('진행 중 · 11월 1일 시작'), findsOneWidget);
+      expect(find.text('진행 중, 11월 1일 시작'), findsOneWidget);
       expect(_button(AppStrings.programEnd), findsOneWidget);
     });
 
@@ -910,7 +917,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('프로그램 화면 골든', (tester) async {
+  _Server filledServer() {
     final server = _Server(
       program: programJson(
         goal: '드라이기 소리에 3분 동안 편하게 있기',
@@ -940,6 +947,11 @@ void main() {
         ],
       ),
     );
+    return server;
+  }
+
+  testWidgets('프로그램 화면 골든', (tester) async {
+    final server = filledServer();
     await _open(tester, server);
     tester.view.physicalSize = const Size(390, 1100);
     await tester.pumpAndSettle();
@@ -948,5 +960,10 @@ void main() {
       find.byType(ProgramScreen),
       matchesGoldenFile('goldens/program_screen.png'),
     );
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-program', ScreenKeys.home, height: 1100, target: () => find.byType(ProgramScreen), (tester) async {
+    await _open(tester, filledServer());
   });
 }

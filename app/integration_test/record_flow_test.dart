@@ -20,6 +20,7 @@ import 'package:chagocnote/app.dart';
 import 'package:chagocnote/core/proxy/media_picker.dart';
 import 'package:chagocnote/core/router/screen_keys.dart';
 import 'package:chagocnote/design/bridge/glass_setup.dart';
+import 'package:chagocnote/design/widgets/app_end_line.dart';
 import 'package:chagocnote/features/visit/api/record_models.dart';
 import 'package:chagocnote/features/visit/state/visit_providers.dart';
 import 'package:chagocnote/l10n/app_strings.dart';
@@ -101,6 +102,18 @@ bool containsAscii(List<int> bytes, String text) {
   }
   return false;
 }
+
+/// 두 값이 양 끝에 놓인 줄 — [end] 는 오른쪽 글의 모양.
+Finder endLine(String start, Pattern end) => find.ancestor(
+  of: find.textContaining(end),
+  matching: find.ancestor(of: find.text(start), matching: find.byType(AppEndLine)),
+);
+
+/// 총액 줄 — 결제 수단은 총액 옆에 있다.
+Finder totalLine(String won, String payment) => find.descendant(
+  of: endLine(AppStrings.totalLabel, won),
+  matching: find.text(payment),
+);
 
 void main() {
   binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -206,19 +219,16 @@ void main() {
       // ⑬: 다음 예약 줄은 `N주 뒤 … · 출처` 다.
       soft(find.textContaining('주 뒤').evaluate().isNotEmpty, '다음 예약 미리보기가 없다');
       await tap(btn(AppStrings.close));
-      await waitFor(find.text('목욕 · 30,000원'));
+      await waitFor(endLine('목욕', '30,000원'));
       await shot('02d-detail-care');
       soft(
-        find
-            .text(
-              '${AppStrings.totalLabel} 30,000원 · ${AppStrings.paymentCard}',
-            )
+        totalLine('30,000원', AppStrings.paymentCard)
             .evaluate()
             .isNotEmpty,
         '총액·결제 줄이 없다',
       );
       soft(
-        // ⑬: 상태 칩은 낱말을 잇는다(`완료 · 결제 완료`).
+        // 상태 칩은 상태만이고 끝낸 일은 그 아래 줄이다.
         find.textContaining(AppStrings.statusCompleted).evaluate().isNotEmpty,
         '완료로 보이지 않는다',
       );
@@ -245,9 +255,7 @@ void main() {
       soft(fieldText('total') == '27,000', '머문 뒤 적던 총액이 남아 있지 않다');
       await tap(btn(AppStrings.save));
       await waitFor(
-        find.text(
-          '${AppStrings.totalLabel} 27,000원 · ${AppStrings.paymentCard}',
-        ),
+        totalLine('27,000원', AppStrings.paymentCard),
       );
       await shot('03-detail-discount');
     });
@@ -260,7 +268,7 @@ void main() {
       await pumpFor(const Duration(seconds: 1));
       await shot('04-reverted');
       soft(
-        find.text('목욕 · 30,000원').evaluate().isNotEmpty,
+        endLine('목욕', '30,000원').evaluate().isNotEmpty,
         '되돌린 뒤 기록이 보이지 않는다',
       );
     });
@@ -284,9 +292,7 @@ void main() {
       await shot('05b-staff-record');
       await tap(btn(AppStrings.save));
       await waitFor(
-        find.text(
-          '${AppStrings.totalLabel} 30,000원 · ${AppStrings.paymentCash}',
-        ),
+        totalLine('30,000원', AppStrings.paymentCash),
       );
       await shot('05c-staff-saved');
     });

@@ -320,10 +320,11 @@ class AppStrings {
   static const revisitsSoonEmpty = '곧 올 아이가 없어요';
   static const revisitBook = '예약';
   static const revisitNudge = '안내 보내기';
-  static String revisitDueLine(int weeks, int days) => '$weeks주마다 · $days일 지남';
+  static String revisitDueLine(int weeks, int days) => '$weeks주마다, $days일 지남';
   static String revisitSoonLine(int weeks, int days) =>
-      days == 0 ? '$weeks주마다 · 오늘쯤' : '$weeks주마다 · $days일 뒤쯤';
-  static String revisitEstimatedLine(int weeksAgo) => '$weeksAgo주 전에 왔어요 · 예상';
+      days == 0 ? '$weeks주마다, 오늘쯤' : '$weeks주마다, $days일 뒤쯤';
+  static String revisitEstimatedLine(int weeksAgo) => '$weeksAgo주 전에 왔어요';
+  static const revisitEstimatedNote = '매장 기본 간격으로 예상했어요';
   static const revisitNudgeTitle = '안내 글';
   static const revisitNudgeSend = '보내기';
   static const revisitTemplateLink = '안내 글 바꾸기';
@@ -345,7 +346,7 @@ class AppStrings {
   static const wrapUpStopCounting = '알림장은 앞으로 남은 일로 세지 않기';
   static const wrapUpDoneToday = '오늘 일을 다 마쳤어요';
   static const wrapUpDonePast = '이날 일을 다 마쳤어요';
-  static String wrapUpDoneCounts(int completed, int reports) => '완료 $completed · 알림장 $reports';
+  static List<String> wrapUpDoneCounts(int completed, int reports) => ['완료 $completed', '알림장 $reports'];
   static String wrapUpSkipped(int n) => '$n개는 남겨 뒀어요';
   static const wrapUpReview = '다시 보기';
 
@@ -378,7 +379,7 @@ class AppStrings {
   static const draftReceivedText = '받은 글';
   static const draftOwnerSection = '보호자';
   static const draftNoCandidates = '찾은 보호자가 없어요';
-  static const draftGuessed = '자동으로 채운 칸';
+  static const draftGuessed = '확인해 주세요';
   static const draftEmptyValue = '없음';
   static const draftContinue = '이어서 예약';
   static const draftFindCustomer = '고객 찾기';
@@ -411,12 +412,13 @@ class AppStrings {
   static const unmarkClosedDate = '휴무 취소';
 
   /// 완료 시트의 다음 예약 줄(⑬ 설계 3.4) — 간격의 출처([source] — `draftSourceLabel`)를 말한다.
-  static String nextDraftLine(int weeks, String when, String source) =>
-      '$weeks주 뒤 $when · $source';
+  static String nextDraftLine(int weeks, String when) => '$weeks주 뒤 $when';
 
   // ⑬ 미용 주기의 말(설계 3.1 의 표 — `core/time/grooming_cycle.dart` 가 고른다).
-  static String cycleManual(int weeks) => '$weeks주마다 와요 · 직접 정함';
-  static String cycleComputed(int weeks) => '보통 $weeks주마다 와요 · 지난 방문에서 계산';
+  static String cycleManual(int weeks) => '$weeks주마다 와요';
+  static const cycleManualNote = '직접 정함';
+  static String cycleComputed(int weeks) => '보통 $weeks주마다 와요';
+  static const cycleComputedNote = '지난 방문에서 계산';
   static String cycleSingle(int weeks) => '지난번에는 $weeks주 만에 왔어요';
   static const cycleOnce = '한 번 왔어요';
   static const cycleSet = '미용 주기 정하기';
@@ -542,7 +544,7 @@ class AppStrings {
   static const signatureViaShop = '매장에서';
   static const signatureViaIntake = '문진표에서';
   static String signatureRow(DateTime at, String via, String name) =>
-      '${fullDate(at)} · $via · $name';
+      '$name, $via, ${fullDate(at)}';
   static const signatureDetailTitle = '서명한 동의서';
   static const signatureNoteLink = '링크를 받은 분이 적은 서명이에요';
   static const signatureNoteShop = '매장에서 받은 서명이에요';
@@ -553,8 +555,8 @@ class AppStrings {
   static const sentFormsTitle = '보낸 서류';
   static const sentFormsEmpty = '보낸 서류가 없어요';
   /// 새 손님용 문진표에는 보호자가 없다 — 이름 없이 날짜만 적는다.
-  static String sentFormMeta(String? owner, DateTime sent, DateTime expires) =>
-      '${owner == null || owner.isEmpty ? '' : '$owner · '}${sent.month}월 ${sent.day}일에 보냄 · ${expires.month}월 ${expires.day}일까지';
+  static String sentFormMeta(DateTime sent, DateTime expires) =>
+      '${sent.month}월 ${sent.day}일에 보냄, ${expires.month}월 ${expires.day}일까지';
   // 문진표(⑪-C) — 보내기.
   static const intakeSendNew = '문진표 링크 보내기';
   static const intakeSendNewHint = '보호자가 적어 보내면 받은 문진표에서 바로 등록할 수 있어요.';
@@ -565,7 +567,7 @@ class AppStrings {
   // 서류 설정의 문진표(⑪-C).
   static const formSectionIntake = '문진표에서 물어볼 것';
   static const formIntakeAlways = '보호자 이름과 전화번호, 아이 이름, 지병, 개인정보 동의는 늘 물어요.';
-  static const formIntakeHiddenHint = '끈 칸은 보호자에게 보이지 않아요. 등록할 때 비어 있으면 그때 채워요.';
+  static const formIntakeHiddenHint = '끈 칸은 보호자에게 보이지 않아요. 등록할 때 비어 있으면 그때 채울 수 있어요.';
   static const intakeFieldNames = {
     'species': '강아지인지 고양이인지', 'breed': '품종', 'sex': '성별', 'neutered': '중성화', 'birth': '나이(생일)',
     'weight': '몸무게', 'dislikes': '싫어하거나 조심할 것', 'style': '원하는 스타일',
@@ -605,8 +607,7 @@ class AppStrings {
   static String receivedIntakeEntry(int count) => '받은 문진표 $count';
   static const receivedIntakeTitle = '받은 문진표';
   static const receivedIntakeEmpty = '받은 문진표가 없어요.';
-  static String receivedIntakeMeta(String? guardian, DateTime on) =>
-      '${guardian == null || guardian.isEmpty ? '' : '$guardian · '}${on.month}월 ${on.day}일에 받음';
+  static String receivedIntakeMeta(DateTime on) => '${on.month}월 ${on.day}일에 받음';
   static const intakeMatched = '등록된 고객';
   static const intakeModeAddPet = '새 아이';
   static const intakeModeUpdate = '다시 받은 정보';
@@ -685,6 +686,7 @@ class AppStrings {
   static const consentLeave = '그만두기';
   static const consentStay = '계속 서명하기';
   static String fullDate(DateTime d) => '${d.year}년 ${d.month}월 ${d.day}일';
+  static String monthDay(DateTime d) => '${d.month}월 ${d.day}일';
 
   // 미용 동의서·주의 고객(③-B) — 반려동물 상세.
   static const groomingConsentLabel = '미용 동의서';
@@ -694,6 +696,8 @@ class AppStrings {
   static const groomingConsentAgain = '오늘 다시 받았어요';
   static const groomingConsentClear = '받은 기록 삭제';
   static const cautionLabel = '주의 고객';
+  /// 가족 카드의 번호 `5678` 을 화면 읽기가 읽는 글.
+  static String phoneTailLabel(String tail) => '끝번호 $tail';
   static const cautionMark = '주의';
   static const cautionNone = '표시하지 않았어요';
   static String cautionSuggest(int noShows) => '노쇼가 $noShows번 있어요';
@@ -799,7 +803,7 @@ class AppStrings {
 
   static String yearMonth(int year, int month) => '$year년 $month월';
   static String gapText(int minutes) => '${durationText(minutes)} 비어요';
-  static String dayCountsText({
+  static List<String> dayCountWords({
     required int visits,
     required int completed,
     required int inProgress,
@@ -813,7 +817,7 @@ class AppStrings {
     if (reserved > 0) '예약 $reserved',
     if (canceled > 0) '취소 $canceled',
     if (noShow > 0) '노쇼 $noShow',
-  ].join(' · ');
+  ];
   static const weekdaysLong = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'];
   static const calendarWeekHeader = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
   static const prevMonth = '이전 달';
@@ -824,8 +828,8 @@ class AppStrings {
   static String unresolvedBanner(int count) => '정리 안 된 예약 $count건';
   static String dayHeading(int day, int weekday) =>
       '$day일 ${weekdaysLong[weekday - 1]}';
-  static String previewCounts(int visits, int completed) =>
-      completed > 0 ? '$visits마리 · $completed마리 완료' : '$visits마리';
+  static List<String> previewCounts(int visits, int completed) =>
+      ['$visits마리', if (completed > 0) '$completed마리 완료'];
   static const settingsSchedule = '일정';
   static const settingsMenus = '메뉴';
   static const opensAtLabel = '여는 시각';
@@ -947,7 +951,7 @@ class AppStrings {
   static const reportEditNote = '수정';
   static const reportNoCareNote = '보호자에게 전할 말을 적지 않았어요.';
   static const reportItemsLabel = '함께 보이는 항목';
-  static const reportItemsHint = '설정에서 바꿔요';
+  static const reportItemsHint = '설정에서 바꿀 수 있어요';
   static const reportItemMenus = '메뉴 이름';
   static const reportItemShopInfo = '매장 정보';
   static const reportItemAmount = '금액';
@@ -1010,9 +1014,9 @@ class AppStrings {
   static const notificationOwnerOnly = '사장님만 바꿀 수 있어요.';
   static const notificationOwnerLinks = '사장님만 연동할 수 있어요.';
   static const notificationPrepareTitle = '연동하기 전에 준비해 주세요';
-  static const notificationPrepare1 = '카카오톡 채널을 만들어요.';
-  static const notificationPrepare2 = '채널의 비즈니스 인증을 받아요. 며칠 걸려요.';
-  static const notificationPrepare3 = '채널 관리자센터에서 "관리자 추가 인증"을 꺼요.';
+  static const notificationPrepare1 = '카카오톡 채널을 만들어 주세요.';
+  static const notificationPrepare2 = '채널의 비즈니스 인증을 받아 주세요. 며칠 걸려요.';
+  static const notificationPrepare3 = '채널 관리자센터에서 "관리자 추가 인증"을 꺼 주세요.';
   static const notificationSearchIdLabel = '채널 검색 아이디';
   static const notificationSearchIdHint = '@로 시작하는 아이디예요.';
   static const notificationAdminPhoneLabel = '채널 관리자 휴대폰 번호';
@@ -1076,7 +1080,7 @@ class AppStrings {
 
   // 알림톡(⑥-2) — 알림장 보내기 뒤.
   static const reportSentByAlimtalk = '알림톡으로 보냈어요.';
-  static const reportAlimtalkFailed = '알림톡을 못 보내서 다른 방법으로 보내요.';
+  static const reportAlimtalkFailed = '알림톡을 못 보냈어요. 다른 방법으로 보낼 수 있어요.';
   static const reportAlimtalkPending = '알림톡을 보내는 중이에요.';
 
   // 미용 알림장 — 설정(⑤-3). 항목 이름은 미리보기의 reportItem… 을 함께 쓴다.
@@ -1119,7 +1123,7 @@ class AppStrings {
   static const familyNone = '0명이면 보호자가 가족을 초대할 수 없어요.';
   // 보내기 전 미리보기의 리뷰 줄(⑫ 설계 8절 — 알림장마다 뺄 수 있다).
   static const reportReviewSwitch = '리뷰 링크 넣기';
-  static const reportReviewSwitchHint = '이 알림장에만 적용돼요. 주소와 문구는 알림장 설정에서 바꿔요.';
+  static const reportReviewSwitchHint = '이 알림장에만 적용돼요. 주소와 문구는 알림장 설정에서 바꿀 수 있어요.';
 
   // 리뷰 남기기 줄(⑫ 설계 3.6) — 칸 아래의 까닭.
   static const reviewUrlNotHttps = 'https:// 로 시작하는 주소를 넣어 주세요.';
@@ -1200,12 +1204,12 @@ class AppStrings {
   static const searchKindCustomerMemo = '보호자 메모';
   static const searchKindTrainingNote = '교육 기록';
   static const searchKindProgramNote = '교육 프로그램';
-  static String searchMeta(String kind, DateTime date) => '$kind · ${date.month}월 ${date.day}일';
+  static String searchMeta(String kind, DateTime date) => '$kind, ${monthDay(date)}';
   static String searchRowLabel(String title, String meta, String snippet) => '$title, $meta, $snippet';
 
   // 교육 기록(⑰)
   static const trainingAdd = '교육 기록 추가';
-  static String trainingAddFor(String line) => '교육 기록 추가 · $line';
+  static String trainingAddFor(String line) => '$trainingAdd, $line';
   static const trainingTitle = '교육';
   static const trainingRemove = '빼기';
   static const trainingRemoveAsk = '교육 기록을 뺄까요?';
@@ -1253,11 +1257,12 @@ class AppStrings {
   static const programBackgroundLabel = '시작할 때 상태';
   static const programStartedOnLabel = '시작한 날';
   static const programBaselineLabel = '처음 긴장 정도';
-  static const programProgressTitle = '처음 → 지금';
+  static const programProgressTitle = '처음과 지금';
+  static String programProgressLine(int first, int? now) => now == null ? '처음 $first' : '처음 $first, 지금 $now';
   static const programSessionsTitle = '회차';
   static const programSessionsEmpty = '아직 연결된 회차가 없어요.';
   static const programSessionsEmptyNote = '기록할 때 이 프로그램을 고르면 회차로 연결돼요.';
-  static String programSessionLine(int n, DateTime d) => '${trainingSession(n)} · ${d.month}월 ${d.day}일';
+  static String programSessionLine(int n, DateTime d) => '${trainingSession(n)}, ${monthDay(d)}';
   static const programFillPrompt = '목표와 시작할 때 상태 적기';
   static const programMore = '더 보기';
   static const programLess = '접기';
@@ -1289,14 +1294,14 @@ class AppStrings {
   static const trainingListsSection = '고르는 목록';
   static const trainingListActivity = '오늘 한 교육';
   static const trainingListSituation = '상황';
-  static String trainingCountLine(String name, int n) => '$name · $n개';
+  static String trainingCountLine(String name, int n) => '$name $n개';
   static const trainingRecordFieldsSection = '매장이 추가한 기록 칸';
   static const recordSectionGrooming = '미용 기록';
   static const recordSectionTraining = '교육 기록';
   static const recordFieldsGrooming = '미용 기록 칸';
   static const recordFieldsTraining = '교육 기록 칸';
   static String recordFieldsCountLine(String name, int n) => '$name $n개';
-  static const trainingReportLinkRow = '알림장에 나가는 줄은 알림장 설정에서 정해요';
+  static const trainingReportLinkRow = '알림장에 나가는 줄은 알림장 설정에서 정할 수 있어요';
   static const trainingOptionsHint =
       '끈 항목은 새 기록에 나오지 않고, 지난 기록에는 남아요. 기본 항목은 끌 수만 있어요. 이름을 누르면 바꾸거나 삭제할 수 있어요.';
   static const trainingOptionRemoveConfirm =
@@ -1312,22 +1317,14 @@ class AppStrings {
   static const recordFieldUnitHint = '예: 분, 회';
   static const recordFieldReportVisible = '알림장에 넣기';
 
-  /// 매장 칸 한 줄의 설명. [kindCode] 는 서버 글자(`text`·`number`·`check`)다.
-  static String recordFieldMeta(
-    String kindCode, {
-    String? unit,
-    required bool reportVisible,
-  }) {
-    final kind = switch (kindCode) {
-      'text' => '$recordFieldKindText · 200자까지',
-      'number' =>
-        unit == null || unit.isEmpty
-            ? recordFieldKindNumber
-            : '$recordFieldKindNumber · $unit',
-      _ => recordFieldKindCheck,
-    };
-    return reportVisible ? '$kind · 알림장에 나가요' : kind;
-  }
+  /// 매장 칸 한 줄의 설명 — 종류와 그 덧말. [kindCode] 는 서버 글자(`text`·`number`·`check`)다.
+  /// 알림장에 나가는지는 다른 종류의 값이라 [recordFieldReportShown] 으로 줄을 나눠 적는다.
+  static String recordFieldMeta(String kindCode, {String? unit}) => switch (kindCode) {
+    'text' => '$recordFieldKindText, 200자까지',
+    'number' => unit == null || unit.isEmpty ? recordFieldKindNumber : '$recordFieldKindNumber, $unit',
+    _ => recordFieldKindCheck,
+  };
+  static const recordFieldReportShown = '알림장에 나가요';
 
   static const recordFieldRemoveConfirm =
       '이 칸을 삭제할까요? 새 기록과 알림장에서 빠지고, 지난 기록에 적은 값은 남아요.';
@@ -1343,7 +1340,7 @@ class AppStrings {
   static const reportTrainingInternalNote = '교육 메모와 다음에 할 것은 매장만 봐요.';
   static const reportTrainingPreviewOff = '교육 기록이 알림장에 나가지 않아요.';
   static const reportTrainingTitle = '오늘의 교육';
-  static const reportTrainingSampleProgram = '입질 없는 미용 · 4회차';
+  static const reportTrainingSampleProgram = '입질 없는 미용 4회차';
   static const reportTrainingSampleGoal = '드라이 30초 버티기';
   static const reportTrainingSampleStopped = '아이가 싫어해서 멈췄어요';
   static const reportTrainingSampleHomework = '하루 두 번 발 만지기 놀이';

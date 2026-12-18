@@ -13,7 +13,7 @@ String petSummaryLine(Pet pet) {
     sex,
     pet.ageLabel,
     formatWeight(pet.weightKg),
-  ].join(' · ');
+  ].join(', ');
 }
 
 /// `2021.03.04`. 날짜만 있는 값(생일)은 그대로, 시각이 있는 값은 기기 시각으로 바꿔 찍는다.

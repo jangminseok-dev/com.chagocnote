@@ -104,3 +104,62 @@ class _Writer extends GoldenFileComparator {
     file.writeAsBytesSync(imageBytes);
   }
 }
+
+/// 값을 자리로 나눈 화면(2026-12-17 사용자 결정)이 좁은 폰과 큰 글자에서도 넘치지 않는지 보는 크기들.
+/// 이름 → (폭, 글자 배율). 320 은 작은 아이폰에서 화면을 크게 보기로 두었을 때의 폭이다.
+const layoutSizes = {
+  'normal': (390.0, 1.0),
+  'narrow': (320.0, 1.0),
+  'large': (390.0, maxTextScale),
+  'narrow-large': (320.0, maxTextScale),
+};
+
+/// [layoutSizes] 마다 화면이 넘치지 않는다. `SHOOT_SCALES` 면 `build/screens/scale/<name>-<크기>.png` 와,
+/// 화면 읽기가 읽는 글을 차례대로 적은 `<name>.txt` 도 남긴다(자료는 전부 가짜 값이다).
+/// [height] 는 내용이 다 보이는 높이다. 화면 위에 뜬 시트처럼 [screen] 밖의 것을 찍으려면 [target] 을 준다.
+/// 크기마다 더 볼 것이 있으면 [check] 에 적는다(크기 이름은 [layoutSizes] 의 열쇠다).
+void layoutShots(
+  String name,
+  Key screen,
+  Future<void> Function(WidgetTester tester) open, {
+  required double height,
+  Finder Function()? target,
+  void Function(WidgetTester tester, String size)? check,
+}) {
+  for (final MapEntry(key: size, value: (width, scale)) in layoutSizes.entries) {
+    testWidgets('폭 ${width.toInt()}, 글자 배율 $scale 에서 넘치지 않는다 — $name', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final handle = tester.ensureSemantics();
+      await open(tester);
+      tester.view.devicePixelRatio = 2.0;
+      tester.view.physicalSize = Size(width * 2, height * 2);
+      await tester.pumpAndSettle();
+
+      // 넘쳐도 그림은 남긴다 — 어디가 넘쳤는지 눈으로 본다.
+      final overflow = tester.takeException();
+      if (shootScales) {
+        final comparator = goldenFileComparator;
+        goldenFileComparator = _Writer();
+        try {
+          await expectLater(target?.call() ?? find.byKey(screen), matchesGoldenFile('$name-$size.png'));
+        } finally {
+          goldenFileComparator = comparator;
+        }
+        if (size == 'normal') {
+          File('$_dir/$name.txt').writeAsStringSync(
+            [
+              for (final node in tester.semantics.simulatedAccessibilityTraversal())
+                if (node.label.isNotEmpty) '- ${node.label.replaceAll('\n', ' / ')}',
+            ].join('\n'),
+          );
+        }
+      }
+      handle.dispose();
+      expect(overflow, isNull);
+      check?.call(tester, size);
+    });
+  }
+}

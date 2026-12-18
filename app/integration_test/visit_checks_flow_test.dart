@@ -15,6 +15,7 @@ import 'package:chagocnote/app.dart';
 import 'package:chagocnote/core/router/screen_keys.dart';
 import 'package:chagocnote/design/bridge/glass_setup.dart';
 import 'package:chagocnote/design/widgets/app_button.dart';
+import 'package:chagocnote/features/customer/screens/family_card_view.dart';
 import 'package:chagocnote/features/customer/state/customer_providers.dart';
 import 'package:chagocnote/features/visit/api/check_models.dart';
 import 'package:chagocnote/features/visit/screens/visit_checks_block.dart';
@@ -153,7 +154,7 @@ void main() {
       router.go('/home');
       await pumpFor(const Duration(milliseconds: 500));
       await tap(find.text(AppStrings.tabCustomers));
-      await waitFor(find.textContaining('· ${AppStrings.cautionMark}'));
+      await waitFor(find.descendant(of: find.byType(FamilyCardView), matching: find.text(AppStrings.cautionMark)));
       await shot('C5-list');
     });
 

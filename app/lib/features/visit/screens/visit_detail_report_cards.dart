@@ -5,6 +5,7 @@ import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_card.dart';
+import '../../../design/widgets/app_end_line.dart';
 import '../../../l10n/app_strings.dart';
 import '../api/report_models.dart';
 import 'visit_labels.dart';
@@ -54,17 +55,18 @@ class VisitReportCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    viewed == null
-                        ? AppStrings.reportNotViewed
-                        : AppStrings.reportViewed,
-                    style: AppTypography.bodyStrong,
-                  ),
+                  if (viewed == null)
+                    const Text(AppStrings.reportNotViewed, style: AppTypography.bodyStrong)
+                  else
+                    AppEndLine(
+                      start: const Text(AppStrings.reportViewed, style: AppTypography.bodyStrong),
+                      end: Text(
+                        _at(viewed),
+                        style: AppTypography.caption.onLineOf(AppTypography.bodyStrong),
+                      ),
+                    ),
                   const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    viewed == null ? period : '${_at(viewed)} · $period',
-                    style: AppTypography.caption,
-                  ),
+                  Text(period, style: AppTypography.caption),
                 ],
               ),
             ),

@@ -1,3 +1,5 @@
+import 'package:chagocnote/design/tokens/app_colors.dart';
+import 'package:chagocnote/design/widgets/app_name_note.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -324,12 +326,13 @@ class _OwnerCard extends ConsumerWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              customer == null
-                  ? ''
-                  : '${customer.name} · ${maskedTail(customer.phone)}',
-              style: AppTypography.bodyStrong,
-            ),
+            child: customer == null
+                ? const SizedBox.shrink()
+                : AppNameNote(
+                    customer.name,
+                    phoneTail(customer.phone),
+                    noteLabel: AppStrings.phoneTailLabel(phoneTail(customer.phone)),
+                  ),
           ),
           if (onChange != null)
             AppButton(label: AppStrings.changeCustomer, onPressed: onChange),
@@ -504,9 +507,10 @@ class _FamilyRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(names, style: AppTypography.bodyStrong),
-              Text(
-                '${card.name} · ${card.phoneMasked}',
-                style: AppTypography.caption,
+              AppNameNote(
+                card.name,
+                card.phoneMasked,
+                nameStyle: AppTypography.caption.copyWith(color: AppColors.ink),
               ),
             ],
           ),

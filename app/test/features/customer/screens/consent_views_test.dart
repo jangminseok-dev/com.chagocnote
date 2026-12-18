@@ -13,6 +13,7 @@ import '../../../support/customer_test_app.dart';
 import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/load_fonts.dart';
 import '../../../support/visit_test_backend.dart';
+import '../../../support/scale_shots.dart';
 
 // 1×1 흰 PNG — 실제로 그려지는 그림이면 된다.
 final _png = Uint8List.fromList([
@@ -73,7 +74,8 @@ void main() {
       await world.open(tester, '/forms');
 
       expect(find.text('콩이, 보리'), findsOneWidget);
-      expect(find.text('김민지 · 11월 16일에 보냄 · 11월 30일까지'), findsOneWidget);
+      expect(find.text('김민지'), findsOneWidget);
+      expect(find.text('11월 16일에 보냄, 11월 30일까지'), findsOneWidget);
       expect(find.textContaining('web.test'), findsNothing);
       expect(find.textContaining('FAKE-FORM-LINK'), findsNothing);
     });
@@ -161,8 +163,13 @@ void main() {
       await world.open(tester, '/pets/11/signatures');
 
       expect(find.byKey(ScreenKeys.consentSignatures), findsOneWidget);
-      expect(find.text('2026년 11월 16일 · 매장에서 · 김민지'), findsOneWidget);
-      expect(find.text('2026년 11월 16일 · 링크로 · 김민지'), findsOneWidget);
+      // 줄마다 적은 이름 옆에 받은 길, 날짜는 오른쪽 끝 — 화면 읽기는 이어 읽는다.
+      expect(find.bySemanticsLabel(RegExp('^김민지, 매장에서, 2026년 11월 16일, ')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^김민지, 링크로, 2026년 11월 16일, ')), findsOneWidget);
+      expect(
+        tester.getRect(find.text('2026년 11월 16일').first).left,
+        greaterThan(tester.getRect(find.text('매장에서')).right),
+      );
       expect(find.text('미용 안내, 나이가 많은 아이'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('signature-91')));
@@ -185,7 +192,8 @@ void main() {
       final world = _World(pet: _signedPet());
       await world.open(tester, '/pets/11/signatures');
 
-      expect(find.text('2026년 11월 16일 · ${AppStrings.signatureViaIntake} · 김민지'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^김민지, ${AppStrings.signatureViaIntake}, 2026년 11월 16일, ')), findsOneWidget);
+      expect(find.text(AppStrings.signatureViaIntake), findsOneWidget);
       expect(find.byKey(const ValueKey('signature-88')), findsNothing);
 
       await tester.tap(find.byKey(const ValueKey('signature-89')));
@@ -244,5 +252,14 @@ void main() {
       final query = world.setup.adapter.requests.lastWhere((r) => r.path == '/v1/shops/3/consent-document').uri.queryParametersAll;
       expect(query, {'pet_ids': ['11']});
     });
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-sent-forms', ScreenKeys.sentForms, height: 500, (tester) async {
+    final world = _World(forms: [sentFormJson(pets: const [(11, '콩이'), (12, '보리')])]);
+    await world.open(tester, '/forms');
+  });
+  layoutShots('value-signatures', ScreenKeys.consentSignatures, height: 600, (tester) async {
+    await _World(pet: _signedPet()).open(tester, '/pets/11/signatures');
   });
 }

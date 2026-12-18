@@ -15,10 +15,12 @@ import 'package:chagocnote/core/router/app_router.dart';
 import 'package:chagocnote/core/router/screen_keys.dart';
 import 'package:chagocnote/core/storage/prefs_store.dart';
 import 'package:chagocnote/design/tokens/app_colors.dart';
+import 'package:chagocnote/design/widgets/app_bullet_line.dart';
 import 'package:chagocnote/design/widgets/app_button.dart';
 import 'package:chagocnote/design/widgets/app_chip.dart';
 import 'package:chagocnote/design/widgets/app_dashed_tile.dart';
 import 'package:chagocnote/design/widgets/app_icon_toggle.dart';
+import 'package:chagocnote/design/widgets/app_name_note.dart';
 import 'package:chagocnote/design/widgets/pressable.dart';
 import 'package:chagocnote/features/customer/screens/family_card_view.dart';
 import 'package:chagocnote/features/visit/api/visit_models.dart';
@@ -593,13 +595,13 @@ void main() {
       await tap(btn(AppStrings.completeWithoutRecord));
       await waitFor(find.text(AppStrings.completeTitle));
       await pumpFor(const Duration(milliseconds: 800));
-      // ⑬ 설계 3.4: 다음 예약은 한 줄이다 — `N주 뒤 {날짜·시각} · {간격의 출처}`(예전의 `→ …` 줄과 `N주 뒤` 안내가 합쳐졌다).
+      // ⑬ 설계 3.4: 다음 예약은 `N주 뒤 {날짜 시각}` 한 줄이고, 간격의 출처는 그 아랫줄의 작은 글이다.
       final weeks = find.textContaining('주 뒤').evaluate().map((e) => (e.widget as Text).data!).toList();
       note('완료 시트의 다음 예약 줄 = $weeks');
       await shot(run >= 3 ? '03b-rerun$run' : '03b-complete-sheet');
       soft(
-        weeks.any((w) => RegExp(r'^\d+주 뒤 \d+월 \d+일 . \d\d:\d\d · .+$').hasMatch(w)),
-        '완료 시트에 다음 예약 줄("N주 뒤 … · 출처")이 없다',
+        weeks.any((w) => RegExp(r'^\d+주 뒤 \d+월 \d+일 . \d\d:\d\d$').hasMatch(w)),
+        '완료 시트에 다음 예약 줄("N주 뒤 …")이 없다',
       );
       await tap(btn(AppStrings.actionNextReservation));
       await waitFor(find.byKey(ScreenKeys.registerVisit));
@@ -622,7 +624,7 @@ void main() {
       note('다음 예약 ② 저장 버튼 = "$label" (시각 ${m.group(3)} — 완료한 시각 ${hh(h3)})');
       soft(m.group(3) == hh(h3), '다음 예약 시각이 같은 시각이 아니다');
       final formWhen = label.replaceFirst(' 예약하기', '');
-      soft(weeks.any((w) => w.contains('주 뒤 $formWhen · ')), '② 날짜·시각("$formWhen")이 시트의 다음 예약 줄($weeks)과 다르다');
+      soft(weeks.any((w) => w.endsWith('주 뒤 $formWhen')), '② 날짜·시각("$formWhen")이 시트의 다음 예약 줄($weeks)과 다르다');
       await shot(run >= 3 ? '03c-rerun$run' : '03c-next-draft-form');
       soft(kong == true, '다음 예약 ②에 콩이가 골라져 있지 않다');
       soft(dubu == true, '다음 예약 ②에 두부가 골라져 있지 않다');
@@ -758,7 +760,7 @@ void main() {
       await tap(onStage(btn(AppStrings.save)));
       await waitGone(find.byKey(ScreenKeys.registerCustomer));
       await waitFor(find.text(AppStrings.reserveWhenTitle));
-      await waitFor(find.text('$name · ··$tail'));
+      await waitFor(find.byWidgetPredicate((w) => w is AppNameNote && w.name == name && w.note == tail));
       newCustomerName = name;
       newCustomerTail = tail;
       note('새 고객 등록 뒤 그 고객의 ②로 왔다');
@@ -801,12 +803,12 @@ void main() {
       await shot('06a-grid-overlap-strike');
       soft(s14.style?.decoration == TextDecoration.lineThrough, '겹침 칸 14:00 에 줄이 없다');
       await tap(p('14:00'));
-      await waitFor(find.text('· ${AppStrings.warningOverlap}'));
+      await waitFor(find.widgetWithText(AppBulletLine, AppStrings.warningOverlap));
       await shot('06b-overlap-warning');
       // 쉬는 요일(월)
       final mon = DateTime(d1.year, d1.month, d1.day - (d1.weekday - 1));
       await tap(p(dayLabel(mon)), after: const Duration(seconds: 1));
-      await waitFor(find.text('· ${AppStrings.warningClosedDay}'));
+      await waitFor(find.widgetWithText(AppBulletLine, AppStrings.warningClosedDay));
       final f10 = slotText('10:00');
       note('쉬는 날 칸 10:00 color=${f10.style?.color} (muted=${AppColors.muted}), decoration=${f10.style?.decoration}');
       await shot('06c-closed-day-faint');
@@ -830,7 +832,7 @@ void main() {
       // 겹치는 칸으로 되돌아가 저장 — 막지 않는다
       await tap(p(dayLabel(d1)), after: const Duration(seconds: 1));
       await tap(p('14:00'));
-      await waitFor(find.text('· ${AppStrings.warningOverlap}'));
+      await waitFor(find.widgetWithText(AppBulletLine, AppStrings.warningOverlap));
       final save = btn(AppStrings.saveReservation('${dayLabel(d1)} 14:00'));
       await waitEnabled(save);
       await tap(save);

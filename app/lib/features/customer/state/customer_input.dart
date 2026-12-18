@@ -25,13 +25,10 @@ String formatPhone(String digits) {
   return '$area-$middle-$last';
 }
 
-/// 가린 번호(`010-12··-5678`)의 뒷자리를 `··5678` 로 줄인다(가족 카드 머리).
-String maskedTail(String phoneMasked) {
-  final last = phoneMasked.length >= 4
-      ? phoneMasked.substring(phoneMasked.length - 4)
-      : phoneMasked;
-  return '··$last';
-}
+/// 가린 번호(`010-12··-5678`)의 끝번호 `5678`(가족 카드 머리).
+String phoneTail(String phoneMasked) => phoneMasked.length >= 4
+    ? phoneMasked.substring(phoneMasked.length - 4)
+    : phoneMasked;
 
 /// 몸무게(kg). 0 초과, 999.9 이하, 소수 한 자리까지. 아니면 null.
 double? parseWeight(String raw) {

@@ -12,6 +12,7 @@ import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/leave_guard_checks.dart';
 import '../../../support/visit_fixtures.dart';
 import '../../../support/visit_test_backend.dart';
+import '../../../support/scale_shots.dart';
 
 final _today = [todayProvider.overrideWithValue(DateTime(2026, 9, 23))];
 
@@ -107,7 +108,11 @@ void main() {
     final closed = await _open(tester, setup);
 
     expect(find.byKey(ScreenKeys.visitEdit), findsOneWidget);
-    expect(find.text('이수진 · ${AppStrings.statusReserved}'), findsOneWidget);
+    // 보호자는 왼쪽, 상태는 같은 줄의 오른쪽 끝.
+    expect(
+      tester.getRect(find.text(AppStrings.statusReserved)).left,
+      greaterThan(tester.getRect(find.text('이수진')).right),
+    );
     expect(find.text(AppStrings.durationText(90)), findsOneWidget);
     await _tapLabel(tester, '15:00');
     await _tapLabel(tester, '보리');
@@ -304,5 +309,12 @@ void main() {
 
     expect(closed.closed, isFalse);
     expect(find.textContaining('다른 기기에서 먼저'), findsOneWidget);
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-visit-edit', ScreenKeys.visitEdit, height: 1300, (tester) async {
+    final setup = CustomerTestSetup(_backend().call, overrides: _today);
+    addTearDown(setup.container.dispose);
+    await _open(tester, setup);
   });
 }

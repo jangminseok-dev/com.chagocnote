@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../support/training_settings_server.dart';
 import '../../../../support/visit_fixtures.dart';
 import '../../../../support/visit_test_backend.dart';
+import '../../../../support/scale_shots.dart';
 
 const _path = '/settings/training/fields/grooming';
 
@@ -65,12 +66,15 @@ void main() {
     expect(find.text(AppStrings.recordFieldsGrooming), findsOneWidget);
     expect(_shown(tester, [7, 8, 9]), [7, 8, 9]);
     expect(
-      find.text(AppStrings.recordFieldMeta('number', unit: 'mm', reportVisible: false)),
+      find.text(AppStrings.recordFieldMeta('number', unit: 'mm')),
       findsOneWidget,
     );
+    expect(find.text(AppStrings.recordFieldMeta('text')), findsOneWidget);
+    // 알림장에 나가는 칸만 그 아랫줄에 따로 적는다.
+    expect(find.text(AppStrings.recordFieldReportShown), findsOneWidget);
     expect(
-      find.text(AppStrings.recordFieldMeta('text', reportVisible: true)),
-      findsOneWidget,
+      tester.getTopLeft(find.text(AppStrings.recordFieldReportShown)).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.text(AppStrings.recordFieldMeta('text'))).dy),
     );
   });
 
@@ -340,5 +344,10 @@ void main() {
 
     expect(find.byKey(ScreenKeys.trainingSettings), findsOneWidget);
     expect(find.byKey(ScreenKeys.recordFields), findsNothing);
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-record-fields', ScreenKeys.recordFields, height: 700, (tester) async {
+    await openTrainingSettings(tester, _server(), _path);
   });
 }

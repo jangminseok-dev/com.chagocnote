@@ -40,7 +40,7 @@ void main() {
     });
 
     test('둘째 줄은 종류와 날짜다 — 날짜가 없으면 종류만', () {
-      expect(metaLine(_item(searchItemJson())), '보호자에게 전할 말 · 11월 3일');
+      expect(metaLine(_item(searchItemJson())), '보호자에게 전할 말, 11월 3일');
       expect(metaLine(_item(searchPetItemJson())), '특이사항');
       expect(metaLine(_item(searchPetItemJson(kind: 'condition_note'))), '지병');
       expect(metaLine(_item(searchOwnerItemJson())), '보호자 메모');

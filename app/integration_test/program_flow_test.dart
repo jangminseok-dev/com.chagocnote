@@ -75,14 +75,17 @@ Finder sheetAction(String label) =>
 Finder inTraining(Finder f) =>
     find.descendant(of: find.byType(RecordTrainingSection), matching: f);
 
-/// 프로그램 화면의 회차 줄(`N회차 · M월 D일`).
-Finder sessionRow(int n) => textStarts('${AppStrings.trainingSession(n)} · ');
-final _anySession = RegExp(r'^\d+회차 · ');
+/// 프로그램 화면의 회차 줄 — 이름표가 `N회차, M월 D일` 로 시작한다.
+Finder sessionRow(int n) => find.descendant(
+  of: find.byType(ProgramScreen),
+  matching: pressStarts('${AppStrings.trainingSession(n)}, '),
+);
+final _anySession = RegExp(r'^\d+회차, ');
 int sessionRowCount() => find
     .descendant(
       of: find.byType(ProgramScreen),
       matching: find.byWidgetPredicate(
-        (w) => w is Text && _anySession.hasMatch(w.data ?? ''),
+        (w) => w is Pressable && _anySession.hasMatch(w.semanticLabel ?? ''),
       ),
     )
     .evaluate()
@@ -240,16 +243,16 @@ void main() {
       final row = find.byKey(ValueKey('program-row-$first'));
       await waitFor(row);
       soft(
-        textIs('$firstName · ${AppStrings.trainingSession(2)}').evaluate().isNotEmpty,
-        '반려동물 상세의 줄이 이름 · 2회차가 아니다',
+        p('$firstName, ${AppStrings.trainingSession(2)}').evaluate().isNotEmpty,
+        '반려동물 상세의 줄이 이름과 2회차가 아니다',
       );
       await tap(row);
       await waitFor(find.byType(ProgramScreen));
-      await waitFor(find.text('4 → 2'));
-      final progressRow = find.ancestor(of: find.text('4 → 2'), matching: find.byType(Row)).first;
+      await waitFor(find.text('처음 4, 지금 2'));
+      final progressRow = find.ancestor(of: find.text('처음 4, 지금 2'), matching: find.byType(Row)).first;
       soft(
         find.descendant(of: progressRow, matching: textIs(bathLabel)).evaluate().isNotEmpty,
-        '4 → 2 가 목욕의 줄이 아니다',
+        '처음 4, 지금 2 가 목욕의 줄이 아니다',
       );
       soft(sessionRowCount() == 2, '회차 줄이 둘이 아니다');
       await reveal(sessionRow(1));
@@ -277,8 +280,8 @@ void main() {
       await shot('04a-edit');
       await tap(btn(AppStrings.save));
       await gone(find.byType(ProgramEditScreen), '저장한 뒤에도 고치기 화면이 닫히지 않았다');
-      await waitFor(find.text('5 → 2'));
-      soft(find.text('4 → 2').evaluate().isEmpty, '옛 처음 → 지금이 남아 있다');
+      await waitFor(find.text('처음 5, 지금 2'));
+      soft(find.text('처음 4, 지금 2').evaluate().isEmpty, '옛 처음과 지금이 남아 있다');
       soft(textIs(goalText).evaluate().isNotEmpty, '프로그램 화면의 목표가 적은 글과 다르다');
       await shot('04b-program');
       final program = await programOf(first);
@@ -309,7 +312,7 @@ void main() {
 
       await openRecord(visitB);
       await waitFor(find.byKey(const ValueKey('training-goal')));
-      final linked = inTraining(p('$firstName · ${AppStrings.trainingSession(2)}'));
+      final linked = inTraining(p('$firstName, ${AppStrings.trainingSession(2)}'));
       await waitFor(linked);
       await tap(linked);
       await waitFor(sheetAction(AppStrings.trainingProgramNone));
@@ -332,12 +335,14 @@ void main() {
       await waitFor(endedRow);
       soft(find.text(AppStrings.programEndedCount(1)).evaluate().isNotEmpty, '끝난 프로그램 1개 줄이 없다');
       await tap(endedRow);
-      final pick = sheetAction('$firstName · ${AppStrings.trainingSession(2)}');
+      final pick = find.byWidgetPredicate(
+        (w) => w is AppSheetAction && w.label == firstName && w.note == AppStrings.trainingSession(2),
+      );
       await waitFor(pick);
       await tap(pick);
       await waitFor(find.byType(ProgramScreen));
       await tap(btn(AppStrings.programReopen));
-      await waitFor(textStarts('${AppStrings.programActive} · '));
+      await waitFor(textStarts('${AppStrings.programActive}, '));
       soft(btn(AppStrings.programEnd).evaluate().isNotEmpty, '끝내기 버튼이 돌아오지 않았다');
       await shot('05e-reopened');
       final reopened = await programOf(first);
@@ -352,7 +357,7 @@ void main() {
       await waitFor(closed);
       await tap(closed);
       await waitFor(find.byKey(const ValueKey('training-goal')));
-      final line = inTraining(p('$firstName · ${AppStrings.trainingSession(3)}'));
+      final line = inTraining(p('$firstName, ${AppStrings.trainingSession(3)}'));
       await waitFor(line);
       await tap(line);
       await waitFor(sheetAction(AppStrings.programCreateShort));

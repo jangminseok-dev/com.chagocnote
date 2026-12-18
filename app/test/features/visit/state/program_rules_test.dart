@@ -78,30 +78,24 @@ void main() {
     expect(startedOnText(DateTime(2026, 12, 1)), '2026.12.01');
   });
 
-  test('목록 줄 — 회차가 없으면 제목만', () {
-    expect(
-      programLine(ProgramSummary.fromJson(programSummaryJson(sessionCount: 4))),
-      '입질 없는 미용 · 4회차',
-    );
-    expect(
-      programLine(ProgramSummary.fromJson(programSummaryJson())),
-      '입질 없는 미용',
-    );
+  test('목록 줄의 회차 — 제목 옆에 따로 놓는다, 회차가 없으면 없다', () {
+    expect(programSessionNote(ProgramSummary.fromJson(programSummaryJson(sessionCount: 4))), '4회차');
+    expect(programSessionNote(ProgramSummary.fromJson(programSummaryJson())), isNull);
   });
 
-  test('처음과 지금 — 값이 하나면 수 하나', () {
+  test('처음과 지금 — 화살표 없이 말로, 값이 하나면 처음만', () {
     expect(
       progressText(ProgramProgress.fromJson(programProgressJson(first: 5, now: 3))),
-      '5 → 3',
+      '처음 5, 지금 3',
     );
     expect(
       progressText(ProgramProgress.fromJson(programProgressJson(first: 5))),
-      '5',
+      '처음 5',
     );
   });
 
-  test('회차 줄의 둘째 줄 — 한 것·긴장 정도·멈춤을 잇고 없는 것은 빠진다', () {
-    String meta(Map<String, dynamic> json) => sessionMeta(
+  test('회차 줄의 아랫줄 — 한 것이 한 줄, 긴장 정도와 멈춤이 한 줄이고 없는 것은 빠진다', () {
+    List<String> meta(Map<String, dynamic> json) => sessionMeta(
       ProgramSession.fromJson(json),
       tensionLabel: '긴장 정도',
       stoppedLabel: '멈춤',
@@ -109,10 +103,11 @@ void main() {
 
     expect(
       meta(programSessionJson(activities: ['매트', '욕조'], tension: 3, stopped: true)),
-      '매트, 욕조 · 긴장 정도 3 · 멈춤',
+      ['매트, 욕조', '긴장 정도 3, 멈춤'],
     );
-    expect(meta(programSessionJson(tension: 0)), '긴장 정도 0');
-    expect(meta(programSessionJson()), '');
+    expect(meta(programSessionJson(tension: 0)), ['긴장 정도 0']);
+    expect(meta(programSessionJson(stopped: true)), ['멈춤']);
+    expect(meta(programSessionJson()), isEmpty);
   });
 
   test('수가 없는 상황 줄은 빠진다', () {

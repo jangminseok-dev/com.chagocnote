@@ -5,11 +5,14 @@ import 'package:chagocnote/core/proxy/media_picker.dart';
 import 'package:chagocnote/core/router/screen_keys.dart';
 import 'package:chagocnote/core/time/grooming_cycle.dart';
 import 'package:chagocnote/features/visit/api/record_models.dart';
+import 'package:chagocnote/features/visit/screens/visit_detail_who_card.dart';
 import 'package:chagocnote/features/visit/screens/visit_training_card.dart';
 import 'package:chagocnote/features/visit/state/upload_job.dart';
 import 'package:chagocnote/features/visit/state/upload_queue.dart';
 import 'package:chagocnote/design/widgets/app_button.dart';
 import 'package:chagocnote/design/widgets/app_card.dart';
+import 'package:chagocnote/design/widgets/app_end_line.dart';
+import 'package:chagocnote/design/widgets/app_name_note.dart';
 import 'package:chagocnote/core/time/today_provider.dart';
 import 'package:chagocnote/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
@@ -127,6 +130,20 @@ Future<void> _open(WidgetTester tester, CustomerTestSetup setup) async {
   await pushOnHome<Object?>(tester, setup, '/visits/101');
 }
 
+/// 두 값이 양 끝에 놓인 줄 하나.
+Finder _line(String start, String end) => find.ancestor(
+  of: find.text(end),
+  matching: find.ancestor(of: find.text(start), matching: find.byType(AppEndLine)),
+);
+
+/// 이름 카드의 글을 차례대로 — 이름, 품종과 몸무게, 상태, 끝낸 일.
+List<String> _whoCard(WidgetTester tester) => [
+  for (final text in tester.widgetList<Text>(
+    find.descendant(of: find.byType(VisitWhoCard), matching: find.byType(Text)),
+  ))
+    text.data!,
+];
+
 Finder _button(String label) =>
     find.byWidgetPredicate((w) => w is AppButton && w.label == label);
 
@@ -153,12 +170,12 @@ void main() {
     expect(find.text('두부'), findsOneWidget);
     expect(find.text(AppStrings.statusReserved), findsOneWidget);
     // 이름 카드에 품종·몸무게, 넘기기 아래에 보호자.
-    expect(find.text('말티푸 · 4.2kg'), findsOneWidget);
+    expect(find.text('말티푸, 4.2kg'), findsOneWidget);
     expect(find.text(AppStrings.ownerLine('이수진')), findsOneWidget);
-    expect(find.text('10월 2일 금 · 14:00 – 15:30'), findsOneWidget);
+    expect(find.text('10월 2일 금 14:00 – 15:30'), findsOneWidget);
     expect(find.text('목욕'), findsOneWidget);
     expect(find.text('발톱 짧게'), findsOneWidget);
-    expect(find.text('9월 2일 수 · ${AppStrings.noShowCount(0)}'), findsOneWidget);
+    expect(_line('9월 2일 수', AppStrings.noShowCount(0)), findsOneWidget);
     expect(_button(AppStrings.actionNoShow), findsOneWidget);
     expect(_button(AppStrings.actionCancelVisit), findsOneWidget);
     expect(_button(AppStrings.actionStart), findsOneWidget);
@@ -267,8 +284,12 @@ void main() {
     expect(find.text(AppStrings.completeTitle), findsOneWidget);
     // 줄은 간격의 출처를 말한다(⑬) — 이 초안은 매장 기본 간격으로 어림했다.
     expect(
-      find.text(AppStrings.nextDraftLine(4, '10월 30일 금 14:00', draftSourceLabel(CycleSource.none))),
+      find.text(AppStrings.nextDraftLine(4, '10월 30일 금 14:00')),
       findsOneWidget,
+    );
+    expect(
+      tester.getTopLeft(find.text(draftSourceLabel(CycleSource.none))).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.text(AppStrings.nextDraftLine(4, '10월 30일 금 14:00'))).dy),
     );
     expect(find.text(AppStrings.nextDraftCaption), findsOneWidget);
     await _tap(tester, _button(AppStrings.close));
@@ -379,10 +400,11 @@ void main() {
         server([nextDraftJson(startsAt: '2026-11-13T14:00:00+09:00', cycleWeeks: 6, cycleSource: 'computed')]),
       );
       expect(
-        find.text(AppStrings.nextDraftLine(6, '11월 13일 금 14:00', draftSourceLabel(CycleSource.computed))),
+        find.text(AppStrings.nextDraftLine(6, '11월 13일 금 14:00')),
         findsOneWidget,
       );
-      expect(find.text('6주 뒤 11월 13일 금 14:00 · 보통 오는 간격'), findsOneWidget);
+      expect(find.text('6주 뒤 11월 13일 금 14:00'), findsOneWidget);
+      expect(find.text(draftSourceLabel(CycleSource.computed)), findsOneWidget);
       // 어림이 아니면 매장의 기본 간격을 바꾸는 줄이 없다.
       expect(find.text(AppStrings.changeDefaultInterval), findsNothing);
     });
@@ -400,7 +422,8 @@ void main() {
 
       expect(setup.calls, contains('PUT /v1/shops/3/pets/11/grooming-cycle'));
       expect(setup.calls.where((c) => c.endsWith('/next-draft')), hasLength(2));
-      expect(find.text('7주 뒤 11월 20일 금 14:00 · 직접 정한 간격'), findsOneWidget);
+      expect(find.text('7주 뒤 11월 20일 금 14:00'), findsOneWidget);
+      expect(find.text('직접 정한 간격'), findsOneWidget);
 
       await _tap(tester, _button(AppStrings.actionNextReservation));
       expect(find.byKey(ScreenKeys.registerVisit), findsOneWidget);
@@ -424,7 +447,8 @@ void main() {
       expect(s.settingsPuts, [
         {'default_cycle_weeks': 6},
       ]);
-      expect(find.text('6주 뒤 11월 13일 금 14:00 · 매장 기본 간격(예상)'), findsOneWidget);
+      expect(find.text('6주 뒤 11월 13일 금 14:00'), findsOneWidget);
+      expect(find.text('매장 기본 간격(예상)'), findsOneWidget);
     });
 
     testWidgets('직원에게는 [기본 간격 바꾸기]가 없고 [간격 바꾸기]는 있다', (tester) async {
@@ -662,13 +686,13 @@ void main() {
     addTearDown(setup.container.dispose);
     await _open(tester, setup);
 
-    expect(find.text('말티푸 · 4.2kg'), findsOneWidget);
+    expect(find.text('말티푸, 4.2kg'), findsOneWidget);
     expect(
       find.text(AppStrings.ownerLine(AppStrings.deletedCustomer)),
       findsOneWidget,
     );
     expect(
-      find.text('${AppStrings.none} · ${AppStrings.noShowCount(0)}'),
+      _line(AppStrings.none, AppStrings.noShowCount(0)),
       findsOneWidget,
     );
   });
@@ -820,11 +844,12 @@ void main() {
       expect(app.images.urls, contains(contains('display/shops/3/52.jpg')));
       expect(find.bySemanticsLabel('전 사진 1'), findsOneWidget);
       expect(find.bySemanticsLabel('후 사진 1'), findsOneWidget);
-      expect(find.text('전체 미용 · 55,000원'), findsOneWidget);
-      expect(find.text('${AppStrings.weightLabel} 4.2kg'), findsOneWidget);
+      expect(_line('전체 미용', '55,000원'), findsOneWidget);
+      expect(_line(AppStrings.weightLabel, '4.2kg'), findsOneWidget);
       expect(
-        find.text(
-          '${AppStrings.totalLabel} 50,000원 · ${AppStrings.paymentTransfer}',
+        find.descendant(
+          of: _line(AppStrings.totalLabel, '50,000원'),
+          matching: find.text(AppStrings.paymentTransfer),
         ),
         findsOneWidget,
       );
@@ -856,7 +881,7 @@ void main() {
       );
 
       expect(find.byKey(ScreenKeys.photoViewer), findsOneWidget);
-      expect(find.text('후 · 1 / 2'), findsOneWidget);
+      expect(find.bySemanticsLabel('후, 1 / 2'), findsOneWidget);
 
       // 옆 사진(전)은 한 번 누르면 넘어가고, 다시 누르면 그 사진부터 연다.
       await _tap(tester, find.bySemanticsLabel(AppStrings.back));
@@ -864,7 +889,7 @@ void main() {
       await _tap(tester, before);
       expect(find.text('02 / 02'), findsOneWidget);
       await _tap(tester, before);
-      expect(find.text('전 · 2 / 2'), findsOneWidget);
+      expect(find.bySemanticsLabel('전, 2 / 2'), findsOneWidget);
     });
 
     testWidgets('미용 중이면 기록이 없어도 사진 줄과 [기록 쓰기]가 있고, 사진 추가는 전 사진으로 대기열에 넣는다', (
@@ -1039,13 +1064,12 @@ void main() {
       });
     }
 
-    testWidgets('보낸 방문은 꼬리표가 "완료 · 알림장 보냄"이고, 아직 안 열었으면 "아직 안 열었어요"와 기간을 보인다', (
+    testWidgets('보낸 방문은 이름 카드에 "완료"와 "알림장 보냄"이 있고, 아직 안 열었으면 "아직 안 열었어요"와 기간을 보인다', (
       tester,
     ) async {
       await open(tester, sent());
 
-      expect(find.text('완료 · 알림장 보냄'), findsOneWidget);
-      expect(find.text(AppStrings.statusCompleted), findsNothing);
+      expect(_whoCard(tester).sublist(2), [AppStrings.statusCompleted, AppStrings.reportSentMark]);
       expect(find.text('아직 안 열었어요'), findsOneWidget);
       expect(find.text('11월 1일까지 볼 수 있어요.'), findsOneWidget);
       expect(find.byIcon(Icons.check), findsNothing);
@@ -1059,7 +1083,8 @@ void main() {
       await open(tester, sent(firstViewedAt: '2026-10-02T15:20:00+09:00'));
 
       expect(find.text('보호자가 확인했어요'), findsOneWidget);
-      expect(find.text('15:20 · 11월 1일까지 볼 수 있어요.'), findsOneWidget);
+      expect(_line('보호자가 확인했어요', '15:20'), findsOneWidget);
+      expect(find.text('11월 1일까지 볼 수 있어요.'), findsOneWidget);
       expect(find.byIcon(Icons.check), findsOneWidget);
       expect(find.text('아직 안 열었어요'), findsNothing);
     });
@@ -1068,7 +1093,7 @@ void main() {
       // 오늘은 10월 2일이다.
       await open(tester, sent(firstViewedAt: '2026-10-01T09:05:00+09:00'));
 
-      expect(find.text('10월 1일 목 09:05 · 11월 1일까지 볼 수 있어요.'), findsOneWidget);
+      expect(_line('보호자가 확인했어요', '10월 1일 목 09:05'), findsOneWidget);
     });
 
     testWidgets('기간이 없으면 "계속 볼 수 있어요"', (tester) async {
@@ -1150,7 +1175,7 @@ void main() {
       await settle(tester);
 
       expect(setup.calls, isNot(contains('DELETE $_reportPath')));
-      expect(find.text('완료 · 알림장 보냄'), findsOneWidget);
+      expect(find.text(AppStrings.reportSentMark), findsOneWidget);
     });
 
     testWidgets('끊는 동안에는 [다시 공유]와 ··· 를 막아 한 번만 보낸다', (tester) async {
@@ -1205,7 +1230,7 @@ void main() {
         await _more(tester, AppStrings.actionRevert);
 
         expect(find.text(revertBlocked), findsOneWidget);
-        expect(find.text('완료 · 알림장 보냄'), findsOneWidget);
+        expect(find.text(AppStrings.reportSentMark), findsOneWidget);
       },
     );
 
@@ -1253,10 +1278,11 @@ void main() {
     testWidgets('결제를 적은 방문의 이름 카드에 "결제 완료"가 붙는다(⑬)', (tester) async {
       await open(tester, sent()..paid = true);
 
-      expect(
-        find.text('완료 · ${AppStrings.paidMark} · ${AppStrings.reportSentMark}'),
-        findsOneWidget,
-      );
+      expect(_whoCard(tester).sublist(2), [
+        AppStrings.statusCompleted,
+        AppStrings.paidMark,
+        AppStrings.reportSentMark,
+      ]);
     });
 
     testWidgets('하루 마무리에서 넘긴 방문은 "보내지 않기로 했어요"와 [되돌리기] — 누르면 되돌리고 다시 읽는다(⑬)', (
@@ -1391,11 +1417,11 @@ void main() {
       ]);
 
       expect(find.text('알림톡'), findsOneWidget);
-      expect(find.text('전날 안내 · 10월 3일 토 18:00 예정'), findsOneWidget);
-      expect(find.text('알림장 · 보내는 중'), findsOneWidget);
-      expect(find.text('예약 변경 · 보내는 중'), findsOneWidget);
-      expect(find.text('예약 취소 · 10월 1일 목 09:05에 문자로 보냄'), findsOneWidget);
-      expect(find.text('예약 접수 · 14:02에 보냄'), findsOneWidget);
+      expect(_line('전날 안내', '10월 3일 토 18:00 예정'), findsOneWidget);
+      expect(_line('알림장', '보내는 중'), findsOneWidget);
+      expect(_line('예약 변경', '보내는 중'), findsOneWidget);
+      expect(_line('예약 취소', '10월 1일 목 09:05에 문자로 보냄'), findsOneWidget);
+      expect(_line('예약 접수', '14:02에 보냄'), findsOneWidget);
     });
 
     testWidgets('실패한 줄은 일시·영구에 따라 사유가 다르다', (tester) async {
@@ -1410,10 +1436,10 @@ void main() {
       ]);
 
       expect(
-        find.text('다음 예약 제안 · 못 보냈어요. 알림톡을 받을 수 없는 번호예요'),
+        _line('다음 예약 제안', '못 보냈어요. 알림톡을 받을 수 없는 번호예요'),
         findsOneWidget,
       );
-      expect(find.text('예약 접수 · 못 보냈어요. 잠시 문제가 있었어요'), findsOneWidget);
+      expect(_line('예약 접수', '못 보냈어요. 잠시 문제가 있었어요'), findsOneWidget);
     });
 
     testWidgets('취소된 줄은 보이지 않고 그것뿐이면 블록도 없다', (tester) async {
@@ -1450,7 +1476,7 @@ void main() {
       ]);
 
       expect(find.text('두부'), findsOneWidget);
-      expect(find.text('예약 접수 · 14:02에 보냄'), findsOneWidget);
+      expect(_line('예약 접수', '14:02에 보냄'), findsOneWidget);
       expect(find.textContaining('brand_new'), findsNothing);
     });
 
@@ -1489,14 +1515,14 @@ void main() {
       await _tap(tester, _button(AppStrings.notificationResend));
 
       expect(setup.calls.where((c) => c == 'POST $resendPath').length, 1);
-      expect(find.text('예약 접수 · 보내는 중'), findsOneWidget);
+      expect(_line('예약 접수', '보내는 중'), findsOneWidget);
       // 옛 실패 줄은 더는 가장 최근 줄이 아니다 — 단추가 없다.
       expect(_button(AppStrings.notificationResend), findsNothing);
 
       await tester.pump(const Duration(seconds: 1));
       await settle(tester);
 
-      expect(find.text('예약 접수 · 14:10에 보냄'), findsOneWidget);
+      expect(_line('예약 접수', '14:10에 보냄'), findsOneWidget);
     });
 
     testWidgets('직원도 다시 보내기를 누를 수 있다', (tester) async {
@@ -1673,7 +1699,8 @@ void main() {
         ..record = recordJson(careNote: '미용 메모', training: fullTraining());
       await open(tester, server);
 
-      expect(find.text('${AppStrings.trainingTitle} · 산책 훈련 3회차'), findsOneWidget);
+      expect(find.widgetWithText(AppNameNote, '산책 훈련'), findsOneWidget);
+      expect(find.widgetWithText(AppNameNote, AppStrings.trainingSession(3)), findsOneWidget);
       expect(find.text('목줄 당기지 않기'), findsOneWidget);
       expect(find.text('매트, 욕조'), findsOneWidget);
       expect(find.text('4 심함'), findsOneWidget);
@@ -1824,4 +1851,20 @@ void main() {
     addTearDown(setup.container.dispose);
     await _open(tester, setup);
   });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots(
+    'value-complete-sheet',
+    ScreenKeys.visitDetail,
+    height: 844,
+    target: () => find.ancestor(of: find.text(AppStrings.completeTitle), matching: find.byType(AppCard)).first,
+    (tester) async {
+      final server = _Server(status: 'in_progress');
+      final setup = CustomerTestSetup(server.backend.call, overrides: _today);
+      addTearDown(setup.container.dispose);
+      await _open(tester, setup);
+      await _tap(tester, _button(AppStrings.actionComplete));
+      await _tap(tester, _button(AppStrings.completeWithoutRecord));
+    },
+  );
 }

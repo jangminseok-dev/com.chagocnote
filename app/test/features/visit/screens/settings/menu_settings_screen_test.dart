@@ -1,5 +1,7 @@
 import 'package:chagocnote/core/router/screen_keys.dart';
 import 'package:chagocnote/design/widgets/app_button.dart';
+import 'package:chagocnote/design/widgets/app_end_line.dart';
+import 'package:chagocnote/design/widgets/app_name_note.dart';
 import 'package:chagocnote/design/widgets/app_switch.dart';
 import 'package:chagocnote/core/time/today_provider.dart';
 import 'package:chagocnote/l10n/app_strings.dart';
@@ -10,6 +12,7 @@ import '../../../../support/customer_test_app.dart';
 import '../../../../support/fake_http_client_adapter.dart';
 import '../../../../support/visit_fixtures.dart';
 import '../../../../support/visit_test_backend.dart';
+import '../../../../support/scale_shots.dart';
 
 final _today = [todayProvider.overrideWithValue(DateTime(2026, 9, 23))];
 
@@ -106,6 +109,14 @@ List<String> _names(WidgetTester tester) => [
       t.data!,
 ];
 
+/// 메뉴 줄의 아랫줄 — 소요 시간이 왼쪽, 값이 오른쪽 끝에 놓인 줄.
+Finder _meta(String duration, String price) => find.byWidgetPredicate(
+  (w) =>
+      w is AppEndLine &&
+      (w.children.first as Text).data == duration &&
+      (w.children.last as Text).data == price,
+);
+
 void main() {
   testWidgets('메뉴를 순서대로 이름·기본 소요와 함께 보인다', (tester) async {
     await _open(tester, _Server());
@@ -113,7 +124,7 @@ void main() {
     expect(find.byKey(ScreenKeys.settingsMenus), findsOneWidget);
     expect(_names(tester), ['목욕', '위생', '부분 미용', '전체 미용', '스포팅']);
     expect(
-      find.text('${AppStrings.durationText(150)} · ${AppStrings.priceUnset}'),
+      _meta(AppStrings.durationText(150), AppStrings.priceUnset),
       findsOneWidget,
     );
   });
@@ -252,7 +263,7 @@ void main() {
     final server = _Server();
     await _open(tester, server);
     expect(
-      find.text('${AppStrings.durationText(60)} · ${AppStrings.priceUnset}'),
+      _meta(AppStrings.durationText(60), AppStrings.priceUnset),
       findsNWidgets(2),
     );
 
@@ -262,7 +273,7 @@ void main() {
     await _tap(tester, _button(AppStrings.save));
 
     expect(server.writes, ['POST 발톱 35000']);
-    expect(find.text('${AppStrings.useShopDefault} · 35,000원'), findsOneWidget);
+    expect(_meta(AppStrings.useShopDefault, '35,000원'), findsOneWidget);
   });
 
   testWidgets('정가만 고쳐도 보내고, 순서를 바꿀 때도 정가를 그대로 보낸다 — 빼면 가격 미정이 된다', (
@@ -286,7 +297,7 @@ void main() {
     await _tap(tester, find.bySemanticsLabel('${AppStrings.moveDown} 목욕'));
     expect(server.prices, {1: 32000, 2: null});
     expect(
-      find.text('${AppStrings.durationText(60)} · 32,000원'),
+      _meta(AppStrings.durationText(60), '32,000원'),
       findsOneWidget,
     );
   });
@@ -377,14 +388,13 @@ void main() {
     await _open(tester, server);
 
     expect(
-      find.text(
-        '${AppStrings.durationText(60)} · ${AppStrings.priceUnset} · ${AppStrings.trainingMenuMark}',
-      ),
+      find.byWidgetPredicate((w) => w is AppNameNote && w.note == AppStrings.trainingMenuMark),
       findsOneWidget,
     );
+    // 교육 표시는 이름 옆에만 있다 — 두 줄의 아랫줄은 같다.
     expect(
-      find.text('${AppStrings.durationText(60)} · ${AppStrings.priceUnset}'),
-      findsOneWidget,
+      _meta(AppStrings.durationText(60), AppStrings.priceUnset),
+      findsNWidgets(2),
     );
   });
 
@@ -393,5 +403,15 @@ void main() {
     expect(AppStrings.wonText(999), '999원');
     expect(AppStrings.wonText(1000), '1,000원');
     expect(AppStrings.wonText(100000000), '100,000,000원');
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-menus', ScreenKeys.settingsMenus, height: 700, (tester) async {
+    final server = _Server();
+    server.menus[0] = {...server.menus[0], 'price': 30000};
+    server.menus.add(
+      menuJson(menuId: 9, name: '입질 줄이기 교육', defaultDurationMinutes: 90, sortOrder: 6, price: 50000, isTraining: true),
+    );
+    await _open(tester, server);
   });
 }

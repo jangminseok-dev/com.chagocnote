@@ -1,3 +1,4 @@
+import 'package:chagocnote/design/widgets/app_end_line.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -193,9 +194,12 @@ class _VisitEditScreenState extends ConsumerState<VisitEditScreen> {
         ),
         child: SizedBox(
           width: double.infinity,
-          child: Text(
-            '${ownerLabel(visit.customer)} · ${statusLabel(visit.status)}',
-            style: AppTypography.bodyStrong,
+          child: AppEndLine(
+            start: Text(ownerLabel(visit.customer), style: AppTypography.bodyStrong),
+            end: Text(
+              statusLabel(visit.status),
+              style: AppTypography.caption.onLineOf(AppTypography.bodyStrong),
+            ),
           ),
         ),
       ),

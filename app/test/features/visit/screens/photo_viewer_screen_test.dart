@@ -20,6 +20,7 @@ import '../../../support/fake_video_playback.dart';
 import '../../../support/upload_fakes.dart';
 import '../../../support/visit_fixtures.dart';
 import '../../../support/visit_test_backend.dart';
+import '../../../support/scale_shots.dart';
 
 /// 방문 101 의 기록을 쥔 서버. 전체 교체를 받으면 보낸 자리대로 기록을 바꾸고 버전을 올린다.
 /// [conflicts]번까지는 교체에 409 를 주며 그사이 대기열이 사진 53·54…(전)을 붙인 것처럼 한다.
@@ -167,13 +168,13 @@ void main() {
 
     expect(find.byKey(ScreenKeys.photoViewer), findsOneWidget);
     // 보이는 순서는 대표 규칙 — 후 61·62, 전 51·52.
-    expect(find.text('후 · 2 / 4'), findsOneWidget);
+    expect(find.bySemanticsLabel('후, 2 / 4'), findsOneWidget);
     expect(app.images.originals, contains(contains('original/shops/3/62.jpg')));
 
     await tester.drag(find.byType(PageView), const Offset(-400, 0));
     await settle(tester);
 
-    expect(find.text('전 · 3 / 4'), findsOneWidget);
+    expect(find.bySemanticsLabel('전, 3 / 4'), findsOneWidget);
   });
 
   testWidgets('원본 저장은 원본 파일을 받아 앨범에 넣고, 권한이 없으면 켜 달라고 한다', (tester) async {
@@ -258,7 +259,7 @@ void main() {
       (51, 'after', 2),
     ]);
     // 다시 읽으면 51 은 후 사진 셋째 — 보던 사진을 따라간다.
-    expect(find.text('후 · 3 / 4'), findsOneWidget);
+    expect(find.bySemanticsLabel('후, 3 / 4'), findsOneWidget);
   });
 
   testWidgets('대표로는 대표가 될 수 있는 사진에만 있고, 누르면 그 칸의 맨 앞으로 옮긴다', (tester) async {
@@ -273,7 +274,7 @@ void main() {
 
     await tester.drag(find.byType(PageView), const Offset(-400, 0));
     await settle(tester);
-    expect(find.text('후 · 2 / 4'), findsOneWidget);
+    expect(find.bySemanticsLabel('후, 2 / 4'), findsOneWidget);
 
     await _tap(tester, find.bySemanticsLabel(AppStrings.makeCover));
 
@@ -283,13 +284,13 @@ void main() {
       (62, 'after', 0),
       (61, 'after', 1),
     ]);
-    expect(find.text('후 · 1 / 4'), findsOneWidget);
+    expect(find.bySemanticsLabel('후, 1 / 4'), findsOneWidget);
 
     await tester.drag(find.byType(PageView), const Offset(-400, 0));
     await settle(tester);
     await tester.drag(find.byType(PageView), const Offset(-400, 0));
     await settle(tester);
-    expect(find.text('전 · 3 / 4'), findsOneWidget);
+    expect(find.bySemanticsLabel('전, 3 / 4'), findsOneWidget);
     expect(
       find.bySemanticsLabel(AppStrings.makeCover),
       findsNothing,
@@ -316,7 +317,7 @@ void main() {
       (52, 'before', 1),
       (62, 'after', 0),
     ]);
-    expect(find.text('후 · 1 / 3'), findsOneWidget);
+    expect(find.bySemanticsLabel('후, 1 / 3'), findsOneWidget);
   });
 
   testWidgets('삭제가 실패하면 보던 사진에 그대로 남고 오류를 알린다', (tester) async {
@@ -338,7 +339,7 @@ void main() {
     );
 
     expect(server.puts, hasLength(1));
-    expect(find.text('후 · 1 / 4'), findsOneWidget);
+    expect(find.bySemanticsLabel('후, 1 / 4'), findsOneWidget);
     expect(find.text('적은 내용을 확인해 주세요.'), findsOneWidget);
   });
 
@@ -383,7 +384,7 @@ void main() {
       (51, 'after', 2),
     ], reason: '붙은 사진 53 을 지우지 않는다');
     expect(find.byType(SnackBar), findsNothing);
-    expect(find.text('후 · 3 / 5'), findsOneWidget);
+    expect(find.bySemanticsLabel('후, 3 / 5'), findsOneWidget);
   });
 
   testWidgets('다시 보낸 교체도 409 면 더 보내지 않고 새로 불러왔다고 알린다', (tester) async {
@@ -458,12 +459,18 @@ void main() {
     expect(video.state.playing, isTrue);
 
     // 영상은 사진 뒤 — 앞(오른쪽으로 밀기)의 사진으로 넘긴다.
-    expect(find.text('후 · 2 / 2'), findsOneWidget);
+    expect(find.bySemanticsLabel('후, 2 / 2'), findsOneWidget);
     await tester.drag(find.byType(PageView), const Offset(400, 0));
     await settle(tester);
 
-    expect(find.text('후 · 1 / 2'), findsOneWidget);
+    expect(find.bySemanticsLabel('후, 1 / 2'), findsOneWidget);
     expect(video.calls, contains('pause'));
     expect(video.calls.last, 'dispose', reason: '보이지 않는 페이지는 해제한다');
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-photo-viewer', ScreenKeys.photoViewer, height: 700, (tester) async {
+    final app = _build(tester, _Server());
+    await pushOnHome<Object?>(tester, app.setup, '/visits/101/photos/62');
   });
 }

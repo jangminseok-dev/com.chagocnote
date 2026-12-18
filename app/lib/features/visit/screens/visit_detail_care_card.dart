@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
 import '../../../design/widgets/app_card.dart';
+import '../../../design/widgets/app_end_line.dart';
+import '../../../design/widgets/app_name_note.dart';
 import '../../../l10n/app_strings.dart';
 import '../../customer/state/customer_input.dart';
 import '../api/record_models.dart';
@@ -22,16 +24,25 @@ class VisitCareCard extends StatelessWidget {
     final weight = record.weightKg;
     final total = record.totalAmount;
     final payment = record.paymentMethod;
+    Widget line(Widget start, String end) =>
+        AppEndLine(start: start, end: Text(end, style: AppTypography.body));
     final lines = [
       for (final i in record.items)
-        '${i.name} · ${AppStrings.wonText(i.amount)}',
-      if (weight != null) '${AppStrings.weightLabel} ${formatWeight(weight)}',
-      if (total != null || payment != null)
-        [
-          if (total != null)
-            '${AppStrings.totalLabel} ${AppStrings.wonText(total)}',
-          if (payment != null) paymentLabel(payment),
-        ].join(' · '),
+        line(Text(i.name, style: AppTypography.body), AppStrings.wonText(i.amount)),
+      if (weight != null)
+        line(const Text(AppStrings.weightLabel, style: AppTypography.body), formatWeight(weight)),
+      // 결제 수단은 총액의 덧붙는 값이다. 총액이 없으면 수단만 남는다.
+      if (total != null)
+        line(
+          AppNameNote(
+            AppStrings.totalLabel,
+            payment == null ? null : paymentLabel(payment),
+            nameStyle: AppTypography.body,
+          ),
+          AppStrings.wonText(total),
+        )
+      else if (payment != null)
+        Text(paymentLabel(payment), style: AppTypography.body),
     ];
     // 교육 부분만 있는 기록은 이 카드에 적을 줄이 없다 — 빈 카드를 그리지 않는다.
     if (lines.isEmpty &&
@@ -47,12 +58,12 @@ class VisitCareCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                '${AppStrings.todayCareLabel} · ${dayLabel(startsAt.wall)}',
-                style: AppTypography.caption,
+              AppEndLine(
+                start: const Text(AppStrings.todayCareLabel, style: AppTypography.caption),
+                end: Text(dayLabel(startsAt.wall), style: AppTypography.caption),
               ),
               const SizedBox(height: AppSpacing.xs),
-              for (final line in lines) Text(line, style: AppTypography.body),
+              ...lines,
               if (record.careNote != null) ...[
                 const SizedBox(height: AppSpacing.xs),
                 Text(record.careNote!, style: AppTypography.body),

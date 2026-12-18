@@ -1,3 +1,4 @@
+import 'package:chagocnote/design/widgets/app_end_line.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -261,7 +262,13 @@ class _SearchRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    Text(meta, style: AppTypography.caption),
+                    if (item.date case final date?)
+                      AppEndLine(
+                        start: Text(kindLabel(item.kind), style: AppTypography.caption),
+                        end: Text(AppStrings.monthDay(date), style: AppTypography.caption),
+                      )
+                    else
+                      Text(meta, style: AppTypography.caption),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
                       item.snippet,

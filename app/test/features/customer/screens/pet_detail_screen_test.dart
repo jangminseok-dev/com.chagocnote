@@ -75,7 +75,7 @@ void main() {
     expect(find.byKey(ScreenKeys.petDetail), findsOneWidget);
     expect(find.text('콩이'), findsOneWidget);
     expect(find.text(AppStrings.conditionCount(1)), findsOneWidget);
-    expect(find.text('강아지 · 말티즈 · 여아(중성화) · 5살 · 3.2kg'), findsOneWidget);
+    expect(find.text('강아지, 말티즈, 여아(중성화), 5살, 3.2kg'), findsOneWidget);
     expect(find.text('2021.03.04'), findsOneWidget);
     expect(find.text('귀 만지면 싫어함'), findsOneWidget);
     expect(setup.calls, isNot(contains('GET /v1/shops/3/customers/7')));
@@ -88,9 +88,10 @@ void main() {
     await tester.tap(find.text(AppStrings.petTabOwner));
     await tester.pumpAndSettle();
     expect(find.text('010-1234-5678'), findsOneWidget);
+    // 동의 여부는 왼쪽, 바뀐 날은 같은 줄의 오른쪽 끝이다.
     expect(
-      find.text('${AppStrings.marketingAgreed} · 2026.09.20'),
-      findsOneWidget,
+      tester.getRect(find.text('2026.09.20')).left,
+      greaterThan(tester.getRect(find.text(AppStrings.marketingAgreed)).right),
     );
     expect(find.text('오후 방문 선호'), findsOneWidget);
   });
@@ -914,5 +915,22 @@ void main() {
     });
     addTearDown(setup.container.dispose);
     await _openPet(tester, setup, 11);
+  });
+
+  // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+  layoutShots('value-pet-owner', ScreenKeys.petDetail, height: 1400, (tester) async {
+    final setup = CustomerTestSetup((options, body) {
+      switch ('${options.method} ${options.path}') {
+        case 'GET /v1/shops/3/customers/7':
+          return FakeResponse(statusCode: 200, data: customerDetailJson());
+        case 'GET /v1/shops/3/customers/7/guardian-link':
+          return FakeResponse(statusCode: 200, data: guardianLinkJson(familyCount: 2));
+      }
+      return FakeResponse(statusCode: 200, data: petDetailJson());
+    });
+    addTearDown(setup.container.dispose);
+    await _openPet(tester, setup, 11);
+    await tester.tap(find.text(AppStrings.petTabOwner));
+    await tester.pumpAndSettle();
   });
 }

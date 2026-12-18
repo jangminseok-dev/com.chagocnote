@@ -1267,11 +1267,11 @@ void main() {
       await _open(tester, server, height: tall);
 
       expect(
-        find.text('교육 기록 추가 · 입질 없는 미용 5회차'),
+        find.bySemanticsLabel('교육 기록 추가, 입질 없는 미용 5회차'),
         findsOneWidget,
       );
       await _tap(tester, closedRow());
-      expect(find.text('입질 없는 미용 · 5회차'), findsOneWidget);
+      expect(find.bySemanticsLabel('입질 없는 미용, 5회차'), findsOneWidget);
       await _tap(tester, _button(AppStrings.save));
 
       expect(trainingOf(server)['program_id'], 31);
@@ -1910,7 +1910,7 @@ void main() {
         ),
       );
       await settle(tester);
-      expect(find.text('산책 교정 · 1회차'), findsOneWidget);
+      expect(find.bySemanticsLabel('산책 교정, 1회차'), findsOneWidget);
 
       await _tap(tester, _button(AppStrings.save));
       expect(trainingOf(server)['program_id'], 40);
@@ -1962,7 +1962,7 @@ void main() {
       await _tap(tester, closedRow());
       await tester.enterText(_field('training-goal'), '적던 목표');
 
-      await _tap(tester, find.text('입질 없는 미용 · 5회차'));
+      await _tap(tester, find.bySemanticsLabel('입질 없는 미용, 5회차'));
       await _tap(tester, find.text(AppStrings.programView));
 
       expect(find.byType(ProgramScreen), findsOneWidget);
@@ -1978,7 +1978,7 @@ void main() {
       expect(find.byType(ProgramScreen), findsNothing);
       expect(closed.closed, isFalse);
       expect(_text(tester, 'training-goal'), '적던 목표');
-      expect(find.text('입질 없는 미용 · 5회차'), findsOneWidget);
+      expect(find.bySemanticsLabel('입질 없는 미용, 5회차'), findsOneWidget);
     });
 
     testWidgets('프로그램 보기로 연 프로그램을 지우고 돌아오면 이음이 풀리고 저장에 program_id 가 없다', (
@@ -2049,7 +2049,7 @@ void main() {
 
         expect(find.byType(ProgramScreen), findsNothing);
         expect(server.draftReads, greaterThan(reads));
-        expect(sectionText('입질 없는 미용 · 5회차'), findsNothing);
+        expect(find.descendant(of: find.byType(RecordTrainingSection), matching: find.bySemanticsLabel('입질 없는 미용, 5회차')), findsNothing);
         expect(sectionText(AppStrings.trainingProgramNone), findsOneWidget);
         await _tap(tester, _button(AppStrings.save));
         expect(trainingOf(server)['program_id'], isNull);
@@ -2112,7 +2112,7 @@ void main() {
         await _tap(tester, programBack);
 
         expect(find.byType(ProgramScreen), findsNothing);
-        expect(sectionText('입질 없는 미용 · 5회차'), findsOneWidget);
+        expect(find.descendant(of: find.byType(RecordTrainingSection), matching: find.bySemanticsLabel('입질 없는 미용, 5회차')), findsOneWidget);
         await _tap(tester, _button(AppStrings.save));
         expect(trainingOf(server)['program_id'], 31);
       });
@@ -2139,8 +2139,8 @@ void main() {
         await _tap(tester, programLine());
 
         expect(server.draftReads, 2, reason: '시트를 열기 전에 초안을 다시 읽었다');
-        expect(find.text('산책 교육 · 2회차'), findsOneWidget);
-        await _tap(tester, find.text('산책 교육 · 2회차'));
+        expect(find.bySemanticsLabel('산책 교육, 2회차'), findsOneWidget);
+        await _tap(tester, find.bySemanticsLabel('산책 교육, 2회차'));
         await _tap(tester, _button(AppStrings.save));
         expect(trainingOf(server)['program_id'], 32);
       });
@@ -2187,7 +2187,7 @@ void main() {
       await _tap(tester, programLine());
 
       expect(find.byType(ProgramCreateSheet), findsNothing);
-      await _tap(tester, find.text('입질 없는 미용 · 5회차'));
+      await _tap(tester, find.bySemanticsLabel('입질 없는 미용, 5회차'));
       await _tap(tester, _button(AppStrings.save));
       expect(trainingOf(server)['program_id'], 31);
     });
@@ -2213,7 +2213,7 @@ void main() {
 
       expect(find.byType(ProgramCreateSheet), findsNothing);
       expect(
-        find.text('입질 없는 미용 · 5회차'),
+        find.bySemanticsLabel('입질 없는 미용, 5회차'),
         findsOneWidget,
         reason: '고르기 시트가 한 번만 떴다',
       );
@@ -2244,7 +2244,7 @@ void main() {
       await settle(tester);
     });
 
-    testWidgets('교육 부분이 열린 기록 화면 골든', (tester) async {
+    _Server trainingServer() {
       final server = _Server(
         record: savedWithTraining(
           programId: 31,
@@ -2265,6 +2265,17 @@ void main() {
         final m = f as Map<String, dynamic>;
         if (m['code'] == 'goal') m['report_visible'] = true;
       }
+      return server;
+    }
+
+    // 좁은 폰과 큰 글자에서 넘치지 않는지(그림은 tool/shoot_text_scales.sh — test/support/scale_shots.dart).
+    layoutShots('value-record-training', ScreenKeys.visitRecord, height: 2200, (tester) async {
+      await _open(tester, trainingServer(), height: 2000);
+    });
+
+
+    testWidgets('교육 부분이 열린 기록 화면 골든', (tester) async {
+      final server = trainingServer();
       await _open(tester, server, height: 2000);
       tester.view.physicalSize = const Size(390, 2000);
       await tester.pumpAndSettle();

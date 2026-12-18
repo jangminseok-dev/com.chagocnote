@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:chagocnote/design/widgets/app_words_line.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -232,10 +233,7 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
                     const AppBackButton(),
                     const Spacer(),
                     if (current != null)
-                      Text(
-                        '${phaseLabel(current.phase)} · ${index + 1} / ${gallery.length}',
-                        style: AppTypography.caption,
-                      ),
+                      AppWordsLine([phaseLabel(current.phase), '${index + 1} / ${gallery.length}']),
                   ],
                 ),
               ),
