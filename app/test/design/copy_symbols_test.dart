@@ -6,18 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 /// 실패한다. 주석은 보지 않는다. 날짜와 시각의 범위를 나타내는 짧은 줄표(–)는 잇는 기호가 아니라서 보지 않는다.
 final _symbols = RegExp('[·—→]');
 
-const _layout = '서로 다른 값을 이은 줄 — 배치를 바꾸는 묶음에서 고치고 여기서 지운다';
-const _bullet = '줄 앞의 글머리 — 배치를 바꾸는 묶음에서 본다';
-const _mask = '전화번호 앞자리를 가리는 표시 — 글을 잇는 것이 아니다';
+const _mirror = '알림장 미리 보기의 본보기 — 백엔드가 알림장에 쓰는 프로그램 줄(`제목 · N회차`)을 따라 쓴다. '
+    '백엔드의 글을 정할 때 함께 고친다(2026-12-18 안 둘을 냈다)';
 
 /// 남겨 둔 줄 — 까닭마다 (파일, 줄 그대로, 그 파일에 있는 수). 줄을 고치면 여기서도 고치거나 지운다.
 const _allowed = <String, List<(String, String, int)>>{
-  _layout: [
+  _mirror: [
     ('l10n/app_strings.dart', r'''static const reportTrainingSampleProgram = '입질 없는 미용 · 4회차';''', 1),
-  ],
-  _bullet: [
-  ],
-  _mask: [
   ],
 };
 
