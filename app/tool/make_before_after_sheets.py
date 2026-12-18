@@ -21,6 +21,7 @@
 값의 배치(2026-12-17)는 r7/{before,after}/… 와 fix7-… 이다(test/features/visit/screens/value_layout_test.dart 를 SHOOT_SCALES 로 찍은 것).
 나머지 화면의 값의 배치(2026-12-18)는 r8/{before,after}/… 와 fix8-… 이다(화면마다의 테스트에 있는 layoutShots 를 SHOOT_SCALES 로
 찍은 것 — before 는 고치기 전 커밋의 작업 폴더에서 찍었다). r8/overlap-{a,b}/ 는 겹침 표시의 안, r8/web/ 은 보호자 웹의 그림이다.
+정한 안 둘(시간표의 겹침 줄, 알림장의 프로그램 줄)은 r9/{before,after,web}/… 와 fix9-… 이다.
 """
 import io
 import os
@@ -390,6 +391,13 @@ FIXES += [
     ("fix8-8-program-options", "나머지 화면 8. 안 — 알림장의 프로그램 줄", "백엔드가 쓰는 글이라 고치지 않았다. 가는 회차를 회색으로 따로, 나는 띄어쓰기로.",
      [(f"폭 {w}", [("지금", f"r8/web/program-before-{w}.png"), ("가. 회차를 회색으로", f"r8/web/program-ga-{w}.png"),
                   ("나. 띄어쓰기", f"r8/web/program-na-{w}.png")], None) for w in (390, 320)]),
+]
+
+FIXES += [
+    ("fix9-1-overlap", "정한 안 1. 시간표의 겹침", "겹친 칸은 글 대신 왼쪽의 굵은 잉크색 줄. 화면 읽기는 '겹침'을 읽는다.",
+     sizes("value-day-overlap", run="r9")),
+    ("fix9-2-program", "정한 안 2. 보호자 알림장의 프로그램 줄", "제목과 회차를 띄어쓰기로 잇는다(백엔드의 글).",
+     [(f"폭 {w}", f"r9/web/program-before-{w}.png", f"r9/web/program-after-{w}.png", None) for w in (390, 320)]),
 ]
 
 if __name__ == "__main__":

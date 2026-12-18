@@ -264,7 +264,7 @@ async def test_기본_설정이면_프로그램_목표_한_것_집에서_해_볼
         programs.records.seed(record(n, training=_training(program_id=program.id)))
     programs.records.seed(record(1, training=_training(program_id=program.id)))
     view = await _trained(_training(program_id=program.id), programs=programs)
-    assert view.training.program == "입질 없는 미용 · 4회차"
+    assert view.training.program == "입질 없는 미용 4회차"
     assert view.training.goal == ReportLineView("오늘의 목표", "수건에 익숙해지기")
     assert view.training.activities == ReportListView("오늘 한 교육", ("매트", "욕조"))
     assert view.training.homework == ReportLineView("집에서 해 볼 것", "매일 3분 수건 대 보기")

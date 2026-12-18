@@ -21,7 +21,7 @@ test('교육 줄만 있는 알림장은 머리 아래에 교육 부분이 보인
   const training = page.locator('[data-section="training"]')
   await expect(training).toBeVisible()
   for (const text of [
-    '오늘의 교육', '입질 없는 미용 · 1회차', '드라이 30초 버티기', '매트, 욕조', '목욕', '드라이',
+    '오늘의 교육', '입질 없는 미용 1회차', '드라이 30초 버티기', '매트, 욕조', '목욕', '드라이',
     '아이가 싫어해서 멈췄어요', '저녁마다 발 만지기 연습', '쉬는 시간', '10분',
   ]) {
     await expect(training).toContainText(text)

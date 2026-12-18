@@ -94,7 +94,7 @@ class ReportExtraView:
 class ReportTrainingView:
     """알림장의 교육 부분 — 나갈 줄만 있다(없는 줄은 None). 교육 메모·다음에 할 것·프로그램의 목표와 시작 상태의 칸은 없다."""
 
-    program: str | None                       # "입질 없는 미용 · 4회차"
+    program: str | None                       # "입질 없는 미용 4회차"
     goal: ReportLineView | None
     activities: ReportListView | None
     homework: ReportLineView | None

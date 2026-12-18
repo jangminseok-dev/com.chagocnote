@@ -988,7 +988,7 @@ const loginChecks = [
       assert.equal(res.status, 200)
       const html = (await res.text()).replaceAll('<!-- -->', '')
       assert.ok(html.includes('오늘의 교육'), '교육 구역의 제목이 없다')
-      assert.ok(html.includes('입질 없는 미용 · 4회차'), '프로그램 줄이 없다')
+      assert.ok(html.includes('입질 없는 미용 4회차'), '프로그램 줄이 없다')
       assert.ok(!html.includes('data-section="claim"'), '잇기 구역이 있다')
     },
   },
@@ -1574,7 +1574,7 @@ const checks = [
       const html = (await res.text()).replaceAll('<!-- -->', '')
       for (const text of [
         '오늘의 교육',
-        '입질 없는 미용 · 4회차',
+        '입질 없는 미용 4회차',
         '드라이 30초 버티기',
         '매트, 욕조',
         '2 긴장',

@@ -148,7 +148,7 @@ ok "5 회차 둘 뒤 목욕은 처음 5 → 지금 3, 회차는 2개" "5 3 2" \
 sent=$(call PUT "$S/visits/$v2/report" "$owner" '{"hidden_media_ids":[]}')
 token=$(echo "$sent" | token_of)
 opened=$(open_report "$token")
-ok "6 알림장에 교육 부분(프로그램·목표)이 있고 교육 메모·다음에 할 것은 없다" "교육 1 · 2회차 True False False" \
+ok "6 알림장에 교육 부분(프로그램·목표)이 있고 교육 메모·다음에 할 것은 없다" "교육 1 2회차 True False False" \
   "$(echo "$opened" | calc "' '.join(str(x) for x in (d['training']['program'], d['training']['goal']['text'] == '$v2_goal', '$NOTE_MARK' in json.dumps(d, ensure_ascii=False), '$PLAN_MARK' in json.dumps(d, ensure_ascii=False)))")"
 
 # 7. 긴장 정도 — 기본은 알림장에 안 나간다. 켜면 줄이 생기고, 이름을 FAS 로 바꾸면 그 이름으로 나간다

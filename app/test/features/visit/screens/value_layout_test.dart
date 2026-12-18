@@ -5,8 +5,10 @@ import 'package:chagocnote/core/storage/prefs_store.dart';
 import 'package:chagocnote/core/time/today_provider.dart';
 import 'package:chagocnote/design/app_theme.dart';
 import 'package:chagocnote/design/text_scale_limit.dart';
+import 'package:chagocnote/design/tokens/app_colors.dart';
 import 'package:chagocnote/design/tokens/app_spacing.dart';
 import 'package:chagocnote/design/widgets/app_button.dart';
+import 'package:chagocnote/design/widgets/pressable.dart';
 import 'package:chagocnote/features/customer/api/customer_models.dart';
 import 'package:chagocnote/features/customer/screens/family_card_view.dart';
 import 'package:chagocnote/features/customer/state/customer_view_mode.dart';
@@ -130,8 +132,25 @@ void main() {
     'value-day-overlap',
     ScreenKeys.day,
     height: 760,
-    // 겹침은 놓치면 안 되는 경고다 — 칸이 아무리 좁아도 일곱 칸 모두에 남는다(2026-12-18 사용자 결정).
-    check: (tester, size) => expect(find.textContaining(AppStrings.markOverlapShort), findsNWidgets(7)),
+    // 겹침은 놓치면 안 되는 경고다 — 칸이 아무리 좁아도 일곱 칸 모두 왼쪽에 굵은 잉크색 줄이 있고(글은 없다),
+    // 화면 읽기는 '겹침'을 읽는다(2026-12-18 사용자 결정).
+    check: (tester, size) {
+      final bars = find.byWidgetPredicate(
+        (w) =>
+            w is Container &&
+            w.foregroundDecoration is BoxDecoration &&
+            ((w.foregroundDecoration! as BoxDecoration).border as Border?)?.left ==
+                const BorderSide(color: AppColors.ink, width: 4),
+      );
+      expect(bars, findsNWidgets(7));
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is Pressable && (w.semanticLabel ?? '').endsWith(', ${AppStrings.markOverlapShort}'),
+        ),
+        findsNWidgets(7),
+      );
+      expect(find.textContaining(AppStrings.markOverlapShort), findsNothing);
+    },
     (tester) async {
       Map<String, dynamic> item(int id, String start, String pet, String owner, int minutes, {String status = 'reserved', List<String>? marks, int checks = 0}) =>
           dayItemJson(

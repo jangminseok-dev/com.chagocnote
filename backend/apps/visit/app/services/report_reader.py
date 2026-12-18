@@ -147,7 +147,7 @@ async def _program_title(ctx: ShopContext, record: VisitRecord, programs: Traini
         return None
     if title is None:
         return None
-    return f"{title} · {session_no}회차" if session_no is not None else title
+    return f"{title} {session_no}회차" if session_no is not None else title
 
 
 def _extras(

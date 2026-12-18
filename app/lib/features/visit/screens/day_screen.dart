@@ -659,20 +659,25 @@ class _Block extends StatelessWidget {
   }
 
   /// [width] 에 들어가는 가장 긴 것 — 자리가 모자라면 뒤의 낱말(끝낸 일 → 확인 N)부터 빠지고,
-  /// 그래도 모자라면 [lead](상태)가 빠진다. [keep](겹침)은 끝까지 남는다.
+  /// 그래도 모자라면 [lead](상태)가 빠진다.
   static String _fit({
     String? lead,
-    String? keep,
     required List<String> rest,
     required double width,
     required TextScaler scaler,
   }) {
     for (var n = rest.length; n >= 0; n--) {
-      final text = [?lead, ?keep, ...rest.take(n)].join(', ');
+      final text = [?lead, ...rest.take(n)].join(', ');
       if (text.isNotEmpty && _widthOf(text, scaler) <= width) return text;
     }
-    return keep ?? lead ?? rest.first;
+    return lead ?? rest.first;
   }
+
+  /// 겹친 칸의 왼쪽 굵은 잉크색 줄 — 좁은 칸에서도 글 없이 겹친 것을 알린다(2026-12-18 사용자 결정).
+  /// 화면 읽기는 칸의 이름표가 '겹침'을 읽는다.
+  static const _overlapBar = BoxDecoration(
+    border: Border(left: BorderSide(color: AppColors.ink, width: 4)),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -681,8 +686,8 @@ class _Block extends StatelessWidget {
     final name = visitsTitle(group.visits);
     final menus = menusLabel(group.first.menus);
     final status = statusLabel(group.uniformStatus ?? group.first.status);
-    // 겹침은 놓치면 안 되는 경고라 따로 든다 — 자리가 모자라도 마지막까지 남긴다.
-    final overlap = group.overlapping ? AppStrings.markOverlapShort : null;
+    // 겹침은 글이 아니라 칸 왼쪽의 굵은 줄로 보인다 — 칸이 좁아도 빠지지 않는다.
+    final overlapping = group.overlapping;
     final rest = [
       if (group.checkCount > 0) AppStrings.checkCount(group.checkCount),
       for (final m in group.marks) markLabel(m),
@@ -698,9 +703,10 @@ class _Block extends StatelessWidget {
         Widget caption(String text) =>
             Text(text, style: AppTypography.caption, maxLines: 1, overflow: TextOverflow.ellipsis);
         return Pressable(
-          semanticLabel: name,
+          semanticLabel: overlapping ? '$name, ${AppStrings.markOverlapShort}' : name,
           onTap: () => _openGroup(context, group),
           child: Container(
+            foregroundDecoration: overlapping ? _overlapBar : null,
             margin: const EdgeInsets.only(left: 2, bottom: 2),
             // 한 줄뿐인 블록은 위아래 여백 없이 가운데에 놓는다 — 큰 글자에서 30분 칸을 넘지 않는다.
             alignment: twoLines ? null : Alignment.centerLeft,
@@ -723,32 +729,26 @@ class _Block extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (!twoLines)
-                  // 한 줄뿐이면 메뉴가 먼저 잘리고 겹침은 오른쪽에 남는다.
-                  Row(
-                    children: [
-                      Expanded(child: _nameLine(name, menus)),
-                      if (overlap != null) ...[const SizedBox(width: AppSpacing.xs), caption(overlap)],
-                    ],
-                  )
+                  _nameLine(name, menus)
                 else ...[
                   _nameLine(name, ownerLabel(group.first.customer)),
                   Row(
                     children: [
                       Expanded(child: caption(menus)),
                       const SizedBox(width: AppSpacing.xs),
-                      // 셋째 줄이 있으면 상태만, 없으면 상태 뒤에 표시를 붙인다 — 메뉴에 폭의 절반은 남긴다(겹침은 빼고).
+                      // 셋째 줄이 있으면 상태만, 없으면 상태 뒤에 표시를 붙인다 — 메뉴에 폭의 절반은 남긴다.
                       ConstrainedBox(
                         constraints: BoxConstraints(maxWidth: inner),
                         child: caption(
                           threeLines
                               ? status
-                              : _fit(lead: status, keep: overlap, rest: rest, width: inner / 2, scaler: scaler),
+                              : _fit(lead: status, rest: rest, width: inner / 2, scaler: scaler),
                         ),
                       ),
                     ],
                   ),
-                  if (threeLines && (overlap != null || rest.isNotEmpty))
-                    caption(_fit(keep: overlap, rest: rest, width: inner, scaler: scaler)),
+                  if (threeLines && rest.isNotEmpty)
+                    caption(_fit(rest: rest, width: inner, scaler: scaler)),
                 ],
               ],
             ),

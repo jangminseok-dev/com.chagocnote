@@ -104,7 +104,7 @@ const TRAINING_ONLY = {
   ...MINIMAL,
   pet_name: '두부',
   training: {
-    program: '입질 없는 미용 · 4회차',
+    program: '입질 없는 미용 4회차',
     goal: { label: '오늘의 목표', text: '드라이 30초 버티기' },
     activities: { label: '오늘 한 교육', items: ['매트', '욕조'] },
     homework: { label: '집에서 해 볼 것', text: '저녁마다 발 만지기 연습' },

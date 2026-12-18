@@ -21,7 +21,7 @@ test('교육 부분은 제목과 여덟 줄을 순서대로 그린다', () => {
   expect(section).toHaveTextContent('Training')
   expect(section).toHaveTextContent('오늘의 교육')
   expect(lines(container)).toEqual(['program', 'goal', 'activities', 'tension', 'reactions', 'stopped', 'homework', 'extras'])
-  expect(line(container, 'program')).toHaveTextContent('입질 없는 미용 · 4회차')
+  expect(line(container, 'program')).toHaveTextContent('입질 없는 미용 4회차')
   expect(line(container, 'goal')).toHaveTextContent('오늘의 목표')
   expect(line(container, 'goal')).toHaveTextContent('드라이 30초 버티기')
   expect(line(container, 'activities')).toHaveTextContent('오늘 한 교육')
