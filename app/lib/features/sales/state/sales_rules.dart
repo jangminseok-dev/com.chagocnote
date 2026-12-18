@@ -59,16 +59,9 @@ PeriodTitle periodTitle(SalesSummary s) => switch (s.span) {
   ),
 };
 
-/// 끝 글자에 받침이 있으면 '과', 없으면 '와'.
-String _withParticle(String word) {
-  final code = word.codeUnitAt(word.length - 1);
-  final hasFinal = code >= 0xAC00 && code <= 0xD7A3 && (code - 0xAC00) % 28 != 0;
-  return '$word${hasFinal ? '과' : '와'}';
-}
-
 String _versus(String name, int now, int before) {
   final diff = now - before;
-  if (diff == 0) return '${_withParticle(name)} 같아요.';
+  if (diff == 0) return '${AppStrings.withParticle(name, '과', '와')} 같아요.';
   return '$name보다 ${amountPhrase(diff.abs())} ${diff > 0 ? '많아요' : '적어요'}.';
 }
 
