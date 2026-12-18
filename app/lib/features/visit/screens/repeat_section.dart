@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/error/error_messages.dart';
+import '../../../core/time/today_provider.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_typography.dart';
@@ -288,7 +289,7 @@ class RepeatOccurrenceList extends StatelessWidget {
   }
 }
 
-class _OccurrenceRow extends StatelessWidget {
+class _OccurrenceRow extends ConsumerWidget {
   const _OccurrenceRow({
     required this.occurrence,
     required this.skipped,
@@ -304,9 +305,8 @@ class _OccurrenceRow extends StatelessWidget {
   final VoidCallback onToggle;
 
   @override
-  Widget build(BuildContext context) {
-    final wall = occurrence.startsAt.wall;
-    final when = '${dayLabel(wall)} ${hhmm(wall)}';
+  Widget build(BuildContext context, WidgetRef ref) {
+    final when = slotLabel(occurrence.startsAt.wall, ref.watch(todayProvider));
     final notes = [
       if (blocked) AppStrings.repeatTaken,
       if (!skipped) for (final w in occurrence.warnings) warningLabel(w),

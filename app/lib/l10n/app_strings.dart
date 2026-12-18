@@ -1375,6 +1375,7 @@ class AppStrings {
   static String repeatSave(int count) => '$count번 예약하기';
   static const repeatPreviewFailed = '회차를 불러오지 못했어요.';
   static String repeatSkippedLabel(String when) => '$when, 뺐어요';
+  static String withYear(int year, String day) => '$year년 $day';
 
   static const seriesTitle = '반복 예약';
   static String seriesLine(int weeks, int position, int total) => '$weeks주마다, $total번 중 $position번째';

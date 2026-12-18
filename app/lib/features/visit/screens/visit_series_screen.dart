@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/error/async_body.dart';
 import '../../../core/router/screen_keys.dart';
+import '../../../core/time/today_provider.dart';
 import '../../../design/app_theme.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_spacing.dart';
@@ -159,16 +160,15 @@ class VisitSeriesScreen extends ConsumerWidget {
   }
 }
 
-class _SlotRow extends StatelessWidget {
+class _SlotRow extends ConsumerWidget {
   const _SlotRow({required this.slot, required this.visitId});
 
   final SeriesSlot slot;
   final int? visitId;
 
   @override
-  Widget build(BuildContext context) {
-    final wall = slot.startsAt.wall;
-    final when = '${dayLabel(wall)} ${hhmm(wall)}';
+  Widget build(BuildContext context, WidgetRef ref) {
+    final when = slotLabel(slot.startsAt.wall, ref.watch(todayProvider));
     final here = slot.visits.any((v) => v.visitId == visitId);
     final names = slotNames(slot);
     final status = slotStatus(slot);
