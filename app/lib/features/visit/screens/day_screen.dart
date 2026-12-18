@@ -34,6 +34,7 @@ import '../state/visit_commands.dart';
 import '../state/visit_providers.dart';
 import '../state/wrap_up_rules.dart';
 import 'visit_actions.dart';
+import 'series_sheets.dart';
 import 'visit_labels.dart';
 
 /// 하루 화면 — 큰 날짜, 상태별 수, [목록 / 시간표] 전환(마지막 선택을 기기에
@@ -83,12 +84,14 @@ class _DayScreenState extends ConsumerState<DayScreen> {
       _busyVisitId = group.first.visitId;
       _errorText = null;
     });
+    var notice = const <BundlePart>[];
     try {
-      await sendVisitAction(ref, shopId: shopId, choice: choice, ids: ids);
+      notice = await sendVisitAction(ref, shopId: shopId, choice: choice, ids: ids);
     } catch (e) {
       if (mounted) setState(() => _errorText = visitActionMessage(e, choice!.action));
     }
     if (mounted) setState(() => _busyVisitId = null);
+    if (mounted) await showSeriesNotice(context, notice);
   }
 
   /// 하루 마무리를 그 종류부터 연다(⑬). 돌아오면 그날을 다시 읽는다 — 장에서 끝낸 일이 머리의 수에서 빠진다.

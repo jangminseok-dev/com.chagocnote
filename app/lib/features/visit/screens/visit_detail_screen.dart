@@ -22,6 +22,7 @@ import '../state/report_commands.dart';
 import '../state/visit_commands.dart';
 import '../state/visit_providers.dart';
 import 'send_bundle_sheet.dart';
+import 'series_sheets.dart';
 import 'visit_actions.dart';
 import 'visit_detail_body.dart';
 
@@ -75,13 +76,14 @@ class _VisitDetailScreenState extends ConsumerState<VisitDetailScreen> {
       _errorText = null;
     });
     try {
-      await sendVisitAction(
+      final notice = await sendVisitAction(
         ref,
         shopId: shopId,
         choice: choice,
         ids: detail.sameStatusIds,
       );
       if (mounted) setState(() => _busy = false);
+      if (mounted) await showSeriesNotice(context, notice);
     } catch (e) {
       if (!mounted) return;
       setState(() {
