@@ -1373,7 +1373,7 @@ class AppStrings {
   static const repeatMore = '횟수 늘리기';
   static String repeatBasisCycle(String pet, int weeks) => '${withParticle(pet, '은', '는')} 보통 $weeks주마다 와요';
   static String repeatBasisCycleClipped(String pet, int weeks, int max) =>
-      '$pet의 미용 주기 $weeks주는 길어서 $max주로 맞췄어요';
+      '${repeatBasisCycle(pet, weeks)}. 반복은 $max주까지라 $max주로 맞췄어요';
   static const repeatBasisShop = '매장 기본 간격이에요';
   static const repeatTurnOff = '반복 안 함';
   static const repeatApply = '이대로 하기';

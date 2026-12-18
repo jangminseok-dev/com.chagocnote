@@ -45,7 +45,8 @@ void main() {
     );
     expect(repeatBasisLine(d('cycle', cycle: 5), '콩이'), '콩이는 보통 5주마다 와요');
     expect(repeatBasisLine(d('cycle', cycle: 6), '몽실'), '몽실은 보통 6주마다 와요');
-    expect(repeatBasisLine(d('cycle', cycle: 14), '콩이'), '콩이의 미용 주기 14주는 길어서 12주로 맞췄어요');
+    expect(repeatBasisLine(d('cycle', cycle: 14), '콩이'), '콩이는 보통 14주마다 와요. 반복은 12주까지라 12주로 맞췄어요');
+    expect(repeatBasisLine(d('cycle', cycle: 14), '몽실'), '몽실은 보통 14주마다 와요. 반복은 12주까지라 12주로 맞췄어요');
     expect(repeatBasisLine(d('shop'), '콩이'), '매장 기본 간격이에요');
     expect(repeatBasisLine(d('cycle', cycle: 5), null), isNull);
   });

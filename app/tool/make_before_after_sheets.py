@@ -24,6 +24,7 @@
 정한 안 둘(시간표의 겹침 줄, 알림장의 프로그램 줄)은 r9/{before,after,web}/… 와 fix9-… 이다.
 시간표의 겹침 글을 줄과 함께 되살린 것(2026-12-18)은 r10/{before,after}/… 와 fix10-… 이다.
 반복 예약(⑭-2, 2026-12-18)은 r11/{before,after}/… 와 fix11-… 이다. 새 화면은 전이 없어 후만 놓는다(before 는 main 70dbe49f 의 작업 폴더에서 찍었다).
+긴 주기의 안내(2026-12-19)는 r12/{before,after}/… 와 fix12-… 이다(before 는 main dbc824d8 의 작업 폴더에서 찍었다).
 """
 import io
 import os
@@ -429,6 +430,13 @@ FIXES += [
      news("value-series-conflict-sheet", top=380)),
     ("fix11-7-complete", "반복 예약 7. 완료 시트", "마지막 회차면 같은 조건으로 이어 잡기, 다음 예약이 있으면 그 날짜와 완료.",
      news("value-complete-sheet-series", top=300) + news("value-complete-sheet-upcoming", top=300)),
+]
+
+FIXES += [
+    ("fix12-1-clipped-cycle", "긴 주기의 안내", "주기가 12주를 넘으면 '두부는 보통 14주마다 와요. 반복은 12주까지라 12주로 맞췄어요'. "
+     "주기의 근거 줄과 같은 꼴이다.",
+     [(label, f"r12/before/value-repeat-sheet-{size}.png", f"r12/after/value-repeat-sheet-{size}.png", (0, 380, 0, 0))
+      for size, label in SIZES]),
 ]
 
 if __name__ == "__main__":
