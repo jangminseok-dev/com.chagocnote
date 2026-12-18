@@ -416,8 +416,10 @@ class AppStrings {
       '$weeks주 뒤 $when · $source';
 
   // ⑬ 미용 주기의 말(설계 3.1 의 표 — `core/time/grooming_cycle.dart` 가 고른다).
-  static String cycleManual(int weeks) => '$weeks주마다 와요 · 직접 정함';
-  static String cycleComputed(int weeks) => '보통 $weeks주마다 와요 · 지난 방문에서 계산';
+  static String cycleManual(int weeks) => '$weeks주마다 와요';
+  static const cycleManualNote = '직접 정함';
+  static String cycleComputed(int weeks) => '보통 $weeks주마다 와요';
+  static const cycleComputedNote = '지난 방문에서 계산';
   static String cycleSingle(int weeks) => '지난번에는 $weeks주 만에 왔어요';
   static const cycleOnce = '한 번 왔어요';
   static const cycleSet = '미용 주기 정하기';
@@ -543,7 +545,7 @@ class AppStrings {
   static const signatureViaShop = '매장에서';
   static const signatureViaIntake = '문진표에서';
   static String signatureRow(DateTime at, String via, String name) =>
-      '${fullDate(at)} · $via · $name';
+      '$name, $via, ${fullDate(at)}';
   static const signatureDetailTitle = '서명한 동의서';
   static const signatureNoteLink = '링크를 받은 분이 적은 서명이에요';
   static const signatureNoteShop = '매장에서 받은 서명이에요';
@@ -554,8 +556,8 @@ class AppStrings {
   static const sentFormsTitle = '보낸 서류';
   static const sentFormsEmpty = '보낸 서류가 없어요';
   /// 새 손님용 문진표에는 보호자가 없다 — 이름 없이 날짜만 적는다.
-  static String sentFormMeta(String? owner, DateTime sent, DateTime expires) =>
-      '${owner == null || owner.isEmpty ? '' : '$owner · '}${sent.month}월 ${sent.day}일에 보냄 · ${expires.month}월 ${expires.day}일까지';
+  static String sentFormMeta(DateTime sent, DateTime expires) =>
+      '${sent.month}월 ${sent.day}일에 보냄, ${expires.month}월 ${expires.day}일까지';
   // 문진표(⑪-C) — 보내기.
   static const intakeSendNew = '문진표 링크 보내기';
   static const intakeSendNewHint = '보호자가 적어 보내면 받은 문진표에서 바로 등록할 수 있어요.';
@@ -606,8 +608,7 @@ class AppStrings {
   static String receivedIntakeEntry(int count) => '받은 문진표 $count';
   static const receivedIntakeTitle = '받은 문진표';
   static const receivedIntakeEmpty = '받은 문진표가 없어요.';
-  static String receivedIntakeMeta(String? guardian, DateTime on) =>
-      '${guardian == null || guardian.isEmpty ? '' : '$guardian · '}${on.month}월 ${on.day}일에 받음';
+  static String receivedIntakeMeta(DateTime on) => '${on.month}월 ${on.day}일에 받음';
   static const intakeMatched = '등록된 고객';
   static const intakeModeAddPet = '새 아이';
   static const intakeModeUpdate = '다시 받은 정보';

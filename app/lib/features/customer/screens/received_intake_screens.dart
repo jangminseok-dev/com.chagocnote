@@ -1,3 +1,4 @@
+import 'package:chagocnote/design/widgets/app_name_note.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -142,10 +143,11 @@ class ReceivedIntakeScreen extends ConsumerWidget {
       IntakeMode.addPet => AppStrings.intakeModeAddPet,
       IntakeMode.newGuest => item.matchedCustomer == null ? null : AppStrings.intakeMatched,
     };
-    final meta = AppStrings.receivedIntakeMeta(item.guardianName ?? item.matchedCustomer?.name, item.submittedOn);
+    final guardian = item.guardianName ?? item.matchedCustomer?.name;
+    final meta = AppStrings.receivedIntakeMeta(item.submittedOn);
     return Pressable(
       key: ValueKey('intake-answer-${item.answerId}'),
-      semanticLabel: [name, meta, ?tag].join(', '),
+      semanticLabel: [name, if (guardian != null && guardian.isNotEmpty) guardian, meta, ?tag].join(', '),
       onTap: () => context.push('/intake-answers/${item.answerId}'),
       child: AppCard(
         child: ExcludeSemantics(
@@ -155,7 +157,7 @@ class ReceivedIntakeScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(name, style: AppTypography.bodyStrong),
+                    AppNameNote(name, guardian == null || guardian.isEmpty ? null : guardian),
                     const SizedBox(height: AppSpacing.xs),
                     Text(meta, style: AppTypography.caption),
                   ],

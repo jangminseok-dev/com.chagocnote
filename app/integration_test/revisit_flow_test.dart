@@ -180,7 +180,8 @@ void main() {
       await pumpFor(const Duration(milliseconds: 500));
       router.push('/pets/$kong');
       await waitFor(find.byKey(ScreenKeys.petDetail));
-      await reveal(find.text('보통 5주마다 와요 · 지난 방문에서 계산'));
+      await reveal(find.text('보통 5주마다 와요'));
+      soft(find.text(AppStrings.cycleComputedNote).evaluate().isNotEmpty, '주기를 계산했다는 글이 없다');
       soft(find.text('오늘 안내했어요').evaluate().isNotEmpty, '안내한 날이 없다');
       await shot('R6-pet');
     });

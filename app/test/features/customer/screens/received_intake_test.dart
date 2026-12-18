@@ -103,7 +103,9 @@ void main() {
     expect(find.byKey(ScreenKeys.receivedIntake), findsOneWidget);
     expect(find.text('모카'), findsOneWidget);
     expect(find.text('라떼'), findsOneWidget);
-    expect(find.text(AppStrings.receivedIntakeMeta('박새롬', DateTime(2026, 11, 16))), findsNWidgets(2));
+    expect(find.text(AppStrings.receivedIntakeMeta(DateTime(2026, 11, 16))), findsNWidgets(2));
+    // 보호자 이름은 아이 이름 옆에 따로 놓인다.
+    expect(find.text('박새롬'), findsNWidgets(2));
   });
 
   testWidgets('받은 문진표가 없거나 읽지 못하면 고객 탭에 줄이 없다', (tester) async {

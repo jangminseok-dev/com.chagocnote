@@ -96,14 +96,20 @@ void main() {
   testWidgets('계산한 주기는 "보통 N주마다"와 다음 올 때(쯤), 안내한 날을 보인다', (tester) async {
     await _openPet(tester, _Server(petRevisitJson(nudgedOn: '2026-11-10')));
 
-    expect(find.text('보통 6주마다 와요 · 지난 방문에서 계산'), findsOneWidget);
+    expect(find.text('보통 6주마다 와요'), findsOneWidget);
+    // 어디서 나온 주기인지는 그 아랫줄에 작게 적는다.
+    expect(
+      tester.getTopLeft(find.text(AppStrings.cycleComputedNote)).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.text('보통 6주마다 와요')).dy),
+    );
     expect(find.text('다음은 11월 12일쯤'), findsOneWidget);
     expect(find.text(AppStrings.revisitNudgedOn(DateTime(2026, 11, 10), DateTime(2026, 11, 17))), findsOneWidget);
   });
 
   testWidgets('직접 정한 주기', (tester) async {
     await _openPet(tester, _Server(petRevisitJson(cycleWeeks: 8, cycleSource: 'manual')));
-    expect(find.text('8주마다 와요 · 직접 정함'), findsOneWidget);
+    expect(find.text('8주마다 와요'), findsOneWidget);
+    expect(find.text(AppStrings.cycleManualNote), findsOneWidget);
   });
 
   testWidgets('간격 하나는 주기가 아니다 — 지난 간격을 글로만, 날짜는 기본 간격으로 어림', (tester) async {
@@ -144,7 +150,7 @@ void main() {
     final server = _Server(petRevisitJson());
     await _openPet(tester, server);
 
-    await _tap(tester, find.text('보통 6주마다 와요 · 지난 방문에서 계산'));
+    await _tap(tester, find.text('보통 6주마다 와요'));
     expect(find.text(AppStrings.cycleSheetPreview(DateTime(2026, 11, 12))), findsOneWidget);
     await _tap(tester, find.bySemanticsLabel(AppStrings.stepUp));
     expect(find.text(AppStrings.cycleSheetPreview(DateTime(2026, 11, 19))), findsOneWidget);
@@ -154,18 +160,18 @@ void main() {
 
     expect(server.calls, ['PUT $_cyclePath']);
     expect(server.bodies.single, {'weeks': 7});
-    expect(find.text('7주마다 와요 · 직접 정함'), findsOneWidget);
+    expect(find.text('7주마다 와요'), findsOneWidget);
   });
 
   testWidgets('직접 정한 값이면 [계산한 값으로 돌아가기]가 DELETE 를 보낸다', (tester) async {
     final server = _Server(petRevisitJson(cycleWeeks: 8, cycleSource: 'manual'));
     await _openPet(tester, server);
 
-    await _tap(tester, find.text('8주마다 와요 · 직접 정함'));
+    await _tap(tester, find.text('8주마다 와요'));
     await _tap(tester, _button(AppStrings.cycleReset));
 
     expect(server.calls, ['DELETE $_cyclePath']);
-    expect(find.text('보통 6주마다 와요 · 지난 방문에서 계산'), findsOneWidget);
+    expect(find.text('보통 6주마다 와요'), findsOneWidget);
   });
 
   testWidgets('저장이 실패하면 시트 안에 까닭을 말하고 시트는 남는다', (tester) async {
@@ -173,7 +179,7 @@ void main() {
       ..onWrite = (key) => const FakeResponse(statusCode: 500, data: {'code': 'INTERNAL', 'message': 'x'});
     await _openPet(tester, server);
 
-    await _tap(tester, find.text('보통 6주마다 와요 · 지난 방문에서 계산'));
+    await _tap(tester, find.text('보통 6주마다 와요'));
     await _tap(tester, _button(AppStrings.save));
 
     expect(_button(AppStrings.save), findsOneWidget);

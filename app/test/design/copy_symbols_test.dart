@@ -13,9 +13,6 @@ const _mask = '전화번호 앞자리를 가리는 표시 — 글을 잇는 것�
 /// 남겨 둔 줄 — 까닭마다 (파일, 줄 그대로, 그 파일에 있는 수). 줄을 고치면 여기서도 고치거나 지운다.
 const _allowed = <String, List<(String, String, int)>>{
   _layout: [
-    ('features/customer/screens/customer_labels.dart', r'''].join(' · ');''', 1),
-    ('features/customer/screens/guardian_link_row.dart', r"""? '${_label(link.linkedAt)} · ${AppStrings.guardianFamilyCount(link.familyCount)}'""", 1),
-    ('features/customer/screens/pet_detail_screen.dart', r''''$consent · ${formatDate(c.marketingConsentChangedAt)}',''', 1),
     ('features/sales/state/sales_rules.dart', r''''$shopName · ${_sharePeriod(s)}',''', 1),
     ('features/sales/state/sales_rules.dart', r''''매출 ${won(s.revenue)}원 · 방문 ${s.visitCount}건',''', 1),
     ('features/sales/state/sales_rules.dart', r'''].join(' · '),''', 1),
@@ -35,11 +32,6 @@ const _allowed = <String, List<(String, String, int)>>{
     ('features/visit/state/wrap_up_rules.dart', r'''String remainingLine(DayCounts counts) => [for (final w in remainingWords(counts)) w.$2].join(' · ');''', 1),
     ('l10n/app_strings.dart', r'''static String wrapUpDoneCounts(int completed, int reports) => '완료 $completed · 알림장 $reports';''', 1),
     ('l10n/app_strings.dart', r''''$weeks주 뒤 $when · $source';''', 1),
-    ('l10n/app_strings.dart', r'''static String cycleManual(int weeks) => '$weeks주마다 와요 · 직접 정함';''', 1),
-    ('l10n/app_strings.dart', r'''static String cycleComputed(int weeks) => '보통 $weeks주마다 와요 · 지난 방문에서 계산';''', 1),
-    ('l10n/app_strings.dart', r''''${fullDate(at)} · $via · $name';''', 1),
-    ('l10n/app_strings.dart', r''''${owner == null || owner.isEmpty ? '' : '$owner · '}${sent.month}월 ${sent.day}일에 보냄 · ${expires.month}월 ${expires.day}일까지';''', 1),
-    ('l10n/app_strings.dart', r''''${guardian == null || guardian.isEmpty ? '' : '$guardian · '}${on.month}월 ${on.day}일에 받음';''', 1),
     ('l10n/app_strings.dart', r'''completed > 0 ? '$visits마리 · $completed마리 완료' : '$visits마리';''', 1),
     ('l10n/app_strings.dart', r'''static const programProgressTitle = '처음 → 지금';''', 1),
     ('l10n/app_strings.dart', r'''static String programSessionLine(int n, DateTime d) => '${trainingSession(n)} · ${d.month}월 ${d.day}일';''', 1),

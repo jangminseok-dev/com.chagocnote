@@ -1,3 +1,4 @@
+import 'package:chagocnote/design/widgets/app_end_line.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -376,10 +377,13 @@ class _DetailBody extends ConsumerWidget {
 
 /// 이름표 + 값 한 줄 카드.
 class _InfoCard extends StatelessWidget {
-  const _InfoCard({required this.label, required this.value});
+  const _InfoCard({required this.label, required this.value, this.end});
 
   final String label;
   final String value;
+
+  /// 값의 오른쪽 끝에 작게 놓는 날짜. 자리가 모자라면 아랫줄로 간다.
+  final String? end;
 
   @override
   Widget build(BuildContext context) {
@@ -393,7 +397,13 @@ class _InfoCard extends StatelessWidget {
             children: [
               Text(label, style: AppTypography.caption),
               const SizedBox(height: AppSpacing.xs),
-              Text(value, style: AppTypography.body),
+              if (end case final end?)
+                AppEndLine(
+                  start: Text(value, style: AppTypography.body),
+                  end: Text(end, style: AppTypography.caption.onLineOf(AppTypography.body)),
+                )
+              else
+                Text(value, style: AppTypography.body),
             ],
           ),
         ),
@@ -496,8 +506,8 @@ class _OwnerTab extends ConsumerWidget {
                   ),
                 _InfoCard(
                   label: AppStrings.marketingConsentLabel,
-                  value:
-                      '$consent · ${formatDate(c.marketingConsentChangedAt)}',
+                  value: consent,
+                  end: formatDate(c.marketingConsentChangedAt),
                 ),
                 _InfoCard(
                   label: AppStrings.customerMemoLabel,

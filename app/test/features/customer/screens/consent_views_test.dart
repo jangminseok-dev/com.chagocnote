@@ -74,7 +74,8 @@ void main() {
       await world.open(tester, '/forms');
 
       expect(find.text('콩이, 보리'), findsOneWidget);
-      expect(find.text('김민지 · 11월 16일에 보냄 · 11월 30일까지'), findsOneWidget);
+      expect(find.text('김민지'), findsOneWidget);
+      expect(find.text('11월 16일에 보냄, 11월 30일까지'), findsOneWidget);
       expect(find.textContaining('web.test'), findsNothing);
       expect(find.textContaining('FAKE-FORM-LINK'), findsNothing);
     });
@@ -162,8 +163,13 @@ void main() {
       await world.open(tester, '/pets/11/signatures');
 
       expect(find.byKey(ScreenKeys.consentSignatures), findsOneWidget);
-      expect(find.text('2026년 11월 16일 · 매장에서 · 김민지'), findsOneWidget);
-      expect(find.text('2026년 11월 16일 · 링크로 · 김민지'), findsOneWidget);
+      // 줄마다 적은 이름 옆에 받은 길, 날짜는 오른쪽 끝 — 화면 읽기는 이어 읽는다.
+      expect(find.bySemanticsLabel(RegExp('^김민지, 매장에서, 2026년 11월 16일, ')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^김민지, 링크로, 2026년 11월 16일, ')), findsOneWidget);
+      expect(
+        tester.getRect(find.text('2026년 11월 16일').first).left,
+        greaterThan(tester.getRect(find.text('매장에서')).right),
+      );
       expect(find.text('미용 안내, 나이가 많은 아이'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('signature-91')));
@@ -186,7 +192,8 @@ void main() {
       final world = _World(pet: _signedPet());
       await world.open(tester, '/pets/11/signatures');
 
-      expect(find.text('2026년 11월 16일 · ${AppStrings.signatureViaIntake} · 김민지'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^김민지, ${AppStrings.signatureViaIntake}, 2026년 11월 16일, ')), findsOneWidget);
+      expect(find.text(AppStrings.signatureViaIntake), findsOneWidget);
       expect(find.byKey(const ValueKey('signature-88')), findsNothing);
 
       await tester.tap(find.byKey(const ValueKey('signature-89')));

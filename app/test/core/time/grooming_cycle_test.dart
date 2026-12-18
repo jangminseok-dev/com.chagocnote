@@ -2,14 +2,21 @@ import 'package:chagocnote/core/time/grooming_cycle.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('주기가 어디서 나왔는지는 글에 잇지 않고 따로 준다 — 어림이면 없다', () {
+    expect(cycleSourceNote(CycleSource.manual), '직접 정함');
+    expect(cycleSourceNote(CycleSource.computed), '지난 방문에서 계산');
+    expect(cycleSourceNote(CycleSource.single), isNull);
+    expect(cycleSourceNote(CycleSource.none), isNull);
+  });
+
   test('출처마다 반려동물 상세의 말이 다르다(설계 3.1 의 표)', () {
     expect(
       cycleSourceLine(source: CycleSource.manual, weeks: 6, visited: true),
-      '6주마다 와요 · 직접 정함',
+      '6주마다 와요',
     );
     expect(
       cycleSourceLine(source: CycleSource.computed, weeks: 6, visited: true),
-      '보통 6주마다 와요 · 지난 방문에서 계산',
+      '보통 6주마다 와요',
     );
     expect(
       cycleSourceLine(
