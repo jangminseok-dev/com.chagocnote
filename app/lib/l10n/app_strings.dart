@@ -1225,6 +1225,8 @@ class AppStrings {
   static const trainingRemoveNote = '적은 내용이 지워져요.';
   static const trainingRemoveConfirm = '교육 기록 빼기';
   static const trainingProgramNone = '연결 안 함';
+  /// 버전 충돌로 다시 읽었더니 다른 기기가 이 기록을 교육 프로그램에 이어 두었다(미룬 것 529).
+  static const recordProgramLinkedElsewhere = '다른 기기에서 이어 둔 교육 프로그램은 그대로 두었어요.';
   static String trainingSession(int n) => '$n회차';
   static const trainingStoppedText = '아이가 싫어해서 멈췄어요';
   static const levelLegend = '0은 편안함, 5는 공격이에요.';

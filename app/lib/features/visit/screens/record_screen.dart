@@ -558,7 +558,8 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     });
   }
 
-  /// 저장. 버전이 어긋나면 다시 읽어 새 사진만 더하고 한 번 더 보낸다.
+  /// 저장. 버전이 어긋나면 다시 읽어 새 사진을 더하고, 다른 기기가 이어 둔 교육 프로그램은 따르고(이 화면에서
+  /// 프로그램을 바꾸지 않았을 때 — 알린다) 한 번 더 보낸다. 적던 칸은 그대로다.
   Future<void> _put(int shopId, VisitDetail detail) async {
     final commands = ref.read(visitCommandsProvider);
     final input = _input(detail);
@@ -573,6 +574,9 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
         visitDetailProvider((shopId: shopId, visitId: widget.visitId)).future,
       );
       _version = fresh.record?.version;
+      if (_t.followServerProgram(fresh.record?.training) && mounted) {
+        AppSnackBar.show(context, AppStrings.recordProgramLinkedElsewhere);
+      }
       final again = _input(detail);
       if (again == null) throw const _Invalid();
       saved = await commands.saveRecord(shopId, widget.visitId, again);
