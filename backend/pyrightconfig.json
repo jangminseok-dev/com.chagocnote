@@ -1,0 +1,15 @@
+// 백엔드 형 검사(pyright, 기본 수준). 판은 requirements-dev.txt 가 고정한다. 테스트는 보지 않는다.
+// CI 에는 지금 0 인 규칙만 건다 — 아래의 "none" 다섯은 2026-12-19 에 개수가 남은 규칙이고
+// 목록과 까닭은 _docs/harness.md 의 "린트와 형 검사" 에 있다. 0 으로 만든 규칙은 여기서 빼서 건다.
+{
+  "include": ["."],
+  "exclude": ["tests", "apps/*/tests", "**/conftest.py", "**/__pycache__", "**/.*"],
+  "extraPaths": [".", "apps"],
+  "pythonVersion": "3.13",
+  "typeCheckingMode": "basic",
+  "reportArgumentType": "none",
+  "reportOptionalMemberAccess": "none",
+  "reportAttributeAccessIssue": "none",
+  "reportReturnType": "none",
+  "reportCallIssue": "none"
+}

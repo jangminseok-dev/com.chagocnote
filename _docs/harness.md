@@ -8,6 +8,8 @@
 | 통합 테스트 (실제 Postgres·Redis) | `docker compose run --rm backend pytest apps tests -q -p no:cacheprovider -m integration` |
 | 방문 상태 표 ↔ DB CHECK·부분 색인 대조 | 통합 테스트 안(`tests/integration/test_visit_status_schema.py`) — compare_metadata 가 못 보는 것을 본다 |
 | 구조 계약 | `docker compose run --rm --no-deps backend lint-imports --config .importlinter` |
+| 린트 (ruff) | `docker compose run --rm --no-deps backend ruff check .` — 설정은 `backend/ruff.toml`, 테스트는 보지 않는다 |
+| 형 검사 (pyright) | `docker compose run --rm --no-deps backend pyright` — 설정은 `backend/pyrightconfig.json`(기본 수준), 테스트는 보지 않는다 |
 | 라우트 표 | `docker compose run --rm --no-deps auth python scripts/print_routes.py` (인증 프로세스를 import하려면 개인키가 필요해서 `auth` 서비스에서 돌린다) |
 | 로그인 흐름 (게이트웨이 경유) | `bash ../backend/scripts/check_auth_flow.sh` |
 | 매장 개설·합류 흐름 (게이트웨이 경유) | `bash ../backend/scripts/check_shop_flow.sh` — 개발 DB에 확인용 매장과 유저가 남는다 |
@@ -54,7 +56,7 @@
 | 웹 개발 서버 | compose 의 `web` (`infra/`에서 `docker compose up -d web`, http://127.0.0.1:3010. 지우기는 `docker compose rm -sf web` — 볼륨은 남는다) |
 | 웹 실제 브라우저 흐름 | `pnpm e2e:prepare && pnpm e2e` — 개발 스택과 compose 의 `web`이 떠 있어야 한다. 준비가 게이트웨이로 확인용 매장·방문·사진·알림장과 가로 넘침을 볼 긴 글 알림장을 만들고 링크를 `web/test-results/e2e-links.json`(gitignore)에 쓴다. 보호자 흐름(`guardian.spec.ts`)이 쓸 둘째 고객의 알림장 둘과 로그인 이름도 여기 있다 — compose 의 `web` 에 `DEV_LOGIN=1` 과 루트 `.env` 의 `WEB_SESSION_SECRET` 이 있어야 한다 |
 | 웹 동의서 (세 층에 들어 있다) | `pnpm test`(화면·서명 칸·제출) · `pnpm check:server`(동의서 18줄 — 상태 코드·헤더 셋·미리보기에 아이 이름이 없음·제출의 상태 코드·다른 출처 403·큰 본문 413·기록에 이름과 서명이 없음) · `pnpm e2e`(`consent.spec.ts` 8 — 열기·칸 수·빠진 것·읽는 사이 지병이 더해짐·보냈어요·끊은 링크·폭 320·스크립트 끔) |
-| CI (GitHub Actions) | 푸시마다 바뀐 영역의 워크플로만 돈다 — `backend.yml`(구조 계약·단위·통합), `web.yml`(Vitest·빌드·`check:server`), `app.yml`(analyze·test, 골든 비교 끔). Actions 화면에서 손으로도 돌린다 |
+| CI (GitHub Actions) | 푸시마다 바뀐 영역의 워크플로만 돈다 — `backend.yml`(구조 계약·린트·형 검사·단위·통합), `web.yml`(Vitest·빌드·`check:server`), `app.yml`(analyze·test, 골든 비교 끔). Actions 화면에서 손으로도 돌린다 |
 
 - CI 는 우분투 러너만 쓴다(비공개 저장소라 무료 분이 월 2,000분이고 macOS 는 10배로 깎인다). 작업마다 시간 상한(백엔드 30분·웹과 앱 20분)이 있고 같은 브랜치에 새로 푸시하면 앞선 실행을 취소한다. 백엔드의 `.env`·`.env.auth`는 `generate_dev_env.py`로 실행마다 새로 만드는 일회용이다. 앱 골든은 맥에서 만들어 리눅스와 글꼴 렌더링이 달라서 CI 는 `--dart-define=SKIP_GOLDEN_COMPARE=true`로 비교만 끈다(`app/test/flutter_test_config.dart`) — 골든은 로컬에서 본다. 맥의 Flutter 를 올리면 `app.yml`의 `flutter-version`도, pnpm 은 `web/package.json`의 `packageManager`를 따른다.
 - 통합 테스트는 별도 데이터베이스 `chagocnote_test`를 쓴다. 개발 데이터를 건드리지 않는다. pytest가 세션마다 한 번 `scripts/prepare_test_db.py`를 돌려 스키마를 비우고 `alembic upgrade head`로 다시 만든다. 테스트 사이에는 시드 표(`roles`, `permissions`, `role_permissions`, `pet_condition_types`)와 마이그레이션 버전 표(`alembic_version`)를 뺀 모든 표를 비운다.
@@ -100,3 +102,42 @@
 
 - 앱의 문진표 시뮬레이터 흐름(`app/integration_test/intake_flow_test.dart`, 6단계)은 준비(`infra/` 에서 `bash ../app/tool/prepare_intake_flow.sh`)가 매장과 **보호자가 미리 낸 답 하나**(12살 — 문진표 끝의 동의서에 서명해 낸다, ⑪-C1b)를 만든다(공개 제출 1번 — 횟수 제한에 든다). 흐름이 그 답을 등록해 없애므로 **기기마다 준비를 새로 돌린다**. 공유 시트는 받은 글을 적어 두는 것으로 갈아 끼운다. 캡처에는 개발 DB 의 가짜 이름·번호가 찍힌다 — 저장소에 넣지 않는다.
 - 앱의 서류 시뮬레이터 흐름(`app/integration_test/forms_flow_test.dart`, 6단계)은 준비(`infra/` 에서 `bash ../app/tool/prepare_forms_flow.sh`)가 노령 아이 하나만 만들고, 흐름이 예약을 잡는다 — **기기마다 준비를 새로 돌린다**(예약·설정을 바꾼다). 공유 시트는 받은 글을 적어 두는 것으로 갈아 끼운다. 서류 설정은 게으른 목록이라 아래의 칩은 `reveal` 로 내려서 본다. **예약을 저장하는 흐름은 모두 저장 뒤 보낼 것 시트를 닫아야 한다**(`flow_kit.dart` 의 `closeBundle` — `visit_flow`·`draft_flow` 는 같은 이름의 자체 도우미). 캡처에는 개발 DB 의 서류 주소가 찍힌다 — 저장소에 넣지 않는다.
+
+## 린트와 형 검사 (2026-12-19)
+
+두 도구는 개발용이다 — `backend/requirements-dev.in`(→ `requirements-dev.txt`, 실행 의존성을 제약으로 건다)에 있고 개발 이미지(`infra/docker/Dockerfile`)만 깐다. 실행 의존성 `requirements.txt` 는 그대로다. pyright 는 node 를 휠(`nodejs-wheel-binaries`)로 받고 본체를 패키지에 담고 있어 실행할 때 내려받지 않는다. 판을 올리면 기본 규칙이 바뀌니 올린 뒤 둘을 다시 돌린다.
+
+CI 에는 지금 0 인 규칙만 건다. 무시 주석을 뿌려 0 을 만들지 않고, 개수가 남은 규칙은 설정에서 끈다. 남은 규칙을 0 으로 만들면 설정에서 빼서 건다.
+
+처음 잰 수(ruff 0.17.8 기본 규칙 · 대상 판 3.13, pyright 1.1.414 기본 수준, 테스트를 뺀 백엔드 1587개 파일): ruff 1289, pyright 166. 하나하나 보았고 실행하면 틀리거나 죽는 것은 없었다.
+
+걸지 않은 ruff 규칙(`ruff.toml` 의 `ignore`):
+
+| 규칙 | 수 | 무엇 | 가름 |
+|---|---|---|---|
+| I001 | 701 | import 차례 | 모양 |
+| B008 | 490 | 기본값 자리의 함수 호출 — FastAPI 의 `Depends()` 관용 | 모양 |
+| UP017 | 29 | `timezone.utc` 대신 `datetime.UTC` | 모양 |
+| C408 | 27 | `dict(...)` 대신 `{}` | 모양 |
+| UP037 | 15 | 따옴표 친 형 표기 | 모양 |
+| BLE001 | 7 | `except Exception` — 디스패처·색인기 루프와 제공자 해제가 일부러 잡는 곳 | 고치면 좋은 것 |
+| RUF100 | 7 | 쓰이지 않는 `noqa` | 모양 |
+| B006 | 5 | 기본값 자리의 `[]` — FastAPI 쿼리 칸, 읽기만 한다 | 고치면 좋은 것 |
+| UP043 | 2 | 기본값과 같은 형 인자(`AsyncGenerator[…, None]`) | 모양 |
+| RUF009 | 1 | dataclass 기본값 자리의 호출 — 얼어 있는 `ConsentPolicy()` 라 나눠 써도 된다 | 고치면 좋은 것 |
+| UP035 | 1 | `typing.Sequence` 대신 `collections.abc` | 모양 |
+| SIM114 | 1 | 같은 몸통의 `if` 가지 | 모양 |
+| RUF007 | 1 | `zip` 대신 `itertools.pairwise` | 모양 |
+| B009 | 1 | 상수 이름의 `getattr` | 모양 |
+| UP031 | 1 | `%` 문자열 대신 format | 모양 |
+
+걸지 않은 pyright 규칙(`pyrightconfig.json` 의 `"none"`) — 모두 "고치면 좋은 것"이다(형 표기가 실제 값보다 넓거나 좁다):
+
+| 규칙 | 수 | 주로 무엇 |
+|---|---|---|
+| reportArgumentType | 108 | 저장한 뒤라 있는 id·시각을 `int \| None` 으로 넘김, `**kwargs` 로 펼친 이벤트 칸, `from_attributes` 로 바뀌는 pydantic 칸, SQLAlchemy `any_` 의 형 |
+| reportOptionalMemberAccess | 28 | 앞줄의 조건이 지켜 주는 None(`exc.orig.__cause__` 여덟 포함) |
+| reportAttributeAccessIssue | 15 | SQLAlchemy `Result.rowcount`(실제로는 `CursorResult`) 열넷, 하위 클래스마다 있는 `family_pet_ids` |
+| reportReturnType | 13 | SQL 이 NULL 을 걸러 낸 결과를 `int \| None` 으로 보는 것 |
+| reportCallIssue | 2 | 앞에서 None 을 걸러 낸 `sum`·`join` |
+
