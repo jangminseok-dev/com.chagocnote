@@ -207,6 +207,28 @@ async def test_예약을_등록하면_구독자가_디스패처를_깨운다(wir
     assert dispatcher_wakeup._event.is_set()
 
 
+async def test_예약의_아이만_바꾸면_기다리던_접수와_리마인드가_새_아이_이름으로_나간다(wired):
+    """미룬 것 295 — 줄은 보내는 순간 pet_ids 의 이름을 읽는다. 아이만 바꾼 수정도 대기 줄의 아이를 바꾼다(새 줄은 없다)."""
+    shop_id, headers, customer_id, kongi = await _shop(wired)
+    added = await wired.api.post(f"/v1/shops/{shop_id}/customers/{customer_id}/pets", headers=headers,
+                                 json={**PET, "name": "두부"})
+    assert added.status_code == 201, added.text
+    dubu = added.json()["pet"]["pet_id"]
+    starts_at = _at(3, 14)
+    visit_id = await _booked(wired, shop_id, headers, customer_id, kongi, starts_at)
+    changed = await wired.api.put(f"/v1/shops/{shop_id}/visits/{visit_id}", headers=headers, json={
+        "starts_at": starts_at.isoformat(), "pet_id": dubu, "duration_minutes": 60, "menu_ids": [], "memo": None})
+    assert changed.status_code == 200, changed.text
+    assert [(r.kind, r.status) for r in await _rows(wired, shop_id)] == [
+        ("confirm", "scheduled"), ("reminder", "scheduled")]   # 변경 안내도 새 줄도 없다
+
+    gateway = FakeGateway()
+    await _run_once(wired, gateway, _now())
+    await _run_once(wired, gateway, _at(2, 18).astimezone(timezone.utc) + timedelta(seconds=1))
+    assert [(m.provider_template_id, m.variables["대상"]) for m in gateway.sent_messages] == [
+        ("KA01TP0001", "두부"), ("KA01TP0002", "두부")]
+
+
 async def test_루프가_부르는_run_once_는_세션을_열어_조립하고_한_번_돈다(wired, monkeypatch):
     """core.database.session_scope 로 연 세션 + 프로세스의 게이트웨이(여기선 Fake 로 바꿈)."""
     gateway = FakeGateway()

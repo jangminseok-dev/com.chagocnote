@@ -2,7 +2,7 @@ from dataclasses import replace
 import pytest
 
 from hub.app.dtos.shop_profile import ShopProfile
-from hub.app.dtos.visit_events import VisitRescheduled
+from hub.app.dtos.visit_events import VisitPetChanged, VisitRescheduled
 from hub.app.errors import FamilyPetNotFoundError
 from visit.app.dtos.update_visit_dto import UpdateVisitCommand
 from visit.app.use_cases.update_visit_interactor import UpdateVisitInteractor
@@ -136,8 +136,29 @@ async def test_시각을_바꾸면_전후_시각을_실은_VisitRescheduled_를_
 async def test_메모만_바꾸면_발행하지_않는다():
     _, visits, _, interactor, events = _setup()
     kong = visits.seed(customer_id=1, pet_id=101, starts_at=kst(10, 2, 14))
-    await interactor.update_visit(_command(kong, pet_id=102, memo="발톱"))
+    await interactor.update_visit(_command(kong, memo="발톱"))
     assert events.published == []
+
+
+async def test_아이만_바꾸면_새_아이를_실은_VisitPetChanged_를_쓴_뒤에_발행한다():
+    """미룬 것 295 — 기다리던 안내가 옛 아이 이름으로 나가지 않게. 보호자에게 따로 알리지는 않는다(notification 이 정한다)."""
+    journal, visits, _, interactor, events = _setup()
+    kong = visits.seed(customer_id=1, pet_id=101, starts_at=kst(10, 2, 14))
+    await interactor.update_visit(_command(kong, pet_id=102, memo="발톱"))
+    [event] = events.published
+    assert isinstance(event, VisitPetChanged)
+    assert (event.ctx, event.visit_id, event.customer_id, event.pet_id, event.starts_at, event.occurred_at,
+            event.family_pet_ids) == (ctx(), kong.id, 1, 102, kst(10, 2, 14), NOW, (102,))
+    names = [entry[0] for entry in journal]
+    assert names.index("update_visit") < names.index("publish")
+
+
+async def test_시각과_아이를_함께_바꾸면_새_아이를_실은_VisitRescheduled_하나다():
+    _, visits, _, interactor, events = _setup()
+    kong = visits.seed(customer_id=1, pet_id=101, starts_at=kst(10, 2, 14))
+    await interactor.update_visit(_command(kong, starts_at=kst(10, 3, 11), pet_id=102))
+    [event] = events.published
+    assert isinstance(event, VisitRescheduled) and event.pet_id == 102
 
 
 async def test_수정이_실패하면_발행하지_않는다():

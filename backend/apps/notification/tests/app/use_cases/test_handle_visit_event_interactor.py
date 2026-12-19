@@ -7,6 +7,7 @@ import pytest
 from hub.app.dtos.visit_events import (
     VisitCanceled,
     VisitClosed,
+    VisitPetChanged,
     VisitReportIssued,
     VisitReportRevoked,
     VisitRescheduled,
@@ -827,3 +828,40 @@ async def test_함께_완료한_둘째_아이의_주기가_더_길면_묶음의_
                                   cycle_source="manual"))
     assert world.pending() == [(NEXT_VISIT, kst(11, 4, 18))]
     assert world.only(NEXT_VISIT).variables["interval_weeks"] == "3"
+
+
+# --- 예약의 아이만 바꾸기(미룬 것 295) — 대기 줄의 아이를 바꾸고 새 줄은 없다 ----------------------------------------------
+
+async def test_아이만_바꾸면_대기_중인_접수와_리마인드가_새_아이를_싣고_새_줄은_없다():
+    world = _World()
+    await world.handle(_event(VisitReserved, visit_id=7, pet_id=101))
+    await world.handle(_one(VisitPetChanged, 7, 102))
+    assert world.pending(7) == [(CONFIRM, NOW), (REMINDER, REMIND_AT)]
+    for kind in (CONFIRM, REMINDER):
+        row = world.only(kind)
+        assert (row.pet_id, row.variables["pet_ids"], row.variables["pet_visits"]) == (102, "102", "102:7")
+
+
+async def test_묶음의_한_마리만_바꾸면_묶음_줄에서_그_이름만_바뀐다():
+    world = await _booked_pair()
+    await world.handle(_one(VisitPetChanged, 8, 103))
+    reminder = world.only(REMINDER)
+    assert (reminder.visit_id, reminder.pet_id, reminder.variables["pet_ids"], reminder.variables["pet_visits"]) == (
+        7, 101, "101,103", "101:7,103:8")
+    assert world.pending(8) == []
+
+
+async def test_이미_나간_줄과_지금_나가는_줄은_아이를_바꾸지_않는다():
+    world = _World()
+    await world.handle(_event(VisitReserved, visit_id=7, pet_id=101))
+    _set_status(world, world.only(CONFIRM), SENT)
+    _set_status(world, world.only(REMINDER), SENDING)
+    await world.handle(_one(VisitPetChanged, 7, 102))
+    assert [m.variables["pet_ids"] for m in world.messages.rows.values()] == ["101", "101"]
+
+
+async def test_아이만_바꾼_변경_안내_대기_줄도_새_아이를_싣는다():
+    world = _World()
+    await world.handle(_event(VisitRescheduled, visit_id=7, pet_id=101, starts_at=MOVED, previous_starts_at=STARTS))
+    await world.handle(_one(VisitPetChanged, 7, 102, starts_at=MOVED))
+    assert world.only(CHANGE).variables["pet_ids"] == "102"

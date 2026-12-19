@@ -40,6 +40,13 @@ class VisitRescheduled(VisitEvent):
 
 
 @dataclass(frozen=True)
+class VisitPetChanged(VisitEvent):
+    """예약됨인 방문의 아이만 바뀌었다(시각은 그대로 — 시각도 바뀌면 VisitRescheduled 하나다). pet_id 는 새 아이이고
+    보호자만의 방문이 되면 None. 아직 안 나간 안내가 새 아이 이름으로 나가게 하는 데 쓴다 — 보호자에게 따로 알리지 않는다."""
+    family_pet_ids: tuple[int, ...] = ()
+
+
+@dataclass(frozen=True)
 class VisitCanceled(VisitEvent):
     reason: str               # "customer_request" | "shop_reason" (visit.domain.entities.visit.CANCEL_REASONS 와 같은 값)
     # ⑭ `이후 전부` 에서 가장 가까운 회차가 아닌 방문이면 True — 취소 안내 없이 대기 줄만 거둔다.
