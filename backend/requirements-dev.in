@@ -1,0 +1,5 @@
+# 개발 도구 — 실행에는 쓰지 않는다. 개발 이미지(infra/docker/Dockerfile)만 깐다.
+# 실행 의존성과 같은 판을 쓰도록 requirements.txt 를 제약으로 건다.
+-c requirements.txt
+ruff
+pyright[nodejs]
