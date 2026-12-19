@@ -323,9 +323,22 @@ test('보내는 동안 두 번 누르면 한 번만 나간다', async () => {
 test('개인정보 안내에 무엇을 왜 받고 언제 지우는지가 적혀 있다', () => {
   render(<IntakeForm form={{ ...FORM, keep_days: 14 }} token={TOKEN} />)
   const notice = screen.getByTestId('privacy')
-  expect(notice).toHaveTextContent('보호자 이름·전화번호')
+  expect(notice).toHaveTextContent('받는 것: 보호자 이름·전화번호, 아이의 이름·종류·품종·성별·중성화 여부·나이·몸무게·건강 상태와 적어 주신 글')
+  expect(notice).not.toHaveTextContent('서명')   // 끝의 동의서가 붙지 않았다
   expect(notice).toHaveTextContent('Hiss Haus')
   expect(notice).toHaveTextContent('14일')
+})
+
+test('개인정보 안내는 동의하지 않을 수 있고 그러면 문진표를 보낼 수 없다고 알린다', () => {
+  render(<IntakeForm form={FORM} token={TOKEN} />)
+  expect(screen.getByTestId('privacy')).toHaveTextContent('동의는 하지 않으셔도 돼요. 다만 동의하지 않으면 문진표를 보낼 수 없어요')
+})
+
+test('보호자 칸을 묻지 않는 링크의 개인정보 안내는 보호자를 받는다고 적지 않는다', () => {
+  render(<IntakeForm form={{ ...FORM, mode: 'add_pet', guardian_needed: false, fields: ['sex'] }} token={TOKEN} />)
+  const notice = screen.getByTestId('privacy')
+  expect(notice).toHaveTextContent('받는 것: 아이의 이름·성별·건강 상태와 적어 주신 글')
+  expect(notice).not.toHaveTextContent('보호자')
 })
 
 // ── 문진표 끝의 동의서(⑪-C1b) ─────────────────────────────────────────────────────────────
@@ -343,6 +356,12 @@ function signConsent() {
   fireEvent.click(screen.getByRole('button', { name: '서명하기' }))
   fireEvent.click(screen.getByLabelText('위 내용을 읽었고 동의해요'))
 }
+
+test('끝의 동의서가 붙으면 개인정보 안내에 서명하는 분의 이름과 서명도 받는다고 적는다', () => {
+  render(<IntakeForm form={FORM} token={TOKEN} />)
+  fillSenior()
+  expect(screen.getByTestId('privacy')).toHaveTextContent('적어 주신 글, 동의서에 서명하는 분의 이름과 서명')
+})
 
 test('노령이면 문진표 아래에 동의서가 나타나고 서명하는 분의 이름은 보호자 이름으로 채워져 있다', () => {
   render(<IntakeForm form={FORM} token={TOKEN} />)

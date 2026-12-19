@@ -92,6 +92,17 @@ function ageOn(draft: IntakeDraft, today: Date): number | null {
   return null
 }
 
+/** 개인정보 안내에 적는 아이의 칸 — 문진표에 나오는 차례다. 이름과 지병(건강 상태)은 늘 묻는다. */
+const PET_ITEMS: [string, string][] = [
+  ['species', '종류'], ['breed', '품종'], ['sex', '성별'], ['neutered', '중성화 여부'], ['birth', '나이'], ['weight', '몸무게'],
+]
+
+/** 개인정보 안내의 "받는 것" 가운데 아이 쪽(미룬 것 482). 이 링크의 켜진 칸 그대로다 — 매장이 끈 칸은 받지 않는다. */
+export function petItemsOf(fields: readonly string[]): string {
+  const items = ['이름', ...PET_ITEMS.filter(([code]) => fields.includes(code)).map(([, label]) => label), '건강 상태']
+  return items.join('·')
+}
+
 /**
  * 끝의 동의서에 붙는 토막(⑪-C1b). 빈 목록이면 동의서가 없다 — 백엔드 `intake_consent.consent_parts` 와 같은 규칙이다.
  * 노령(매장의 노령 나이 이상)이거나 지병을 골랐거나 매장이 `모든 아이에게` 를 켰을 때. 나이 칸을 껐거나 모르면 노령이 아니다.
