@@ -62,7 +62,7 @@
 - 실제 카카오·애플 웹 로그인 연결, 배포(사용자가 풀 때).
 - 전화번호 확인(`verified_by` 값 추가), 웹 로그인 유지(인증에서 웹 세션 분리).
 - 보호자 수신 설정·차단 플래그.
-- 보호자 읽기 경로가 반드시 `get_guardian_context` 를 거친다는 구조 테스트(`route_inspection` 의 매장 경로 짝)는 아직 없다 — 보호자 읽기를 더할 때 함께 둔다.
+- ~~보호자 읽기 경로가 반드시 `get_guardian_context` 를 거친다는 구조 테스트(`route_inspection` 의 매장 경로 짝)는 아직 없다 — 보호자 읽기를 더할 때 함께 둔다.~~ 2026-12-19 닫았다(미룬 것 342, 82c29822) — `/v1/me/guardian/` 아래 경로는 가드를 거치거나, 연결의 주인을 유스케이스에서 스스로 확인하는 guardian 의 관리 경로 목록(`route_inspection._GUARDIAN_SELF_CHECKED_ROUTES`, METHOD path)에 있어야 한다.
 - 0014 의 `downgrade` 는 돌려 보지 않았다.
 
 ### ⑦-2 웹·⑦-3 앱이 기댈 API 계약
