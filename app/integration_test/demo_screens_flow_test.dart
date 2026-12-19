@@ -207,7 +207,8 @@ void main() {
       await scrollDown(520);
       await snap('26-record-amounts');
       await home();
-      router.push('/days/${isoDay(DateTime.now())}/wrap-up?kind=unpaid');
+      // 결제를 적지 않은 완료는 어제의 것이다(시연 매장의 오늘은 보여 드리기용으로 다 적혀 있다).
+      router.push('/days/${isoDay(DateTime.now().subtract(const Duration(days: 1)))}/wrap-up?kind=unpaid');
       await waitFor(find.byKey(const ValueKey('wrap-up-total')));
       // 가짜 금액을 적어 본다 — 저장하지 않는다.
       await t.enterText(find.byKey(const ValueKey('wrap-up-total')), '1234567');
