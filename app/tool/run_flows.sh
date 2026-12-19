@@ -2,7 +2,7 @@
 # 시뮬레이터 흐름(integration_test/*_flow_test.dart)을 iOS 시뮬레이터에서 차례로 돌리고
 # 결과 표(integration_test/flow_results.md)를 고쳐 쓴다.
 #
-#   tool/run_flows.sh                 # 저절로 도는 흐름 전부
+#   tool/run_flows.sh                 # 저절로 도는 흐름 전부(demo 는 빼고)
 #   tool/run_flows.sh record forms    # 이름을 준 것만(이름은 파일 이름에서 _flow_test.dart 를 뗀 것)
 #   DEVICE=<시뮬레이터 UDID> tool/run_flows.sh   # 기기를 고른다(기본은 켜져 있는 첫 시뮬레이터)
 #   FLOW_DEFINES='--dart-define=ONLY=1,2' tool/run_flows.sh visit   # 흐름에 인자를 더 준다(고칠 때 — 결과 표에는
@@ -22,7 +22,8 @@
 #   sales   오늘이 1일이면 BACK=1(지난 달을 본다)
 #   web     보호자 웹(3010)이 떠 있어야 한다 — 받은 링크를 실제로 연다
 #   demo    사장님께 보여 드리는 순서(.superpowers/demo/보여드릴-순서.md)를 따라간다 — 기능을 지키는 흐름이 아니라
-#           보여 드리기 전에 다시 돌려 보는 것이다. 결과 표의 비고 앞에 [시연]이 붙는다. 보호자 웹(3010)이 떠 있어야 하고,
+#           보여 드리기 전에 다시 돌려 보는 것이다. 이름을 줄 때만 돈다(전체 실행은 건너뛰고 표의 줄은 그대로 둔다).
+#           결과 표의 비고 앞에 [시연]이 붙는다. 보호자 웹(3010)이 떠 있어야 하고,
 #           그림은 tool/demo_snaps.py 가 시뮬레이터 화면 그대로 .superpowers/demo/screens/ 에 찍는다(실행마다 비우고 다시)
 #   manual  스크립트가 돌리지 않는다. 까닭은 표의 넷째 칸, 실행법은 그 흐름 파일의 머리
 #   pending 사용자의 결정을 기다린다(되살릴지 걷어낼지) — 돌리지 않는다
@@ -148,6 +149,7 @@ while IFS="|" read -r name prep kind why <&3; do # 목록은 3번으로 읽는�
   case "$kind" in
     manual) [ $# -eq 0 ] && { record "$name" "손으로 돌린다" "" "" "$why"; echo "· $name — 손으로 돌린다"; continue; }
             echo "· $name — 손으로 돌린다($why)"; continue ;;
+    demo) [ $# -eq 0 ] && continue ;;
     pending) record "$name" "결정을 기다린다" "" "" "$why"; echo "· $name — 결정을 기다린다"; continue ;;
   esac
   printf '· %s … ' "$name"
