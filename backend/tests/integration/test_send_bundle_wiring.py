@@ -4,7 +4,7 @@ import logging
 import pytest
 
 from tests.integration.support import error_of
-from tests.integration.test_consent_wiring import SENIOR_YEAR, add_pet, count, send, sign_here
+from tests.integration.test_consent_wiring import PNG_B64, SENIOR_YEAR, add_pet, count, send, sign_here
 from tests.integration.test_visit_checks_wiring import (
     HEART, _at, _book, _day, _family, _move, _pet, _shop, _staff,
 )
@@ -146,6 +146,63 @@ async def test_이미_보낸_링크가_있으면_묶음은_그것을_쓰고_새�
     got = (await bundle(wired, shop_id, headers, visit_id)).json()
 
     assert got["created_form_id"] is None and sent["url"] in got["parts"][1]["text"]
+
+
+# --- 한 아이에게 보낸 링크와 가족 묶음(미룬 것 456) — 보낸 링크는 조용히 죽지 않는다 ------------------------------------
+
+async def _sent_to_kong_then_family_bundle(wired):
+    """콩이에게만 링크를 보낸 뒤 콩이·보리(둘 다 노령)의 가족 예약을 저장해 묶음을 연다."""
+    shop_id, headers, _ = await _shop(wired)
+    customer_id, kong = await _family(wired, shop_id, headers, _pet(birth_year=SENIOR_YEAR))
+    bori = await add_pet(wired, shop_id, headers, customer_id, _pet(name="보리", birth_year=SENIOR_YEAR))
+    old = (await send(wired, shop_id, headers, kong)).json()
+    booked = await wired.api.post(f"/v1/shops/{shop_id}/visits", headers=headers, json={
+        "customer_id": customer_id, "pet_ids": [kong, bori], "starts_at": _at(2, 11)})
+    assert booked.status_code == 201, booked.text
+    opened = await bundle(wired, shop_id, headers, booked.json()["visits"][0]["visit_id"])
+    assert kinds(opened) == ["reservation", "consent"]
+    return shop_id, headers, old, opened.json()
+
+
+def _token(url: str) -> str:
+    return url.rsplit("/", 1)[1]
+
+
+async def _open(wired, token):
+    return await wired.api.get("/v1/public/form", headers={"X-Form-Token": token})
+
+
+async def _submit(wired, token):
+    digest = (await _open(wired, token)).json()["doc_digest"]
+    return await wired.api.post("/v1/public/form/consent", headers={"X-Form-Token": token}, json={
+        "doc_digest": digest, "signer_name": "김민지", "signature_png": PNG_B64})
+
+
+async def test_한_아이에게_보낸_링크는_가족_묶음을_열고_나중에로_닫아도_그대로_서명할_수_있다(wired):
+    shop_id, headers, old, opened = await _sent_to_kong_then_family_bundle(wired)
+    assert opened["created_form_id"] is not None and old["url"] not in opened["parts"][1]["text"]
+    # 앱의 [나중에] — 이번에 만든 링크만 끊는다.
+    cut = await wired.api.delete(f"/v1/shops/{shop_id}/forms/{opened['created_form_id']}", headers=headers)
+    assert cut.status_code == 204
+
+    page = await _open(wired, _token(old["url"]))
+    assert page.status_code == 200, page.text
+    assert [pet["name"] for pet in page.json()["pets"]] == ["콩이"]   # 보호자가 받은 그대로
+    assert (await _submit(wired, _token(old["url"]))).status_code == 204
+
+
+async def test_가족_링크로_서명하면_옛_링크는_할_일이_끝나_닫힌다(wired):
+    _, _, old, opened = await _sent_to_kong_then_family_bundle(wired)
+    family = opened["parts"][1]["text"].split("/f/", 1)[1].split()[0]
+    assert (await _submit(wired, family)).status_code == 204
+    assert (await _open(wired, _token(old["url"]))).status_code == 410   # 콩이는 서명했다
+
+
+async def test_옛_링크로_서명하면_가족_링크에는_보리만_남는다(wired):
+    _, _, old, opened = await _sent_to_kong_then_family_bundle(wired)
+    assert (await _submit(wired, _token(old["url"]))).status_code == 204
+    family = opened["parts"][1]["text"].split("/f/", 1)[1].split()[0]
+    assert [pet["name"] for pet in (await _open(wired, family)).json()["pets"]] == ["보리"]
 
 
 # --- ⑭ 반복 예약 -------------------------------------------------------------------------------------------------------

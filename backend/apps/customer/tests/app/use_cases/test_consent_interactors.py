@@ -60,7 +60,8 @@ async def test_보낼_때_고객_행을_먼저_잠그고_요청을_만든다():
     view = await _issue(pets, signatures, forms).issue_consent_form(
         IssueConsentFormCommand(ctx=ctx(member_id=42), pet_ids=(pet.id,)))
 
-    assert [entry[0] for entry in journal] == ["lock_customer", "lock_forms", "lock_forms", "create_form"]
+    # 앞서 보낸 링크에서 아이를 덜어 내지 않으므로 살아 있는 요청은 한 번만 읽는다(미룬 것 456).
+    assert [entry[0] for entry in journal] == ["lock_customer", "lock_forms", "create_form"]
     assert view.created and view.url.startswith("https://web.test/f/") and len(view.url.rsplit("/", 1)[1]) == 43
     assert view.expires_on == (NOW + timedelta(days=14)).date()
     assert forms.rows[view.form_id].created_by_member_id == 42

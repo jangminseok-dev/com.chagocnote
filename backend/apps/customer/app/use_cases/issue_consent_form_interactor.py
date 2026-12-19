@@ -11,7 +11,7 @@ from customer.app.ports.input.issue_consent_form_use_case import IssueConsentFor
 from customer.app.ports.output.consent_form_repository import ConsentFormRepository
 from customer.app.ports.output.consent_signature_repository import ConsentSignatureRepository
 from customer.app.ports.output.pet_repository import PetRepository
-from customer.app.services.consent_forms import drop_pets, form_url
+from customer.app.services.consent_forms import form_url
 from customer.app.services.consent_reader import read_document
 from customer.app.services.consent_source import ConsentSource
 from customer.domain.entities.consent_form import ConsentForm
@@ -20,7 +20,12 @@ from customer.domain.services.consent_document import base_date
 
 
 class IssueConsentFormInteractor(IssueConsentFormUseCase):
-    """동의서 링크를 보낸다(⑪ 설계 3.1). 아이 하나에 살아 있는 요청은 하나다 — 같은 아이들에게 다시 보내면 같은 링크다."""
+    """동의서 링크를 보낸다(⑪ 설계 3.1). 같은 아이들에게 다시 보내면 같은 링크다.
+
+    그 아이들을 다 담은 살아 있는 요청이 없으면 새 링크를 만들되, 앞서 보낸 링크에서 아이를 빼거나 끊지 않는다
+    (미룬 것 456) — 보호자가 가진 링크가 조용히 죽지 않게. 그래서 한 아이가 살아 있는 요청 둘에 들 수 있다. 어느 쪽으로
+    서명하든 서명이 그 아이를 다른 요청에서 빼고 아이가 남지 않은 요청은 닫는다(consent_signer).
+    """
 
     def __init__(
         self, pets: PetRepository, signatures: ConsentSignatureRepository, forms: ConsentFormRepository,
@@ -59,7 +64,6 @@ class IssueConsentFormInteractor(IssueConsentFormUseCase):
             if command.for_date is not None and (same.for_date is None or same.for_date < on):
                 await self._forms.set_for_date(ctx, same.id, on)
             return self._view(ctx.timezone, same, created=False)
-        await drop_pets(ctx, customer_id, wanted, now, self._forms)
         form = await self._forms.create(
             ctx, customer_id, wanted, new_public_id(), now + timedelta(days=policy.link_days),
             for_date=None if command.for_date is None else on)

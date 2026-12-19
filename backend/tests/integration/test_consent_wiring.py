@@ -102,13 +102,13 @@ async def test_가족_두_마리를_한_요청에_담고_그중_한_마리만_�
     assert (alone.status_code, alone.json()) == (200, both)
     assert await count(wired, "customer_forms") == 1
 
-    # 새 아이가 더해지면 새 링크이고, 옛 링크는 새 링크가 담은 아이를 덜어 낸다.
+    # 새 아이가 더해지면 새 링크이고, 옛 링크는 보낸 그대로 살아 있다(미룬 것 456 — 보호자가 가진 링크가 죽지 않게).
     nabi = await add_pet(wired, shop_id, headers, customer_id, _pet(name="나비", conditions=[ALLERGY]))
     wider = (await send(wired, shop_id, headers, bori, nabi)).json()
     assert wider["form_id"] != both["form_id"]
     listed = (await wired.api.get(f"/v1/shops/{shop_id}/forms", headers=headers)).json()["items"]
     assert {i["form_id"]: [p["pet_id"] for p in i["pets"]] for i in listed} == {
-        both["form_id"]: [kong], wider["form_id"]: [bori, nabi]}
+        both["form_id"]: [kong, bori], wider["form_id"]: [bori, nabi]}
 
 
 async def test_다른_고객의_아이를_섞으면_422_없는_아이는_404(wired):
