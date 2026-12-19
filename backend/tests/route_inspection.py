@@ -13,6 +13,7 @@ from fastapi.dependencies.models import Dependant
 from fastapi.routing import APIRoute, iter_route_contexts
 
 from auth.dependencies.recent_login_guard import require_recent_login
+from core.guardian_guard import get_guardian_context
 from core.security import get_access_claims, get_current_user_id
 from core.shop_guard import get_shop_access_port, get_shop_context
 from platform_admin.dependencies.operator_guard import require_operator
@@ -23,6 +24,16 @@ _RECENT_LOGIN_PREFIXES = ("/v1/auth/identities", "/v1/auth/account")
 _PUBLIC_ROUTES = {
     "GET /v1/public/report", "POST /v1/public/report/viewed",
     "GET /v1/public/form", "POST /v1/public/form/consent", "POST /v1/public/form/intake",
+}
+# 보호자 경로(/v1/me/guardian/) 가운데 get_guardian_context 를 거치지 않는 것 — guardian 스포크가 연결 표를
+# 직접 다루며 유스케이스 안에서 연결의 주인(user_id)을 확인한다. 매장 기록을 읽는 보호자
+# 경로는 여기에 적지 않는다. 새 보호자 경로는 가드를 거치거나, 연결을 스스로 확인하는 경로면 여기에 적는다.
+_GUARDIAN_SELF_CHECKED_ROUTES = {
+    "GET /v1/me/guardian/myself",
+    "POST /v1/me/guardian/links", "GET /v1/me/guardian/links", "DELETE /v1/me/guardian/links/{link_id}",
+    "POST /v1/me/guardian/links/{link_id}/family-invites", "POST /v1/me/guardian/family-links",
+    "GET /v1/me/guardian/links/{link_id}/family", "DELETE /v1/me/guardian/links/{link_id}/family",
+    "DELETE /v1/me/guardian/links/{link_id}/family/{family_id}",
 }
 # 로그인한 사용자를 읽는 의존성. require_recent_login 도 get_access_claims 위에 선다.
 _LOGIN = {get_access_claims, get_current_user_id}
@@ -79,6 +90,9 @@ def find_route_violations(app: FastAPI) -> list[str]:
             violations.append(f"{path}: 운영자 표면인데 require_operator 를 거치지 않는다")
         if path.startswith(_RECENT_LOGIN_PREFIXES) and require_recent_login not in calls:
             violations.append(f"{path}: 민감한 계정 경로인데 require_recent_login 을 거치지 않는다")
+        if (path.startswith("/v1/me/guardian/") and get_guardian_context not in calls
+                and not _names(ctx) <= _GUARDIAN_SELF_CHECKED_ROUTES):
+            violations.append(f"{path}: 보호자 경로인데 get_guardian_context 를 거치지 않는다")
         if path.startswith("/v1/public/"):
             if not _names(ctx) <= _PUBLIC_ROUTES:
                 violations.append(f"{path}: 공개 경로인데 허용 목록에 없다")
