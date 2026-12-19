@@ -14,6 +14,7 @@ const ALLOWED = [
   ['components/IntakeForm.tsx', '받는 것: 보호자 이름·전화번호', LAW],
   ['components/IntakeForm.tsx', '개인정보 수집·이용에 동의해요', LAW],
   ['lib/intake.ts', '개인정보 수집·이용 안내에 동의해 주세요', LAW],
+  ['lib/intake.ts', "return items.join('·')", LAW],
   ['components/IntakeForm.tsx', "shownConditions.join('·')", '화면에 보이지 않는다 — 서명을 다시 받을지 견주는 값이다'],
 ] as const
 

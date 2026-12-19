@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { bodyOf, consentPartsOf, emptyDraft, problemOf, type IntakeDraft } from '../lib/intake'
+import { bodyOf, consentPartsOf, emptyDraft, petItemsOf, problemOf, type IntakeDraft } from '../lib/intake'
 import type { OpenIntake } from '../lib/form'
 
 const FORM: OpenIntake = {
@@ -246,3 +246,12 @@ test('보낼 본문 — 동의서가 붙었을 때만 지문·읽은 토막·이
   expect('consent' in bodyOf(FORM, FULL, true, TODAY)).toBe(false)
 })
 
+
+// ── 개인정보 안내의 받는 것(미룬 것 482) — 이 링크가 실제로 받는 칸 그대로 ────────────────────────────────────
+
+test('개인정보 안내의 아이 쪽 받는 것은 켜진 칸을 문진표의 차례로 담는다', () => {
+  expect(petItemsOf(['species', 'breed', 'sex', 'neutered', 'birth', 'weight', 'dislikes', 'style'])).toBe(
+    '이름·종류·품종·성별·중성화 여부·나이·몸무게·건강 상태')
+  expect(petItemsOf(['weight', 'sex'])).toBe('이름·성별·몸무게·건강 상태')   // 매장이 끈 칸은 받지 않는다
+  expect(petItemsOf([])).toBe('이름·건강 상태')   // 아이 이름과 지병은 늘 묻는다
+})

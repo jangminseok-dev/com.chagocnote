@@ -17,6 +17,7 @@ import 'package:chagocnote/features/visit/api/record_models.dart';
 import 'package:chagocnote/features/visit/screens/program_screen.dart';
 import 'package:chagocnote/features/visit/screens/program_sheets.dart';
 import 'package:chagocnote/features/visit/screens/record_training_section.dart';
+import 'package:chagocnote/features/visit/screens/record_weight_section.dart';
 import 'package:chagocnote/features/visit/state/upload_job.dart';
 import 'package:chagocnote/features/visit/state/upload_queue.dart';
 import 'package:chagocnote/features/visit/state/visit_providers.dart';
@@ -1724,6 +1725,63 @@ void main() {
 
       expect(server.puts, hasLength(2));
       expect((server.puts.last['training'] as Map)['goal'], '고친 목표');
+    });
+
+    // 미룬 것 529 — 다른 기기가 프로그램을 만들며 이 기록을 이으면 서버가 버전을 올린다. 다시 읽은 뒤의 저장이
+    // 화면이 처음 본 (이어지지 않은) 교육 부분을 그대로 보내 이음을 풀면 안 된다.
+    Map<String, dynamic> linkedElsewhere() =>
+        savedWithTraining(programId: 40, programTitle: '산책 교정')..['version'] = 4;
+    const conflict = FakeResponse(
+      statusCode: 409,
+      data: {'code': 'RECORD_VERSION_CONFLICT', 'message': 'x'},
+    );
+
+    testWidgets('다른 기기가 프로그램에 이은 뒤 저장하면 다시 읽은 뒤의 저장이 이음을 풀지 않고 적던 글은 그대로 실린다', (
+      tester,
+    ) async {
+      final server = _Server(record: savedWithTraining());
+      server.putResponses.add(conflict);
+      final (_, closed) = await _open(tester, server, height: tall);
+      await tester.enterText(
+        find.descendant(of: find.byType(RecordWeightSection), matching: find.byType(TextField)),
+        '5.1',
+      );
+      await tester.enterText(_field('careNote'), '고친 메모');
+      await tester.enterText(_field('internalNote'), '고친 내부 메모');
+      await tester.enterText(_field('training-goal'), '고친 목표');
+      await _tap(tester, find.bySemanticsLabel(AppStrings.paymentCard));
+      server.record = linkedElsewhere();
+
+      await _tap(tester, _button(AppStrings.save));
+
+      expect(server.puts, hasLength(2));
+      expect((server.puts.first['training'] as Map)['program_id'], isNull);
+      final last = server.puts.last;
+      expect(last['version'], 4);
+      expect((last['training'] as Map)['program_id'], 40);
+      expect((last['training'] as Map)['goal'], '고친 목표');
+      expect(last['weight_kg'], 5.1);
+      expect(last['care_note'], '고친 메모');
+      expect(last['internal_note'], '고친 내부 메모');
+      expect(last['payment_method'], 'card');
+      expect(find.text(AppStrings.recordProgramLinkedElsewhere), findsOneWidget);
+      expect(closed.closed, isTrue);
+    });
+
+    testWidgets('이 화면에서 고른 프로그램은 다시 읽어도 그대로 보내고 따로 알리지 않는다', (tester) async {
+      final server = _Server(record: savedWithTraining())
+        ..trainingDraft = trainingDraftJson(programs: [draftProgramJson()]);
+      server.putResponses.add(conflict);
+      await _open(tester, server, height: tall);
+      await _tap(tester, programLine());
+      await _tap(tester, find.bySemanticsLabel('입질 없는 미용, 5회차'));
+      server.record = linkedElsewhere();
+
+      await _tap(tester, _button(AppStrings.save));
+
+      expect(server.puts, hasLength(2));
+      expect((server.puts.last['training'] as Map)['program_id'], 31);
+      expect(find.text(AppStrings.recordProgramLinkedElsewhere), findsNothing);
     });
 
     testWidgets('프로그램이 사라져 저장이 막히면 알리고 적던 것은 남는다', (tester) async {

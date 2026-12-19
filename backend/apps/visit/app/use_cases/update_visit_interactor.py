@@ -4,7 +4,7 @@ from collections.abc import Callable
 from datetime import datetime
 
 from hub.app.dtos.search_events import SearchSourceChanged
-from hub.app.dtos.visit_events import VisitRescheduled
+from hub.app.dtos.visit_events import VisitPetChanged, VisitRescheduled
 from hub.app.ports.customer_directory_port import CustomerDirectoryPort
 from hub.app.ports.domain_event_port import DomainEventPort
 from hub.app.ports.shop_profile_port import ShopProfilePort
@@ -70,12 +70,18 @@ class UpdateVisitInteractor(UpdateVisitUseCase):
             ctx, current.id, command.starts_at, command.pet_id, command.duration_minutes, command.menu_ids,
             command.memo,
         )
-        # 시각이 바뀌었을 때만 알린다 — 반려동물·메뉴·메모만 바뀐 것은 보호자에게 알릴 일이 아니다.
+        # 시각이 바뀌면 변경 안내(VisitRescheduled — 새 아이를 싣고 간다). 아이만 바뀌면 안내 없이 기다리던 줄의 아이만
+        # 바꾸게 VisitPetChanged(미룬 것 295). 메뉴·메모만 바뀐 것은 보호자에게 알릴 일이 아니다.
+        family = (updated.pet_id,) if updated.pet_id is not None else ()
         if updated.starts_at != current.starts_at:
             await self._events.publish(VisitRescheduled(
                 ctx=ctx, visit_id=updated.id, customer_id=updated.customer_id, pet_id=updated.pet_id,
                 starts_at=updated.starts_at, occurred_at=now, previous_starts_at=current.starts_at,
-                family_pet_ids=(updated.pet_id,) if updated.pet_id is not None else ()))
+                family_pet_ids=family))
+        elif updated.pet_id != current.pet_id:
+            await self._events.publish(VisitPetChanged(
+                ctx=ctx, visit_id=updated.id, customer_id=updated.customer_id, pet_id=updated.pet_id,
+                starts_at=updated.starts_at, occurred_at=now, family_pet_ids=family))
         # 예약 메모와 방문 날짜가 검색에 든다(⑨) — 시각이 그대로여도 알린다.
         await self._events.publish(SearchSourceChanged(ctx=ctx, scope="visit", ref_id=updated.id))
         warnings = []

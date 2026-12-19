@@ -72,6 +72,9 @@ class RecordTrainingState {
   bool open = false;
   TrainingEdit edit = const TrainingEdit();
 
+  /// 이 화면이 마지막으로 본 서버의 프로그램 연결 — 처음 연 저장된 교육 부분의 것, 버전 충돌로 다시 읽었으면 그때의 것.
+  int? seenProgramId;
+
   /// 이 화면에서 더한 항목의 이름 — 양식을 다시 읽는 것을 기다리지 않고 칩이 보이게 한다.
   final addedLabels = <int, String>{};
 
@@ -108,9 +111,22 @@ class RecordTrainingState {
     // 화면에 열린 저장된 교육 부분은 이 기기가 본 것이다 — 빼고 저장하면 지운다.
     hadSaved = true;
     openWith(editOfSaved(saved), goalText: saved.goal ?? '');
+    seenProgramId = saved.programId;
     note.controller.text = saved.note ?? '';
     nextPlan.controller.text = saved.nextPlan ?? '';
     homework.controller.text = saved.homework ?? '';
+  }
+
+  /// 버전 충돌로 다시 읽은 서버의 교육 부분이 다른 프로그램에 이어져 있으면(다른 기기가 프로그램을 만들며 이었다)
+  /// 그 연결을 따른다 — 이 화면에서 프로그램을 바꾸지 않았을 때만이다(미룬 것 529). 적던 글·고른 것은 그대로다.
+  /// 따랐으면 참.
+  bool followServerProgram(RecordTraining? server) {
+    if (!open || server == null || server.programId == seenProgramId) return false;
+    final untouched = edit.programId == seenProgramId;
+    seenProgramId = server.programId;
+    if (!untouched) return false;
+    edit = edit.withProgram(server.programId);
+    return true;
   }
 
   /// 초안으로 연다. 매장이 끈 목표([goalHidden])에는 초안의 목표를 넣지 않는다 — 보이지 않는 칸에

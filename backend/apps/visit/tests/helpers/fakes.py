@@ -727,7 +727,8 @@ class FakePrograms(TrainingProgramRepository):
     async def attach(self, ctx, program_id, visit_ids):
         for visit_id in visit_ids:
             record = self.records.rows[visit_id]
-            self.records.rows[visit_id] = replace(record, training=replace(record.training, program_id=program_id))
+            self.records.rows[visit_id] = replace(
+                record, training=replace(record.training, program_id=program_id), version=record.version + 1)
         self.journal.append(("attach", program_id, tuple(visit_ids)))
 
     async def recent_sessions(self, ctx, pet_id, before, limit):

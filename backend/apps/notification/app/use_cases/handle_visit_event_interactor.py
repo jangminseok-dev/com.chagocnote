@@ -10,6 +10,7 @@ from hub.app.dtos.visit_events import (
     VisitEvent,
     VisitReportIssued,
     VisitReportRevoked,
+    VisitPetChanged,
     VisitRescheduled,
     VisitReserved,
 )
@@ -21,7 +22,9 @@ from notification.app.ports.output.settings_repository import SettingsRepository
 from notification.app.ports.output.template_repository import TemplateRepository
 from notification.domain.entities.notification_settings import NotificationSettings
 from notification.domain.errors import MessageAlreadyPendingError
-from notification.domain.services.family_group import PET_IDS, PET_VISITS, pet_visits_of, with_pets, without_pets
+from notification.domain.services.family_group import (
+    PET_IDS, PET_VISITS, pet_visits_of, swap_pet, with_pets, without_pets,
+)
 from notification.domain.services.schedule_rules import next_visit_at, next_visit_weeks, reminder_at
 from notification.domain.value_objects.message_kind import CANCEL, CHANGE, CONFIRM, NEXT_VISIT, REMINDER, REPORT
 from notification.domain.value_objects.new_message import NewMessage
@@ -73,6 +76,8 @@ class HandleVisitEventInteractor(HandleVisitEventUseCase):
             await self._reserved(ctx, settings, event, now)
         elif isinstance(event, VisitRescheduled):
             await self._rescheduled(ctx, settings, event, now)
+        elif isinstance(event, VisitPetChanged):
+            await self._pet_changed(ctx, event)
         elif isinstance(event, VisitCanceled):
             await self._canceled(ctx, settings, event, now)
         elif isinstance(event, VisitClosed):
@@ -112,6 +117,17 @@ class HandleVisitEventInteractor(HandleVisitEventUseCase):
         # `이후 전부` 의 나머지 회차(⑭ quiet)는 변경 안내 없이 리마인드만 — 안내는 가장 가까운 회차 한 통이다.
         if not event.quiet and await self._allowed(ctx, settings, CHANGE):
             await self._create_for_group(ctx, event, CHANGE, now, previous_starts_at=_iso(event.previous_starts_at))
+
+    async def _pet_changed(self, ctx: ShopContext, event: VisitPetChanged) -> None:
+        """예약의 아이만 바뀌었다 — 아직 안 나간(scheduled) 접수·리마인드·변경 안내에서 이 방문의 아이를 새 아이로 바꾼다.
+        보내는 순간 pet_ids 의 이름을 읽으므로 옛 아이 이름이 나가지 않는다. 새 줄은 만들지 않는다(보호자에게 따로
+        알리지 않는다). 이미 나간·지금 나가는 줄은 그대로다."""
+        rows = await self._messages.list_scheduled_for_group(
+            ctx, event.customer_id, _iso(event.starts_at), (CONFIRM, REMINDER, CHANGE))
+        for m in rows:
+            edit = swap_pet(m, event.visit_id, event.pet_id)
+            if edit is not None:
+                await self._messages.rewrite_scheduled(ctx, m.id, edit.variables, m.visit_id, edit.pet_id)
 
     async def _canceled(self, ctx: ShopContext, settings: NotificationSettings, event: VisitCanceled, now: datetime):
         kept = await self._leave_group(ctx, event, event.starts_at, "visit_canceled", _GROUP_KINDS, keep_stranded=True)

@@ -160,3 +160,30 @@ async def test_무지개다리_아이에게는_프로그램을_만들_수_없고
     assert ended.status_code == 200, ended.text
     assert ended.json()["active"] is False
 
+
+
+async def test_프로그램을_만들며_이은_기록의_버전이_올라_오래_연_화면의_저장은_409(wired, media_storage):
+    """미룬 것 529 — 이음은 기록을 바꾼 것이다. 이음 전에 읽은 버전으로 저장하면 이음을 조용히 풀지 않고 409 다."""
+    shop_id, o, _ = await _shop(wired)
+    customer_id, pet_id = await _family(wired, shop_id, o)
+    base = f"/v1/shops/{shop_id}"
+    visit_id = await _started_visit(wired, shop_id, o, customer_id, pet_id, days=-2)
+    written = await _write_record(wired, shop_id, o, visit_id, {"note": "처음 회차"})
+    assert written.status_code == 200, written.text
+    opened = written.json()["version"]   # 다른 기기의 기록 화면이 들고 있는 버전
+
+    created = await wired.api.post(f"{base}/pets/{pet_id}/training-programs", headers=o, json={"name": None})
+    assert created.status_code == 201, created.text
+    program_id = created.json()["id"]
+    assert [s["visit_id"] for s in created.json()["sessions"]] == [visit_id]
+
+    stale = await _write_record(wired, shop_id, o, visit_id, {"program_id": None, "note": "고친 회차"},
+                                version=opened)
+    assert error_of(stale) == (409, "RECORD_VERSION_CONFLICT")
+    fresh = (await wired.api.get(f"{base}/visits/{visit_id}", headers=o)).json()["record"]
+    assert (fresh["version"], fresh["training"]["program_id"]) == (opened + 1, program_id)   # 이음은 남았다
+    retried = await _write_record(wired, shop_id, o, visit_id, {"program_id": program_id, "note": "고친 회차"},
+                                  version=fresh["version"])
+    assert retried.status_code == 200, retried.text
+    detail = (await wired.api.get(f"{base}/training-programs/{program_id}", headers=o)).json()
+    assert [s["visit_id"] for s in detail["sessions"]] == [visit_id]

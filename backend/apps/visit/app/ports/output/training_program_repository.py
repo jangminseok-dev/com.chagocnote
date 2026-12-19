@@ -51,7 +51,7 @@ class TrainingProgramRepository(ABC):
 
     @abstractmethod
     async def attach(self, ctx: ShopContext, program_id: int, visit_ids: Sequence[int]) -> None:
-        """그 방문들의 교육 부분을 프로그램에 잇는다."""
+        """그 방문들의 교육 부분을 프로그램에 잇고 이은 기록의 버전을 올린다."""
 
     @abstractmethod
     async def recent_sessions(self, ctx: ShopContext, pet_id: int, before: datetime, limit: int) -> list[Session]:

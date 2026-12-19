@@ -73,3 +73,27 @@ def with_pets(
         visits[pet_id] = visit_id
     variables = _written(message.variables, set(current) | set(pet_ids), visits)
     return None if variables == dict(message.variables) else variables
+
+
+def swap_pet(message: NotificationMessage, visit_id: int, pet_id: int | None) -> GroupEdit | None:
+    """방문 visit_id 의 아이를 pet_id 로 바꾼다(None 이면 빼기만). 예약의 아이만 바꾼 수정이 쓴다 — 줄은 제자리다.
+
+    옛 아이는 그 줄이 이 방문의 것으로 적어 둔 아이다(pet_visits 의 짝, 줄이 이 방문에 달려 있으면 줄의 pet_id).
+    줄이 이 방문을 모르거나 바뀐 것이 없으면 None."""
+    visits = pet_visits_of(message.variables)
+    on_row = message.visit_id == visit_id
+    old = {p for p, v in visits.items() if v == visit_id}
+    if on_row and message.pet_id is not None:
+        old.add(message.pet_id)
+    if not old and not on_row:
+        return None
+    pets = {p for p in pet_ids_of(message.variables, message.pet_id) if p not in old}
+    visits = {p: v for p, v in visits.items() if p not in old}
+    if pet_id is not None:
+        pets.add(pet_id)
+        visits[pet_id] = visit_id
+    variables = _written(message.variables, pets, visits)
+    row_pet = pet_id if on_row else message.pet_id
+    if variables == dict(message.variables) and row_pet == message.pet_id:
+        return None
+    return GroupEdit(variables, message.visit_id, row_pet, emptied=False, stranded=False)

@@ -134,6 +134,26 @@ def test_로그인이나_매장_확인을_거치는_공개_경로를_잡는다(d
     assert find_route_violations(app) == ["/v1/public/report: 공개 경로인데 로그인이나 매장 확인을 거친다"]
 
 
+def test_get_guardian_context_를_거치지_않는_보호자_경로를_잡는다():
+    violations = find_route_violations(_app_with("/v1/me/guardian/links/{link_id}/thing", get_current_user_id))
+    assert violations == [
+        "/v1/me/guardian/links/{link_id}/thing: 보호자 경로인데 get_guardian_context 를 거치지 않는다"]
+
+
+def test_get_guardian_context_를_거치는_보호자_경로는_잡지_않는다():
+    from core.guardian_guard import get_guardian_access_port, get_guardian_context
+
+    app = _app_with("/v1/me/guardian/links/{link_id}/thing", get_guardian_context)
+    app.dependency_overrides[get_guardian_access_port] = lambda: None
+    assert find_route_violations(app) == []
+
+
+def test_연결을_스스로_확인하는_guardian_의_경로라도_메서드가_다르면_잡는다():
+    """허용 목록은 "METHOD path" 로 본다 — 같은 주소에 새 메서드를 더해도 가드를 빠뜨리면 걸린다."""
+    violations = find_route_violations(_app_with("/v1/me/guardian/links/{link_id}", get_current_user_id))
+    assert violations == ["/v1/me/guardian/links/{link_id}: 보호자 경로인데 get_guardian_context 를 거치지 않는다"]
+
+
 def test_로그인_없이_열리는_경로를_센다():
     app = _app_with("/v1/thing", get_current_user_id)
 

@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react'
 import { CONSENT_PART_TITLES, type OpenIntake } from '../lib/form'
-import { BREEDS, bodyOf, consentPartsOf, emptyDraft, type IntakeDraft, localDay, problemOf } from '../lib/intake'
+import { BREEDS, bodyOf, consentPartsOf, emptyDraft, type IntakeDraft, localDay, petItemsOf, problemOf } from '../lib/intake'
 import styles from './Intake.module.css'
 import { SignaturePad } from './SignaturePad'
 
@@ -366,9 +366,14 @@ export function IntakeForm({ form, token }: { form: OpenIntake; token: string })
       <section className={styles.privacy} data-section="privacy" data-testid="privacy">
         <h2>개인정보 수집·이용 안내</h2>
         <ul>
-          <li>받는 것: 보호자 이름·전화번호, 아이의 이름·품종·나이·몸무게·건강 상태와 적어 주신 글</li>
+          {/* 받는 것은 이 링크가 실제로 묻는 칸 그대로다 — 보호자 칸을 묻지 않으면 빼고, 끝의 동의서가 붙으면 서명을 더한다. */}
+          <li>
+            {form.guardian_needed ? '받는 것: 보호자 이름·전화번호, ' : '받는 것: '}아이의 {petItemsOf(form.fields)}와 적어 주신 글
+            {consentParts.length > 0 && ', 동의서에 서명하는 분의 이름과 서명'}
+          </li>
           <li>쓰는 곳: {form.shop.name}의 미용 예약과 안전한 미용</li>
           <li>지우는 때: {form.shop.name}에서 확인해 등록하기 전에는 {form.keep_days}일 뒤에 지워요. 등록한 뒤에는 매장에 지워 달라고 하실 수 있어요</li>
+          <li>동의는 하지 않으셔도 돼요. 다만 동의하지 않으면 문진표를 보낼 수 없어요</li>
         </ul>
         <div className={styles.agree} data-field="agreed">
           <input id={`${id}-agree`} type="checkbox" checked={draft.agreed} onChange={(e) => set({ agreed: e.target.checked })} />

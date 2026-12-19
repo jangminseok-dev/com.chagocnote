@@ -13,7 +13,7 @@ from visit.adapter.outbound.orm.training_orm import (
     TrainingProgramReactionOrm,
     VisitTrainingRecordOrm,
 )
-from visit.adapter.outbound.orm.visit_orm import VisitOrm
+from visit.adapter.outbound.orm.visit_orm import VisitOrm, VisitRecordOrm
 from visit.adapter.outbound.pg.visit_record_pg_repository import VisitRecordPgRepository
 from visit.app.ports.output.training_program_repository import TrainingProgramRepository
 from visit.domain.entities.training import Reaction, Session, TrainingProgram
@@ -134,12 +134,19 @@ class TrainingProgramPgRepository(TrainingProgramRepository):
         return await self._sessions_of(ctx, VisitOrm.pet_id == pet_id, VisitTrainingRecordOrm.program_id.is_(None))
 
     async def attach(self, ctx: ShopContext, program_id: int, visit_ids: Sequence[int]) -> None:
-        await self._session.execute(
+        linked = (await self._session.execute(
             update(VisitTrainingRecordOrm)
             .where(VisitTrainingRecordOrm.visit_id.in_(
                 select(VisitOrm.id).where(VisitOrm.shop_id == ctx.shop_id, VisitOrm.id.in_(visit_ids))))
             .values(program_id=program_id)
-        )
+            .returning(VisitTrainingRecordOrm.visit_id)
+        )).scalars().all()
+        # 이음도 기록을 바꾼 것이다 — 이음 전에 읽은 화면의 저장이 이음을 조용히 풀지 않고 버전 충돌이 되게.
+        if linked:
+            await self._session.execute(
+                update(VisitRecordOrm).where(VisitRecordOrm.visit_id.in_(linked))
+                .values(version=VisitRecordOrm.version + 1)
+            )
         self._session.expire_all()
 
     async def recent_sessions(self, ctx: ShopContext, pet_id: int, before: datetime, limit: int) -> list[Session]:
