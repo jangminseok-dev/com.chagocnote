@@ -132,6 +132,20 @@ async def test_잇지_않은_교육_부분만_잇는다(db_session):
     assert [s.visit_id for s in (await repo.sessions(A, [other.id]))[other.id]] == [taken]
 
 
+async def test_이으면_이은_기록의_버전만_오른다(db_session):
+    """미룬 것 529 — 이음 전에 읽은 버전으로 저장하면 버전 충돌이 되게."""
+    repo, records = TrainingProgramPgRepository(db_session), VisitRecordPgRepository(db_session)
+    program = await _program(repo)
+    linked = await _session(db_session, records, kst(11, 3, 11))
+    untouched = await _session(db_session, records, kst(11, 4, 11))
+    other_shop = await _session(db_session, records, kst(11, 5, 11), shop_id=2)
+    await repo.attach(A, program.id, [linked, other_shop])
+    assert (await records.get(A, linked)).version == 2
+    assert (await records.get(A, untouched)).version == 1
+    assert (await records.get(B, other_shop)).version == 1   # 다른 매장의 방문은 잇지도 올리지도 않는다
+    assert (await records.get(B, other_shop)).training.program_id is None
+
+
 async def test_최근_회차는_늦은_것부터_앞선_것만_한도까지_읽힌다(db_session):
     repo, records = TrainingProgramPgRepository(db_session), VisitRecordPgRepository(db_session)
     program = await _program(repo)
