@@ -1,4 +1,4 @@
-# 백엔드 — 구조 계약(import-linter)·단위·통합 테스트.
+# 백엔드 — 구조 계약(import-linter)·린트(ruff)·형 검사(pyright)·단위·통합 테스트.
 # 로컬과 같은 compose 명령을 돈다(_docs/harness.md). .env·.env.auth 는 실행마다 새로 만드는 일회용이다.
 name: backend
 
@@ -34,6 +34,10 @@ jobs:
         run: docker compose run --rm --no-deps backend python scripts/generate_dev_env.py
       - name: 구조 계약
         run: docker compose run --rm --no-deps backend lint-imports --config .importlinter
+      - name: 린트
+        run: docker compose run --rm --no-deps backend ruff check .
+      - name: 형 검사
+        run: docker compose run --rm --no-deps backend pyright
       - name: 단위 테스트
         run: docker compose run --rm backend pytest apps tests -q -p no:cacheprovider -m "not integration and not network"
       - name: 통합 테스트

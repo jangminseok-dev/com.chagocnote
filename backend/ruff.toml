@@ -1,0 +1,24 @@
+# 백엔드 린트(ruff). 규칙은 ruff 의 기본값이고, 판은 requirements-dev.txt 가 고정한다(판이 바뀌면 기본값도 바뀐다).
+# 테스트는 보지 않는다. CI 에는 지금 0 인 규칙만 건다 — 아래 ignore 는 2026-12-19 에 개수가 남은 규칙이고
+# 목록과 까닭은 _docs/harness.md 의 "린트와 형 검사" 에 있다. 0 으로 만든 규칙은 여기서 빼서 건다.
+target-version = "py313"
+extend-exclude = ["tests", "apps/*/tests", "conftest.py"]
+
+[lint]
+ignore = [
+    "I001",    # import 차례
+    "B008",    # 기본값 자리의 함수 호출 — FastAPI 의 Depends()
+    "UP017",   # timezone.utc 대신 datetime.UTC
+    "C408",    # dict() 대신 {}
+    "UP037",   # 따옴표 친 형 표기
+    "BLE001",  # except Exception — 루프를 지키려고 일부러 잡는 곳
+    "RUF100",  # 쓰이지 않는 noqa
+    "B006",    # 기본값 자리의 [] — FastAPI 쿼리 칸
+    "RUF009",  # dataclass 기본값 자리의 호출
+    "UP035",   # typing.Sequence 대신 collections.abc
+    "SIM114",  # 같은 몸통의 if 가지 합치기
+    "RUF007",  # zip 대신 itertools.pairwise
+    "B009",    # 상수 이름의 getattr
+    "UP031",   # % 문자열 대신 format
+    "UP043",   # 기본값과 같은 형 인자(AsyncGenerator[…, None])
+]

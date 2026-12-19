@@ -38,7 +38,7 @@
 - 검색되는 글에 닿는 쓰기(기록 저장·삭제, 방문 등록·수정·옮기기, 고객·반려동물 등록·수정·삭제, 교육 프로그램 만들기·고치기·지우기(scope `program`))는 허브 이벤트 `SearchSourceChanged`를 낸다. 고객 익명화는 이벤트 대신 `SearchIndexPort.forget_customer`를 그 트랜잭션에서 부른다. 그런 글을 쓰는 유스케이스를 새로 만들면 둘 중 하나를 한다.
 - `load_dotenv`·`os.getenv`·`os.environ`은 `core/singleton/secret_manager.py`에서만 쓴다.
 - 비밀값을 로그·커밋·문서에 남기지 않는다. `.env*` 파일 내용을 그대로 출력하지 않는다.
-- 커밋과 푸시는 사용자가 요청할 때만 한다. CI(GitHub Actions, `.github/workflows/`)는 푸시마다 바뀐 영역의 테스트·import-linter·analyze·빌드를 돈다. 골든·e2e·흐름·라우트 표는 CI가 보지 않으니 로컬에서 확인한다.
+- 커밋과 푸시는 사용자가 요청할 때만 한다. CI(GitHub Actions, `.github/workflows/`)는 푸시마다 바뀐 영역의 테스트·import-linter·ruff·pyright·analyze·빌드를 돈다. 골든·e2e·흐름·라우트 표는 CI가 보지 않으니 로컬에서 확인한다.
 - 볼륨 삭제, `docker compose down -v`, 스키마를 파괴하는 명령은 사용자 확인 없이 실행하지 않는다.
 
 ## 명령어
@@ -49,6 +49,8 @@
     docker compose run --rm backend pytest apps tests -q -p no:cacheprovider -m "not integration and not network"
     docker compose run --rm backend pytest apps tests -q -p no:cacheprovider -m integration
     docker compose run --rm --no-deps backend lint-imports --config .importlinter
+    docker compose run --rm --no-deps backend ruff check .                     # 린트 (backend/ruff.toml — 지금 0 인 규칙만)
+    docker compose run --rm --no-deps backend pyright                          # 형 검사 (backend/pyrightconfig.json — 기본 수준, 지금 0 인 규칙만)
     docker compose run --rm --no-deps auth python scripts/print_routes.py      # 개인키가 필요해서 auth 서비스에서 돌린다
     docker compose run --rm backend python scripts/grant_operator.py <user_id>   # 플랫폼 운영자 지정 (user_id 는 GET /v1/me 의 id)
     bash ../backend/scripts/check_notification_flow.sh                           # 알림톡 흐름 확인 (dev 는 가짜 게이트웨이, 실제 발송 없음)
